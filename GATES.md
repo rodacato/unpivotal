@@ -31,3 +31,8 @@ A gate that fails is allowed; a non-negotiable with no gate is not.
   CHECK: cargo test --test non_negotiables stale_status_is_marked
   EXPECT: test result: ok. 1 passed
   EVIDENCE: pending
+
+- [ ] N6: a status set by hand outside the flow survives the next sync, and its disagreement is reported as drift
+  CHECK: cargo test --test non_negotiables manual_move_survives_sync
+  EXPECT: test result: ok. 1 passed
+  EVIDENCE: pending
