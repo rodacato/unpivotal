@@ -32,6 +32,9 @@ module Unpivotal
     config.i18n.default_locale = :es
     config.i18n.available_locales = [ :es, :en ]
 
+    # The history is protected by triggers, which schema.rb cannot hold.
+    config.active_record.schema_format = :sql
+
     # Turbo adds public routes for native apps, which this app does not have.
     config.turbo.draw_routes = false
   end

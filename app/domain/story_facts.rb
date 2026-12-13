@@ -1,0 +1,22 @@
+# What the rules need to know about a story.
+StoryFacts = Data.define(:id, :type, :state, :list, :estimate, :rejection_reason, :accepted_on, :archived) do
+  def initialize(id:, type: "feature", state: "unstarted", list: "backlog", estimate: nil,
+                 rejection_reason: nil, accepted_on: nil, archived: false)
+    super
+  end
+
+  def points = estimate || 0
+  def feature? = type == "feature"
+  def chore? = type == "chore"
+  def release? = type == "release"
+  def unstarted? = state == "unstarted"
+  def accepted? = state == "accepted"
+  def in_progress? = !unstarted? && !accepted?
+  def icebox? = list == "icebox"
+  def unestimated? = feature? && estimate.nil?
+end
+
+StoryFacts::TYPES = %w[feature bug chore release].freeze
+StoryFacts::STATES = %w[unstarted started finished delivered accepted].freeze
+StoryFacts::LISTS = %w[icebox backlog].freeze
+StoryFacts::ESTIMATES = [ 0, 1, 2, 3, 5, 8 ].freeze

@@ -11,5 +11,6 @@ RSpec.configure do |config|
   config.filter_rails_from_backtrace!
   config.include ActiveSupport::Testing::TimeHelpers
   config.include LoginHelper, type: :request
+  config.include BoardHelper
   config.before { Rails.cache.clear }
 end

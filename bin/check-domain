@@ -46,6 +46,7 @@ abort "app/domain depends on more than Ruby:\n#{problems.join("\n")}" if problem
 if Dir["spec/domain/**/*_spec.rb"].any?
   system("bundle", "exec", "rspec", "--options", File::NULL, "--require", "./spec/domain_helper", "spec/domain") ||
     abort("The domain specs fail without Rails")
+  puts "domain specs pass without Rails"
 end
 
 puts "domain loads without Rails; planted dependency rejected"

@@ -1,0 +1,208 @@
+require "domain_helper"
+
+RSpec.describe StoryRules do
+  let(:today) { Date.new(2026, 12, 10) }
+
+  def story(**facts) = StoryFacts.new(id: 142, estimate: 3, **facts)
+  def bug(**facts) = story(type: "bug", estimate: nil, **facts)
+  def chore(**facts) = story(type: "chore", estimate: nil, **facts)
+  def release(**facts) = story(type: "release", estimate: nil, **facts)
+  def refused(reason) = eq(Refusal.new(reason))
+
+  describe "the path" do
+    it "goes from Unstarted to Accepted one step at a time" do
+      started = described_class.start(story).story
+      finished = described_class.finish(started, actor: "owner", today:).story
+      delivered = described_class.deliver(finished).story
+      accepted = described_class.accept(delivered, actor: "owner", today:).story
+
+      expect([ started, finished, delivered, accepted ].map(&:state)).to eq(%w[started finished delivered accepted])
+      expect(accepted.accepted_on).to eq(today)
+    end
+
+    it "refuses every step from a state that is not its own" do
+      steps = {
+        "unstarted" => ->(from) { described_class.start(from) },
+        "started" => ->(from) { described_class.finish(from, actor: "owner", today:) },
+        "finished" => ->(from) { described_class.deliver(from) },
+        "delivered" => ->(from) { described_class.accept(from, actor: "owner", today:) }
+      }
+
+      steps.each do |right, step|
+        (StoryFacts::STATES - [ right ]).each { |state| expect(step.call(story(state:))).to refused(:wrong_state) }
+      end
+    end
+
+    it "offers the step that each state allows" do
+      offered = StoryFacts::STATES.to_h { |state| [ state, described_class.next_steps(story(state:)) ] }
+
+      expect(offered).to eq("unstarted" => %w[start], "started" => %w[finish], "finished" => %w[deliver],
+                            "delivered" => %w[accept reject], "accepted" => [])
+    end
+
+    it "offers nothing to an idea without points or to an archived story" do
+      expect(described_class.next_steps(story(list: "icebox", estimate: nil))).to be_empty
+      expect(described_class.next_steps(story(archived: true))).to be_empty
+    end
+
+    it "accepts a chore when it is finished" do
+      expect(described_class.finish(chore(state: "started"), actor: "owner", today:))
+        .to have_attributes(event: "accepted", story: have_attributes(state: "accepted", accepted_on: today))
+    end
+
+    it "takes a release straight to Accepted, and only from the Backlog" do
+      expect(described_class.accept(release, actor: "owner", today:).story.state).to eq("accepted")
+      expect(described_class.accept(release(list: "icebox"), actor: "owner", today:)).to refused(:wrong_state)
+      expect(described_class.start(release)).to refused(:wrong_state)
+    end
+
+    it "lets only the owner accept, whatever the type" do
+      [ "agent", "import", nil, "" ].each do |actor|
+        expect(described_class.accept(story(state: "delivered"), actor:, today:)).to refused(:only_the_owner_accepts)
+        expect(described_class.accept(release, actor:, today:)).to refused(:only_the_owner_accepts)
+        expect(described_class.finish(chore(state: "started"), actor:, today:)).to refused(:only_the_owner_accepts)
+      end
+    end
+  end
+
+  describe "creating" do
+    def create(title: "Pedir a domicilio", type: "feature", panel: "icebox", points: nil)
+      described_class.create(title:, type:, panel:, points:)
+    end
+
+    it "needs only a title in the Icebox, and goes on top" do
+      expect(create).to have_attributes(place: :top, story: have_attributes(list: "icebox", estimate: nil, state: "unstarted"))
+      expect(create(title: " ")).to refused(:title_missing)
+    end
+
+    it "needs an estimate for a feature of the plan" do
+      %w[current backlog].each { |panel| expect(create(panel:)).to refused(:needs_estimate) }
+      expect(create(panel: "current", points: 2)).to have_attributes(place: :top, story: have_attributes(list: "backlog", estimate: 2))
+      expect(create(panel: "backlog", points: 2).place).to eq(:end)
+      expect(create(panel: "backlog", type: "bug").story.list).to eq("backlog")
+    end
+
+    it "gives no points to what is not a feature" do
+      expect(create(type: "chore", points: 5).story.estimate).to be_nil
+    end
+  end
+
+  describe "starting" do
+    it "puts a story from the Icebox at the top of the Backlog" do
+      expect(described_class.start(story(list: "icebox"))).to have_attributes(place: :top, story: have_attributes(list: "backlog"))
+    end
+
+    it "leaves a Backlog story where it is" do
+      expect(described_class.start(story).place).to be_nil
+    end
+
+    it "needs an estimate for a feature, and none for a bug or a chore" do
+      expect(described_class.start(story(estimate: nil, list: "icebox"))).to refused(:needs_estimate)
+      expect(described_class.start(bug).story.state).to eq("started")
+      expect(described_class.start(chore).story.state).to eq("started")
+    end
+
+    it "accepts zero as an estimate" do
+      expect(described_class.start(story(estimate: 0)).story.state).to eq("started")
+    end
+  end
+
+  describe "rejecting" do
+    it "returns the story to Started with the reason" do
+      change = described_class.reject(story(state: "delivered"), reason: " Falta el caso vacío. ")
+
+      expect(change.story).to have_attributes(state: "started", rejection_reason: "Falta el caso vacío.")
+    end
+
+    it "needs a reason" do
+      expect(described_class.reject(story(state: "delivered"), reason: "  ")).to refused(:reason_missing)
+    end
+
+    it "keeps the reason until the next Finish" do
+      rejected = story(state: "started", rejection_reason: "Falta algo.")
+
+      expect(described_class.estimate(rejected, points: 5).story.rejection_reason).to eq("Falta algo.")
+      expect(described_class.finish(rejected, actor: "owner", today:).story.rejection_reason).to be_nil
+    end
+  end
+
+  describe "estimating" do
+    it "takes only the points of the scale" do
+      expect(described_class.estimate(story, points: 8).story.estimate).to eq(8)
+      [ 4, 13, -1, nil ].each { |points| expect(described_class.estimate(story, points:)).to refused(:unknown_estimate) }
+    end
+
+    it "is only for features, and never after Accept" do
+      expect(described_class.estimate(bug, points: 1)).to refused(:only_features_have_points)
+      expect(described_class.estimate(story(state: "accepted"), points: 1)).to refused(:accepted_is_frozen)
+    end
+  end
+
+  describe "changing the type" do
+    it "drops the points when it stops being a feature" do
+      expect(described_class.change_type(story, type: "bug").story).to have_attributes(type: "bug", estimate: nil)
+    end
+
+    it "asks for points when a bug of the plan becomes a feature" do
+      expect(described_class.change_type(bug, type: "feature")).to refused(:needs_estimate)
+      expect(described_class.change_type(bug, type: "feature", points: 2).story).to have_attributes(type: "feature", estimate: 2)
+      expect(described_class.change_type(bug(list: "icebox"), type: "feature").story.estimate).to be_nil
+    end
+
+    it "refuses a type that has no such state" do
+      expect(described_class.change_type(story(state: "finished"), type: "chore")).to refused(:too_late_for_that_type)
+      expect(described_class.change_type(story(state: "delivered"), type: "chore")).to refused(:too_late_for_that_type)
+      expect(described_class.change_type(story(state: "started"), type: "release")).to refused(:too_late_for_that_type)
+    end
+
+    it "is frozen after Accept" do
+      expect(described_class.change_type(story(state: "accepted"), type: "bug")).to refused(:accepted_is_frozen)
+    end
+  end
+
+  describe "moving" do
+    it "needs an estimate to enter the Backlog" do
+      idea = story(list: "icebox", estimate: nil)
+
+      expect(described_class.move(idea, to: "backlog", place: :end)).to refused(:needs_estimate)
+      expect(described_class.move(idea, to: "icebox", place: :top).place).to eq(:top)
+    end
+
+    it "returns only an unstarted story to the Icebox" do
+      expect(described_class.move(story, to: "icebox", place: :top).story.list).to eq("icebox")
+      (StoryFacts::STATES - [ "unstarted" ]).each do |state|
+        expect(described_class.move(story(state:), to: "icebox", place: :top)).to refused(:only_unstarted_moves)
+      end
+    end
+  end
+
+  describe "archiving" do
+    it "can be reversed" do
+      archived = described_class.archive(story).story
+
+      expect(archived.archived).to be(true)
+      expect(described_class.restore(archived).story.archived).to be(false)
+    end
+
+    it "refuses to repeat itself" do
+      expect(described_class.archive(story(archived: true))).to refused(:wrong_state)
+      expect(described_class.restore(story)).to refused(:wrong_state)
+    end
+  end
+
+  describe "undoing" do
+    it "puts back what was there" do
+      change = described_class.undo(story(state: "started"), event: "started", before: { state: "unstarted", list: "icebox" }, place: 139, today:)
+
+      expect(change).to have_attributes(event: "undone", place: 139, story: have_attributes(state: "unstarted", list: "icebox"))
+    end
+
+    it "takes back an Accept only during its own iteration" do
+      accepted = story(state: "accepted", accepted_on: Date.new(2026, 12, 7))
+      undo = ->(day) { described_class.undo(accepted, event: "accepted", before: { state: "delivered", accepted_on: nil }, place: nil, today: day) }
+
+      expect(undo.call(Date.new(2026, 12, 13)).story).to have_attributes(state: "delivered", accepted_on: nil)
+      expect(undo.call(Date.new(2026, 12, 14))).to refused(:iteration_closed)
+    end
+  end
+end
