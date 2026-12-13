@@ -40,13 +40,15 @@ Status and panel names stay in English in the interface.
 ### Stories and states
 1. The path is Unstarted → Started → Finished → Delivered → Accepted.
 2. A chore has no Deliver or Accept: Finish accepts it. A release goes straight to Accepted.
-3. Reject needs a reason and returns the story to Started. There is no Rejected state.
+3. Reject needs a reason and returns the story to Started. There is no Rejected state, but its row says
+   "Rechazada" with the reason until the next Finish.
 4. Only the owner can move a story to Accepted, whatever its type.
 5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
    only during its own iteration.
 6. A feature needs an estimate (0, 1, 2, 3, 5, 8) to enter the Backlog or to start. Bugs and chores
    carry no points. Starting a story from the Icebox puts it at the top of the Backlog.
-7. An unstarted story can go back to the Icebox. Type and estimate are frozen once accepted.
+7. An Icebox story goes to the end of the Backlog with one action, or to any place by dragging. An unstarted
+   story can go back to the Icebox. Type and estimate are frozen once accepted.
 8. Finish with open tasks asks once, and can go on.
 9. Stories are archived and can be restored. Purging is separate (see Privacy).
 10. A story can move to another project of the same space. Nothing ever changes space.
@@ -90,14 +92,23 @@ Status and panel names stay in English in the interface.
 25. A description saves on its own and says so; a note is saved with its button. A failed save keeps the text on the page and offers a retry. If
     that field changed in another window, it says so and overwrites nothing.
 
+### Panels
+26. A project is a set of panels side by side: Current, Backlog, Icebox, Done, Bloqueadas, Epics and Etiquetas. The
+    sidebar opens and closes them, can be folded to icons, and each project remembers its own set.
+27. A story opens inside its panel with everything editable. The full page shows the same story with more room.
+28. A search, a label or an epic opens its stories in one more panel. When it does not fit, it takes the place
+    of the last one, which comes back on closing. Nothing pushes Current out of view by itself.
+29. Every panel of the plan can add a story. Only the title is required in the Icebox; a feature added to Current
+    or the Backlog also needs its estimate. Enter in the title saves and leaves a new one ready; Esc cancels.
+
 ### Finding and grouping
-26. Search covers titles, descriptions, notes, tasks and labels, in one space or all, in plan order. A
-    label opens its stories.
-27. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
+30. Search covers titles, descriptions, notes, tasks and labels, in one project, one space or all, in plan
+    order. `etiqueta:` narrows it to a label.
+31. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
     planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
     apart.
-28. Several stories can be selected to label, put in an epic, move to another project or archive.
-29. Pasting a list into tasks makes one task per line.
+32. Several stories can be selected to label, put in an epic, send to the Backlog or the Icebox, move to another project or archive.
+33. Pasting a list into tasks makes one task per line.
 
 ## Data
 
@@ -176,13 +187,13 @@ seeded and the clock is fixed in every check.
 | Phase | The owner can | Done when |
 |---|---|---|
 | **0 Foundation** | Open an empty app from their computers | Login works; nothing answers from outside the private network; N1, N5 and N6 pass |
-| **1 The list** | Create spaces and projects; capture with a shortcut; describe, add notes, estimate, order and move stories through every state | `project`, `project-estimate`, `project-empty` and `capture` work without iterations; unpivotal is tracked in itself |
+| **1 The board** | Create spaces and projects and switch between them; open and close panels; add, edit, estimate, order and move stories through every state without leaving the panel; see the Backlog split into iterations by velocity | The project, its switcher, adding, editing in the panel, estimating, rejecting and the empty project work as drawn; the planner passes its reference cases; unpivotal is tracked in itself |
 | **2 Moving in** | Import the boards' open items; use My work, Where I left off, the summary, sentence blockers, purge and export | The import's dry run matches the boards' counts; `my-work`, `summary-day` and `summary-week` work. **Daily use starts here** |
-| **3 The plan** | See iterations, velocity, releases, Done, weeks off, story blockers and projects side by side | `project`, `project-reorder`, `project-done` and `side-by-side` show the same iterations and the same "1 semana tarde" |
+| **3 The plan** | Use releases, Done, weeks off, story blockers and projects side by side, and see what moved after a change | `project`, `project-reorder`, `project-done` and `side-by-side` show the same iterations and the same "1 semana tarde" |
 | **4 The story** | Use markdown, tasks, labels, search and several stories at once, in a narrow window too | `story`, `story-finish-pending`, `search`, `project-select` and `story-save-error` work; losing the connection loses no text |
 | **5 The rest** | Use epics and images, and do everything from the keyboard | `epics` and `shortcuts` work, and the rest of `story`; the two-week trial is read |
 
-Until phase 3, Current holds what was accepted this week and what is in progress.
+A panel appears in the sidebar in the phase that makes it work, never as an empty promise.
 
 Outside V1: API and command line, GitHub connection, assignees, charts, reminders, LLM, agents,
 accounts for other people, phone app, public demo.
