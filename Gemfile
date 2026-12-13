@@ -43,3 +43,5 @@ end
 
 # A use case answers Success or Failure, and the caller matches on it [docs/adr/0002]
 gem "dry-monads", "~> 1.11"
+# Checks what comes from outside, with its problems by name
+gem "dry-validation", "~> 1.11"

@@ -22,6 +22,20 @@ LOADER = <<~RUBY
   abort "loaded \#{rails.first}" if rails.any?
 RUBY
 
+# A module asks another one only through its use cases and queries.
+def reaches_inside(directory)
+  modules = Dir.children(directory)
+  modules.flat_map do |name|
+    others = (modules - [ name ]).map { |other| other.split("_").map(&:capitalize).join }
+    next [] if others.empty?
+
+    inside = /\b(#{others.join("|")})::(Domain|Ports|Adapters)\b/
+    Dir["#{directory}/#{name}/**/*.rb"].flat_map do |file|
+      File.readlines(file).each_with_index.filter_map { |line, i| "#{file}:#{i + 1}: #{line.strip}" if line.match?(inside) }
+    end
+  end
+end
+
 def problems_in(*directories)
   named = directories.flat_map { |directory| Dir["#{directory}/**/*.rb"] }.grep_v(%r{/adapters/}).flat_map do |file|
     File.readlines(file).each_with_index.filter_map do |line, i|
@@ -47,7 +61,15 @@ abort "The check rejects plain Ruby" if planted("Planted = Data.define(:points)\
   abort "The check missed a planted dependency: #{code}" if planted(code).empty?
 end
 
-problems = problems_in("app/domain", "app/modules")
+Dir.mktmpdir do |directory|
+  FileUtils.mkdir_p([ "#{directory}/planted", "#{directory}/other" ])
+  File.write("#{directory}/planted/allowed.rb", "Other::UseCases::Start.new\n")
+  abort "The check rejects a use case of another module" if reaches_inside(directory).any?
+  File.write("#{directory}/planted/reaching.rb", "Other::Domain::Rules.start\n")
+  abort "The check missed a module that reaches into another" if reaches_inside(directory).empty?
+end
+
+problems = problems_in("app/domain", "app/modules") + reaches_inside("app/modules")
 abort "The inside of the app depends on Rails or the database:\n#{problems.join("\n")}" if problems.any?
 
 if Dir["spec/domain/**/*_spec.rb"].any?

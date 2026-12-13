@@ -40,11 +40,11 @@ class ProjectsController < ApplicationController
     params.expect(project: %i[name starting_velocity])
   end
 
-  # A new name wins over the list. A space that already has that name is the same space.
+  # A new name wins over the list.
   def chosen_space
     name = params.dig(:project, :new_space).to_s.squish
     return Space.find_by(id: params.dig(:project, :space_id)) if name.empty?
 
-    Space.find_by("lower(name) = lower(?)", name) || Space.create(name:)
+    Space.named(name)
   end
 end

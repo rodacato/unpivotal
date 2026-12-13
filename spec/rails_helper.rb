@@ -12,6 +12,7 @@ RSpec.configure do |config|
   config.include ActiveSupport::Testing::TimeHelpers
   config.include LoginHelper, type: :request
   config.include BoardHelper
+  config.include GitHubExport
   config.include PageHelper, type: :request
   config.before { Rails.cache.clear }
 end
