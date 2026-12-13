@@ -1,0 +1,68 @@
+<% content_for :title, "##{@story.id}" %>
+<% content_for :strip do %>
+  <%= render "projects/path", here: story_number(@story.id) %>
+<% end %>
+<% story = @story.facts %>
+<main class="story-page">
+  <section class="panel" aria-label="Historia <%= story.id %>">
+    <div class="story-page-head <%= row_tone(story) %>">
+      <%= icon story.type, size: 14, label: story.type %>
+      <%= story_number(story.id) %>
+      <h1 class="story-page-title"><%= @story.title %></h1>
+      <span class="row-state"><%= story.archived ? "Archivada" : story.state.capitalize %></span>
+      <% unless @state.rejecting?(story) %>
+        <%= render "stories/next_step", story:, record: @story, quiet: false, reject_path: story_path(@story, rechazar: story.id) %>
+      <% end %>
+      <%= button_to "Restaurar", restore_story_path(@story), method: :patch, class: "step" if story.archived %>
+    </div>
+    <div class="story-page-body">
+      <%= render "stories/reject", record: @story, cancel_path: story_path(@story) if @state.rejecting?(story) %>
+      <% if story.rejection_reason %>
+        <p class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></p>
+      <% end %>
+      <div class="story-part">
+        <div class="story-links"><h2 class="story-heading">Título</h2><%= render "stories/saved", record: @story %></div>
+        <%= render "stories/text_field", record: @story, field: "title", label: "Título", placeholder: "", rows: 1 %>
+      </div>
+      <div class="story-part">
+        <h2 class="story-heading">Notas</h2>
+        <%= render "stories/notes", record: @story %>
+      </div>
+      <div class="story-part">
+        <h2 class="story-heading">Descripción</h2>
+        <%= render "stories/text_field", record: @story, field: "description", label: "Descripción", placeholder: "Qué hace y cuándo está lista", rows: 6 %>
+      </div>
+    </div>
+  </section>
+
+  <div class="story-page-side">
+    <section class="panel" aria-labelledby="details">
+      <div class="panel-head"><h2 class="panel-title" id="details">Detalles</h2></div>
+      <div class="facts facts-page">
+        <%= render "stories/facts", story:, record: @story %>
+        <% if (week = @board.week_of(story)) && @board.forecast? %>
+          <% iteration = @board.iteration(week) %>
+          <div class="fact"><span class="label">Iteración</span><div><%= iteration.number %> · <%= week_dates(iteration) %></div></div>
+        <% end %>
+        <% if story.archived %>
+          <div class="fact"><span class="label">Lugar</span><div>Fuera de los paneles hasta restaurarla.</div></div>
+        <% else %>
+          <%= render "stories/place", story: story, record: @story if story.unstarted? %>
+          <div class="fact"><span class="label">Archivar</span><div><%= button_to "Quitar de los paneles", archive_story_path(@story), method: :patch, class: "link" %></div></div>
+        <% end %>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="history">
+      <div class="panel-head"><h2 class="panel-title" id="history">Historial</h2><span class="panel-fact">lo más reciente primero</span></div>
+      <ol class="history">
+        <% @story.events.reverse_each do |event| %>
+          <% time = event.created_at.in_time_zone %>
+          <li>
+            <time datetime="<%= time.iso8601 %>"><span class="secondary"><%= l time, format: (time.to_date > 7.days.ago.to_date ? "%a %-d" : "%-d %b") %></span><span class="number"><%= time.strftime("%H:%M") %></span></time>
+            <span><%= event_text(event) %></span>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  </div>
+</main>

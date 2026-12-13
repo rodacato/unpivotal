@@ -1,5 +1,28 @@
 Rails.application.routes.draw do
   resource :session, only: %i[new create destroy], path_names: { new: "entrar" }, path: "sesion"
+  resource :sidebar, only: :update, path: "barra-lateral"
+
+  resources :projects, except: %i[index destroy], path: "proyectos", path_names: { new: "nuevo", edit: "ajustes" } do
+    resources :panels, only: :update, path: "paneles"
+    resource :pause, only: %i[create destroy], path: "pausa"
+    resources :stories, only: :create, path: "historias"
+  end
+
+  resources :stories, only: %i[show update], path: "historias" do
+    member do
+      patch :step, path: "paso"
+      patch :estimate, path: "puntos"
+      patch :type, path: "tipo"
+      patch :move, path: "lugar"
+      patch :archive, path: "archivar"
+      patch :restore, path: "restaurar"
+    end
+    resources :notes, only: %i[create update], path: "notas", shallow: true
+  end
+
+  resources :events, only: [], path: "eventos" do
+    patch :undo, on: :member, path: "deshacer"
+  end
 
   get "up" => "rails/health#show", as: :rails_health_check
 

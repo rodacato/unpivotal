@@ -4,6 +4,9 @@
     <title><%= [ content_for(:title), "unpivotal" ].compact_blank.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex">
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
+    <meta name="turbo-prefetch" content="false">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -12,9 +15,22 @@
   </head>
 
   <body>
+    <%= render "layouts/icons" %>
     <% if signed_in? %>
       <%= render "layouts/top_bar" %>
+      <div class="shell">
+        <%= render "layouts/sidebar" if @project&.persisted? %>
+        <div class="content">
+          <div class="strip">
+            <%= yield :strip %>
+            <span class="secondary today">Hoy: <strong><%= l Date.current, format: :today %></strong></span>
+          </div>
+          <%= yield %>
+        </div>
+      </div>
+      <%= render "layouts/notice" %>
+    <% else %>
+      <%= yield %>
     <% end %>
-    <%= yield %>
   </body>
 </html>

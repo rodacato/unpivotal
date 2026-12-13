@@ -1,0 +1,127 @@
+require "rails_helper"
+
+RSpec.describe "Spaces and projects", type: :request do
+  before do
+    create_owner
+    travel_to BoardHelper::THURSDAY
+    log_in
+  end
+
+  def fill_project(**fields)
+    get new_project_path
+    submit(page.at_css("main form"), { project: { name: "Huerto", new_space: "", starting_velocity: 5 }.merge(fields) })
+  end
+
+  it "creates the first project together with its space, and opens it empty" do
+    fill_project(new_space: "Personal")
+
+    expect(Project.last).to have_attributes(name: "Huerto", began_on: Date.new(2026, 12, 10), space: have_attributes(name: "Personal"))
+    expect(page.at_css("h1").text).to eq("Huerto")
+    expect(panel_text("Current")).to include("Iteración 1", "7–13 dic", "0 de 5 planeados", "Aquí verás lo que estás haciendo esta semana")
+    expect(panel_text("Icebox")).to include("Empieza aquí.", "Agregar historia")
+    expect(page.at_css(".strip").text).to include("La velocidad cuenta con la inicial hasta cerrar tres iteraciones.")
+  end
+
+  it "uses the space that already has that name" do
+    fill_project(new_space: "Personal")
+    fill_project(name: "Recetario", new_space: "personal")
+    fill_project(name: "Diario", space_id: Space.last.id)
+
+    expect(Space.count).to eq(1)
+    expect(Space.last.projects.count).to eq(3)
+  end
+
+  it "says what is missing and keeps what was written" do
+    fill_project(starting_velocity: 0)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(page.at_css("[role=alert]").text).to include("El espacio hace falta.", "La velocidad inicial debe estar entre 1 y 100.")
+    expect(page.at_css("#project_name")["value"]).to eq("Huerto")
+  end
+
+  it "refuses a second project with the same name in a space" do
+    2.times { fill_project(new_space: "Personal") }
+
+    expect(page.at_css("[role=alert]").text).to include("El nombre ya existe.")
+  end
+
+  it "lists every project by space, and the switcher marks the open one" do
+    huerto = create_project(name: "Huerto", space: "Personal")
+    nube = create_project(name: "Cafetería Nube", space: "Freelance")
+    take(add_story(nube), "start")
+
+    get project_path(nube)
+    switcher = page.at_css("#switcher")
+    expect(switcher.css("h2").map(&:text)).to eq(%w[Personal Freelance])
+    expect(switcher.at_css("[aria-current]").text.squish).to eq("Cafetería Nube 1 en curso")
+    expect(switcher.at_css("a[href='#{project_path(huerto)}']").text.squish).to eq("Huerto sin historias")
+  end
+
+  it "remembers the panels that each project has open" do
+    nube = create_project
+    huerto = create_project(name: "Huerto")
+    get project_path(nube)
+    press("Cerrar Icebox")
+
+    expect(panel("Icebox")).to be_nil
+    get project_path(nube)
+    expect(panel("Icebox")).to be_nil
+    expect(page.at_css("button[aria-label='Panel Icebox']")["aria-pressed"]).to eq("false")
+    get project_path(huerto)
+    expect(panel("Icebox")).to be_present
+
+    get project_path(nube)
+    press("Panel Icebox")
+    expect(panel("Icebox")).to be_present
+  end
+
+  it "closes a panel that was adding a story" do
+    get project_path(create_project, agregar: "icebox")
+    press("Cerrar Icebox")
+
+    expect(panel("Icebox")).to be_nil
+  end
+
+  it "goes to the board when a panel is chosen from a story" do
+    project = create_project(open_panels: %w[current backlog])
+    get story_path(add_story(project))
+    press("Panel Icebox")
+
+    expect(request.path).to eq(project_path(project))
+    expect(panel("Icebox")).to be_present
+  end
+
+  it "folds the sidebar and remembers it in every project" do
+    get project_path(create_project)
+    press("Plegar la barra lateral")
+    get project_path(create_project(name: "Huerto"))
+
+    expect(page.at_css(".sidebar")["data-folded"]).not_to be_nil
+    press("Abrir la barra lateral")
+    expect(page.at_css(".sidebar")["data-folded"]).to be_nil
+  end
+
+  it "shows no dates while the project is paused" do
+    project = create_project
+    add_story(project)
+    get edit_project_path(project)
+    press("Pausar proyecto")
+
+    expect(page.at_css(".strip").text).to include("En pausa")
+    expect(panel_text("Backlog")).to include("Pagar con tarjeta guardada")
+    expect(panel_text("Backlog")).not_to include("Iteración", "Velocidad")
+
+    get edit_project_path(project)
+    press("Reanudar proyecto")
+    expect(panel_text("Backlog")).to include("Velocidad 5")
+  end
+
+  it "changes its name and starting velocity" do
+    project = create_project
+    get edit_project_path(project)
+    submit(page.at_css("main form"), { _method: "patch", project: { name: "Nube", starting_velocity: 9 } })
+
+    expect(page.at_css("h1").text).to eq("Nube")
+    expect(panel_text("Backlog")).to include("Velocidad 9")
+  end
+end

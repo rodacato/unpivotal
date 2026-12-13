@@ -52,8 +52,16 @@ class Board
     current.stories.select(&:unstarted?).last&.id
   end
 
+  # Where an unstarted story lands one place up and one place down. Nil at either end.
+  def places_around(story)
+    ids = (story.icebox? ? icebox : facts.select(&:unstarted?)).map(&:id)
+    index = ids.index(story.id) or return {}
+
+    { up: (index > 1 ? ids[index - 2] : :top if index.positive?), down: ids[index + 1] }.compact
+  end
+
   def empty?
-    kept.empty? && project.stories.none?
+    project.stories.none?
   end
 
   private

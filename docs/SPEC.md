@@ -1,6 +1,6 @@
 # unpivotal V1 — specification
 
-Status: approved by the owner on 2026-12-12. Phase in progress: 0. How it looks is in the
+Status: approved by the owner on 2026-12-12. Phase in progress: 1. How it looks is in the
 [visual north star](../design/north-star/README.md); why this stack is in
 [ADR 0001](adr/0001-stack.md). Behaviour starts from Pivotal Tracker's, as its
 [help center](https://litetracker.com/help/) describes it, without what only a team or a configurable tool
@@ -67,7 +67,9 @@ Status and panel names stay in English in the interface.
     takes the weeks it needs, and nothing jumps ahead.
 15. Work in progress is always shown in Current, even when its points fall later. Accepted points above
     the velocity do not count against the next iteration.
-16. Iterations where no story ends are not shown. Any Backlog story can be started early.
+16. Iterations where no story ends are not shown. Any Backlog story can be started early. The bar of an
+    iteration shows the points laid in it, so a story split between two weeks paints part in each. Without
+    dates (a paused project, or no recent rhythm) the Backlog is one list.
 17. A release arrives with the last open story above it, at the end of that iteration. It is late when
     that iteration is after the one holding its date. The screen gives the estimated day and the
     cause, which names any blocked story above it. With nothing open above, it is ready to accept.
@@ -100,6 +102,7 @@ Status and panel names stay in English in the interface.
     of the last one, which comes back on closing. Nothing pushes Current out of view by itself.
 29. Every panel of the plan can add a story. Only the title is required in the Icebox; a feature added to Current
     or the Backlog also needs its estimate. Enter in the title saves and leaves a new one ready; Esc cancels.
+    From Current it enters first in the plan, from the Backlog last, and in the Icebox on top.
 
 ### Finding and grouping
 30. Search covers titles, descriptions, notes, tasks and labels, in one project, one space or all, in plan
@@ -118,7 +121,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | Table | Holds | Phase |
 |---|---|---|
 | `spaces`, `projects`, `project_pauses` | Names, starting velocity, pauses | 1 |
-| `stories`, `notes` | Project, type, number, title, description, estimate, state, list, position, release date, accepted on | 1 |
+| `stories`, `notes` | Project, type, number (its id), title, description, estimate, state, list, position, release date, accepted on | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |

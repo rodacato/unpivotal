@@ -1,0 +1,16 @@
+<% notes = record.notes.to_a %>
+<%= form_with url: story_notes_path(record), id: "note-of-#{record.id}-#{notes.size}", class: "note-form" do |form| %>
+  <%= form.text_area :body, id: "note-text-#{record.id}-#{notes.size}", class: "text", rows: 1, required: true, placeholder: "Escribe una nota",
+        "aria-label": "Nueva nota", autocomplete: "off", data: { keeps_draft: true } %>
+  <%= form.submit "Guardar nota", class: "button" %>
+<% end %>
+<% shown = local_assigns[:only_latest] ? notes.first(1) : notes %>
+<ol class="notes">
+  <%= render partial: "stories/note", collection: shown %>
+</ol>
+<% if shown.size < notes.size %>
+  <details class="older-notes">
+    <summary>Ver <%= pluralize(notes.size - shown.size, "anterior", plural: "anteriores") %></summary>
+    <ol class="notes"><%= render partial: "stories/note", collection: notes.drop(1) %></ol>
+  </details>
+<% end %>

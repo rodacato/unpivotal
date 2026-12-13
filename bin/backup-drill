@@ -36,10 +36,18 @@ age --decrypt -i "$dir/key" "$dir/copy.age" | pg_restore --exit-on-error --no-ow
 original="$(fingerprint "$source_db")"
 restored="$(fingerprint "$copy_db")"
 echo "$original"
-grep -q '^owners|1|' <<<"$original" || { echo "The drill had no data to compare" >&2; exit 1; }
+if ! grep -q '^owners|1|' <<<"$original" || grep -qE '^(events|stories|notes|projects)\|0\|' <<<"$original"; then
+  echo "The drill had no data to compare" >&2
+  exit 1
+fi
 [ "$original" = "$restored" ] || { echo "The restored copy differs" >&2; exit 1; }
 
 psql -d "$copy_db" -qc "update owners set updated_at = updated_at + interval '1 second'"
 [ "$original" != "$(fingerprint "$copy_db")" ] || { echo "The comparison misses a changed row" >&2; exit 1; }
 
-echo "restored copy matches the original"
+for rewrite in "update events set actor = 'agent'" "delete from events" "truncate events"; do
+  if psql -d "$copy_db" -qc "$rewrite" 2>/dev/null; then echo "The restored copy let its history be rewritten" >&2; exit 1; fi
+done
+[ "$(grep '^events|' <<<"$original")" = "$(fingerprint "$copy_db" | grep '^events|')" ] || { echo "The history changed" >&2; exit 1; }
+
+echo "restored copy matches the original and keeps its history"

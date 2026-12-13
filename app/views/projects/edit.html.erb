@@ -1,0 +1,34 @@
+<% content_for :title, "Ajustes" %>
+<% content_for :strip do %>
+  <%= render "projects/path", here: "Ajustes" %>
+<% end %>
+<main class="page">
+  <section class="panel form-panel" aria-labelledby="settings">
+    <div class="panel-head"><h1 class="panel-title" id="settings">Ajustes</h1></div>
+    <%= form_with model: @project, class: "stacked-form" do |form| %>
+      <%= render "errors", project: @project %>
+      <div>
+        <%= form.label :name, "Nombre" %>
+        <%= form.text_field :name, required: true, autocomplete: "off", maxlength: 80, class: "field" %>
+      </div>
+      <div>
+        <%= form.label :starting_velocity, "Velocidad inicial" %>
+        <%= form.number_field :starting_velocity, min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help" %>
+        <p class="help" id="velocity-help">Puntos por semana. Se usa hasta cerrar tres iteraciones.</p>
+      </div>
+      <div class="form-buttons">
+        <%= link_to "Cancelar", @project, class: "button button-outline" %>
+        <%= form.submit "Guardar", class: "button" %>
+      </div>
+    <% end %>
+    <div class="stacked-form form-apart">
+      <% if @project.paused? %>
+        <p><strong>En pausa.</strong> No muestra fechas, y estas semanas no bajan la velocidad.</p>
+        <%= button_to "Reanudar proyecto", project_pause_path(@project), method: :delete, class: "button button-outline" %>
+      <% else %>
+        <p>En pausa no muestra fechas, y esas semanas no bajan la velocidad.</p>
+        <%= button_to "Pausar proyecto", project_pause_path(@project), class: "button button-outline" %>
+      <% end %>
+    </div>
+  </section>
+</main>

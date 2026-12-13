@@ -1,4 +1,53 @@
 # Invented data for development. Production starts empty: its owner is created with bin/rails owner:password.
-if Rails.env.development?
-  Owner.first || Owner.create!(password: "solo-para-desarrollo")
+return unless Rails.env.development?
+
+Owner.first || Owner.create!(password: "solo-para-desarrollo")
+return if Project.exists?
+
+this_monday = Iteration.monday_of(Date.current)
+project = lambda do |space, name, velocity, weeks_ago|
+  Space.find_or_create_by!(name: space).projects.create!(name:, starting_velocity: velocity, began_on: this_monday - weeks_ago * 7)
 end
+
+add = lambda do |owner, title, panel, points: nil, type: "feature", steps: [], at: Time.current, description: ""|
+  story = CreateStory.call(owner, title:, panel:, points:, type:, description:, actor: "owner", now: at).story
+  steps.each { |step| ChangeState.call(story, step:, actor: "owner", now: at) }
+  story
+end
+accepted = %w[start finish deliver accept]
+
+project.call("Personal", "Huerto", 5, 0)
+
+recipes = project.call("Personal", "Recetario", 3, 0)
+add.call(recipes, "Guardar una receta", "backlog", points: 2, steps: accepted)
+add.call(recipes, "Buscar por ingrediente", "backlog", points: 1, steps: %w[start])
+add.call(recipes, "Ajustar las porciones", "backlog", points: 2)
+add.call(recipes, "Lista del súper", "backlog", points: 3)
+add.call(recipes, "Compartir una receta", "icebox")
+
+tasks = project.call("Empleo", "Mis pendientes", 6, 0)
+add.call(tasks, "Preparar la revisión del trimestre", "backlog", points: 2, steps: %w[start])
+add.call(tasks, "Leer la guía de accesos", "backlog", type: "chore")
+add.call(tasks, "Proponer cómo medir los errores", "backlog", points: 3)
+
+cafe = project.call("Freelance", "Cafetería Nube", 8, 13)
+[ 3, 2, 1 ].each do |weeks_ago|
+  at = (this_monday - weeks_ago * 7 + 2).in_time_zone.noon
+  add.call(cafe, "Menú del día, parte #{4 - weeks_ago}", "backlog", points: 5, steps: accepted, at:)
+  add.call(cafe, "Fotos de los productos, parte #{4 - weeks_ago}", "backlog", points: 3, steps: accepted, at:)
+end
+add.call(cafe, "Ver el total antes de pagar", "backlog", points: 3, steps: accepted)
+add.call(cafe, "Pagar con tarjeta guardada", "backlog", points: 3, steps: %w[start finish deliver],
+         description: "Quien ya guardó una tarjeta paga sin volver a escribirla.")
+add.call(cafe, "El total no suma la propina", "backlog", type: "bug", steps: %w[start finish])
+repeat = add.call(cafe, "Repetir el último pedido", "backlog", points: 2, steps: %w[start],
+                  description: "Quien ya compró puede volver a pedir lo mismo con un toque, sin armar el pedido otra vez.")
+WriteNote.call(repeat, body: "El total se calcula en el servidor, no en el teléfono.", actor: "owner", now: 1.hour.ago)
+WriteNote.call(repeat, body: "Falta el caso de un producto agotado.", actor: "owner")
+add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5)
+add.call(cafe, "Cancelar un pedido antes de prepararlo", "backlog", points: 3)
+add.call(cafe, "Historial de pedidos", "backlog", points: 3)
+add.call(cafe, "Actualizar la pasarela de pagos", "backlog", type: "chore")
+add.call(cafe, "Propina sugerida", "backlog", points: 2)
+add.call(cafe, "Cupones de bienvenida", "backlog", points: 3)
+[ "Pedidos para oficina", "Modo oscuro", "Programa de puntos" ].each { |title| add.call(cafe, title, "icebox") }

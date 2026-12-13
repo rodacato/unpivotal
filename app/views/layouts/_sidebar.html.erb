@@ -1,0 +1,25 @@
+<aside class="sidebar" <%= "data-folded" if sidebar_folded? %>>
+  <%= button_to sidebar_path, method: :patch, params: { folded: !sidebar_folded? }, class: "sidebar-item sidebar-fold",
+        "aria-expanded": !sidebar_folded?, "aria-label": sidebar_folded? ? "Abrir la barra lateral" : "Plegar la barra lateral" do %>
+    <%= icon sidebar_folded? ? "unfold" : "fold" %>
+  <% end %>
+  <%# Away from the board, a panel takes the owner to it. %>
+  <% on_board = controller_name == "projects" && action_name == "show" %>
+  <nav aria-label="Paneles del proyecto">
+    <% Project::PANELS.each do |panel| %>
+      <% open = @project.open_panels.include?(panel) %>
+      <%= button_to project_panel_path(@project, panel), method: :patch, params: { open: !on_board || !open, go: !on_board }, class: "sidebar-item",
+            form: { data: { turbo_action: ("replace" if on_board) } }, "aria-pressed": (open if on_board), "aria-label": "Panel #{panel.capitalize}", title: panel.capitalize do %>
+        <%= icon panel %><span class="sidebar-name"><%= panel.capitalize %></span>
+      <% end %>
+    <% end %>
+  </nav>
+  <div class="sidebar-end">
+    <%= link_to edit_project_path(@project), class: "sidebar-item", title: "Ajustes", "aria-label": "Ajustes del proyecto" do %>
+      <%= icon "settings" %><span class="sidebar-name">Ajustes</span>
+    <% end %>
+    <%= button_to session_path, method: :delete, class: "sidebar-item", title: "Cerrar sesión", "aria-label": "Cerrar sesión" do %>
+      <%= icon "leave" %><span class="sidebar-name">Cerrar sesión</span>
+    <% end %>
+  </div>
+</aside>

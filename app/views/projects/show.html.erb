@@ -1,0 +1,43 @@
+<% content_for :title, @project.name %>
+<% content_for :strip do %>
+  <% if @project.paused? %>
+    <span class="secondary">En pausa: sin fechas hasta reanudarlo en <%= link_to "Ajustes", edit_project_path(@project) %>.</span>
+  <% elsif @board.velocity.idle %>
+    <span class="secondary"><strong>Sin ritmo reciente.</strong> Tres semanas sin puntos aceptados. Las fechas vuelven al cerrar una semana con puntos.</span>
+  <% elsif @board.velocity.still_includes_starting %>
+    <span class="secondary">La velocidad cuenta con la inicial hasta cerrar tres iteraciones.</span>
+  <% end %>
+<% end %>
+
+<% panels = Project::PANELS & [ *@project.open_panels, @state.adding ] %>
+<main class="board" data-controller="plan">
+  <h1 class="only-read"><%= @project.name %></h1>
+  <% panels.each do |panel| %>
+    <section class="panel" aria-label="<%= panel.capitalize %>" id="panel-<%= panel %>"
+             data-action="dragover->plan#over dragleave->plan#leave drop->plan#drop"
+             data-list="<%= panel == "icebox" ? "icebox" : "backlog" %>"
+             data-first-place="<%= panel == "backlog" && @board.last_unstarted_in_current || "top" %>">
+      <div class="panel-head">
+        <h2 class="panel-title"><%= panel.capitalize %></h2>
+        <% if panel == "backlog" && @board.forecast? %>
+          <span class="panel-fact">Velocidad <strong><%= @board.velocity.points %></strong></span>
+        <% end %>
+        <span class="panel-buttons">
+          <%= link_to "+ Agregar", board_path(@state, adding: panel), class: "panel-button", data: { turbo_action: "replace" }, "aria-label": "Agregar en #{panel.capitalize}" %>
+          <%= button_to "×", project_panel_path(@project, panel), method: :patch, params: { open: false }, form: { data: { turbo_action: "replace" } }, form_class: "button_to", class: "panel-button panel-close", "aria-label": "Cerrar #{panel.capitalize}" %>
+        </span>
+      </div>
+      <div class="panel-body">
+        <%= render "stories/add", panel: panel if @state.adding == panel %>
+        <%= render "projects/#{panel}" %>
+      </div>
+    </section>
+  <% end %>
+  <% if panels.empty? %>
+    <p class="board-empty">Abre un panel en la barra lateral.</p>
+  <% end %>
+  <%= form_with url: "#", method: :patch, html: { hidden: true }, data: { plan_target: "form" } do |form| %>
+    <%= form.hidden_field :list, id: nil %>
+    <%= form.hidden_field :place, id: nil %>
+  <% end %>
+</main>

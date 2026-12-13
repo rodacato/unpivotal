@@ -1,0 +1,39 @@
+# Reads the page the way a person does: by panel, by row and by button.
+module PageHelper
+  def page
+    Nokogiri::HTML5(response.body)
+  end
+
+  def panel(name)
+    page.at_css("section[aria-label='#{name}']")
+  end
+
+  def panel_text(name)
+    panel(name)&.text.to_s.squish
+  end
+
+  def row(story)
+    page.at_css("#story-#{story.id}")
+  end
+
+  # Sends the form of a button as the browser would, from the page that is open.
+  def press(label, inside: page, with: {})
+    button = inside.css("button, input[type=submit]").find { |candidate| [ candidate["aria-label"], candidate.text.squish, candidate["value"] ].include?(label) }
+    raise "There is no button #{label}" unless button
+
+    form = button.ancestors("form").first
+    fields = form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }
+    fields[button["name"]] = button["value"] if button["name"]
+    submit(form, fields.merge(with.stringify_keys))
+  end
+
+  def submit(form, fields)
+    from = request.fullpath
+    post form["action"], params: fields, headers: { "Referer" => "http://www.example.com#{from}" }
+    follow_redirect! if response.redirect?
+  end
+
+  def notice
+    page.at_css("#notice").text.squish
+  end
+end

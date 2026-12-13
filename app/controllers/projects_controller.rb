@@ -1,0 +1,50 @@
+class ProjectsController < ApplicationController
+  before_action :set_project, only: %i[show edit update]
+
+  def show
+    @board = Board.new(@project, today: Date.current)
+    @state = BoardState.from(params)
+  end
+
+  def new
+    @project = Project.new(space_id: params[:espacio])
+  end
+
+  def create
+    @project = Project.new(project_params.merge(space: chosen_space, began_on: Date.current))
+    if @project.space&.errors&.any? || !@project.save
+      render :new, status: :unprocessable_content
+    else
+      redirect_to @project
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    if @project.update(project_params)
+      redirect_to @project, status: :see_other
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def set_project
+    @project = Project.find(params[:id])
+  end
+
+  def project_params
+    params.expect(project: %i[name starting_velocity])
+  end
+
+  # A new name wins over the list. A space that already has that name is the same space.
+  def chosen_space
+    name = params.dig(:project, :new_space).to_s.squish
+    return Space.find_by(id: params.dig(:project, :space_id)) if name.empty?
+
+    Space.find_by("lower(name) = lower(?)", name) || Space.create(name:)
+  end
+end

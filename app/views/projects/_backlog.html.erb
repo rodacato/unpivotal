@@ -1,0 +1,13 @@
+<% first = (@board.later_weeks.flat_map(&:stories) + @board.unplanned).first %>
+<% @board.later_weeks.each do |week| %>
+  <%= render "projects/band", week: %>
+  <% week.stories.each do |story| %>
+    <%= render "stories/row", story:, start_shown: story == first %>
+  <% end %>
+<% end %>
+<% @board.unplanned.each do |story| %>
+  <%= render "stories/row", story:, start_shown: story == first %>
+<% end %>
+<% if first.nil? %>
+  <p class="panel-empty">Aquí va lo que sigue, en orden. Estima una idea del Icebox y mándala a este panel.</p>
+<% end %>

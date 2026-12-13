@@ -21,7 +21,7 @@ RSpec.describe "Login", type: :request do
     follow_redirect!
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Todavía no hay proyectos", "Cerrar sesión")
+    expect(response.body).to include("Crea tu primer proyecto", "Cerrar sesión")
   end
 
   it "refuses a wrong password and says so" do

@@ -1,0 +1,35 @@
+<% content_for :title, "Nuevo proyecto" %>
+<% spaces = Space.order(:id) %>
+<main class="page">
+  <section class="panel form-panel" aria-labelledby="new-project">
+    <div class="panel-head"><h1 class="panel-title" id="new-project">Nuevo proyecto</h1></div>
+    <%= form_with model: @project, class: "stacked-form" do |form| %>
+      <%= render "errors", project: @project %>
+      <div>
+        <%= form.label :name, "Nombre" %>
+        <%= form.text_field :name, required: true, autofocus: true, autocomplete: "off", maxlength: 80, class: "field" %>
+      </div>
+      <% if spaces.any? %>
+        <div>
+          <%= form.label :space_id, "Espacio" %>
+          <%= form.collection_select :space_id, spaces, :id, :name, { include_blank: "Elige uno" }, class: "field" %>
+        </div>
+      <% end %>
+      <div>
+        <%= form.label :new_space, spaces.any? ? "O crea un espacio" : "Espacio" %>
+        <%= form.text_field :new_space, value: params.dig(:project, :new_space), required: spaces.none?, autocomplete: "off", maxlength: 60,
+              placeholder: ("Personal" if spaces.none?), class: "field", "aria-describedby": "space-help" %>
+        <p class="help" id="space-help">Separa tipos de trabajo. Un proyecto nunca cambia de espacio.</p>
+      </div>
+      <div>
+        <%= form.label :starting_velocity, "Velocidad inicial" %>
+        <%= form.number_field :starting_velocity, min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help" %>
+        <p class="help" id="velocity-help">Puntos por semana. Se usa hasta cerrar tres iteraciones.</p>
+      </div>
+      <div class="form-buttons">
+        <%= link_to "Cancelar", root_path, class: "button button-outline" %>
+        <%= form.submit "Crear proyecto", class: "button" %>
+      </div>
+    <% end %>
+  </section>
+</main>

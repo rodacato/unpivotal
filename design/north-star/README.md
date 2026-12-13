@@ -70,6 +70,20 @@ opens panels, and stories added and edited inside their panel. The look and the 
 - **A new idea shows where it will be stored** before it is saved.
 - **The summary is read, not written.** It lives in My work, comes from the history, and can be copied.
 
+## Intended differences in the app
+
+What is built differs from the images on purpose in this:
+
+- A panel, a field or a button appears in the phase that makes it work. Until then it is absent, not disabled.
+- **Cerrar sesión** is at the foot of the sidebar; the images did not place it.
+- An open story has a **Lugar** line to move it up, down, to the Backlog or to the Icebox, because dragging
+  cannot be the only way. It also has **Archivar**.
+- Start shows on the stories of Current and on the first of the Backlog. On the others it appears on hover or
+  keyboard focus, and when the story is open.
+- The description is always a text field while it is plain text. "Editar" comes with markdown.
+- Rejecting from a panel asks for the reason inside that panel, not on the full page.
+- The project menu says how many stories are in progress until releases give it a date to show.
+
 ## Directions set aside
 
 | Direction | What it tested | Why it lost | What would bring it back |

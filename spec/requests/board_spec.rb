@@ -1,0 +1,279 @@
+require "rails_helper"
+
+RSpec.describe "The board", type: :request do
+  let(:project) { create_project(starting_velocity: 8) }
+
+  before do
+    create_owner
+    travel_to BoardHelper::THURSDAY
+    log_in
+  end
+
+  def fill_story(panel:, **fields)
+    get project_path(project, agregar: panel)
+    submit(page.at_css("form.add"), { panel:, type: "feature" }.merge(fields))
+  end
+
+  describe "adding" do
+    it "needs only a title in the Icebox, and leaves a new form ready" do
+      fill_story(panel: "icebox", title: "Pedir a domicilio")
+
+      expect(panel_text("Icebox")).to include("Pedir a domicilio")
+      expect(notice).to include("quedó en el Icebox.")
+      expect(page.at_css("form.add input[name=title]")["value"]).to be_nil
+    end
+
+    it "changes the form after a story is saved, and keeps the same one after a refusal" do
+      get project_path(project, agregar: "backlog")
+      first = page.at_css("form.add")["id"]
+      fill_story(panel: "backlog", title: "Sin puntos")
+      expect(notice).to include("Una feature del plan necesita puntos")
+      expect(page.at_css("form.add")["id"]).to eq(first)
+
+      fill_story(panel: "backlog", title: "Con puntos", points: 2)
+      expect(page.at_css("form.add")["id"]).not_to eq(first)
+    end
+
+    it "puts a story of Current first in the plan and one of the Backlog last" do
+      fill_story(panel: "backlog", title: "Primera", points: 8)
+      fill_story(panel: "backlog", title: "Segunda", points: 8)
+      fill_story(panel: "current", title: "Urgente", points: 3)
+
+      expect(titles(project, "backlog")).to eq(%w[Urgente Primera Segunda])
+      expect(panel_text("Current")).to include("Urgente")
+    end
+
+    it "opens the panel that was closed" do
+      project.update!(open_panels: [ "current" ])
+      get project_path(project)
+      get page.at_css("a:contains('Nueva historia')")["href"]
+
+      expect(panel("Icebox").at_css("form.add")).to be_present
+    end
+  end
+
+  describe "the plan" do
+    it "cuts the Backlog into weeks by velocity" do
+      { "Uno" => 5, "Dos" => 5, "Tres" => 5 }.each { |title, points| add_story(project, title, points:) }
+      get project_path(project)
+
+      expect(panel_text("Current")).to match(/Iteración 1 7–13 dic 8 de 8 planeados.*Uno/)
+      expect(panel_text("Current")).not_to include("Dos")
+      expect(panel_text("Backlog")).to match(/Velocidad 8.*Iteración 2 14–20 dic 7 de 8 planeados.*Dos.*Tres/)
+    end
+
+    it "draws one segment per point and the room that is left" do
+      add_story(project, points: 5)
+      get project_path(project)
+
+      expect(panel("Current").css(".pace-planned").size).to eq(5)
+      expect(panel("Current").css(".pace-room").size).to eq(3)
+    end
+
+    it "offers Start on the next story of the Backlog, and quietly on the others" do
+      stories = %w[Uno Dos Tres].map { |title| add_story(project, title, points: 8) }
+      get project_path(project)
+      quiet = stories.map { |story| row(story).at_css("button[aria-label='Start ##{story.id}']")["class"].include?("step-quiet") }
+
+      expect(quiet).to eq([ false, false, true ])
+    end
+  end
+
+  describe "the states" do
+    let!(:story) { add_story(project, "Pagar con tarjeta guardada", panel: "icebox", points: nil) }
+
+    it "go from an idea to Accepted without leaving the panel" do
+      get project_path(project)
+      press("3 puntos", inside: row(story))
+      expect(notice).to include("##{story.id} quedó en 3 puntos.", "Deshacer")
+
+      press("Mandar al Backlog", inside: row(story))
+      expect(panel_text("Icebox")).not_to include(story.title)
+
+      %w[Start Finish Deliver].each { |step| press("#{step} ##{story.id}") }
+      expect(row(story).text.squish).to include("Delivered")
+
+      press("Accept ##{story.id}")
+      expect(story.reload.state).to eq("accepted")
+      expect(panel_text("Current")).to include("3 aceptados · 3 de 8 planeados", "Ver 1 aceptada · 3 puntos")
+      expect(row(story)).to be_nil
+
+      get page.at_css(".accepted-toggle")["href"]
+      expect(row(story).text).to include(story.title)
+    end
+
+    it "offers no Start to an idea without points" do
+      get project_path(project)
+
+      expect(row(story).text).not_to include("Start", "Mandar al Backlog")
+    end
+
+    it "asks for a reason to reject, and shows it until the next Finish" do
+      EstimateStory.call(story, points: 3, actor: "owner")
+      take(story, "start", "finish", "deliver")
+      get project_path(project)
+      get row(story).at_css("a[aria-label='Reject ##{story.id}']")["href"]
+      submit(page.at_css("form.reject"), { _method: "patch", step: "reject", reason: "No deja elegir otra tarjeta." })
+
+      expect(notice).to include("regresó a Started con tu razón.")
+      expect(row(story).text.squish).to include("Started Rechazada: No deja elegir otra tarjeta.")
+      expect(page.at_css("form.reject")).to be_nil
+
+      press("Finish ##{story.id}")
+      expect(row(story).text).not_to include("Rechazada")
+    end
+
+    it "undoes the last change from its notice" do
+      get project_path(project)
+      press("5 puntos", inside: row(story))
+      press("Deshacer")
+
+      expect(notice).to include("quedó como antes.")
+      expect(story.reload.estimate).to be_nil
+    end
+
+    it "says so when another window already changed the story" do
+      EstimateStory.call(story, points: 3, actor: "owner")
+      get project_path(project)
+      take(story, "start")
+      press("Start ##{story.id}")
+
+      expect(notice).to include("Esta historia ya cambió.")
+      expect(row(story).text).to include("Started")
+    end
+  end
+
+  describe "an open story" do
+    let!(:story) { add_story(project, "Repetir el último pedido") }
+
+    before { get project_path(project, abiertas: story.id) }
+
+    it "opens and closes with its arrow, beside others" do
+      other = add_story(project, "Otra")
+      get project_path(project, abiertas: story.id)
+      get row(other).at_css(".row-arrow")["href"]
+      expect(page.css(".story").size).to eq(2)
+
+      get row(story).at_css(".row-arrow")["href"]
+      expect(page.css(".story").map { |open| open["id"] }).to eq([ "open-#{other.id}" ])
+    end
+
+    it "stays open after each change" do
+      press("5 puntos", inside: page.at_css("#open-#{story.id}"))
+      expect(page.at_css("#open-#{story.id} [aria-pressed=true]").text).to eq("5")
+      press("Start ##{story.id}")
+
+      expect(page.at_css("#open-#{story.id}")).to be_present
+    end
+
+    it "asks for points when a bug of the plan becomes a feature" do
+      type = -> { page.at_css("#type-#{story.id}").ancestors("form").first }
+      submit(type.call, { _method: "patch", type: "bug" })
+      expect(story.reload).to have_attributes(story_type: "bug", estimate: nil)
+
+      submit(type.call, { _method: "patch", type: "feature" })
+      expect(notice).to include("Una feature del plan necesita puntos")
+      press("2 puntos", inside: page.at_css("#open-#{story.id}"))
+      expect(story.reload).to have_attributes(story_type: "feature", estimate: 2)
+    end
+
+    it "keeps dated notes and lets them be corrected" do
+      submit(page.at_css(".note-form"), { body: "Falta el caso de un producto agotado." })
+      expect(page.at_css("#open-#{story.id} .note").text.squish).to start_with("hoy 10:00 Falta el caso de un producto agotado.")
+
+      submit(page.at_css(".note-correct form"), { _method: "patch", body: "Falta el producto agotado." })
+      expect(story.notes.map(&:body)).to eq([ "Falta el producto agotado." ])
+      expect(story.events.last.kind).to eq("note_corrected")
+    end
+
+    it "goes up and down one place, and back to the Icebox" do
+      last = add_story(project, "Al final")
+      get project_path(project, abiertas: last.id)
+      press("Subir ##{last.id}")
+      expect(titles(project, "backlog")).to eq([ "Al final", "Repetir el último pedido" ])
+      press("Bajar ##{last.id}")
+      expect(titles(project, "backlog").last).to eq("Al final")
+
+      press("Regresar al Icebox")
+      expect(titles(project, "icebox")).to eq([ "Al final" ])
+    end
+
+    it "leaves the panels when it is archived, and comes back" do
+      press("Archivar ##{story.id}")
+      expect(row(story)).to be_nil
+
+      get story_path(story)
+      press("Restaurar")
+      get project_path(project)
+      expect(row(story)).to be_present
+    end
+  end
+
+  # Turbo draws the whole page again, and loses what is being written in it, when the answer to a form
+  # has another address and the form does not say that it replaces the same page.
+  it "replaces the page in place after every form that can change its address" do
+    story = take(add_story(project), "start", "finish", "deliver")
+    get project_path(project, abiertas: story.id, rechazar: story.id, agregar: "icebox")
+    forms = page.css("form.reject, form[action='#{type_story_path(story)}'], form[action='#{estimate_story_path(story)}'], form[action='#{project_panel_path(project, "icebox")}']")
+
+    expect(forms.size).to eq(5)
+    expect(forms.map { |form| form["data-turbo-action"] }).to all(eq("replace"))
+  end
+
+  describe "a text that saves on its own" do
+    let!(:story) { add_story(project, "Título") }
+
+    def save(**fields) = patch(story_path(story), params: fields, as: :json)
+
+    it "answers with the text as it was saved" do
+      save(field: "title", text: " Otro  título ", was: "Título")
+
+      expect(response.parsed_body).to eq("text" => "Otro título")
+    end
+
+    it "explains why it did not save" do
+      save(field: "description", text: "mío", was: "otro comienzo")
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["message"]).to include("cambió en otra ventana")
+      expect(story.reload.description).to eq("")
+    end
+
+    it "cannot change anything else" do
+      save(field: "state", text: "accepted", was: "unstarted")
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(story.reload.state).to eq("unstarted")
+    end
+  end
+
+  describe "the full page" do
+    it "tells the history, newest first, with the reason of a Reject" do
+      story = take(add_story(project), "start", "finish", "deliver", "reject")
+      get story_path(story)
+
+      expect(page.css(".history li > span").map(&:text)).to eq(
+        [ "Reject: Falta el caso vacío.", "Deliver", "Finish", "Start", "Creada en el Backlog" ]
+      )
+      expect(page.at_css("title").text).to eq("##{story.id} · unpivotal")
+      expect(page.at_css(".facts-page").text.squish).to match(/Iteración\s?1 · 7–13 dic/)
+    end
+  end
+
+  it "writes what the owner typed as text, never as markup" do
+    story = add_story(project, "<script>alert(1)</script>", description: "</textarea><img src=x onerror=alert(1)>")
+    WriteNote.call(story, body: "<b>nota</b>", actor: "owner")
+    get project_path(project, abiertas: story.id)
+
+    expect(page.at_css("#open-#{story.id}").css("script, img, b")).to be_empty
+    expect(page.at_css("#description-#{story.id}").text).to include("</textarea><img src=x")
+  end
+
+  it "returns to the project and never to another site" do
+    story = add_story(project)
+    [ "http://malo.ejemplo/proyectos", "http://www.example.com//malo.ejemplo", "no es una dirección" ].each do |referer|
+      patch archive_story_path(story), headers: { "Referer" => referer }
+      expect(response).to redirect_to(root_path)
+    end
+  end
+end

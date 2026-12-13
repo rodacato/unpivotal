@@ -1,0 +1,14 @@
+<% week = @board.current %>
+<%= render "projects/band", week: %>
+<% if week.accepted.any? %>
+  <%= link_to board_path(@state, accepted_shown: !@state.accepted_shown), class: "accepted-toggle", data: { turbo_action: "replace" },
+        "aria-expanded": @state.accepted_shown do %>
+    <span class="row-arrow"><%= icon @state.accepted_shown ? "down" : "right", size: 12 %></span>
+    <%= @state.accepted_shown ? "Ocultar" : "Ver" %> <%= pluralize(week.accepted.size, "aceptada", plural: "aceptadas") %> · <%= pluralize(week.accepted_points, "punto", plural: "puntos") %>
+  <% end %>
+  <%= render partial: "stories/row", collection: week.accepted, as: :story, locals: { start_shown: true } if @state.accepted_shown %>
+<% end %>
+<%= render partial: "stories/row", collection: week.stories, as: :story, locals: { start_shown: true } %>
+<% if week.accepted.empty? && week.stories.empty? %>
+  <p class="panel-empty">Aquí verás lo que estás haciendo esta semana. <%= @board.forecast? ? "Se llena solo con lo primero del Backlog." : "Empieza una historia del Backlog." %></p>
+<% end %>

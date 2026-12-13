@@ -11,16 +11,103 @@ es:
     formats:
       default: "%d/%m/%Y"
       today: "%A %-d %b"
+  time:
+    am: a. m.
+    pm: p. m.
   sessions:
     create:
       wrong_password: "Esa no es la contraseña. Inténtalo de nuevo."
       too_many_attempts: "Demasiados intentos. Espera tres minutos y vuelve a intentar."
+  refusals:
+    wrong_state: "Esta historia ya cambió. Así quedó."
+    needs_estimate: "Una feature del plan necesita puntos. Elígelos y sigue."
+    title_missing: "Escribe el título."
+    note_missing: "Escribe la nota."
+    reason_missing: "Escribe qué falta para aceptarla."
+    only_the_owner_accepts: "Solo tú puedes aceptar."
+    accepted_is_frozen: "Ya está aceptada: su tipo y sus puntos no cambian."
+    only_features_have_points: "Solo una feature lleva puntos."
+    unknown_estimate: "Elige 0, 1, 2, 3, 5 u 8 puntos."
+    unknown_type: "Ese tipo no existe."
+    unknown_list: "Ese panel no existe."
+    unknown_step: "Ese paso no existe."
+    unknown_field: "Ese campo no se edita aquí."
+    too_late_for_that_type: "Ya no puede ser de ese tipo en su estado actual."
+    only_unstarted_moves: "Solo se mueve una historia sin empezar."
+    place_is_gone: "El plan cambió en otra ventana. Vuelve a moverla."
+    iteration_closed: "Esa semana ya cerró: el Accept se queda."
+    nothing_to_undo: "Ya no se puede deshacer: la historia cambió después."
+    changed_elsewhere: "Este texto cambió en otra ventana. Copia el tuyo y recarga."
+  history:
+    created:
+      icebox: "Creada en el Icebox"
+      backlog: "Creada en el Backlog"
+    started: "Start"
+    finished: "Finish"
+    delivered: "Deliver"
+    accepted: "Accept"
+    rejected: "Reject: %{reason}"
+    estimated:
+      one: "Estimada: 1 punto"
+      other: "Estimada: %{count} puntos"
+    type_changed: "Ahora es %{type}"
+    moved:
+      backlog: "Pasa del Icebox al Backlog"
+      icebox: "Regresa al Icebox"
+      place: "Cambia de lugar"
+    edited:
+      title: "Título editado"
+      description: "Descripción editada"
+    note_added: "Nota nueva"
+    note_corrected: "Nota corregida"
+    archived: "Archivada"
+    restored: "Restaurada"
+    undone: "Se deshizo lo anterior"
+  done:
+    created:
+      icebox: "quedó en el Icebox."
+      backlog: "entró al plan."
+    started: "está en Started."
+    finished: "está en Finished."
+    delivered: "está en Delivered."
+    accepted: "quedó aceptada."
+    rejected: "regresó a Started con tu razón."
+    estimated:
+      one: "quedó en 1 punto."
+      other: "quedó en %{count} puntos."
+    type_changed: "ahora es %{type}."
+    moved:
+      backlog: "entró al Backlog."
+      icebox: "regresó al Icebox."
+      place: "cambió de lugar."
+    note_added: "tiene una nota nueva."
+    note_corrected: "tiene su nota corregida."
+    archived: "se archivó."
+    restored: "está de vuelta."
+    undone: "quedó como antes."
   activerecord:
+    attributes:
+      project:
+        name: "El nombre"
+        space: "El espacio"
+        starting_velocity: "La velocidad inicial"
+      space:
+        name: "El nombre del espacio"
+      owner:
+        password: "La contraseña"
     errors:
       messages:
-        blank: "no puede quedar vacía"
+        blank: "no puede quedar vacío"
+        required: "hace falta"
         too_short: "debe tener al menos %{count} caracteres"
-        too_long: "es demasiado larga"
+        too_long: "es demasiado largo"
         confirmation: "no coincide"
         taken: "ya existe"
+        in: "debe estar entre 1 y 100"
+        not_a_number: "debe ser un número"
+        not_an_integer: "debe ser un número entero"
         record_invalid: "No se pudo guardar: %{errors}"
+  errors:
+    format: "%{attribute} %{message}."
+    messages:
+      blank: "no puede quedar vacío"

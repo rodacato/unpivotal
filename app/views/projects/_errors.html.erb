@@ -1,0 +1,5 @@
+<% problems = project.errors.reject { |error| error.attribute == :space }.map(&:full_message) %>
+<% problems += project.space ? project.space.errors.full_messages : project.errors.full_messages_for(:space) %>
+<% if problems.any? %>
+  <p class="problem" role="alert"><%= safe_join(problems, tag.br) %></p>
+<% end %>

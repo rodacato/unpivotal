@@ -1,0 +1,18 @@
+<% places = @board.places_around(story) %>
+<div class="fact">
+  <span class="label">Lugar</span>
+  <div class="fact-links">
+    <% { up: "Subir", down: "Bajar" }.each do |way, text| %>
+      <% if places[way] %>
+        <%= button_to text, move_story_path(record), method: :patch, params: { list: story.list, place: places[way] }, class: "link", "aria-label": "#{text} ##{story.id}" %>
+      <% end %>
+    <% end %>
+    <% if story.icebox? && !story.unestimated? %>
+      <%= button_to "Mandar al Backlog", move_story_path(record), method: :patch, params: { list: "backlog", place: "end" }, class: "link" %>
+    <% elsif story.icebox? %>
+      <span class="secondary">Elige sus puntos para mandarla al Backlog.</span>
+    <% else %>
+      <%= button_to "Regresar al Icebox", move_story_path(record), method: :patch, params: { list: "icebox", place: "top" }, class: "link" %>
+    <% end %>
+  </div>
+</div>

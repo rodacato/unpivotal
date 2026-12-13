@@ -1,0 +1,5 @@
+<%# Saves on its own. data-keeps-draft stops a refresh of the page from replacing what is being written. %>
+<textarea id="<%= field %>-<%= record.id %>" class="text text-<%= field %>" aria-label="<%= label %>" placeholder="<%= placeholder %>" rows="<%= rows %>"
+          autocomplete="off" data-keeps-draft data-controller="autosave" data-action="input->autosave#changed change->autosave#save <%= "keydown.enter->autosave#enter" if field == "title" %>"
+          data-autosave-url-value="<%= story_path(record) %>" data-autosave-field-value="<%= field %>" data-autosave-status-value="#saved-<%= record.id %>">
+<%= record[field] %></textarea>

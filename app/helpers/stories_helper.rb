@@ -1,0 +1,53 @@
+module StoriesHelper
+  TYPE_NAMES = { "feature" => "Feature", "bug" => "Bug", "chore" => "Chore" }.freeze
+  # A release is drawn in the plan in phase 3. Until then it is not offered.
+  TYPE_OPTIONS = TYPE_NAMES.invert.to_a.freeze
+
+  def story_number(id)
+    tag.span("##{id}", class: "number")
+  end
+
+  def board_path(state, **changes)
+    project_path(@project, state.with(**changes).to_params)
+  end
+
+  def row_tone(story)
+    return "row-accepted" if story.accepted?
+    return "row-in-progress" if story.in_progress?
+
+    story.icebox? ? "row-icebox" : "row-planned"
+  end
+
+  # One segment per point, grouped by story. Empty ones are room left in the week.
+  def pace(week, velocity)
+    bars = week.bars.map { |bar| [ bar.state, bar.points ] }
+    room = velocity - week.planned_points
+    bars << [ :room, room ] if room.positive?
+
+    safe_join(bars.flat_map do |state, points|
+      Array.new(points) { |index| tag.span(class: [ "pace-#{state.to_s.dasherize}", ("pace-last" if index == points - 1) ]) }
+    end)
+  end
+
+  def event_text(event)
+    after = event.data.fetch("after", {})
+    case event.kind
+    when "created" then t("history.created.#{after["list"]}")
+    when "moved" then t("history.moved.#{after["list"] || "place"}")
+    when "estimated" then t("history.estimated", count: after["estimate"])
+    when "type_changed" then t("history.type_changed", type: TYPE_NAMES.fetch(after["type"], after["type"]))
+    when "rejected" then t("history.rejected", reason: after["rejection_reason"])
+    when "edited" then t("history.edited.#{event.data["field"]}")
+    else t("history.#{event.kind}")
+    end
+  end
+
+  # What just happened, with the number first as everywhere else.
+  def done_text(event)
+    after = event.data.fetch("after", {})
+    key = event.kind == "moved" ? "moved.#{after["list"] || "place"}" : event.kind
+    key = "created.#{after["list"]}" if event.kind == "created"
+    text = t("done.#{key}", count: after["estimate"].to_i, type: TYPE_NAMES[after["type"]])
+    safe_join([ story_number(event.story_id), " ", text ])
+  end
+end

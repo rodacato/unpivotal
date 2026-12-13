@@ -1,9 +1,15 @@
 <header class="top-bar">
-  <%= link_to root_path, class: "brand" do %>
-    <%= render "layouts/mark" %>unpivotal
+  <div class="top-bar-start">
+    <%= link_to root_path, class: "brand" do %>
+      <%= render "layouts/mark" %>unpivotal
+    <% end %>
+    <% if @project&.persisted? %>
+      <%= render "layouts/switcher" %>
+    <% end %>
+  </div>
+  <% if @project&.persisted? %>
+    <%= link_to "+ Nueva historia", project_path(@project, agregar: "icebox"), class: "button button-light" %>
+  <% else %>
+    <%= button_to "Cerrar sesión", session_path, method: :delete, class: "top-bar-button" %>
   <% end %>
-  <%= button_to "Cerrar sesión", session_path, method: :delete, class: "top-bar-button" %>
 </header>
-<div class="strip">
-  <span class="secondary">Hoy: <strong><%= l Date.current, format: :today %></strong></span>
-</div>

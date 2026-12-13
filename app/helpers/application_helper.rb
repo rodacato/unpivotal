@@ -1,2 +1,32 @@
 module ApplicationHelper
+  # A drawing from layouts/_icons. Without a label it is decoration, and screen readers skip it.
+  def icon(name, size: 16, label: nil)
+    meaning = label ? { role: "img", "aria-label": label } : { "aria-hidden": true }
+    tag.svg(tag.use(href: "#icon-#{name}"), width: size, height: size, class: "icon", **meaning)
+  end
+
+  def week_dates(iteration)
+    first, last = iteration.starts_on, iteration.ends_on
+    first_day = first.month == last.month ? first.day.to_s : l(first, format: "%-d %b")
+    "#{first_day}–#{l last, format: "%-d %b"}"
+  end
+
+  def moment(time)
+    time = time.in_time_zone
+    day = case Date.current - time.to_date
+    when 0 then "hoy"
+    when 1 then "ayer"
+    when 2..6 then l(time, format: "%A %-d,")
+    else l(time, format: time.year == Date.current.year ? "%-d %b," : "%-d %b %Y,")
+    end
+    "#{day} #{time.strftime("%H:%M")}"
+  end
+
+  def project_status(project)
+    return "en pausa" if project.paused?
+    return "sin historias" if project_list.empty?(project)
+
+    count = project_list.in_progress(project)
+    count.zero? ? "nada en curso" : "#{count} en curso"
+  end
 end

@@ -13,11 +13,19 @@ RSpec.describe "N1: nothing leaves the app on its own", type: :request do
 
   it "allows no source but the app itself on any page" do
     create_owner
-    pages = [ new_session_path, root_path ]
+    project = create_project
+    story = add_story(project)
+    add_story(project, "Idea", panel: "icebox")
+    pages = [
+      new_session_path, root_path, new_project_path, edit_project_path(project), project_path(project), story_path(story),
+      project_path(project, abiertas: story.id, agregar: "icebox")
+    ]
     log_in
 
     pages.each do |page|
       get page
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to match(/<[^>]+\sstyle=/), "#{page} has a style that the policy blocks"
       policy = response.headers["content-security-policy"]
       sources = policy.split(";").flat_map { |directive| directive.split.drop(1) }.uniq
 
