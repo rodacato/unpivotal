@@ -1,0 +1,43 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    # tini as PID 1: `sleep infinity` never reaps, so git and node zombies pile up.
+    init: true
+    volumes:
+      - ..:/workspaces/unpivotal:cached
+      # The shell-history feature writes to /dc/shellhistory, not /commandhistory.
+      - commandhistory:/dc/shellhistory
+    # Written by initialize.sh on the host. See README.md.
+    env_file:
+      - path: .host.env
+        required: false
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: postgres
+    command: sleep infinity
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # No host port: the app reaches db over the compose network, and forwardPorts exposes it.
+  db:
+    # The same major version as the client in the app image, so a dump always restores.
+    image: postgres:17
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:
+  commandhistory:
