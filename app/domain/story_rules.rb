@@ -97,13 +97,18 @@ module StoryRules
     Change.new(story: changed, event: "type_changed")
   end
 
-  def move(story, to:, place:)
+  # An idea can get its points in the same move that takes it to the plan.
+  def move(story, to:, place:, points: nil)
     return Refusal.new(:archived) if story.archived
     return Refusal.new(:only_unstarted_moves) unless story.unstarted?
     return Refusal.new(:unknown_list) unless StoryFacts::LISTS.include?(to)
-    return Refusal.new(:needs_estimate) if to == "backlog" && story.unestimated?
+    return Refusal.new(:only_features_have_points) unless points.nil? || story.feature?
+    return Refusal.new(:unknown_estimate) unless points.nil? || StoryFacts::ESTIMATES.include?(points)
 
-    Change.new(story: story.with(list: to), event: "moved", place:)
+    moved = story.with(list: to, estimate: points || story.estimate)
+    return Refusal.new(:needs_estimate) if to == "backlog" && moved.unestimated?
+
+    Change.new(story: moved, event: "moved", place:)
   end
 
   def archive(story)

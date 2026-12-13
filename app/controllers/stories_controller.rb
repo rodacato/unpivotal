@@ -42,7 +42,7 @@ class StoriesController < ApplicationController
 
   def move
     place = { "top" => :top, "end" => :end }.fetch(params[:place]) { params[:place].to_i }
-    result = MoveStory.call(@story, to: params[:list].to_s, place:, actor: ACTOR)
+    result = MoveStory.call(@story, to: params[:list].to_s, place:, points:, actor: ACTOR)
     return redirect_to(same_view, status: :see_other) if result == Refusal.new(:already_there)
 
     answer result

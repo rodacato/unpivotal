@@ -39,5 +39,17 @@
   <%= form_with url: "#", method: :patch, html: { hidden: true }, data: { plan_target: "form" } do |form| %>
     <%= form.hidden_field :list, id: nil %>
     <%= form.hidden_field :place, id: nil %>
+    <%= form.hidden_field :points, id: nil %>
   <% end %>
+  <template data-plan-target="question">
+    <div class="landing" role="group" data-action="keydown.esc->plan#cancel">
+      <span class="landing-text"></span>
+      <span class="points">
+        <% StoryFacts::ESTIMATES.each do |points| %>
+          <button type="button" class="point" data-action="plan#choose" data-plan-points-param="<%= points %>" aria-label="<%= pluralize(points, "punto", plural: "puntos") %>"><%= points %></button>
+        <% end %>
+      </span>
+      <button type="button" class="link" data-action="plan#cancel">Cancelar</button>
+    </div>
+  </template>
 </main>

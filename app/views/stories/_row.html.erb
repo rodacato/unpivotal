@@ -1,16 +1,16 @@
 <% record = @board.record(story) %>
 <% open = @state.open?(story) %>
-<div class="row <%= row_tone(story) %><%= " row-idea" if story.unestimated? && !open %>" id="story-<%= story.id %>"
+<%# In the Icebox the row rests as a number and a title. What can be done with it appears over its right side. %>
+<% idea = story.icebox? && !open %>
+<div class="row <%= row_tone(story) %>" id="story-<%= story.id %>"
      <% if story.unstarted? %>draggable="true" data-story="<%= story.id %>" data-action="dragstart->plan#pick dragend->plan#let"
-     data-url="<%= move_story_path(record) %>"<% end %>>
+     data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
   <%= link_to board_path(@state.toggle(story)), class: "row-arrow", data: { turbo_action: "replace" }, draggable: false,
         "aria-expanded": open, "aria-label": open ? "Cerrar ##{story.id}" : "Abrir ##{story.id} aquí" do %>
     <%= icon open ? "down" : "right", size: 12 %>
   <% end %>
   <%= icon story.type, size: 14, label: story.type %>
-  <% unless story.unestimated? %>
-    <span class="row-points"><%= story.estimate || "–" %></span>
-  <% end %>
+  <span class="row-points"><%= story.estimate || ("–" unless story.feature?) %></span>
   <div class="row-text">
     <% if open %>
       <%= story_number(story.id) %><span class="row-state"><%= story.state.capitalize unless story.unstarted? %></span>
@@ -19,14 +19,19 @@
       <div class="row-facts">
         <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
         <% if story.rejection_reason %><span class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></span><% end %>
-        <% if story.icebox? && !story.unestimated? %>
-          <%= button_to "Mandar al Backlog", move_story_path(record), method: :patch, params: { list: "backlog", place: "end" }, class: "link" %>
-        <% end %>
       </div>
-      <%= render "stories/points", story:, record:, small: true if story.unestimated? %>
     <% end %>
   </div>
-  <% unless @state.rejecting?(story) %>
+  <% if idea %>
+    <div class="row-tools">
+      <% if story.unestimated? %>
+        <%= render "stories/points", story:, record:, small: true %>
+      <% else %>
+        <%= button_to "Al Backlog", move_story_path(record), method: :patch, params: { list: "backlog", place: "end" }, class: "step step-reject", "aria-label": "Mandar al Backlog ##{story.id}" %>
+        <%= render "stories/next_step", story:, record:, quiet: false, reject_path: nil %>
+      <% end %>
+    </div>
+  <% elsif !@state.rejecting?(story) %>
     <%= render "stories/next_step", story:, record:, quiet: !start_shown && !open, reject_path: project_path(@project, @state.to_params.merge(rechazar: story.id)) %>
   <% end %>
 </div>

@@ -87,7 +87,7 @@ RSpec.describe "The board", type: :request do
       press("3 puntos", inside: row(story))
       expect(notice).to include("##{story.id} quedó en 3 puntos.", "Deshacer")
 
-      press("Mandar al Backlog", inside: row(story))
+      press("Mandar al Backlog ##{story.id}")
       expect(notice).to include("está en Current.")
       expect(panel_text("Icebox")).not_to include(story.title)
 
@@ -103,10 +103,35 @@ RSpec.describe "The board", type: :request do
       expect(row(story).text).to include(story.title)
     end
 
-    it "offers no Start to an idea without points" do
+    it "offers points and nothing else to an idea without them" do
       get project_path(project)
 
-      expect(row(story).text).not_to include("Start", "Mandar al Backlog")
+      expect(row(story).css("button").map { |button| button["aria-label"] }).to eq([ "0 puntos", "1 punto", "2 puntos", "3 puntos", "5 puntos", "8 puntos" ])
+      expect(row(story)["data-needs-points"]).not_to be_nil
+    end
+
+    it "takes an idea to its place with its points, and one undo returns both" do
+      first, last = %w[Uno Dos].map { |title| add_story(project, title) }
+      get project_path(project)
+      patch move_story_path(story), params: { list: "backlog", place: first.id, points: 2 }, headers: { "Referer" => project_url(project) }
+      follow_redirect!
+
+      expect(titles(project, "backlog")).to eq([ first.title, story.title, last.title ])
+      expect(story.reload.estimate).to eq(2)
+      expect(story.events.last(1).map(&:kind)).to eq([ "moved" ])
+
+      press("Deshacer")
+      expect(story.reload).to have_attributes(list: "icebox", estimate: nil)
+    end
+
+    it "says how much is in progress when none of it has points" do
+      take(add_story(project, "Se cae al pagar", type: "bug", points: nil), "start")
+      get project_path(project)
+      expect(panel_text("Current")).to include("1 en curso · 0 de 8 planeados")
+
+      take(add_story(project, "Con puntos", points: 3), "start")
+      get project_path(project)
+      expect(panel_text("Current")).not_to include("en curso")
     end
 
     it "asks for a reason to reject, and shows it until the next Finish" do
@@ -198,6 +223,22 @@ RSpec.describe "The board", type: :request do
 
       expect(notice).to include("Este texto cambió en otra ventana.")
       expect(page.at_css(".note-correct[open]")["id"]).to eq(id)
+    end
+
+    it "goes to the top in one step, which is offered only when it is more than one place away" do
+      second, third = %w[Segunda Tercera].map { |title| add_story(project, title) }
+      get project_path(project, abiertas: [ second.id, third.id ].join(","))
+      expect(page.at_css("#open-#{second.id}").text).not_to include("Hasta arriba")
+
+      press("Hasta arriba ##{third.id}")
+      expect(titles(project, "backlog")).to eq([ "Tercera", "Repetir el último pedido", "Segunda" ])
+    end
+
+    it "shows its title once on its own page, and it is edited there" do
+      get story_path(story)
+
+      expect(page.css("main textarea[aria-label='Título']").size).to eq(1)
+      expect(page.at_css(".story-page-head textarea").text.strip).to eq(story.title)
     end
 
     it "goes up and down one place, and back to the Icebox" do

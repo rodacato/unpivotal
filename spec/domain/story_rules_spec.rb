@@ -168,6 +168,14 @@ RSpec.describe StoryRules do
       expect(described_class.move(idea, to: "icebox", place: :top).place).to eq(:top)
     end
 
+    it "takes the points of an idea in the same move, and checks them" do
+      idea = story(list: "icebox", estimate: nil)
+
+      expect(described_class.move(idea, to: "backlog", place: :end, points: 3).story).to have_attributes(list: "backlog", estimate: 3)
+      expect(described_class.move(idea, to: "backlog", place: :end, points: 4)).to refused(:unknown_estimate)
+      expect(described_class.move(story(type: "bug", estimate: nil, list: "icebox"), to: "backlog", place: :end, points: 3)).to refused(:only_features_have_points)
+    end
+
     it "returns only an unstarted story to the Icebox" do
       expect(described_class.move(story, to: "icebox", place: :top).story.list).to eq("icebox")
       (StoryFacts::STATES - [ "unstarted" ]).each do |state|

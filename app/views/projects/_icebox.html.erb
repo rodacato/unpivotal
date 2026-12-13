@@ -1,4 +1,4 @@
-<%= render partial: "stories/row", collection: @board.icebox, as: :story, locals: { start_shown: true } %>
+<%= render partial: "stories/row", collection: @board.icebox, as: :story, locals: { start_shown: false } %>
 <% if @board.empty? && @state.adding.nil? %>
   <div class="panel-empty">
     <strong>Empieza aquí.</strong>

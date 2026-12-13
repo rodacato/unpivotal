@@ -292,7 +292,7 @@ p.panel-empty { display: block; }
 .home-list :is(.switcher-group, .switcher-item) { padding-left: 18px; }
 
 .band { padding: 8px 12px 9px; background: var(--band); color: #fff; font-size: 12px; }
-.band-facts { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.band-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; white-space: nowrap; }
 .band-title { margin: 0; font-size: 13px; font-weight: 700; }
 .band-points { margin-left: auto; }
 .pace { display: flex; gap: 1px; height: 6px; margin-top: 7px; }
@@ -334,9 +334,6 @@ p.panel-empty { display: block; }
 .row-accepted { background: var(--accepted); }
 .row-icebox { background: var(--icebox); }
 .row-planned { background: #fff; }
-.row-idea { align-items: flex-start; }
-.row-idea > .row-arrow { margin-top: 3px; }
-.row-idea > .icon { margin-top: 8px; }
 .row[draggable="true"] { cursor: grab; }
 .row[data-dragged] { opacity: .5; }
 .row[data-drop]::before { position: absolute; right: 0; left: 0; z-index: 1; height: 3px; background: var(--frame); content: ""; }
@@ -368,7 +365,18 @@ p.panel-empty { display: block; }
 .step-reject { border: 1px solid var(--text-secondary); background: #fff; color: var(--text); line-height: 24px; text-align: center; text-decoration: none; }
 .step-quiet { position: absolute; right: 12px; opacity: 0; }
 .row:is(:hover, :focus-within) .step-quiet { opacity: 1; }
-@media (hover: none) { .step-quiet { opacity: 1; } }
+.row-tools { position: absolute; top: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; background: inherit; opacity: 0; }
+/* Only over the right side, so the title can be read with the pointer on it. */
+.row-tools:is(:hover, :focus-within) { opacity: 1; }
+@media (hover: none) {
+  .step-quiet, .row-tools { opacity: 1; }
+  .row:has(.row-tools) { flex-wrap: wrap; }
+  .row-tools { position: static; flex-basis: 100%; padding: 0 0 6px 60px; }
+}
+
+/* Asks for the points of an idea where it was dropped */
+.landing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border: 2px solid var(--frame); background: #fff; font-size: 13px; }
+.landing-text { font-weight: 600; }
 
 .points { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .points .label { margin-right: 4px; }
@@ -385,8 +393,8 @@ p.panel-empty { display: block; }
   font: 600 12px var(--mono);
   cursor: pointer;
 }
-.points-small { padding: 2px 0 1px; }
-.points-small .point { width: 28px; height: 24px; }
+.points-small { flex-wrap: nowrap; gap: 2px; }
+.points-small .point { width: 26px; height: 24px; }
 .point:hover { border-color: var(--frame); }
 .point:is([aria-pressed="true"], :has(:checked)) { border-color: var(--frame); background: var(--frame); color: #fff; }
 .point:has(:focus-visible) { outline: 2px solid var(--frame); outline-offset: 2px; }
@@ -441,7 +449,9 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .story-page-head .step { height: 32px; padding: 0 16px; font-size: 13px; }
 .story-page-head .step-reject { line-height: 30px; }
 .story-page-head.row-planned { border-bottom: 1px solid var(--line); }
-.story-page-title { flex: 1; margin: 0; font-size: 20px; font-weight: 700; line-height: 26px; overflow-wrap: anywhere; }
+.story-page-title { flex: 1; min-width: 0; }
+.story-page-title .text { min-height: 0; padding: 3px 6px; border-color: transparent; background: transparent; font-size: 20px; font-weight: 700; line-height: 26px; }
+.story-page-title .text:is(:hover, :focus) { border-color: var(--field-edge); background: #fff; }
 .story-page-body { display: flex; flex-direction: column; gap: 20px; padding: 18px 16px; }
 .story-page-body .text { font-size: 14px; }
 .story-page-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }

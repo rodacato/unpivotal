@@ -80,6 +80,10 @@ What is built differs from the images on purpose in this:
   cannot be the only way. It also has **Archivar**.
 - Start shows on the stories of Current and on the first of the Backlog. On the others it appears on hover or
   keyboard focus, and when the story is open.
+- An Icebox row rests as a number and a title. Its points, Start and **Al Backlog** appear over its right side, on
+  hover or keyboard focus, and are always there on a touch screen. The images had three ideas; a real Icebox has sixty.
+- A feature dropped on the plan without points asks for them in that place.
+- The band says "6 en curso" when nothing in progress has points, because the pace bar would look empty.
 - The description is always a text field while it is plain text. "Editar" comes with markdown.
 - Rejecting from a panel asks for the reason inside that panel, not on the full page.
 - The project menu says how many stories are in progress until releases give it a date to show.

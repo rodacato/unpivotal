@@ -70,6 +70,12 @@ Plan::Week = Data.define(:offset, :accepted, :stories, :bars) do
   def planned_points
     bars.sum(&:points)
   end
+
+  # Work in progress that the bar cannot show, because none of it has points.
+  def in_progress_without_points
+    in_progress = stories.select(&:in_progress?)
+    in_progress.sum(&:points).zero? ? in_progress.size : 0
+  end
 end
 
 Plan::Laid = Data.define(:story, :week, :point_weeks) do

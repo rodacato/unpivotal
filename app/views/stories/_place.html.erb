@@ -2,6 +2,9 @@
 <div class="fact">
   <span class="label">Lugar</span>
   <div class="fact-links">
+    <% if places[:up] && places[:up] != :top %>
+      <%= button_to "Hasta arriba", move_story_path(record), method: :patch, params: { list: story.list, place: "top" }, class: "link", "aria-label": "Hasta arriba ##{story.id}" %>
+    <% end %>
     <% { up: "Subir", down: "Bajar" }.each do |way, text| %>
       <% if places[way] %>
         <%= button_to text, move_story_path(record), method: :patch, params: { list: story.list, place: places[way] }, class: "link", "aria-label": "#{text} ##{story.id}" %>

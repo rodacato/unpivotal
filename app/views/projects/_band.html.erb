@@ -5,7 +5,7 @@
     <span><%= week_dates(iteration) %></span>
     <% if @board.forecast? %>
       <span class="band-points">
-        <%= "#{week.accepted_points} aceptados · " if week.accepted_points.positive? %><%= week.planned_points %> de <%= @board.velocity.points %> planeados
+        <%= "#{week.in_progress_without_points} en curso · " if week.in_progress_without_points.positive? %><%= "#{week.accepted_points} aceptados · " if week.accepted_points.positive? %><%= week.planned_points %> de <%= @board.velocity.points %> planeados
       </span>
     <% elsif week.accepted_points.positive? %>
       <span class="band-points"><%= week.accepted_points %> aceptados</span>

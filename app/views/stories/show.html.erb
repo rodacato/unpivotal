@@ -8,7 +8,9 @@
     <div class="story-page-head <%= row_tone(story) %>">
       <%= icon story.type, size: 14, label: story.type %>
       <%= story_number(story.id) %>
-      <h1 class="story-page-title"><%= @story.title %></h1>
+      <h1 class="only-read"><%= @story.title %></h1>
+      <div class="story-page-title"><%= render "stories/text_field", record: @story, field: "title", label: "Título", placeholder: "", rows: 1 %></div>
+      <%= render "stories/saved", record: @story %>
       <span class="row-state"><%= story.archived ? "Archivada" : story.state.capitalize %></span>
       <% unless @state.rejecting?(story) %>
         <%= render "stories/next_step", story:, record: @story, quiet: false, reject_path: story_path(@story, rechazar: story.id) %>
@@ -20,10 +22,6 @@
       <% if story.rejection_reason %>
         <p class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></p>
       <% end %>
-      <div class="story-part">
-        <div class="story-links"><h2 class="story-heading">Título</h2><%= render "stories/saved", record: @story %></div>
-        <%= render "stories/text_field", record: @story, field: "title", label: "Título", placeholder: "", rows: 1 %>
-      </div>
       <div class="story-part">
         <h2 class="story-heading">Notas</h2>
         <%= render "stories/notes", record: @story %>

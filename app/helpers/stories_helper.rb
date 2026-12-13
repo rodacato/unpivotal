@@ -33,7 +33,7 @@ module StoriesHelper
     after = event.data.fetch("after", {})
     case event.kind
     when "created" then t("history.created.#{after["list"]}")
-    when "moved" then t("history.moved.#{after["list"] || "place"}")
+    when "moved" then after["estimate"] ? t("history.moved.with_points", count: after["estimate"]) : t("history.moved.#{after["list"] || "place"}")
     when "estimated" then t("history.estimated", count: after["estimate"])
     when "type_changed" then t("history.type_changed", type: TYPE_NAMES.fetch(after["type"], after["type"]))
     when "rejected" then t("history.rejected", reason: after["rejection_reason"])

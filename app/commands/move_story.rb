@@ -2,11 +2,11 @@
 class MoveStory
   extend RecordsStories
 
-  def self.call(story, to:, place:, actor:, now: Time.current)
+  def self.call(story, to:, place:, actor:, points: nil, now: Time.current)
     change(story, actor:, now:) do |facts|
       next Refusal.new(:place_is_gone) unless there?(story, to, place)
 
-      outcome = StoryRules.move(facts, to:, place:)
+      outcome = StoryRules.move(facts, to:, place:, points:)
       next Refusal.new(:already_there) if outcome.is_a?(Change) && facts.list == to && already_there?(story, place)
 
       outcome

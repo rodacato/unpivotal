@@ -47,7 +47,8 @@ Status and panel names stay in English in the interface.
    only during its own iteration.
 6. A feature needs an estimate (0, 1, 2, 3, 5, 8) to enter the Backlog or to start. Bugs and chores
    carry no points. Starting a story from the Icebox puts it at the top of the Backlog.
-7. An Icebox story goes to the end of the Backlog with one action, or to any place by dragging. An unstarted
+7. An Icebox story goes to the end of the Backlog with one action, or to any place by dragging. A feature
+   dropped there without points asks for them in that place, and undoing the move returns both. An unstarted
    story can go back to the Icebox. Type and estimate are frozen once accepted.
 8. Finish with open tasks asks once, and can go on.
 9. Stories are archived and can be restored. Purging is separate (see Privacy).

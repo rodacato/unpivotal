@@ -55,6 +55,9 @@ es:
     type_changed: "Ahora es %{type}"
     moved:
       backlog: "Pasa del Icebox al Backlog"
+      with_points:
+        one: "Pasa del Icebox al Backlog con 1 punto"
+        other: "Pasa del Icebox al Backlog con %{count} puntos"
       icebox: "Regresa al Icebox"
       place: "Cambia de lugar"
     edited:
