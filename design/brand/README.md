@@ -19,7 +19,7 @@ one colour, and no effects. It was checked at 16, 32 and 180 px on light and on 
 ## Findings: how Pivotal Tracker looked
 
 Pivotal Tracker closed on 2025-04-30 and its site no longer resolves, so this comes from published
-screenshots, not from the product or its documentation.
+screenshots. How it behaved was checked later against a copy of its help center.
 
 | Part | What the screenshots show | Seen in |
 |---|---|---|
@@ -85,6 +85,8 @@ the [glossary](../../docs/GLOSSARY.md).
 - [Pivotal Tracker 101 for developers](https://code.tutsplus.com/pivotal-tracker-101-for-developers--cms-22588t), Tuts+, 2014
 - [Tracking a ticket in Pivotal](https://insidegovuk.blog.gov.uk/2013/04/23/tracking-a-ticket-in-pivotal/), Inside GOV.UK, 2013
 - PCMag UK's 2019 Pivotal Tracker review, its project screenshot as shown in image search
+- [Tracker's help center](https://litetracker.com/help/), 165 articles kept by LiteTracker, a successor.
+  Read on 2026-12-12 for behaviour; the successor may have edited them
 - Closing date: a search result quoting a former user's write-up, not an official notice
 
 The screenshots are linked, not copied here, because they are not ours to redistribute.

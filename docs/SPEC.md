@@ -9,7 +9,7 @@ Status: proposed. Once the owner approves it, it replaces the experiment's brief
 
 One private place where one person plans and follows all their work: own products, paid job and
 freelance. It answers five questions: what is this project and where is it going, are we late or is
-there room, what is blocked and why, where did I leave off, and what did I do yesterday and this week.
+there room, what is blocked and why, where did I leave off, and what did I do yesterday, this week and before.
 A feature that helps none of them is not in V1.
 
 ## Words
@@ -19,6 +19,7 @@ Status and panel names stay in English in the interface.
 | Word | Means |
 |---|---|
 | **Space** | A wall between kinds of work: Personal, Empleo, Freelance. It holds projects. Opening one shows My work for that space only. |
+| **My work** | Three views over one space or all: what needs me, projects side by side, and the summary. |
 | **Project** | One ordered list of stories with its own velocity. |
 | **Story** | One unit of work: a *feature*, *bug*, *chore* or *release*. Its number is unique across the app and never reused. |
 | **Icebox** | Stories with no place in the plan. |
@@ -56,12 +57,13 @@ Status and panel names stay in English in the interface.
     afterwards, and it is skipped in every project. After three zeros the project says "Sin ritmo
     reciente" and shows no dates.
 13. A paused project shows no dates and leaves My work. Weeks touched by the pause do not count.
-14. Current holds what was accepted this week and everything in progress. Then stories enter from the
-    top of the Backlog while their points fit; the first one that does not fit opens the next
-    iteration, and nothing jumps ahead. Stories without points always fit.
-15. Points in progress above the velocity use up the next iterations. Accepted ones do not.
-16. A story larger than the velocity enters any empty iteration, Current included. It spans as many as
-    it needs and arrives in the last.
+14. Points are laid end to end, as many per iteration as the velocity: first what was accepted this
+    week, then what is in progress, then the Backlog in order. A story belongs to the iteration where
+    its last point falls. So points left over in one week help finish the next story, a large story
+    takes the weeks it needs, and nothing jumps ahead.
+15. Work in progress is always shown in Current, even when its points fall later. Accepted points above
+    the velocity do not count against the next iteration.
+16. Iterations where no story ends are not shown. Any Backlog story can be started early.
 17. A release arrives with the last open story above it, at the end of that iteration. It is late when
     that iteration is after the one holding its date. The screen gives the estimated day and the
     cause, which names any blocked story above it. With nothing open above, it is ready to accept.
@@ -76,11 +78,10 @@ Status and panel names stay in English in the interface.
 21. **Where I left off** is the Started or Finished story with the owner's latest progress: across all
     spaces in My work, and within the project on its page. The note is optional. With nothing in
     progress, it is not shown.
-22. **Standup** is for one space. "Ayer" is everything since the last weekday with progress, so Monday
-    shows Friday and the weekend. "Hoy" is what is in progress plus the first story of each active
-    project that can start. "Bloqueos" is every active blocker. "Esta semana" lists progress by day.
-23. The standup text can be edited before copying. That changes no story, and the edit is not kept
-    after leaving the page.
+22. **The summary** lists, for a day or a week, what was accepted, what had progress and what was still
+    blocked, in one space or all. It opens on the last day with progress before today, so Monday shows
+    Friday or the weekend. Any earlier day or week can be opened.
+23. The summary is read-only and can be copied as text. A copy of one space holds nothing from another.
 
 ### Writing
 24. Text saves on its own and says so. A failed save keeps the text on the page and offers a retry. If
@@ -101,7 +102,8 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 
 - `accepted on` is the owner's local date, so changing the time zone later moves nothing.
 - A text event names the field that changed, not its contents. Saves of one field within 30 minutes
-  are one event.
+  are one event. Other events keep the old and new value (state, estimate, list), so V2's charts can
+  start from the first day.
 - Moving a story sends "after #142", not an index. An action locks its project and checks the state
   again before writing.
 - Days of use are counted from events.
@@ -163,8 +165,8 @@ seeded and the clock is fixed in every check.
 |---|---|---|
 | **0 Foundation** | Open an empty app from their computers | Login works; nothing answers from outside the private network; N1, N5 and N6 pass |
 | **1 The list** | Create spaces and projects; capture with a shortcut; describe, estimate, order and move stories through every state | `project`, `project-estimate`, `project-empty` and `capture` work without iterations; unpivotal is tracked in itself |
-| **2 Moving in** | Import the boards' open items; use My work, Where I left off, Standup, sentence blockers, purge and export | The import's dry run matches the boards' counts; a real standup comes from it. **Daily use starts here** |
-| **3 The plan** | See iterations, velocity, releases, Done, weeks off and story blockers | `project` and `project-reorder` show the same iterations and the same "1 semana tarde" |
+| **2 Moving in** | Import the boards' open items; use My work, Where I left off, the summary, sentence blockers, purge and export | The import's dry run matches the boards' counts; `my-work`, `summary-day` and `summary-week` work. **Daily use starts here** |
+| **3 The plan** | See iterations, velocity, releases, Done, weeks off, story blockers and projects side by side | `project`, `project-reorder` and `side-by-side` show the same iterations and the same "1 semana tarde" |
 | **4 The story** | Use markdown, tasks, labels and search, in a narrow window too | `story`, `story-finish-pending` and `story-save-error` work; losing the connection loses no text |
 | **5 The rest** | Use images and epics, and do everything from the keyboard | The remaining parts of the screens work; the two-week trial is read |
 
@@ -186,4 +188,4 @@ Made before the phase that builds each one.
 ## How we know it works
 
 After two weeks of daily use: it was opened on most working days, the GitHub boards were not touched,
-and standups came from it.
+and what was said at standup came from the summary.
