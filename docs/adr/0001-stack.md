@@ -5,8 +5,8 @@ Status: accepted on 2026-12-12.
 ## Context
 
 One person uses the app. It is a dense, interactive list whose rules (iterations, velocity, forecast)
-matter more than its storage. It should be easy to read and to change, and worth showing to an
-employer. The owner knows Rails best, enjoys Sinatra, Sequel and dry-rb, and already runs a Rails,
+matter more than its storage. It should be easy to read and to change, and worth showing as a
+portfolio. The owner knows Rails best, enjoys Sinatra, Sequel and dry-rb, and already runs a Rails,
 Postgres and Kamal application that uses contexts, dry-rb contracts, monads and an event bus.
 
 ## Options

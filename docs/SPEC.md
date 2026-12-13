@@ -155,7 +155,7 @@ with a single implementation. An adapter appears with the first outside system, 
   reports use invented seeds. Production access needs the owner present.
 - The server answers only on the owner's private network and asks for a login. Sessions last 14 days
   and one command ends them all. The database publishes no port.
-- It is not opened from the employer's computer.
+- It is opened only from the owner's own computers.
 - V1 makes no outbound request, from the server or from the page. Fonts and scripts are served by the
   app, and the content security policy allows nothing else. Importing reads a file that the owner
   exports with their own tools and that is deleted after use.
