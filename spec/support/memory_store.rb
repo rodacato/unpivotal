@@ -15,7 +15,7 @@ class MemoryStore
 
   def change_story(id, actor:, now:)
     outcome = yield find(id)
-    return outcome if outcome.is_a?(Refusal)
+    return outcome if outcome.is_a?(Stories::Domain::Refusal)
 
     @stories[id] = outcome.story
     Event.new(kind: outcome.event, actor:, created_at: now).tap { |event| @events << event }

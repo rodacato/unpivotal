@@ -3,7 +3,7 @@ require "domain_helper"
 RSpec.describe Stories::UseCases::Accept do
   include Dry::Monads[:result]
 
-  let(:store) { MemoryStore.new(StoryFacts.new(id: 142, state: "delivered", estimate: 3)) }
+  let(:store) { MemoryStore.new(Stories::Domain::Facts.new(id: 142, state: "delivered", estimate: 3)) }
   let(:clock) { FixedClock.new(now: Time.new(2026, 12, 10, 18, 40)) }
   let(:accept) { described_class.new(store:, clock:) }
 
@@ -14,14 +14,14 @@ RSpec.describe Stories::UseCases::Accept do
   end
 
   it "fails with the reason when the rules say no" do
-    expect(accept.call(142, actor: "agent")).to eq(Failure(Refusal.new(:only_the_owner_accepts)))
+    expect(accept.call(142, actor: "agent")).to eq(Failure(Stories::Domain::Refusal.new(:only_the_owner_accepts)))
     expect(store.events).to be_empty
   end
 
   it "fails the second time" do
     accept.call(142, actor: "owner")
 
-    expect(accept.call(142, actor: "owner")).to eq(Failure(Refusal.new(:wrong_state)))
+    expect(accept.call(142, actor: "owner")).to eq(Failure(Stories::Domain::Refusal.new(:wrong_state)))
   end
 
   it_behaves_like "a story store" do

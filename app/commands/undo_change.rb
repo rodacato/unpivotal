@@ -7,9 +7,9 @@ class UndoChange
   def self.call(event, actor:, now: Time.current)
     change(event.story, actor:, now:) do |facts|
       last = event.story.events.where(kind: [ *UNDOABLE, "undone" ]).last
-      next Refusal.new(:nothing_to_undo) unless last == event && UNDOABLE.include?(last.kind)
+      next Stories::Domain::Refusal.new(:nothing_to_undo) unless last == event && UNDOABLE.include?(last.kind)
 
-      StoryRules.undo(facts, event: last.kind, before: before(last), place: place(last, facts), today: now.in_time_zone.to_date)
+      Stories::Domain::Rules.undo(facts, event: last.kind, before: before(last), place: place(last, facts), today: now.in_time_zone.to_date)
     end
   end
 

@@ -8,11 +8,11 @@ class ChangeState
     today = now.in_time_zone.to_date
     change(story, actor:, now:) do |facts|
       case step
-      when "start" then StoryRules.start(facts)
-      when "finish" then StoryRules.finish(facts, actor:, today:)
-      when "deliver" then StoryRules.deliver(facts)
-      when "reject" then StoryRules.reject(facts, reason:)
-      else Refusal.new(:unknown_step)
+      when "start" then Stories::Domain::Rules.start(facts)
+      when "finish" then Stories::Domain::Rules.finish(facts, actor:, today:)
+      when "deliver" then Stories::Domain::Rules.deliver(facts)
+      when "reject" then Stories::Domain::Rules.reject(facts, reason:)
+      else Stories::Domain::Refusal.new(:unknown_step)
       end
     end
   end

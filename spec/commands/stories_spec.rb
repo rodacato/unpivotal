@@ -5,7 +5,7 @@ RSpec.describe "Commands over stories" do
   let(:project) { create_project }
 
   def undo(story, at: now) = UndoChange.call(story.events.last, actor: "owner", now: at)
-  def refused(reason) = eq(Refusal.new(reason))
+  def refused(reason) = eq(Stories::Domain::Refusal.new(reason))
 
   describe "order" do
     before { %w[A B C].each { |title| add_story(project, title) } }

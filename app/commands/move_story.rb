@@ -4,10 +4,10 @@ class MoveStory
 
   def self.call(story, to:, place:, actor:, points: nil, now: Time.current)
     change(story, actor:, now:) do |facts|
-      next Refusal.new(:place_is_gone) unless there?(story, to, place)
+      next Stories::Domain::Refusal.new(:place_is_gone) unless there?(story, to, place)
 
-      outcome = StoryRules.move(facts, to:, place:, points:)
-      next Refusal.new(:already_there) if outcome.is_a?(Change) && facts.list == to && already_there?(story, place)
+      outcome = Stories::Domain::Rules.move(facts, to:, place:, points:)
+      next Stories::Domain::Refusal.new(:already_there) if outcome.is_a?(Stories::Domain::Change) && facts.list == to && already_there?(story, place)
 
       outcome
     end

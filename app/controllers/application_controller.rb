@@ -1,7 +1,7 @@
 class ApplicationController < ActionController::Base
   include Authentication
 
-  ACTOR = StoryRules::OWNER
+  ACTOR = Stories::Domain::Rules::OWNER
 
   allow_browser versions: :modern
   helper_method :project_list, :sidebar_folded?
@@ -18,7 +18,7 @@ class ApplicationController < ActionController::Base
 
   # Returns to the same view after a command, with what happened or why it was refused.
   def answer(result, drop: [])
-    return refuse(result) if result.is_a?(Refusal)
+    return refuse(result) if result.is_a?(Stories::Domain::Refusal)
 
     flash[:done] = result.id if result.is_a?(Event)
     redirect_to same_view(drop:), status: :see_other

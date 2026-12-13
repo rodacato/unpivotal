@@ -51,7 +51,7 @@ problems = problems_in("app/domain", "app/modules")
 abort "The inside of the app depends on Rails or the database:\n#{problems.join("\n")}" if problems.any?
 
 if Dir["spec/domain/**/*_spec.rb"].any?
-  system("bundle", "exec", "rspec", "--options", File::NULL, "--require", "./spec/domain_helper", "spec/domain", *Dir["spec/modules/*/use_cases"]) ||
+  system("bundle", "exec", "rspec", "--options", File::NULL, "--require", "./spec/domain_helper", "spec/domain", *Dir["spec/modules/*/{domain,use_cases}"]) ||
     abort("The specs of the rules and the use cases fail without Rails")
   puts "rules and use cases pass their specs without Rails"
 end

@@ -45,7 +45,7 @@
     <div class="landing" role="group" data-action="keydown.esc->plan#cancel">
       <span class="landing-text"></span>
       <span class="points">
-        <% StoryFacts::ESTIMATES.each do |points| %>
+        <% Stories::Domain::Facts::ESTIMATES.each do |points| %>
           <button type="button" class="point" data-action="plan#choose" data-plan-points-param="<%= points %>" aria-label="<%= pluralize(points, "punto", plural: "puntos") %>"><%= points %></button>
         <% end %>
       </span>

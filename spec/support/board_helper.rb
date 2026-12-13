@@ -20,7 +20,7 @@ module BoardHelper
       next accept_story(story, now:).value! if step == "accept"
 
       result = ChangeState.call(story, step:, actor: "owner", reason: "Falta el caso vacío.", now:)
-      raise "#{step}: #{result.reason}" if result.is_a?(Refusal)
+      raise "#{step}: #{result.reason}" if result.is_a?(Stories::Domain::Refusal)
     end
     story.reload
   end

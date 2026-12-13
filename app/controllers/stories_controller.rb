@@ -20,7 +20,7 @@ class StoriesController < ApplicationController
   # Saves one text while the owner writes. The page stays as it is.
   def update
     result = EditStory.call(@story, field: params[:field].to_s, text: params[:text].to_s, was: params[:was].to_s, actor: ACTOR)
-    if result.is_a?(Refusal)
+    if result.is_a?(Stories::Domain::Refusal)
       render json: { message: t("refusals.#{result.reason}") }, status: :unprocessable_content
     else
       render json: { text: result[params[:field]] }
@@ -44,7 +44,7 @@ class StoriesController < ApplicationController
 
   def type
     result = ChangeType.call(@story, type: params[:type].to_s, points:, actor: ACTOR)
-    return refuse(result, add: { puntos: @story.id }) if result == Refusal.new(:needs_estimate)
+    return refuse(result, add: { puntos: @story.id }) if result == Stories::Domain::Refusal.new(:needs_estimate)
 
     answer result, drop: [ "puntos" ]
   end
@@ -52,7 +52,7 @@ class StoriesController < ApplicationController
   def move
     place = { "top" => :top, "end" => :end }.fetch(params[:place]) { params[:place].to_i }
     result = MoveStory.call(@story, to: params[:list].to_s, place:, points:, actor: ACTOR)
-    return redirect_to(same_view, status: :see_other) if result == Refusal.new(:already_there)
+    return redirect_to(same_view, status: :see_other) if result == Stories::Domain::Refusal.new(:already_there)
 
     answer result
   end

@@ -15,7 +15,7 @@
     <div class="fact add-points">
       <span class="label" id="add-points-<%= key %>">Puntos</span>
       <div class="points" role="radiogroup" aria-labelledby="add-points-<%= key %>">
-        <% StoryFacts::ESTIMATES.each do |points| %>
+        <% Stories::Domain::Facts::ESTIMATES.each do |points| %>
           <label class="point">
             <%= radio_button_tag :points, points, false, id: "add-points-#{key}-#{points}", autocomplete: "off", data: { keeps_draft: true } %><%= points %>
           </label>

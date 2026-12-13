@@ -6,7 +6,7 @@ module RecordsStories
   def change(story, actor:, now:)
     story.project.with_lock do
       outcome = yield story.reload.facts
-      outcome.is_a?(Refusal) ? outcome : save(story, outcome, actor:, now:)
+      outcome.is_a?(Stories::Domain::Refusal) ? outcome : save(story, outcome, actor:, now:)
     end
   end
 

@@ -1,13 +1,13 @@
 require "domain_helper"
 
-RSpec.describe StoryRules do
+RSpec.describe Stories::Domain::Rules do
   let(:today) { Date.new(2026, 12, 10) }
 
-  def story(**facts) = StoryFacts.new(id: 142, estimate: 3, **facts)
+  def story(**facts) = Stories::Domain::Facts.new(id: 142, estimate: 3, **facts)
   def bug(**facts) = story(type: "bug", estimate: nil, **facts)
   def chore(**facts) = story(type: "chore", estimate: nil, **facts)
   def release(**facts) = story(type: "release", estimate: nil, **facts)
-  def refused(reason) = eq(Refusal.new(reason))
+  def refused(reason) = eq(Stories::Domain::Refusal.new(reason))
 
   describe "the path" do
     it "goes from Unstarted to Accepted one step at a time" do
@@ -29,12 +29,12 @@ RSpec.describe StoryRules do
       }
 
       steps.each do |right, step|
-        (StoryFacts::STATES - [ right ]).each { |state| expect(step.call(story(state:))).to refused(:wrong_state) }
+        (Stories::Domain::Facts::STATES - [ right ]).each { |state| expect(step.call(story(state:))).to refused(:wrong_state) }
       end
     end
 
     it "offers the step that each state allows" do
-      offered = StoryFacts::STATES.to_h { |state| [ state, described_class.next_steps(story(state:)) ] }
+      offered = Stories::Domain::Facts::STATES.to_h { |state| [ state, described_class.next_steps(story(state:)) ] }
 
       expect(offered).to eq("unstarted" => %w[start], "started" => %w[finish], "finished" => %w[deliver],
                             "delivered" => %w[accept reject], "accepted" => [])
@@ -178,7 +178,7 @@ RSpec.describe StoryRules do
 
     it "returns only an unstarted story to the Icebox" do
       expect(described_class.move(story, to: "icebox", place: :top).story.list).to eq("icebox")
-      (StoryFacts::STATES - [ "unstarted" ]).each do |state|
+      (Stories::Domain::Facts::STATES - [ "unstarted" ]).each do |state|
         expect(described_class.move(story(state:), to: "icebox", place: :top)).to refused(:only_unstarted_moves)
       end
     end

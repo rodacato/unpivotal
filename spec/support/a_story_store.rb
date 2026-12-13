@@ -6,7 +6,7 @@ RSpec.shared_examples "a story store" do
 
   def story_now
     seen = nil
-    change { |story| (seen = story) && Refusal.new(:only_looking) }
+    change { |story| (seen = story) && Stories::Domain::Refusal.new(:only_looking) }
     seen
   end
 
@@ -15,14 +15,14 @@ RSpec.shared_examples "a story store" do
   end
 
   it "saves the change and answers with its event" do
-    event = change { |story| Change.new(story: story.with(state: "started"), event: "rejected") }
+    event = change { |story| Stories::Domain::Change.new(story: story.with(state: "started"), event: "rejected") }
 
     expect(event).to have_attributes(kind: "rejected", actor: "owner", created_at: now)
     expect(story_now.state).to eq("started")
   end
 
   it "saves nothing when the rule refuses, and answers with the refusal" do
-    expect(change { Refusal.new(:wrong_state) }).to eq(Refusal.new(:wrong_state))
+    expect(change { Stories::Domain::Refusal.new(:wrong_state) }).to eq(Stories::Domain::Refusal.new(:wrong_state))
     expect(story_now.state).to eq("delivered")
   end
 

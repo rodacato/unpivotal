@@ -8,7 +8,7 @@ class Story < ApplicationRecord
   scope :accepted, -> { where(state: "accepted") }
 
   def facts
-    StoryFacts.new(
+    Stories::Domain::Facts.new(
       id:, type: story_type, state:, list:, estimate:, rejection_reason:, accepted_on:, archived: archived_at.present?
     )
   end

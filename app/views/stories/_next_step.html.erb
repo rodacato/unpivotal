@@ -1,4 +1,4 @@
-<% StoryRules.next_steps(story).each do |step| %>
+<% Stories::Domain::Rules.next_steps(story).each do |step| %>
   <% if step == "reject" %>
     <%= link_to "Reject", reject_path, class: "step step-reject", "aria-label": "Reject ##{story.id}", draggable: false, data: { turbo_action: "replace" } %>
   <% elsif step == "accept" %>

@@ -9,8 +9,8 @@ class Stories::UseCases::Accept
 
   def call(id, actor:)
     now = @clock.now
-    outcome = @store.change_story(id, actor:, now:) { |story| StoryRules.accept(story, actor:, today: now.to_date) }
+    outcome = @store.change_story(id, actor:, now:) { |story| Stories::Domain::Rules.accept(story, actor:, today: now.to_date) }
 
-    outcome.is_a?(Refusal) ? Failure(outcome) : Success(outcome)
+    outcome.is_a?(Stories::Domain::Refusal) ? Failure(outcome) : Success(outcome)
   end
 end

@@ -2,7 +2,7 @@ require "domain_helper"
 
 RSpec.describe Plan do
   def story(id, points, state = "unstarted", type: "feature")
-    StoryFacts.new(id:, type:, state:, estimate: (points if type == "feature"))
+    Stories::Domain::Facts.new(id:, type:, state:, estimate: (points if type == "feature"))
   end
 
   def accepted(id, points) = story(id, points, "accepted")

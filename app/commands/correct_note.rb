@@ -3,12 +3,12 @@ class CorrectNote
   extend RecordsStories
 
   def self.call(note, body:, was:, actor:, now: Time.current)
-    return Refusal.new(:note_missing) if StoryRules.blank?(body)
+    return Stories::Domain::Refusal.new(:note_missing) if Stories::Domain::Rules.blank?(body)
 
     text = plain(body).strip
     note.story.project.with_lock do
       next note if note.reload.body == text
-      next Refusal.new(:changed_elsewhere) if note.body != plain(was)
+      next Stories::Domain::Refusal.new(:changed_elsewhere) if note.body != plain(was)
 
       note.update!(body: text)
       record(note.story, "note_corrected", { note_id: note.id }, actor:, now:)

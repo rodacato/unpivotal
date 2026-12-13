@@ -21,7 +21,7 @@ RSpec.describe "N2: only the owner accepts" do
     it "refuses #{actor.inspect} for every type, and writes nothing" do
       attempts = ways(actor:)
       before = everything
-      refusal = Refusal.new(:only_the_owner_accepts)
+      refusal = Stories::Domain::Refusal.new(:only_the_owner_accepts)
 
       attempts.each_value do |attempt|
         expect(attempt.call).to eq(refusal).or eq(Dry::Monads::Failure(refusal))
@@ -42,7 +42,7 @@ RSpec.describe "N2: only the owner accepts" do
     accepted = take(delivered, "accept")
     undone = UndoChange.call(accepted.events.last, actor: "owner", now: BoardHelper::THURSDAY)
 
-    expect(UndoChange.call(undone, actor: "agent", now: BoardHelper::THURSDAY)).to eq(Refusal.new(:nothing_to_undo))
+    expect(UndoChange.call(undone, actor: "agent", now: BoardHelper::THURSDAY)).to eq(Stories::Domain::Refusal.new(:nothing_to_undo))
     expect(accepted.reload.state).to eq("delivered")
   end
 end
