@@ -1,0 +1,189 @@
+# unpivotal V1 — specification
+
+Status: proposed. Once the owner approves it, it replaces the experiment's brief, glossary, gates and
+`AGENTS.md`, in the same change. How it looks is in the
+[visual north star](../design/north-star/README.md); why this stack is in
+[ADR 0001](adr/0001-stack.md).
+
+## What it is
+
+One private place where one person plans and follows all their work: own products, paid job and
+freelance. It answers five questions: what is this project and where is it going, are we late or is
+there room, what is blocked and why, where did I leave off, and what did I do yesterday and this week.
+A feature that helps none of them is not in V1.
+
+## Words
+
+Status and panel names stay in English in the interface.
+
+| Word | Means |
+|---|---|
+| **Space** | A wall between kinds of work: Personal, Empleo, Freelance. It holds projects. Opening one shows My work for that space only. |
+| **Project** | One ordered list of stories with its own velocity. |
+| **Story** | One unit of work: a *feature*, *bug*, *chore* or *release*. Its number is unique across the app and never reused. |
+| **Icebox** | Stories with no place in the plan. |
+| **Backlog** | The ordered plan. Position is the only priority. |
+| **Iteration** | A week from Monday to Sunday in the owner's time zone. Calculated, never stored. |
+| **Current** | This week's slice of the plan. |
+| **Done** | Accepted in an earlier iteration. |
+| **Velocity** | Points a project gets accepted per iteration. |
+| **Release** | A marker in the Backlog with a name and an optional date. The interface says "Entrega". |
+| **Blocker** | Why a story cannot move: another story, or a sentence. |
+| **Event** | A fact about a story that already happened. |
+| **Progress** | A state change, a finished task, a saved note, or a blocker added or removed. Creating, estimating, ordering, labelling and importing are not progress. |
+
+## Rules
+
+### Stories and states
+1. The path is Unstarted → Started → Finished → Delivered → Accepted.
+2. A chore has no Deliver or Accept: Finish accepts it. A release goes straight to Accepted.
+3. Reject needs a reason and returns the story to Started. There is no Rejected state.
+4. Only the owner can move a story to Accepted, whatever its type.
+5. The last state change can be undone, which puts back the previous state. An Accept can be undone
+   only during its own iteration.
+6. A feature needs an estimate (0, 1, 2, 3, 5, 8) to enter the Backlog or to start. Bugs and chores
+   carry no points. Starting a story from the Icebox puts it at the top of the Backlog.
+7. An unstarted story can go back to the Icebox. Type and estimate are frozen once accepted.
+8. Finish with open tasks asks once, and can go on.
+9. Stories are archived and can be restored. Purging is separate (see Privacy).
+10. A story or project never changes space.
+
+### Plan
+11. Velocity is the mean of the last three closed iterations, rounded down, at least 1. Missing ones
+    count as the project's starting velocity, which the owner gives when creating it (5 by default).
+    The screen says when the number still includes it. The partial first week does not count.
+12. A closed week with nothing accepted counts as zero. The owner can mark a week off, even
+    afterwards, and it is skipped in every project. After three zeros the project says "Sin ritmo
+    reciente" and shows no dates.
+13. A paused project shows no dates and leaves My work. Weeks touched by the pause do not count.
+14. Current holds what was accepted this week and everything in progress. Then stories enter from the
+    top of the Backlog while their points fit; the first one that does not fit opens the next
+    iteration, and nothing jumps ahead. Stories without points always fit.
+15. Points in progress above the velocity use up the next iterations. Accepted ones do not.
+16. A story larger than the velocity enters any empty iteration, Current included. It spans as many as
+    it needs and arrives in the last.
+17. A release arrives with the last open story above it, at the end of that iteration. It is late when
+    that iteration is after the one holding its date. The screen gives the estimated day and the
+    cause, which names any blocked story above it. With nothing open above, it is ready to accept.
+
+### Blockers
+18. A story blocker belongs to the same space. It ends when the blocking story is accepted or archived
+    and returns if that is undone. A cycle is refused.
+19. A sentence blocker ends when the owner removes it.
+20. A blocked story offers no Start. If it had already started, the blocker only warns.
+
+### What comes from history
+21. **Where I left off** is the Started or Finished story with the owner's latest progress: across all
+    spaces in My work, and within the project on its page. The note is optional. With nothing in
+    progress, it is not shown.
+22. **Standup** is for one space. "Ayer" is everything since the last weekday with progress, so Monday
+    shows Friday and the weekend. "Hoy" is what is in progress plus the first story of each active
+    project that can start. "Bloqueos" is every active blocker. "Esta semana" lists progress by day.
+23. The standup text can be edited before copying. That changes no story, and the edit is not kept
+    after leaving the page.
+
+### Writing
+24. Text saves on its own and says so. A failed save keeps the text on the page and offers a retry. If
+    that field changed in another window, it says so and overwrites nothing.
+
+## Data
+
+Current state lives in ordinary tables. Every action also writes its event in the same transaction.
+Events are the history, not the source of the state: nothing is rebuilt from them.
+
+| Table | Holds | Phase |
+|---|---|---|
+| `spaces`, `projects`, `project_pauses` | Names, starting velocity, pauses | 1 |
+| `stories` | Project, type, number, title, description, note, estimate, state, list, position, release date, accepted on | 1 |
+| `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
+| `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
+| `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
+
+- `accepted on` is the owner's local date, so changing the time zone later moves nothing.
+- A text event names the field that changed, not its contents. Saves of one field within 30 minutes
+  are one event.
+- Moving a story sends "after #142", not an index. An action locks its project and checks the state
+  again before writing.
+- Days of use are counted from events.
+
+## Shape of the code
+
+One Rails application. Four places, one direction:
+
+| Place | Job | May use |
+|---|---|---|
+| `app/domain` | The rules above as pure functions over plain values. They return the new state and its event, or a named refusal | Ruby only: no Rails, database or clock |
+| `app/commands` | One per state change or plan move, and one `EditStory` for fields. Loads, asks the domain, saves state and event together | domain, models |
+| `app/queries` | One per screen. Loads rows, calls the domain, returns what the view shows | domain, models |
+| `app/models` | Tables, relations, constraints. No business rules or callbacks | database |
+
+Spaces and projects are ordinary Rails screens. There is no event bus, repository layer, or interface
+with a single implementation. An adapter appears with the first outside system, in V2. CI fails when
+`app/domain` needs Rails to load, or when anything outside `app/commands` writes a story.
+
+## Privacy and safety
+
+- **Agents never touch production,** its logs, backups or exports. Development, screenshots and bug
+  reports use invented seeds. Production access needs the owner present.
+- The server answers only on the owner's private network and asks for a login. Sessions last 14 days
+  and one command ends them all. The database publishes no port.
+- V1 makes no outbound request, from the server or from the page. Fonts and scripts are served by the
+  app, and the content security policy allows nothing else. Importing reads a file that the owner
+  exports with their own tools and that is deleted after use.
+- Content is filtered from logs, which stay on the server for 14 days. Page titles and addresses use
+  the story number, not its text.
+- Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,
+  WebP or GIF up to 10 MB, served only to a logged-in session.
+- Every night an encrypted backup is made, and the owner's computer pulls it. The key to open it is
+  not on the server. Copies last 30 days, and the app warns when the last pull is over 3 days old.
+- One story or a whole space can be purged with a command on the server that asks for its name. It
+  removes everything that belongs to it. Backups keep it until they expire.
+- Export gives JSON, plus images from phase 5. Empleo is included only when named.
+- Empleo holds the owner's notes and links, never copied tickets, code or internal data. The app
+  cannot check this; it is the owner's rule.
+- A public demo is another installation with its own database and invented data. It is not part of V1.
+
+## Always true
+
+| | Property | Check | From |
+|---|---|---|---|
+| N1 | Nothing leaves the app on its own | Tests run with the network refused, and every page passes the security policy with no outside address | 0 |
+| N2 | Only the owner accepts | Every transition to Accepted by another actor is refused and writes nothing | 1 |
+| N3 | History is never rewritten | The database refuses to change, delete or truncate events outside a purge; also tested on a restored copy | 1 |
+| N4 | State and history agree | For every command, a failure writing the event leaves the state untouched | 1 |
+| N5 | Last night's backup can be restored | A restore on the server reports only counts and checksums, and they match | 0, again in 2 and 5 |
+| N6 | No job or client content in the repo | Seeds are invented; a local check before each push uses a list kept outside the repo | 0 |
+
+## Phases
+
+Each phase ends deployed and used by the owner. The next one starts when the owner says so. Dates are
+seeded and the clock is fixed in every check.
+
+| Phase | The owner can | Done when |
+|---|---|---|
+| **0 Foundation** | Open an empty app from their computers | Login works; nothing answers from outside the private network; N1, N5 and N6 pass |
+| **1 The list** | Create spaces and projects; capture with a shortcut; describe, estimate, order and move stories through every state | `project`, `project-estimate`, `project-empty` and `capture` work without iterations; unpivotal is tracked in itself |
+| **2 Moving in** | Import the boards' open items; use My work, Where I left off, Standup, sentence blockers, purge and export | The import's dry run matches the boards' counts; a real standup comes from it. **Daily use starts here** |
+| **3 The plan** | See iterations, velocity, releases, Done, weeks off and story blockers | `project` and `project-reorder` show the same iterations and the same "1 semana tarde" |
+| **4 The story** | Use markdown, tasks, labels and search, in a narrow window too | `story`, `story-finish-pending` and `story-save-error` work; losing the connection loses no text |
+| **5 The rest** | Use images and epics, and do everything from the keyboard | The remaining parts of the screens work; the two-week trial is read |
+
+Until phase 3, Current holds what was accepted this week and what is in progress.
+
+Outside V1: API and command line, GitHub connection, assignees, charts, reminders, LLM, agents,
+accounts for other people, phone app, public demo.
+
+## Corrections to the screens
+
+Made before the phase that builds each one.
+
+- `project-reorder`: show what moved after the drop, not while dragging.
+- `project-empty`: show the starting velocity.
+- Story history: remove "Entra a la iteración 14"; no one did that.
+- Story details: remove Responsable (V2) and Enlaces; addresses in the description become links.
+- Fonts come from the app, not from Google.
+
+## How we know it works
+
+After two weeks of daily use: it was opened on most working days, the GitHub boards were not touched,
+and standups came from it.
