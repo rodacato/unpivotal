@@ -43,6 +43,16 @@ RSpec.describe "Login", type: :request do
     expect(response).to redirect_to(root_path)
   end
 
+  it "counts the attempts even when each one claims another address" do
+    codes = Array.new(11) do |n|
+      post session_path, params: { password: "otra-clave-cualquiera" },
+                         headers: { "REMOTE_ADDR" => "10.0.0.5", "X-Forwarded-For" => "203.0.113.#{n}" }
+      response.status
+    end
+
+    expect(codes.last).to eq(429)
+  end
+
   it "keeps the session for 14 days" do
     log_in
 

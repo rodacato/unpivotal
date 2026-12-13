@@ -1,6 +1,7 @@
 class SessionsController < ApplicationController
   skip_before_action :require_session, only: %i[new create]
-  rate_limit to: 10, within: 3.minutes, only: :create, with: :too_many_attempts
+  # Counted for everyone together: behind a proxy, a client can invent its own address.
+  rate_limit to: 10, within: 3.minutes, by: -> { "owner" }, only: :create, with: :too_many_attempts
 
   def new
   end

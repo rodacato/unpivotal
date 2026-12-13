@@ -56,11 +56,12 @@ This repo has no deploy tooling yet.
 
 - **The devcontainer's own files carry no credential.** `.host.env` holds only the three
   `GITHUB_*` values; nothing in `devcontainer.json` or Compose holds a token.
-- **The token you log `gh` in with is the whole exposure.** `gh` stores it in plain text in
-  `~/.config/gh/hosts.yml`, since the container has no keyring, and every process in the
-  container can read it — extensions, AI agents, package install scripts. Scoped to this one
-  repository and with an expiry, a leak reaches this repository for a limited time and nothing
-  else: not your other repositories, not private ones, not your account.
+- **The SSH agent is the widest exposure.** While VS Code forwards it, any process in the container —
+  extensions, AI agents, gem install scripts — can push to every repository your key reaches. They
+  cannot copy the key. Load one only when you need to push from inside, or push from the host.
+- **The token you log `gh` in with can be read.** `gh` stores it in plain text in
+  `~/.config/gh/hosts.yml`, since the container has no keyring. Scoped to this one repository and with
+  an expiry, a leaked token reaches nothing else.
 - **Never pass it as `GH_TOKEN`** in the Compose environment: an environment
   variable beats the stored login, shows up in `docker inspect`, and survives in the container's
   configuration.
