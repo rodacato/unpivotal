@@ -1,0 +1,26 @@
+es:
+  date:
+    abbr_day_names: [dom, lun, mar, mié, jue, vie, sáb]
+    abbr_month_names: [~, ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic]
+    day_names: [domingo, lunes, martes, miércoles, jueves, viernes, sábado]
+    month_names: [~, enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre]
+    order:
+      - :day
+      - :month
+      - :year
+    formats:
+      default: "%d/%m/%Y"
+      today: "%A %-d %b"
+  sessions:
+    create:
+      wrong_password: "Esa no es la contraseña. Inténtalo de nuevo."
+      too_many_attempts: "Demasiados intentos. Espera tres minutos y vuelve a intentar."
+  activerecord:
+    errors:
+      messages:
+        blank: "no puede quedar vacía"
+        too_short: "debe tener al menos %{count} caracteres"
+        too_long: "es demasiado larga"
+        confirmation: "no coincide"
+        taken: "ya existe"
+        record_invalid: "No se pudo guardar: %{errors}"

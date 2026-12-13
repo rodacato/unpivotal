@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Writes an encrypted copy of a database. Whoever runs it needs only the public key, so the server
+# can make backups that it cannot open.
+#
+#   BACKUP_PUBLIC_KEY=age1... bin/backup DATABASE FILE
+#
+# To open one:  age --decrypt -i KEY FILE | pg_restore --exit-on-error --no-owner -d DATABASE
+set -euo pipefail
+
+database="${1:?Say which database}"
+file="${2:?Say where to write the copy}"
+: "${BACKUP_PUBLIC_KEY:?Set BACKUP_PUBLIC_KEY to the age public key}"
+export PGHOST="${DATABASE_HOST:-}" PGUSER="${DATABASE_USERNAME:-}" PGPASSWORD="${DATABASE_PASSWORD:-}"
+
+umask 077
+trap 'rm -f "$file.partial"' EXIT
+pg_dump --format=custom "$database" | age --encrypt -r "$BACKUP_PUBLIC_KEY" >"$file.partial"
+mv "$file.partial" "$file"

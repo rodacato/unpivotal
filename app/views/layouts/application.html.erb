@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+    <title><%= [ content_for(:title), "unpivotal" ].compact_blank.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <% if signed_in? %>
+      <%= render "layouts/top_bar" %>
+    <% end %>
+    <%= yield %>
+  </body>
+</html>

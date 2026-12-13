@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Backs up an invented database, restores it into another, and compares every table.
+# Prints only counts and checksums.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export PGHOST="$DATABASE_HOST" PGUSER="$DATABASE_USERNAME" PGPASSWORD="$DATABASE_PASSWORD"
+source_db=unpivotal_drill_source
+copy_db=unpivotal_drill_copy
+dir="$(mktemp -d)"
+
+drop_databases() { dropdb --if-exists --force "$source_db" 2>/dev/null; dropdb --if-exists --force "$copy_db" 2>/dev/null; }
+trap 'drop_databases; rm -r "$dir"' EXIT
+
+fingerprint() {
+  local table
+  psql -d "$1" -Atc "select tablename from pg_tables where schemaname = 'public' order by 1" | while IFS= read -r table; do
+    psql -d "$1" -Atc "select '$table', count(*), md5(coalesce(string_agg(t::text, '|' order by t::text), '')) from \"$table\" t"
+  done
+}
+
+drop_databases
+createdb "$source_db"
+createdb "$copy_db"
+DATABASE_URL="postgresql:///$source_db" RAILS_ENV=development bin/rails db:schema:load db:seed >/dev/null
+
+age-keygen -o "$dir/key" 2>/dev/null
+BACKUP_PUBLIC_KEY="$(age-keygen -y "$dir/key")" bin/backup "$source_db" "$dir/copy.age"
+
+if grep -qa "PGDMP" "$dir/copy.age"; then echo "The backup is not encrypted" >&2; exit 1; fi
+age-keygen -o "$dir/other-key" 2>/dev/null
+if age --decrypt -i "$dir/other-key" "$dir/copy.age" >/dev/null 2>&1; then echo "Another key opened it" >&2; exit 1; fi
+
+age --decrypt -i "$dir/key" "$dir/copy.age" | pg_restore --exit-on-error --no-owner -d "$copy_db"
+
+original="$(fingerprint "$source_db")"
+restored="$(fingerprint "$copy_db")"
+echo "$original"
+grep -q '^owners|1|' <<<"$original" || { echo "The drill had no data to compare" >&2; exit 1; }
+[ "$original" = "$restored" ] || { echo "The restored copy differs" >&2; exit 1; }
+
+psql -d "$copy_db" -qc "update owners set updated_at = updated_at + interval '1 second'"
+[ "$original" != "$(fingerprint "$copy_db")" ] || { echo "The comparison misses a changed row" >&2; exit 1; }
+
+echo "restored copy matches the original"

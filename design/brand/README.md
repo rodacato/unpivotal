@@ -51,8 +51,8 @@ keyboard behaviour, and anything about the last versions before the shutdown.
 
 ## Colour roles
 
-The values live here until the new app has a stylesheet; then that file is the source and this table
-links to it. "Lowest contrast" is the worst measured case.
+The values are the variables at the top of [application.css](../../app/assets/stylesheets/application.css),
+which wins if this table differs. "Lowest contrast" is the worst measured case.
 
 | Role | Value | Lowest contrast |
 |---|---|---|

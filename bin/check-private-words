@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Refuses a push whose commits hold a word from the owner's private list.
+# The list has one word or phrase per line and lives in .git/private-words, which git never tracks.
+#
+#   bin/check-private-words --install     install it as this checkout's pre-push hook
+#   bin/check-private-words --self-test   prove that it refuses and accepts
+#   bin/check-private-words --pre-push    read the pushed refs from git
+set -euo pipefail
+
+script="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+marker="unpivotal: check-private-words"
+
+install_hook() {
+  local hook
+  hook="$(git rev-parse --git-common-dir)/hooks/pre-push"
+  if [ -e "$hook" ] && ! grep -q "$marker" "$hook"; then
+    echo "Another pre-push hook exists at $hook. Nothing was changed." >&2
+    return 1
+  fi
+  mkdir -p "$(dirname "$hook")"
+  cat >"$hook" <<HOOK
+#!/bin/sh
+# $marker
+exec "\$(git rev-parse --show-toplevel)/bin/check-private-words" --pre-push "\$@"
+HOOK
+  chmod +x "$hook"
+}
+
+words_file() {
+  local list
+  list="$(git rev-parse --git-common-dir)/private-words"
+  if ! grep -q '[^[:space:]]' "$list" 2>/dev/null; then
+    echo "The private list is missing or empty: $list" >&2
+    echo "Write there, one per line, the names that must never be published. Then push again." >&2
+    return 1
+  fi
+  echo "$list"
+}
+
+check_commit() {
+  local commit="$1" list="$2" found=0
+  if grep -qiF -f "$list" < <(git show --format='%an%n%ae%n%B' --no-patch "$commit"); then
+    echo "  ${commit:0:10}: in its message or author" >&2
+    found=1
+  fi
+  while IFS= read -r path; do
+    if grep -qiF -f "$list" <<<"$path"; then
+      echo "  ${commit:0:10}: in the name of a file" >&2
+      found=1
+    elif git cat-file -e "$commit:$path" 2>/dev/null && grep -qiaF -f "$list" < <(git show "$commit:$path"); then
+      echo "  ${commit:0:10}: inside $path" >&2
+      found=1
+    fi
+  done < <(git diff-tree --no-commit-id --name-only -r --root -m "$commit" | sort -u)
+  return "$found"
+}
+
+pre_push() {
+  local zero="0000000000000000000000000000000000000000" list clean refused=0
+  list="$(words_file)"
+  clean="$(mktemp)"
+  # An empty line would match everything.
+  grep '[^[:space:]]' "$list" >"$clean"
+
+  while read -r _local_ref local_sha _remote_ref _remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue
+    while IFS= read -r commit; do
+      check_commit "$commit" "$clean" || refused=1
+    done < <(git rev-list "$local_sha" --not --remotes)
+  done
+  rm -f "$clean"
+
+  if [ "$refused" -ne 0 ]; then
+    echo "Push refused: these commits hold a word from your private list." >&2
+    return 1
+  fi
+}
+
+self_test() {
+  # Made up on each run, so this script does not hold the word it looks for.
+  local word="Inventada$RANDOM$RANDOM"
+  dir="$(mktemp -d)"
+  trap 'rm -r "$dir"' EXIT
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  git init -q --bare "$dir/remote.git"
+  git init -q -b work "$dir/repo"
+  cd "$dir/repo"
+  git config user.name "Nadie" && git config user.email "nadie@ejemplo.mx"
+  git remote add origin "$dir/remote.git"
+  mkdir bin && cp "$script" bin/check-private-words
+  bin/check-private-words --install
+
+  echo "texto limpio" >notes.txt
+  git add . && git commit -qm "Clean"
+  if git push -q origin work 2>/dev/null; then echo "Pushed without a list" >&2; return 1; fi
+
+  printf '%s\n\n' "$word" >.git/private-words
+  git push -q origin work || { echo "A clean tree was refused" >&2; return 1; }
+
+  # Long enough that git is still writing when the word is found.
+  { echo "reunión con $(tr "[:upper:]" "[:lower:]" <<<"$word")"; seq 1 200000; } >notes.txt && git commit -qam "Plant it in a file"
+  if git push -q origin work 2>/dev/null; then echo "A word in a file went through" >&2; return 1; fi
+
+  echo "texto limpio" >notes.txt && git commit -qam "Remove it"
+  if git push -q origin work 2>/dev/null; then echo "A word left in the history went through" >&2; return 1; fi
+
+  git reset -q --hard origin/work
+  git commit -q --allow-empty -m "Notas de $word"
+  if git push -q origin work 2>/dev/null; then echo "A word in a message went through" >&2; return 1; fi
+
+  echo "planted word refused, clean tree accepted"
+}
+
+case "${1:-}" in
+  --install) install_hook ;;
+  --self-test) self_test ;;
+  --pre-push) pre_push ;;
+  *) sed -n '2,8p' "$script" >&2; exit 2 ;;
+esac

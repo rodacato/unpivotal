@@ -1,0 +1,51 @@
+#!/usr/bin/env ruby
+# Loads app/domain without Rails, and proves that the check can fail.
+require "fileutils"
+require "tmpdir"
+
+ROOT = File.expand_path("..", __dir__)
+FORBIDDEN = /\b(Rails|ApplicationRecord|Active[A-Z]\w+|Time\.(now|current)|Date\.(today|current)|DateTime\.now)\b/
+
+LOADER = <<~RUBY
+  require "zeitwerk"
+  require "date"
+  loader = Zeitwerk::Loader.new
+  loader.push_dir(ARGV.fetch(0))
+  loader.setup
+  loader.eager_load
+  rails = $LOADED_FEATURES.grep(%r{/(rails|railties|active\\w+|action\\w+)-\\d})
+  abort "loaded \#{rails.first}" if rails.any?
+RUBY
+
+def problems_in(directory)
+  named = Dir["#{directory}/**/*.rb"].flat_map do |file|
+    File.readlines(file).each_with_index.filter_map { |line, i| "#{file}:#{i + 1}: #{line.strip}" if line.match?(FORBIDDEN) }
+  end
+  loaded = IO.popen([ "bundle", "exec", "ruby", "-e", LOADER, directory, err: %i[child out] ], &:read)
+  named << "does not load alone: #{loaded}" unless $?.success?
+  named
+end
+
+def planted(code)
+  Dir.mktmpdir do |directory|
+    File.write("#{directory}/planted.rb", code)
+    problems_in(directory)
+  end
+end
+
+Dir.chdir(ROOT)
+
+abort "The check rejects plain Ruby" if planted("Planted = Data.define(:points)\n").any?
+[ "require \"active_support\"\nPlanted = 1\n", "class Planted < ApplicationRecord; end\n", "Planted = -> { Date.today }\n" ].each do |code|
+  abort "The check missed a planted dependency: #{code}" if planted(code).empty?
+end
+
+problems = problems_in("app/domain")
+abort "app/domain depends on more than Ruby:\n#{problems.join("\n")}" if problems.any?
+
+if Dir["spec/domain/**/*_spec.rb"].any?
+  system("bundle", "exec", "rspec", "--options", File::NULL, "--require", "./spec/domain_helper", "spec/domain") ||
+    abort("The domain specs fail without Rails")
+end
+
+puts "domain loads without Rails; planted dependency rejected"
