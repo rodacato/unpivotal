@@ -6,6 +6,19 @@ module Stories
       def initialize(story:, event:, place: nil)
         super
       end
+
+      # What the history keeps: each fact that changed, before and after, and where the story was in its list.
+      def data(from:, lists:)
+        before, after = from.to_h, story.to_h
+        changed = after.keys.reject { |fact| before[fact] == after[fact] }
+        told = { before: before.slice(*changed), after: after.slice(*changed) }
+        return told unless place
+
+        told.merge(place: { before: lists.before(from).first(Change::NEIGHBOURS), after: lists.put(story, place).before(story).first })
+      end
     end
+
+    # An undo returns beside the closest neighbour that is still in the list.
+    Change::NEIGHBOURS = 10
   end
 end

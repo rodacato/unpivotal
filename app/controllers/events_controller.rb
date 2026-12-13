@@ -1,5 +1,5 @@
 class EventsController < ApplicationController
   def undo
-    answer UndoChange.call(Event.find(params[:id]), actor: ACTOR)
+    answer Stories::UseCases::Undo.new.call(params[:id].to_i, actor: ACTOR)
   end
 end

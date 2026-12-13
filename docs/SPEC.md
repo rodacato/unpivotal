@@ -137,20 +137,20 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 
 ## Shape of the code
 
-One Rails application, moving one use case at a time to the modules of [ADR 0002](adr/0002-modules-ports-and-results.md).
-One direction:
+One Rails application, divided by the parts of its domain. The reasons are in
+[ADR 0002](adr/0002-modules-ports-and-results.md).
 
 | Place | Job | May use |
 |---|---|---|
-| `app/domain` | The rules above as pure functions over plain values. They return the new state and its event, or a named refusal | Ruby only: no Rails, database or clock |
+| `app/modules/*/domain` | The rules above as pure functions over plain values. They return the new state and its event, or a named refusal | Ruby only: no Rails, database or clock |
 | `app/modules/*/use_cases` | One per thing the owner can do. Asks the domain, saves through a port, and answers `Success` or `Failure` | domain, ports |
 | `app/modules/*/ports`, `adapters` | What a use case needs from outside, and how that is done today | Only the adapters: models, files |
-| `app/commands` | What has not moved yet. One per state change or plan move, and one `EditStory` for fields. Loads, asks the domain, saves state and event together | domain, models |
+| `app/domain` | Planning, until its code is next touched and it becomes a module | Ruby only |
 | `app/queries` | One per screen. Loads rows, calls the domain, returns what the view shows | domain, models |
 | `app/models` | Tables, relations, constraints. No business rules or callbacks | database |
 
 Spaces and projects are ordinary Rails screens, and a screen reads without a port. CI fails when the domain, a port or a
-use case needs Rails or a model, or when anything outside the commands and the adapters writes a story.
+use case needs Rails or a model, or when anything outside the adapters writes a story.
 
 ## Privacy and safety
 
@@ -182,7 +182,7 @@ use case needs Rails or a model, or when anything outside the commands and the a
 | N1 | Nothing leaves the app on its own | Tests run with the network refused, and every page passes the security policy with no outside address | 0 |
 | N2 | Only the owner accepts | Every transition to Accepted by another actor is refused and writes nothing | 1 |
 | N3 | History is never rewritten | The database refuses to change, delete or truncate events outside a purge; also tested on a restored copy | 1 |
-| N4 | State and history agree | For every command, a failure writing the event leaves the state untouched | 1 |
+| N4 | State and history agree | For every use case, a failure writing the event leaves the state untouched | 1 |
 | N5 | Last night's backup can be restored | A restore on the server reports only counts and checksums, and they match | 0, again in 2 and 5 |
 | N6 | No job or client content in the repo | Seeds are invented; a local check before each push uses a list kept outside the repo | 0 |
 

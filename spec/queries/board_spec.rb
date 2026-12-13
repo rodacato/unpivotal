@@ -44,7 +44,7 @@ RSpec.describe Board do
 
   it "leaves out what was accepted in earlier weeks and what is archived" do
     accept(8, on: Date.new(2026, 12, 4))
-    ArchiveStory.call(add_story(project, "Archivada", panel: "icebox"), actor: "owner")
+    run(:Archive, add_story(project, "Archivada", panel: "icebox").id)
 
     expect(board.current.accepted).to be_empty
     expect(board.icebox).to be_empty

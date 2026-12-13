@@ -1,8 +1,30 @@
-# What a use case needs from the place where stories are kept. Every adapter passes spec/support/a_story_store.rb.
-module Stories::Ports::Store
-  # Gives the rule the story as it is now. Saves the Change that it returns, together with its event, and answers
-  # with the event. A Refusal saves nothing and comes back as it is.
-  def change_story(id, actor:, now:, &rule)
-    raise NotImplementedError
+module Stories
+  module Ports
+    # What the use cases need from the place where stories are kept. Every adapter passes spec/support/a_story_store.rb.
+    #
+    # A method with a block gives it what is saved now, and nothing else can change it until the block answers. The block
+    # returns what to save, or a Refusal, which saves nothing and comes back as it is. What is saved and its event are
+    # saved together or not at all.
+    module Store
+      # Saves a Change that creates a story. Returns its event.
+      def add_story(project_id, change, title:, description:, actor:, now:) = raise(NotImplementedError)
+
+      # Gives the block the Facts of the story and the Lists of its project, and saves the Change. Returns its event.
+      def change_story(id, actor:, now:, &rule) = raise(NotImplementedError)
+
+      # Gives the block the text and when the history last told an edit of it, and saves the Texts::Edit. Returns it.
+      def edit_text(id, field:, actor:, now:, &rule) = raise(NotImplementedError)
+
+      # Saves the Texts::Edit of a new note. Returns its event.
+      def add_note(story_id, note, actor:, now:) = raise(NotImplementedError)
+
+      # Gives the block the note, and saves the Texts::Edit. Returns its event, or nil when there was nothing to tell.
+      def change_note(id, actor:, now:, &rule) = raise(NotImplementedError)
+
+      # An event has id, story_id, kind, actor, created_at and data, with the names of data as text.
+      def event(id) = raise(NotImplementedError)
+
+      def last_event(story_id, kinds:) = raise(NotImplementedError)
+    end
   end
 end

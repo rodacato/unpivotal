@@ -9,9 +9,9 @@ RSpec.describe "N2: only the owner accepts" do
   # Every way to reach Accepted. Finish accepts a chore.
   def ways(actor:)
     {
-      delivered => -> { accept_story(delivered, actor:) },
-      release => -> { accept_story(release, actor:) },
-      chore => -> { ChangeState.call(chore, step: "finish", actor:) }
+      delivered => -> { run(:Accept, delivered.id, actor:) },
+      release => -> { run(:Accept, release.id, actor:) },
+      chore => -> { run(:Finish, chore.id, actor:) }
     }
   end
 
@@ -21,11 +21,8 @@ RSpec.describe "N2: only the owner accepts" do
     it "refuses #{actor.inspect} for every type, and writes nothing" do
       attempts = ways(actor:)
       before = everything
-      refusal = Stories::Domain::Refusal.new(:only_the_owner_accepts)
 
-      attempts.each_value do |attempt|
-        expect(attempt.call).to eq(refusal).or eq(Dry::Monads::Failure(refusal))
-      end
+      attempts.each_value { |attempt| expect(attempt.call).to refused(:only_the_owner_accepts) }
       expect(everything).to eq(before)
     end
   end
@@ -40,9 +37,9 @@ RSpec.describe "N2: only the owner accepts" do
 
   it "does not bring an Accept back through an undo" do
     accepted = take(delivered, "accept")
-    undone = UndoChange.call(accepted.events.last, actor: "owner", now: BoardHelper::THURSDAY)
+    undone = run(:Undo, accepted.events.last.id).value!
 
-    expect(UndoChange.call(undone, actor: "agent", now: BoardHelper::THURSDAY)).to eq(Stories::Domain::Refusal.new(:nothing_to_undo))
+    expect(run(:Undo, undone.id, actor: "agent")).to refused(:nothing_to_undo)
     expect(accepted.reload.state).to eq("delivered")
   end
 end

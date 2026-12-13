@@ -11,24 +11,27 @@ end
 
 clock_at = Data.define(:now)
 add = lambda do |owner, title, panel, points: nil, type: "feature", steps: [], at: Time.current, description: ""|
-  story = CreateStory.call(owner, title:, panel:, points:, type:, description:, actor: "owner", now: at).story
-  (steps - %w[accept]).each { |step| ChangeState.call(story, step:, actor: "owner", now: at) }
-  Stories::UseCases::Accept.new(clock: clock_at.new(now: at)).call(story.id, actor: "owner").value! if steps.include?("accept")
-  story
+  clock = clock_at.new(now: at)
+  id = Stories::UseCases::Create.new(clock:).call(owner.id, title:, panel:, points:, type:, description:, actor: "owner").value!.story_id
+  steps.each { |step| step.new(clock:).call(id, actor: "owner").value! }
+  id
 end
-accepted = %w[start finish deliver accept]
+started = [ Stories::UseCases::Start ]
+finished = [ *started, Stories::UseCases::Finish ]
+delivered = [ *finished, Stories::UseCases::Deliver ]
+accepted = [ *delivered, Stories::UseCases::Accept ]
 
 project.call("Personal", "Huerto", 5, 0)
 
 recipes = project.call("Personal", "Recetario", 3, 0)
 add.call(recipes, "Guardar una receta", "backlog", points: 2, steps: accepted)
-add.call(recipes, "Buscar por ingrediente", "backlog", points: 1, steps: %w[start])
+add.call(recipes, "Buscar por ingrediente", "backlog", points: 1, steps: started)
 add.call(recipes, "Ajustar las porciones", "backlog", points: 2)
 add.call(recipes, "Lista del súper", "backlog", points: 3)
 add.call(recipes, "Compartir una receta", "icebox")
 
 tasks = project.call("Empleo", "Mis pendientes", 6, 0)
-add.call(tasks, "Preparar la revisión del trimestre", "backlog", points: 2, steps: %w[start])
+add.call(tasks, "Preparar la revisión del trimestre", "backlog", points: 2, steps: started)
 add.call(tasks, "Leer la guía de accesos", "backlog", type: "chore")
 add.call(tasks, "Proponer cómo medir los errores", "backlog", points: 3)
 
@@ -39,13 +42,13 @@ cafe = project.call("Freelance", "Cafetería Nube", 8, 13)
   add.call(cafe, "Fotos de los productos, parte #{4 - weeks_ago}", "backlog", points: 3, steps: accepted, at:)
 end
 add.call(cafe, "Ver el total antes de pagar", "backlog", points: 3, steps: accepted)
-add.call(cafe, "Pagar con tarjeta guardada", "backlog", points: 3, steps: %w[start finish deliver],
+add.call(cafe, "Pagar con tarjeta guardada", "backlog", points: 3, steps: delivered,
          description: "Quien ya guardó una tarjeta paga sin volver a escribirla.")
-add.call(cafe, "El total no suma la propina", "backlog", type: "bug", steps: %w[start finish])
-repeat = add.call(cafe, "Repetir el último pedido", "backlog", points: 2, steps: %w[start],
+add.call(cafe, "El total no suma la propina", "backlog", type: "bug", steps: finished)
+repeat = add.call(cafe, "Repetir el último pedido", "backlog", points: 2, steps: started,
                   description: "Quien ya compró puede volver a pedir lo mismo con un toque, sin armar el pedido otra vez.")
-WriteNote.call(repeat, body: "El total se calcula en el servidor, no en el teléfono.", actor: "owner", now: 1.hour.ago)
-WriteNote.call(repeat, body: "Falta el caso de un producto agotado.", actor: "owner")
+Stories::UseCases::WriteNote.new(clock: clock_at.new(now: 1.hour.ago)).call(repeat, body: "El total se calcula en el servidor, no en el teléfono.", actor: "owner")
+Stories::UseCases::WriteNote.new.call(repeat, body: "Falta el caso de un producto agotado.", actor: "owner")
 add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5)
 add.call(cafe, "Cancelar un pedido antes de prepararlo", "backlog", points: 3)
 add.call(cafe, "Historial de pedidos", "backlog", points: 3)

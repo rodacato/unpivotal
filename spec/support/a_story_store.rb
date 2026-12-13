@@ -1,33 +1,72 @@
-# What every adapter of Stories::Ports::Store does. Needs store, and id: the number of a delivered story.
+# What every adapter of Stories::Ports::Store does. Needs store, project_id, and id: the number of a delivered story.
 RSpec.shared_examples "a story store" do
   let(:now) { Time.new(2026, 12, 10, 10) }
+  let(:by) { { actor: "owner", now: } }
+  let(:refusal) { Stories::Domain::Refusal.new(:wrong_state) }
 
-  def change(&rule) = store.change_story(id, actor: "owner", now:, &rule)
+  def edit_of(text, told: true) = Stories::Domain::Texts::Edit.new(text:, told:)
 
-  def story_now
+  def add(title, panel: "backlog")
+    change = Stories::Domain::Rules.create(title:, type: "bug", panel:)
+    store.add_story(project_id, change, title:, description: "", **by)
+  end
+
+  # Looks without saving, through the same method that saves.
+  def look
     seen = nil
-    change { |story| (seen = story) && Stories::Domain::Refusal.new(:only_looking) }
+    store.change_story(id, **by) { |*now_saved| (seen = now_saved) && refusal }
     seen
   end
 
-  it "gives the rule the story as it is" do
-    expect(story_now).to have_attributes(id:, state: "delivered")
+  describe "a change" do
+    it "starts from the story as it is, and is saved with its event" do
+      event = store.change_story(id, **by) { |story| Stories::Domain::Rules.reject(story, reason: "Falta") }
+
+      expect(event).to have_attributes(story_id: id, kind: "rejected", actor: "owner", created_at: now)
+      expect(event.data).to include("before" => { "state" => "delivered", "rejection_reason" => nil })
+      expect(look.first).to have_attributes(state: "started", rejection_reason: "Falta")
+    end
+
+    it "saves nothing when the rule refuses or breaks" do
+      expect(store.change_story(id, **by) { refusal }).to eq(refusal)
+      expect { store.change_story(id, **by) { raise "broken" } }.to raise_error("broken")
+      expect(look.first.state).to eq("delivered")
+    end
+
+    it "keeps the order of both lists" do
+      first, last = add("Uno").story_id, add("Dos").story_id
+      idea = add("Idea", panel: "icebox").story_id
+      expect(look.last).to have_attributes(icebox: [ idea ], backlog: [ id, first, last ])
+
+      event = store.change_story(last, **by) { |story, lists| Stories::Domain::Rules.move(story, to: "backlog", place: id, lists:) }
+      expect(look.last.backlog).to eq([ id, last, first ])
+      expect(event.data).to include("place" => { "before" => [ first, id ], "after" => id })
+    end
   end
 
-  it "saves the change and answers with its event" do
-    event = change { |story| Stories::Domain::Change.new(story: story.with(state: "started"), event: "rejected") }
+  it "finds an event, and the last one of some kinds" do
+    started = store.change_story(add("Uno").story_id, **by) { |story| Stories::Domain::Rules.start(story) }
 
-    expect(event).to have_attributes(kind: "rejected", actor: "owner", created_at: now)
-    expect(story_now.state).to eq("started")
+    expect(store.event(started.id)).to eq(started)
+    expect(store.last_event(started.story_id, kinds: %w[created started])).to eq(started)
+    expect(store.last_event(started.story_id, kinds: %w[finished])).to be_nil
   end
 
-  it "saves nothing when the rule refuses, and answers with the refusal" do
-    expect(change { Stories::Domain::Refusal.new(:wrong_state) }).to eq(Stories::Domain::Refusal.new(:wrong_state))
-    expect(story_now.state).to eq("delivered")
+  it "saves a text, and remembers when it was told" do
+    expect(store.edit_text(id, field: "description", **by) { edit_of("uno") }).to eq(edit_of("uno"))
+    store.edit_text(id, field: "description", **by, now: now + 60) { edit_of("dos", told: false) }
+
+    seen = nil
+    store.edit_text(id, field: "description", **by) { |*saved| (seen = saved) && refusal }
+    expect(seen).to eq([ "dos", now ])
   end
 
-  it "saves nothing when the rule breaks" do
-    expect { change { raise "broken" } }.to raise_error("broken")
-    expect(story_now.state).to eq("delivered")
+  it "saves a note and its correction" do
+    added = store.add_note(id, edit_of("uno"), **by)
+    note_id = added.data.fetch("note_id")
+
+    expect(store.change_note(note_id, **by) { edit_of("dos") }.kind).to eq("note_corrected")
+    expect(store.change_note(note_id, **by) { |body| edit_of(body, told: false) }).to be_nil
+    expect(store.change_note(note_id, **by) { |body| Stories::Domain::Refusal.new(body) }).to eq(Stories::Domain::Refusal.new("dos"))
   end
 end

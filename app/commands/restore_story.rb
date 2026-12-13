@@ -1,7 +1,0 @@
-class RestoreStory
-  extend RecordsStories
-
-  def self.call(story, actor:, now: Time.current)
-    change(story, actor:, now:) { |facts| Stories::Domain::Rules.restore(facts) }
-  end
-end

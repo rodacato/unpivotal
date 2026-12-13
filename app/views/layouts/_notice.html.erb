@@ -8,7 +8,7 @@
     <div class="notice" role="status" data-controller="notice">
       <%= icon "check", size: 12 %>
       <span><%= done_text(event) %></span>
-      <% if UndoChange::UNDOABLE.include?(event.kind) %>
+      <% if Stories::Domain::Rules::UNDOABLE.include?(event.kind) %>
         <%= button_to "Deshacer", undo_event_path(event), method: :patch, class: "notice-undo" %>
       <% end %>
       <button type="button" data-action="notice#close" aria-label="Cerrar aviso">×</button>

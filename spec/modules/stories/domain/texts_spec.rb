@@ -1,0 +1,34 @@
+require "domain_helper"
+
+RSpec.describe Stories::Domain::Texts do
+  let(:now) { Time.new(2026, 12, 10, 10) }
+
+  def refused(reason) = eq(Stories::Domain::Refusal.new(reason))
+
+  def edit(text, saved: "uno", was: saved, field: "description", last_told_at: nil)
+    described_class.edit(saved, field:, text:, was:, last_told_at:, now:)
+  end
+
+  it "tells the edits of 30 minutes once" do
+    expect(edit("dos", last_told_at: now - 30 * 60).told).to be(false)
+    expect(edit("dos", last_told_at: now - 30 * 60 - 1).told).to be(true)
+  end
+
+  it "has nothing to tell when the text is the same, even if the writer began from another" do
+    expect(edit("uno", was: "cero")).to have_attributes(text: "uno", told: false)
+  end
+
+  it "refuses to replace a text that the writer did not see" do
+    expect(edit("mío", was: "cero")).to refused(:changed_elsewhere)
+    expect(described_class.correct_note("uno", body: "mío", was: "cero")).to refused(:changed_elsewhere)
+  end
+
+  it "compares without minding the line breaks of a form" do
+    expect(edit("c", saved: "a\nb", was: "a\r\nb").text).to eq("c")
+  end
+
+  it "accepts no title or note made of spaces" do
+    expect(edit("\u00A0 ", field: "title")).to refused(:title_missing)
+    expect(described_class.note("\u00A0\n")).to refused(:note_missing)
+  end
+end

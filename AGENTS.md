@@ -19,8 +19,7 @@ The earlier version, a Rust command line over GitHub Projects, is kept in the `r
 ## Code
 
 The shape is in the [spec](docs/SPEC.md#shape-of-the-code) and the reasons in [ADR 0002](docs/adr/0002-modules-ports-and-results.md).
-`Stories::UseCases::Accept` is the example to follow. What still lives in `app/commands` moves one use case at a time, and
-the old command is deleted in the same change.
+`Stories::UseCases::Reject` is the example to follow, from its button to `Stories::Adapters::Database`.
 
 - **The domain is plain Ruby.** It receives values and the current date, and returns a new state with its
   event, or a named refusal. It never loads Rails, reads the clock or touches the database.

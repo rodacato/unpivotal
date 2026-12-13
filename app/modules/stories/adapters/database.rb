@@ -1,9 +1,92 @@
-# Keeps the stories in PostgreSQL, through Active Record.
-class Stories::Adapters::Database
-  include Stories::Ports::Store
-  include RecordsStories
+module Stories
+  module Adapters
+    # Keeps the stories in PostgreSQL, through Active Record. A lock on the project makes every change wait its turn.
+    class Database
+      include Ports::Store
 
-  def change_story(id, actor:, now:, &rule)
-    change(Story.find(id), actor:, now:, &rule)
+      def add_story(project_id, change, title:, description:, actor:, now:)
+        project = Project.find(project_id)
+        project.with_lock do
+          story = project.stories.create!(title:, description:, created_at: now, **columns_of(change.story, archived_at: nil))
+          lists = lists_of(project).put(story.facts, change.place)
+          save_order(lists.in(story.list))
+          after = change.story.to_h.slice(:type, :list, :estimate)
+          tell(story, change.event, { after:, place: { after: lists.before(story.facts).first } }, actor:, now:)
+        end
+      end
+
+      def change_story(id, actor:, now:)
+        story = Story.find(id)
+        story.project.with_lock do
+          facts, lists = story.reload.facts, lists_of(story.project)
+          change = yield facts, lists
+          next change if change.is_a?(Domain::Refusal)
+
+          story.update!(columns_of(change.story, archived_at: story.archived_at || now))
+          save_order(lists.put(change.story, change.place).in(change.story.list)) if change.place
+          tell(story, change.event, change.data(from: facts, lists:), actor:, now:)
+        end
+      end
+
+      def edit_text(id, field:, actor:, now:)
+        story = Story.find(id)
+        story.project.with_lock do
+          told = story.events.where(kind: "edited").where("data->>'field' = ?", field)
+          edit = yield story.reload[field], told.maximum(:created_at)
+          next edit if edit.is_a?(Domain::Refusal)
+
+          story.update!(field => edit.text)
+          tell(story, "edited", { field: }, actor:, now:) if edit.told
+          edit
+        end
+      end
+
+      def add_note(story_id, note, actor:, now:)
+        story = Story.find(story_id)
+        story.project.with_lock do
+          saved = story.notes.create!(body: note.text, created_at: now)
+          tell(story, "note_added", { note_id: saved.id }, actor:, now:)
+        end
+      end
+
+      def change_note(id, actor:, now:)
+        note = Note.find(id)
+        note.story.project.with_lock do
+          edit = yield note.reload.body
+          next edit if edit.is_a?(Domain::Refusal)
+          next unless edit.told
+
+          note.update!(body: edit.text)
+          tell(note.story, "note_corrected", { note_id: note.id }, actor:, now:)
+        end
+      end
+
+      def event(id)
+        Event.find(id)
+      end
+
+      def last_event(story_id, kinds:)
+        Event.where(story_id:, kind: kinds).order(:id).last
+      end
+
+      private
+
+      def lists_of(project)
+        ids = project.stories.kept.in_order.pluck(:list, :id).group_by(&:first).transform_values { |rows| rows.map(&:last) }
+        Domain::Lists.new(**ids.symbolize_keys)
+      end
+
+      def save_order(ids)
+        Story.where(id: ids).update_all([ "position = array_position(ARRAY[?]::bigint[], id)", ids ])
+      end
+
+      def columns_of(facts, archived_at:)
+        facts.to_h.except(:id, :type, :archived).merge(story_type: facts.type, archived_at: (archived_at if facts.archived))
+      end
+
+      def tell(story, kind, data, actor:, now:)
+        Event.create!(story:, project: story.project, space_id: story.project.space_id, kind:, data:, actor:, created_at: now)
+      end
+    end
   end
 end

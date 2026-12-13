@@ -161,25 +161,27 @@ RSpec.describe Stories::Domain::Rules do
   end
 
   describe "moving" do
+    let(:lists) { Stories::Domain::Lists.new }
+
     it "needs an estimate to enter the Backlog" do
       idea = story(list: "icebox", estimate: nil)
 
-      expect(described_class.move(idea, to: "backlog", place: :end)).to refused(:needs_estimate)
-      expect(described_class.move(idea, to: "icebox", place: :top).place).to eq(:top)
+      expect(described_class.move(idea, to: "backlog", place: :end, lists:)).to refused(:needs_estimate)
+      expect(described_class.move(idea, to: "icebox", place: :top, lists:).place).to eq(:top)
     end
 
     it "takes the points of an idea in the same move, and checks them" do
       idea = story(list: "icebox", estimate: nil)
 
-      expect(described_class.move(idea, to: "backlog", place: :end, points: 3).story).to have_attributes(list: "backlog", estimate: 3)
-      expect(described_class.move(idea, to: "backlog", place: :end, points: 4)).to refused(:unknown_estimate)
-      expect(described_class.move(story(type: "bug", estimate: nil, list: "icebox"), to: "backlog", place: :end, points: 3)).to refused(:only_features_have_points)
+      expect(described_class.move(idea, to: "backlog", place: :end, points: 3, lists:).story).to have_attributes(list: "backlog", estimate: 3)
+      expect(described_class.move(idea, to: "backlog", place: :end, points: 4, lists:)).to refused(:unknown_estimate)
+      expect(described_class.move(story(type: "bug", estimate: nil, list: "icebox"), to: "backlog", place: :end, points: 3, lists:)).to refused(:only_features_have_points)
     end
 
     it "returns only an unstarted story to the Icebox" do
-      expect(described_class.move(story, to: "icebox", place: :top).story.list).to eq("icebox")
+      expect(described_class.move(story, to: "icebox", place: :top, lists:).story.list).to eq("icebox")
       (Stories::Domain::Facts::STATES - [ "unstarted" ]).each do |state|
-        expect(described_class.move(story(state:), to: "icebox", place: :top)).to refused(:only_unstarted_moves)
+        expect(described_class.move(story(state:), to: "icebox", place: :top, lists:)).to refused(:only_unstarted_moves)
       end
     end
   end
@@ -194,6 +196,7 @@ RSpec.describe Stories::Domain::Rules do
 
     it "stops everything else until the story is restored" do
       archived = { archived: true }
+      lists = Stories::Domain::Lists.new
 
       expect(described_class.start(story(**archived))).to refused(:archived)
       expect(described_class.finish(story(state: "started", **archived), actor: "owner", today:)).to refused(:archived)
@@ -202,7 +205,7 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.reject(story(state: "delivered", **archived), reason: "Falta")).to refused(:archived)
       expect(described_class.estimate(story(**archived), points: 1)).to refused(:archived)
       expect(described_class.change_type(story(**archived), type: "bug")).to refused(:archived)
-      expect(described_class.move(story(**archived), to: "icebox", place: :top)).to refused(:archived)
+      expect(described_class.move(story(**archived), to: "icebox", place: :top, lists:)).to refused(:archived)
     end
 
     it "refuses to repeat itself" do
@@ -212,18 +215,40 @@ RSpec.describe Stories::Domain::Rules do
   end
 
   describe "undoing" do
-    it "puts back what was there" do
-      change = described_class.undo(story(state: "started"), event: "started", before: { state: "unstarted", list: "icebox" }, place: 139, today:)
+    let(:lists) { Stories::Domain::Lists.new(icebox: [ 150, 139, 151 ], backlog: [ 142, 160 ]) }
 
-      expect(change).to have_attributes(event: "undone", place: 139, story: have_attributes(state: "unstarted", list: "icebox"))
+    def event(kind, before, place: nil, id: 7)
+      Struct.new(:id, :kind, :data).new(id, kind, { "before" => before, "place" => place }.compact)
+    end
+
+    def undo(story, event, last: event, today: self.today) = described_class.undo(story, event:, last:, lists:, today:)
+
+    it "puts back what was there, beside the closest neighbour that is left" do
+      started = event("started", { "state" => "unstarted", "list" => "icebox" }, place: { "before" => [ 999, 139, 150 ] })
+
+      expect(undo(story(state: "started"), started)).to have_attributes(
+        event: "undone", place: 139, story: have_attributes(state: "unstarted", list: "icebox")
+      )
+    end
+
+    it "goes to the top when no neighbour is left, and keeps its place when it had not moved" do
+      expect(undo(story, event("moved", { "list" => "icebox" }, place: { "before" => [ 999 ] })).place).to eq(:top)
+      expect(undo(story(estimate: 8), event("estimated", { "estimate" => 3 })).place).to be_nil
+    end
+
+    it "reaches only the last change, and no text or note" do
+      estimated = event("estimated", { "estimate" => 1 })
+
+      expect(undo(story, estimated, last: event("started", {}, id: 8))).to refused(:nothing_to_undo)
+      expect(undo(story, event("edited", {}))).to refused(:nothing_to_undo)
     end
 
     it "takes back an Accept only during its own iteration" do
       accepted = story(state: "accepted", accepted_on: Date.new(2026, 12, 7))
-      undo = ->(day) { described_class.undo(accepted, event: "accepted", before: { state: "delivered", accepted_on: nil }, place: nil, today: day) }
+      before = event("accepted", { "state" => "delivered", "accepted_on" => nil })
 
-      expect(undo.call(Date.new(2026, 12, 13)).story).to have_attributes(state: "delivered", accepted_on: nil)
-      expect(undo.call(Date.new(2026, 12, 14))).to refused(:iteration_closed)
+      expect(undo(accepted, before, today: Date.new(2026, 12, 13)).story).to have_attributes(state: "delivered", accepted_on: nil)
+      expect(undo(accepted, before, today: Date.new(2026, 12, 14))).to refused(:iteration_closed)
     end
   end
 end

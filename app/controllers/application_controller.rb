@@ -16,11 +16,11 @@ class ApplicationController < ActionController::Base
     Current.session.owner.sidebar_folded?
   end
 
-  # Returns to the same view after a command, with what happened or why it was refused.
+  # Returns to the same view after a use case, with what happened or why it was refused.
   def answer(result, drop: [])
-    return refuse(result) if result.is_a?(Stories::Domain::Refusal)
+    return refuse(result.failure) if result.failure?
 
-    flash[:done] = result.id if result.is_a?(Event)
+    flash[:done] = result.value!&.id
     redirect_to same_view(drop:), status: :see_other
   end
 

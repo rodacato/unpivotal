@@ -1,4 +1,4 @@
-# Builds invented projects through the same commands that the app uses.
+# Builds invented projects through the same use cases that the app runs.
 module BoardHelper
   THURSDAY = Time.zone.local(2026, 12, 10, 10)
 
@@ -8,19 +8,21 @@ module BoardHelper
   end
 
   def add_story(project, title = "Pagar con tarjeta guardada", panel: "backlog", points: 3, **options)
-    CreateStory.call(project, title:, panel:, points:, actor: "owner", now: THURSDAY, **options).story
+    Story.find(run(:Create, project.id, title:, panel:, points:, **options).value!.story_id)
   end
 
-  def accept_story(story, actor: "owner", now: THURSDAY)
-    Stories::UseCases::Accept.new(clock: FixedClock.new(now: now.in_time_zone)).call(story.id, actor:)
+  # Runs a use case of Stories with the database and a fixed time.
+  def run(use_case, id, now: THURSDAY, actor: "owner", **inputs)
+    Stories::UseCases.const_get(use_case).new(clock: FixedClock.new(now: now.in_time_zone)).call(id, actor:, **inputs)
+  end
+
+  def refused(reason)
+    eq(Dry::Monads::Failure(Stories::Domain::Refusal.new(reason)))
   end
 
   def take(story, *steps, now: THURSDAY)
     steps.each do |step|
-      next accept_story(story, now:).value! if step == "accept"
-
-      result = ChangeState.call(story, step:, actor: "owner", reason: "Falta el caso vacío.", now:)
-      raise "#{step}: #{result.reason}" if result.is_a?(Stories::Domain::Refusal)
+      run(step.capitalize.to_sym, story.id, now:, **(step == "reject" ? { reason: "Falta el caso vacío." } : {})).value!
     end
     story.reload
   end

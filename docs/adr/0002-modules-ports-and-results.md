@@ -76,7 +76,7 @@ One pull request each, always with the application working:
 | | Step | What it teaches |
 |---|---|---|
 | 1 | Accept, from the button to the table, in the new shape | Use case, port, adapter, `Success` and `Failure` |
-| 2 | Reject in the same shape, then the rest of the stories, and their rules into `stories/domain` | The same, written by the owner and reviewed |
+| 2 | The rest of the stories in the same shape, and their rules into `stories/domain` | The same, by reading and asking |
 | 3 | The import, which opens phase 2 | A real edge, dry-validation |
 | 4 | Where I left off and My work | A module that reads another one |
 | 5 | Listeners, and the board live in two windows | Events, dry-container, Action Cable, Turbo Streams |
@@ -88,9 +88,8 @@ Planning moves when its code is next touched.
 
 - Two gems, and more files to open when following one change. Step 1 is the test: if Accept is harder to follow than it is
   today, the shape changes before anything else moves.
-- For a while both shapes live together. Each use case is either moved or not: the command that did the same is deleted in
-  the same pull request. Until step 2 ends, the rules stay in `app/domain` and the database adapter borrows
-  `RecordsStories` from the commands.
+- For a while both shapes live together: Planning stays in `app/domain`, and `Stories` uses its `Iteration` to know when a
+  week closed. That is the one dependency between them, and it is settled when Planning becomes a module.
 - `bin/check-domain` also covers ports and use cases. It grows to refuse a module that reaches into another one's domain
   or adapters when the second module arrives.
 - The live board needs its own proofs: a failing listener does not hide a saved change, a lost message is recovered on

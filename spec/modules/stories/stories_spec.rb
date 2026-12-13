@@ -1,17 +1,16 @@
 require "rails_helper"
 
-RSpec.describe "Commands over stories" do
+RSpec.describe "The use cases of Stories, with the database" do
   let(:now) { BoardHelper::THURSDAY }
   let(:project) { create_project }
 
-  def undo(story, at: now) = UndoChange.call(story.events.last, actor: "owner", now: at)
-  def refused(reason) = eq(Stories::Domain::Refusal.new(reason))
+  def undo(story, at: now) = run(:Undo, story.events.last.id, now: at)
 
   describe "order" do
     before { %w[A B C].each { |title| add_story(project, title) } }
 
     def story(title) = Story.find_by!(title:)
-    def move(title, place, to: "backlog") = MoveStory.call(story(title), to:, place:, actor: "owner", now:)
+    def move(title, place, to: "backlog") = run(:Move, story(title).id, to:, place:, now:)
 
     it "puts a story at the top, at the end or after another" do
       move("C", :top)
@@ -63,7 +62,7 @@ RSpec.describe "Commands over stories" do
     it "returns beside its old neighbours when the closest one is gone" do
       add_story(project, "D")
       move("C", :end)
-      ArchiveStory.call(story("B"), actor: "owner", now:)
+      run(:Archive, story("B").id, now:)
       undo(story("C"))
 
       expect(titles(project, "backlog")).to eq(%w[A C D])
@@ -85,10 +84,10 @@ RSpec.describe "Commands over stories" do
 
     it "puts back each kind of change" do
       changes = [
-        -> { ChangeState.call(story, step: "start", actor: "owner", now:) },
-        -> { EstimateStory.call(story, points: 8, actor: "owner", now:) },
-        -> { ChangeType.call(story, type: "bug", actor: "owner", now:) },
-        -> { ArchiveStory.call(story, actor: "owner", now:) }
+        -> { run(:Start, story.id, now:) },
+        -> { run(:Estimate, story.id, points: 8, now:) },
+        -> { run(:ChangeType, story.id, type: "bug", now:) },
+        -> { run(:Archive, story.id, now:) }
       ]
 
       changes.each do |change|
@@ -111,7 +110,7 @@ RSpec.describe "Commands over stories" do
       take(story, "start", "finish", "deliver", "accept")
 
       expect(undo(story, at: Time.zone.local(2026, 12, 14, 0, 5))).to refused(:iteration_closed)
-      expect(undo(story, at: Time.zone.local(2026, 12, 13, 23, 55)).kind).to eq("undone")
+      expect(undo(story, at: Time.zone.local(2026, 12, 13, 23, 55)).value!.kind).to eq("undone")
       expect(story.reload).to have_attributes(state: "delivered", accepted_on: nil)
     end
 
@@ -119,10 +118,10 @@ RSpec.describe "Commands over stories" do
       take(story, "start", "finish")
       first_step = story.events.find_by!(kind: "started")
 
-      expect(UndoChange.call(first_step, actor: "owner", now:)).to refused(:nothing_to_undo)
+      expect(run(:Undo, first_step.id, now:)).to refused(:nothing_to_undo)
       undo(story)
       expect(undo(story)).to refused(:nothing_to_undo)
-      expect(UndoChange.call(story.events.find_by!(kind: "finished"), actor: "owner", now:)).to refused(:nothing_to_undo)
+      expect(run(:Undo, story.events.find_by!(kind: "finished").id, now:)).to refused(:nothing_to_undo)
     end
   end
 
@@ -138,7 +137,7 @@ RSpec.describe "Commands over stories" do
   describe "editing" do
     let(:story) { add_story(project, "Título") }
 
-    def edit(text, was:, field: "description", at: now) = EditStory.call(story, field:, text:, was:, actor: "owner", now: at)
+    def edit(text, was:, field: "description", at: now) = run(:EditText, story.id, field:, text:, was:, now: at)
 
     it "tells the saves of one field within 30 minutes as one event, without the text" do
       edit("uno", was: "")
@@ -168,15 +167,16 @@ RSpec.describe "Commands over stories" do
       created = add_story(project, "Con saltos", description: "a\r\nb")
 
       expect(created.description).to eq("a\nb")
-      expect(EditStory.call(created, field: "description", text: "c", was: "a\r\nb", actor: "owner", now:)).to have_attributes(description: "c")
+      run(:EditText, created.id, field: "description", text: "c", was: "a\r\nb", now:).value!
+      expect(created.reload.description).to eq("c")
     end
 
     it "overwrites no note that was corrected in another window" do
-      WriteNote.call(story, body: "original", actor: "owner", now:)
+      run(:WriteNote, story.id, body: "original", now:)
       note = story.notes.first
-      CorrectNote.call(note, body: "de la otra ventana", was: "original", actor: "owner", now:)
+      run(:CorrectNote, note.id, body: "de la otra ventana", was: "original", now:)
 
-      expect(CorrectNote.call(note, body: "mía", was: "original", actor: "owner", now:)).to refused(:changed_elsewhere)
+      expect(run(:CorrectNote, note.id, body: "mía", was: "original", now:)).to refused(:changed_elsewhere)
       expect(note.reload.body).to eq("de la otra ventana")
     end
 
@@ -190,6 +190,6 @@ RSpec.describe "Commands over stories" do
     stale = Story.find(story.id)
     take(story, "start", "finish")
 
-    expect(ChangeState.call(stale, step: "finish", actor: "owner", now:)).to refused(:wrong_state)
+    expect(run(:Finish, stale.id, now:)).to refused(:wrong_state)
   end
 end

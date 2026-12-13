@@ -1,23 +1,78 @@
+require "json"
+
 # Keeps stories in memory, so a use case can be tested without a database.
 class MemoryStore
   include Stories::Ports::Store
 
-  Event = Data.define(:kind, :actor, :created_at)
+  Event = Data.define(:id, :story_id, :kind, :data, :actor, :created_at)
 
-  attr_reader :events
+  attr_reader :events, :texts, :notes
 
   def initialize(*stories)
     @stories = stories.to_h { |story| [ story.id, story ] }
+    @texts = Hash.new { |texts, id| texts[id] = { "title" => "Título", "description" => "" } }
+    @notes = {}
     @events = []
+    ids = ->(list) { stories.select { |story| story.list == list && !story.archived }.map(&:id) }
+    @lists = Stories::Domain::Lists.new(icebox: ids.("icebox"), backlog: ids.("backlog"))
   end
+
+  attr_reader :lists
 
   def find(id) = @stories.fetch(id)
 
-  def change_story(id, actor:, now:)
-    outcome = yield find(id)
-    return outcome if outcome.is_a?(Stories::Domain::Refusal)
+  def add_story(_project_id, change, title:, description:, actor:, now:)
+    story = change.story.with(id: @stories.keys.max.to_i + 1)
+    @stories[story.id] = story
+    @texts[story.id] = { "title" => title, "description" => description }
+    @lists = @lists.put(story, change.place)
+    tell(story.id, change.event, { after: story.to_h.slice(:type, :list, :estimate), place: { after: @lists.before(story).first } }, actor:, now:)
+  end
 
-    @stories[id] = outcome.story
-    Event.new(kind: outcome.event, actor:, created_at: now).tap { |event| @events << event }
+  def change_story(id, actor:, now:)
+    from, lists = find(id), @lists
+    change = yield from, lists
+    return change if change.is_a?(Stories::Domain::Refusal)
+
+    @stories[id] = change.story
+    @lists = lists.put(change.story, change.place) if change.place
+    tell(id, change.event, change.data(from:, lists:), actor:, now:)
+  end
+
+  def edit_text(id, field:, actor:, now:)
+    told = @events.select { |event| event.story_id == id && event.kind == "edited" && event.data["field"] == field }
+    edit = yield @texts[id][field], told.map(&:created_at).max
+    return edit if edit.is_a?(Stories::Domain::Refusal)
+
+    @texts[id][field] = edit.text
+    tell(id, "edited", { field: }, actor:, now:) if edit.told
+    edit
+  end
+
+  def add_note(story_id, note, actor:, now:)
+    id = @notes.size + 1
+    @notes[id] = { story_id:, body: note.text }
+    tell(story_id, "note_added", { note_id: id }, actor:, now:)
+  end
+
+  def change_note(id, actor:, now:)
+    note = @notes.fetch(id)
+    edit = yield note[:body]
+    return edit if edit.is_a?(Stories::Domain::Refusal)
+    return unless edit.told
+
+    note[:body] = edit.text
+    tell(note[:story_id], "note_corrected", { note_id: id }, actor:, now:)
+  end
+
+  def event(id) = @events.find { |event| event.id == id }
+
+  def last_event(story_id, kinds:) = @events.reverse.find { |event| event.story_id == story_id && kinds.include?(event.kind) }
+
+  private
+
+  # The data goes through JSON, as it does in the database.
+  def tell(story_id, kind, data, actor:, now:)
+    Event.new(id: @events.size + 1, story_id:, kind:, data: JSON.parse(JSON.generate(data)), actor:, created_at: now).tap { |event| @events << event }
   end
 end

@@ -1,7 +1,9 @@
 class StoriesController < ApplicationController
   include Dry::Monads[:result]
 
-  before_action :set_story, except: :create
+  UseCases = Stories::UseCases
+
+  before_action :set_story, only: :show
 
   def show
     @project = @story.project
@@ -10,65 +12,75 @@ class StoriesController < ApplicationController
   end
 
   def create
-    project = Project.find(params[:project_id])
-    answer CreateStory.call(
-      project, title: params[:title].to_s, type: params[:type].to_s, panel: params[:panel].to_s, points: points,
+    answer UseCases::Create.new.call(
+      params[:project_id], title: params[:title].to_s, type: params[:type].to_s, panel: params[:panel].to_s, points:,
       description: params[:description].to_s, actor: ACTOR
     )
   end
 
   # Saves one text while the owner writes. The page stays as it is.
   def update
-    result = EditStory.call(@story, field: params[:field].to_s, text: params[:text].to_s, was: params[:was].to_s, actor: ACTOR)
-    if result.is_a?(Stories::Domain::Refusal)
-      render json: { message: t("refusals.#{result.reason}") }, status: :unprocessable_content
-    else
-      render json: { text: result[params[:field]] }
+    case UseCases::EditText.new.call(id, field: params[:field].to_s, text: params[:text].to_s, was: params[:was].to_s, actor: ACTOR)
+    in Success(edit) then render json: { text: edit.text }
+    in Failure(refusal) then render json: { message: t("refusals.#{refusal.reason}") }, status: :unprocessable_content
     end
   end
 
-  def step
-    answer ChangeState.call(@story, step: params[:step], reason: params[:reason].to_s, actor: ACTOR), drop: [ "rechazar" ]
+  def start
+    answer UseCases::Start.new.call(id, actor: ACTOR)
+  end
+
+  def finish
+    answer UseCases::Finish.new.call(id, actor: ACTOR)
+  end
+
+  def deliver
+    answer UseCases::Deliver.new.call(id, actor: ACTOR)
   end
 
   def accept
-    case Stories::UseCases::Accept.new.call(@story.id, actor: ACTOR)
-    in Success(event) then answer(event)
-    in Failure(refusal) then refuse(refusal)
-    end
+    answer UseCases::Accept.new.call(id, actor: ACTOR)
+  end
+
+  def reject
+    answer UseCases::Reject.new.call(id, reason: params[:reason].to_s, actor: ACTOR), drop: [ "rechazar" ]
   end
 
   def estimate
-    answer EstimateStory.call(@story, points:, actor: ACTOR)
+    answer UseCases::Estimate.new.call(id, points:, actor: ACTOR)
   end
 
   def type
-    result = ChangeType.call(@story, type: params[:type].to_s, points:, actor: ACTOR)
-    return refuse(result, add: { puntos: @story.id }) if result == Stories::Domain::Refusal.new(:needs_estimate)
-
-    answer result, drop: [ "puntos" ]
+    case UseCases::ChangeType.new.call(id, type: params[:type].to_s, points:, actor: ACTOR)
+    in Failure(reason: :needs_estimate) => failure then refuse failure.failure, add: { puntos: id }
+    in result then answer result, drop: [ "puntos" ]
+    end
   end
 
   def move
     place = { "top" => :top, "end" => :end }.fetch(params[:place]) { params[:place].to_i }
-    result = MoveStory.call(@story, to: params[:list].to_s, place:, points:, actor: ACTOR)
-    return redirect_to(same_view, status: :see_other) if result == Stories::Domain::Refusal.new(:already_there)
-
-    answer result
+    case UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: ACTOR)
+    in Failure(reason: :already_there) then redirect_to same_view, status: :see_other
+    in result then answer result
+    end
   end
 
   def archive
-    answer ArchiveStory.call(@story, actor: ACTOR)
+    answer UseCases::Archive.new.call(id, actor: ACTOR)
   end
 
   def restore
-    answer RestoreStory.call(@story, actor: ACTOR)
+    answer UseCases::Restore.new.call(id, actor: ACTOR)
   end
 
   private
 
+  def id
+    params[:id]
+  end
+
   def set_story
-    @story = Story.find(params[:id])
+    @story = Story.find(id)
   end
 
   def points

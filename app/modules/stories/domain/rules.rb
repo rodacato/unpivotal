@@ -7,17 +7,14 @@ module Stories
       # Where a story goes when it is added from each panel. Current is the start of the plan.
       ENTRANCES = { "icebox" => [ "icebox", :top ], "current" => [ "backlog", :top ], "backlog" => [ "backlog", :end ] }.freeze
 
-      module_function
+      UNDOABLE = %w[started finished delivered accepted rejected estimated type_changed moved archived restored].freeze
 
-      # Counts every kind of space, also the ones that strip leaves in place.
-      def blank?(text)
-        !text.match?(/[^[:space:]]/)
-      end
+      module_function
 
       def create(title:, type:, panel:, points: nil)
         list, place = ENTRANCES[panel]
         return Refusal.new(:unknown_list) unless list
-        return Refusal.new(:title_missing) if blank?(title)
+        return Refusal.new(:title_missing) if Texts.blank?(title)
         return Refusal.new(:unknown_type) unless Facts::TYPES.include?(type)
         return Refusal.new(:unknown_estimate) unless points.nil? || Facts::ESTIMATES.include?(points)
 
@@ -70,7 +67,7 @@ module Stories
       def reject(story, reason:)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:wrong_state) unless story.state == "delivered"
-        return Refusal.new(:reason_missing) if blank?(reason)
+        return Refusal.new(:reason_missing) if Texts.blank?(reason)
 
         Change.new(story: story.with(state: "started", rejection_reason: reason.strip), event: "rejected")
       end
@@ -100,7 +97,7 @@ module Stories
       end
 
       # An idea can get its points in the same move that takes it to the plan.
-      def move(story, to:, place:, points: nil)
+      def move(story, to:, place:, lists:, points: nil)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:only_unstarted_moves) unless story.unstarted?
         return Refusal.new(:unknown_list) unless Facts::LISTS.include?(to)
@@ -109,6 +106,8 @@ module Stories
 
         moved = story.with(list: to, estimate: points || story.estimate)
         return Refusal.new(:needs_estimate) if to == "backlog" && moved.unestimated?
+        return Refusal.new(:place_is_gone) unless %i[top end].include?(place) || (lists.in(to) - [ story.id ]).include?(place)
+        return Refusal.new(:already_there) if story.list == to && lists.put(moved, place) == lists
 
         Change.new(story: moved, event: "moved", place:)
       end
@@ -125,13 +124,27 @@ module Stories
         Change.new(story: story.with(archived: false), event: "restored", place: :end)
       end
 
-      # before holds what the last change replaced.
-      def undo(story, event:, before:, place:, today:)
-        if event == "accepted" && Iteration.monday_of(story.accepted_on) != Iteration.monday_of(today)
+      # Undoes the last change of a story, and only the last. Texts and notes are corrected, not undone.
+      def undo(story, event:, last:, lists:, today:)
+        return Refusal.new(:nothing_to_undo) unless last && last.id == event.id && UNDOABLE.include?(event.kind)
+        if event.kind == "accepted" && Iteration.monday_of(story.accepted_on) != Iteration.monday_of(today)
           return Refusal.new(:iteration_closed)
         end
 
-        Change.new(story: story.with(**before), event: "undone", place:)
+        before = story.with(**facts_before(event))
+        Change.new(story: before, event: "undone", place: place_before(event, before, lists))
+      end
+
+      def facts_before(event)
+        event.data.fetch("before").transform_keys(&:to_sym).tap do |facts|
+          facts[:accepted_on] &&= Date.iso8601(facts[:accepted_on])
+        end
+      end
+
+      def place_before(event, story, lists)
+        return unless event.data["place"]
+
+        (event.data.dig("place", "before") & (lists.in(story.list) - [ story.id ])).first || :top
       end
 
       def accepted(story, actor:, today:)
@@ -139,7 +152,7 @@ module Stories
 
         Change.new(story: story.with(state: "accepted", accepted_on: today, rejection_reason: nil), event: "accepted")
       end
-      private_class_method :accepted
+      private_class_method :accepted, :facts_before, :place_before
     end
   end
 end

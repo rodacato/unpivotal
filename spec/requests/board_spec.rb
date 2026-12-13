@@ -135,7 +135,7 @@ RSpec.describe "The board", type: :request do
     end
 
     it "asks for a reason to reject, and shows it until the next Finish" do
-      EstimateStory.call(story, points: 3, actor: "owner")
+      run(:Estimate, story.id, points: 3)
       take(story, "start", "finish", "deliver")
       get project_path(project)
       get row(story).at_css("a[aria-label='Reject ##{story.id}']")["href"]
@@ -159,7 +159,7 @@ RSpec.describe "The board", type: :request do
     end
 
     it "says so when another window already changed the story" do
-      EstimateStory.call(story, points: 3, actor: "owner")
+      run(:Estimate, story.id, points: 3)
       get project_path(project)
       take(story, "start")
       press("Start ##{story.id}")
@@ -213,12 +213,12 @@ RSpec.describe "The board", type: :request do
     end
 
     it "keeps the same form open when a note was corrected in another window" do
-      WriteNote.call(story, body: "original", actor: "owner")
+      run(:WriteNote, story.id, body: "original")
       get project_path(project, abiertas: story.id)
       form = page.at_css(".note-correct form")
       id = page.at_css(".note-correct")["id"]
       travel 1.second
-      CorrectNote.call(story.notes.first, body: "otra", was: "original", actor: "owner")
+      run(:CorrectNote, story.notes.first.id, body: "otra", was: "original")
       submit(form, { _method: "patch", was: "original", body: "mía", version: form.at_css("[name=version]")["value"] })
 
       expect(notice).to include("Este texto cambió en otra ventana.")
@@ -317,7 +317,7 @@ RSpec.describe "The board", type: :request do
 
   it "writes what the owner typed as text, never as markup" do
     story = add_story(project, "<script>alert(1)</script>", description: "</textarea><img src=x onerror=alert(1)>")
-    WriteNote.call(story, body: "<b>nota</b>", actor: "owner")
+    run(:WriteNote, story.id, body: "<b>nota</b>")
     get project_path(project, abiertas: story.id)
 
     expect(page.at_css("#open-#{story.id}").css("script, img, b")).to be_empty

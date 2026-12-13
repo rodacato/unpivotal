@@ -23,8 +23,4 @@ RSpec.describe Stories::UseCases::Accept do
 
     expect(accept.call(142, actor: "owner")).to eq(Failure(Stories::Domain::Refusal.new(:wrong_state)))
   end
-
-  it_behaves_like "a story store" do
-    let(:id) { 142 }
-  end
 end

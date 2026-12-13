@@ -1,10 +1,8 @@
 <% Stories::Domain::Rules.next_steps(story).each do |step| %>
   <% if step == "reject" %>
     <%= link_to "Reject", reject_path, class: "step step-reject", "aria-label": "Reject ##{story.id}", draggable: false, data: { turbo_action: "replace" } %>
-  <% elsif step == "accept" %>
-    <%= button_to "Accept", accept_story_path(record), method: :patch, "aria-label": "Accept ##{story.id}", class: [ "step step-accept", { "step-quiet": quiet } ] %>
   <% else %>
-    <%= button_to step.capitalize, step_story_path(record), method: :patch, params: { step: }, "aria-label": "#{step.capitalize} ##{story.id}",
-          class: [ "step", { "step-quiet": quiet } ] %>
+    <%= button_to step.capitalize, [ step.to_sym, record ], method: :patch, "aria-label": "#{step.capitalize} ##{story.id}",
+          class: [ "step", { "step-accept": step == "accept", "step-quiet": quiet } ] %>
   <% end %>
 <% end %>
