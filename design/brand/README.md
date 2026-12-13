@@ -1,22 +1,20 @@
 # unpivotal — visual identity
 
-How unpivotal looks, and what it takes from Pivotal Tracker. Status: **provisional**, in daily trial
-until 2026-12-26 (see [docs/BRIEF.md](../../docs/BRIEF.md)). There is no logo, and none is planned
-while the only user is its owner.
+Chosen on 2026-12-12 for the next unpivotal. The screens that show it, and the decisions behind them,
+are in the [visual north star](../north-star/README.md). This page holds the mark, the colours, the
+voice, and what was learned from Pivotal Tracker.
 
-**The idea.** The state of the work is readable from across the room: each row is coloured by its
-status, inside a dark frame that stays out of the way. It is for someone who thinks by looking, not
-by reading tables.
+**The idea.** The state of the work is readable from across the room, inside a frame with no colour
+of its own. It is for someone who thinks by looking, not by reading tables.
 
-## Highlights
+## The mark
 
-1. **Row colour is the status.** This is what made Pivotal scannable, and the first thing to keep.
-2. **Panels, not a kanban.** Lists side by side, each with its own scroll, opened and closed from the
-   sidebar. Order inside a list is priority.
-3. **One next action per row.** The button says what the person can do now, not what state it is in.
-4. **Dense rows.** Icon, title, one line of detail. Everything else is one click away.
-5. **Calm by default.** Only what is moving or next is open. Icebox, Done and dependency PRs show a
-   number until asked for.
+[icon.svg](icon.svg): a lowercase *u* that holds two rows of a list. It has two rows at every size,
+one colour, and no effects. It was checked at 16, 32 and 180 px on light and on graphite.
+
+- Beside the name it goes first, with "unpivotal" in lowercase IBM Plex Mono SemiBold.
+- On graphite it is white. It never takes a state colour.
+- It must not resemble Pivotal Tracker's logo.
 
 ## Findings: how Pivotal Tracker looked
 
@@ -42,40 +40,36 @@ keyboard behaviour, and anything about the last versions before the shutdown.
 | Pivotal | unpivotal | Why |
 |---|---|---|
 | Row colour by state | **Keep** | It carries most of the recognition |
-| Dark frame, panels toggled from the sidebar | **Keep** | It is how the screen gets calmer without losing anything |
-| Type icons | **Keep**, plus epic and decision | The boards hold both, and a decision is work for a person |
-| One project at a time | **Change**: a view of all projects comes first | The work is spread over many projects |
-| Start, Finish, Deliver buttons | **Change**: only the decision has a button, and it opens the PR | Those states come from GitHub; a button would lie |
-| Accept and Reject on the row | **Later** | The page is read-only; accepting needs a person (`GATES.md` → N3) |
-| Expand a row in place | **Later** | Worth it once the notes ask for it |
-| Iterations, points, velocity | **Leave out** | On the brief's Not now list |
+| Dark frame with a sidebar that toggles panels | **Keep** the frame and the toggles, **move** them to a strip on top | The list gets the width the sidebar used |
+| Coloured type icons | **Keep** the types, **drop** the colour | Colour is reserved for state |
+| One project at a time | **Keep**, plus one view of every project | The work is spread over many projects |
+| Start, Finish, Deliver buttons | **Keep** the buttons, **change** their colours to one | The word already says which step it is |
+| Accept and Reject on the row | **Keep**, Accept in green | It is the one decision only a person makes |
+| Expand a row in place | **Keep**, plus a full page for the story | Quick edits stay in the list |
+| Iterations, points, velocity | **Keep**, and draw them as the pace bar | They answer "are we late" and "is there room" |
 | Logo, name treatment, original icon files | **Never copy** | They belong to someone else; unpivotal borrows the way of working and draws its own |
 
 ## Colour roles
 
-These values are the source until the page moves into the repo; from then on the stylesheet is the
-source and this table links to it. Lowest contrast is the worst case among the backgrounds the
-colour is used on.
+The values live here until the new app has a stylesheet; then that file is the source and this table
+links to it. "Lowest contrast" is the worst measured case.
 
 | Role | Value | Lowest contrast |
 |---|---|---|
-| Top bar, selected project | `#23628c` | 6.6 with white |
-| Sidebar | `#2f353b` | 7.2 with its links `#9ccbee` |
-| Panel header | `#22262a` | 7.1 with its count `#a9b3bb` |
-| Row: Started, Finished, Delivered | `#f5f2cf` | 13.1 with text |
-| Row: Done | `#dcebc9` | 11.9 with text |
-| Row: Ready | `#f2f3f4` | 13.4 with text |
-| Row: Icebox | `#e2eef8` | 12.6 with text |
-| Text, secondary text | `#23282c`, `#58626a` | 11.9, 5.0 |
-| Area label | `#2c6338` | 5.7 |
-| Action: decide | `#4b7a0b` | 5.1 with white |
-| Action: CI failed | `#a3203a` | 7.4 with white |
-| Action: needs care | `#8a4b00` | 6.8 with white |
+| Frame, ordinary buttons, links, the mark | `#24292E` | 13.8 as a link |
+| Iteration and group bands | `#4D4D4D` | 8.5 with white |
+| In progress | `#F6EFC4` | 5.8 with secondary text |
+| Accepted | `#DCEBCC` | 5.4 with secondary text |
+| Icebox | `#E2EDF6` | 5.6 with secondary text |
+| Problem: late, blocked | `#B0262C` | 6.7 on white |
+| Accept button | `#2E6B28` | 6.5 with white |
+| Text, secondary text | `#212121`, `#5C5C5C` | 5.4 for secondary |
+| Pace bar: accepted, planned | `#8CC46C`, `#B8B8B8` | 4.3 on its band |
+| Field edge | `#8A8A8A` | 3.5 on white |
 
-Colour never speaks alone: a row in progress also says its status, and every icon has a name for
-screen readers. Text needs 4.5:1 and icons 3:1.
+Text needs 4.5:1; icons, bars and field edges need 3:1.
 
-Type is the system sans at 14px. Its job is density, not personality.
+Type is IBM Plex Sans for text and IBM Plex Mono for story numbers, points and the name.
 
 ## Voice
 
@@ -85,12 +79,6 @@ the [glossary](../../docs/GLOSSARY.md).
 - **Direct, not bureaucratic:** "Necesita tu atención", not "Elementos pendientes de revisión".
 - **Useful when empty, not decorative:** "Nada listo. Hay 12 ideas en el Icebox por preparar."
 - **Honest, not reassuring:** "Datos de hace 14 min", never a current look over old data.
-
-## Open
-
-- Finished and Delivered share one row colour. Does Delivered, the one waiting for a person, deserve
-  its own?
-- Does the page need a dark version of the rows, or is the dark frame enough?
 
 ## Sources
 
