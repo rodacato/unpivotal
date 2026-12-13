@@ -5,6 +5,7 @@ RSpec.describe "Only commands write stories" do
 
   it "notices a write that comes from another place of the app" do
     expect { OnlyCommandsWriteStories.check(insert, [ "/x/app/controllers/planted.rb" ]) }.to raise_error(OnlyCommandsWriteStories::Broken)
+    expect { OnlyCommandsWriteStories.check(insert, [ "/x/app/modules/stories/use_cases/planted.rb" ]) }.to raise_error(OnlyCommandsWriteStories::Broken)
   end
 
   it "lets commands write, and anyone read" do
@@ -19,6 +20,6 @@ RSpec.describe "Only commands write stories" do
     planted = Module.new
     planted.module_eval("def self.write(story) = story.update!(title: 'Otra')", "/x/app/controllers/planted.rb")
 
-    expect { planted.write(story) }.to raise_error(/outside app\/commands/)
+    expect { planted.write(story) }.to raise_error(/outside the commands and the adapters/)
   end
 end

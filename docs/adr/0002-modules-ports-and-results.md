@@ -1,8 +1,7 @@
 # ADR 0002: Modules, ports and results
 
-Status: proposed. The owner chose the direction on 2026-12-13; the details below wait for their approval. If accepted,
-it replaces the part of [ADR 0001](0001-stack.md) that left dry-rb, repositories and an event bus out of V1. Rails,
-Hotwire and PostgreSQL stay.
+Status: accepted on 2026-12-13. It replaces the part of [ADR 0001](0001-stack.md) that left dry-rb, repositories and an
+event bus out of V1. Rails, Hotwire and PostgreSQL stay.
 
 ## Context
 
@@ -42,7 +41,9 @@ app/modules/stories/
   queries/     what a screen reads
 ```
 
-A folder appears when it has something to hold. Controllers and views stay where Rails puts them.
+A folder appears when it has something to hold. Controllers and views stay where Rails puts them. The modules live in
+`app` and not in `lib`, because they are the application and not something that could leave it; what keeps them apart is
+`bin/check-domain`, not the folder.
 
 **3. A port where there are two answers.** `Stories` has one, its store: find a story, change it and record the event, all
 or nothing. Active Record is one adapter, and one in memory lets a use case be tested without a database. Reading goes
@@ -62,8 +63,11 @@ in the message.
 
 ## Left out
 
-Event sourcing, a message broker, a container for dependencies (a use case receives them as arguments, with defaults),
-repositories for reading, and separate services.
+Event sourcing, a message broker, repositories for reading, and separate services.
+
+A use case receives what it needs as named arguments, with defaults. dry-container and dry-auto_inject wait for step 5,
+when every use case needs the publisher and passing it by hand starts to get in the way. They inject by named argument
+too, so the use cases hardly change.
 
 ## Order
 
@@ -72,10 +76,10 @@ One pull request each, always with the application working:
 | | Step | What it teaches |
 |---|---|---|
 | 1 | Accept, from the button to the table, in the new shape | Use case, port, adapter, `Success` and `Failure` |
-| 2 | Reject in the same shape, then the rest of the stories | The same, written by the owner and reviewed |
+| 2 | Reject in the same shape, then the rest of the stories, and their rules into `stories/domain` | The same, written by the owner and reviewed |
 | 3 | The import, which opens phase 2 | A real edge, dry-validation |
 | 4 | Where I left off and My work | A module that reads another one |
-| 5 | Listeners, and the board live in two windows | Events, Action Cable, Turbo Streams |
+| 5 | Listeners, and the board live in two windows | Events, dry-container, Action Cable, Turbo Streams |
 | 6 | Autosave in smaller pieces | Stimulus: values, targets, outlets |
 
 Planning moves when its code is next touched.
@@ -84,9 +88,11 @@ Planning moves when its code is next touched.
 
 - Two gems, and more files to open when following one change. Step 1 is the test: if Accept is harder to follow than it is
   today, the shape changes before anything else moves.
-- For a while both shapes live together. A module is either moved or not; it is never half moved for longer than its pull
-  request.
-- `bin/check-domain` grows to refuse a module that reaches into another one's domain or adapters.
+- For a while both shapes live together. Each use case is either moved or not: the command that did the same is deleted in
+  the same pull request. Until step 2 ends, the rules stay in `app/domain` and the database adapter borrows
+  `RecordsStories` from the commands.
+- `bin/check-domain` also covers ports and use cases. It grows to refuse a module that reaches into another one's domain
+  or adapters when the second module arrives.
 - The live board needs its own proofs: a failing listener does not hide a saved change, a lost message is recovered on
   reconnecting, and a redraw keeps what the owner was writing.
-- The shape of the code in the [spec](../SPEC.md) and in `AGENTS.md` changes in the pull request of step 1.
+- The shape of the code in the [spec](../SPEC.md) and in `AGENTS.md` changes with step 1.

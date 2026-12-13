@@ -7,6 +7,7 @@ RSpec.describe "N4: state and history agree" do
   let!(:other) { add_story(project, "Segunda") }
   let!(:idea) { add_story(project, "Idea", panel: "icebox") }
   let!(:started) { take(add_story(project, "En curso"), "start") }
+  let!(:delivered) { take(add_story(project, "Lista"), "start", "finish", "deliver") }
   let!(:archived) { add_story(project, "Vieja").tap { |old| ArchiveStory.call(old, actor: "owner", now:) } }
   let!(:note) { WriteNote.call(story, body: "Primera nota", actor: "owner", now:).story.notes.first }
 
@@ -14,6 +15,7 @@ RSpec.describe "N4: state and history agree" do
     {
       CreateStory => -> { CreateStory.call(project, title: "Nueva", panel: "icebox", actor: "owner", now:) },
       ChangeState => -> { ChangeState.call(idea, step: "start", actor: "owner", now:) },
+      Stories::UseCases::Accept => -> { accept_story(delivered) },
       EstimateStory => -> { EstimateStory.call(story, points: 8, actor: "owner", now:) },
       ChangeType => -> { ChangeType.call(story, type: "bug", actor: "owner", now:) },
       MoveStory => -> { MoveStory.call(other, to: "backlog", place: :top, actor: "owner", now:) },
@@ -36,9 +38,11 @@ RSpec.describe "N4: state and history agree" do
   end
 
   it "covers every command of the app" do
-    files = Rails.root.glob("app/commands/*.rb").map { |file| file.basename(".rb").to_s.camelize }
+    written = { "app/commands" => "*.rb", "app/modules" => "*/use_cases/*.rb" }.flat_map do |root, files|
+      Dir.glob(files, base: Rails.root.join(root)).map { |file| file.delete_suffix(".rb").camelize }
+    end
 
-    expect(commands.keys.map(&:name)).to match_array(files - [ "RecordsStories" ])
+    expect(commands.keys.map(&:name)).to match_array(written - [ "RecordsStories" ])
   end
 
   it "leaves everything as it was when the event cannot be written" do

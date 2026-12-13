@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   resources :stories, only: %i[show update], path: "historias" do
     member do
       patch :step, path: "paso"
+      patch :accept, path: "aceptar"
       patch :estimate, path: "puntos"
       patch :type, path: "tipo"
       patch :move, path: "lugar"

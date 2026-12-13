@@ -1,10 +1,13 @@
-# Loads the domain alone, so a spec that needs Rails fails here.
+# Loads the domain, the ports and the use cases alone, so a spec that needs Rails fails here.
 require_relative "spec_helper"
 require "date"
 require "zeitwerk"
+require "dry/monads"
 
 unless defined?(Rails)
   loader = Zeitwerk::Loader.new
-  loader.push_dir(File.expand_path("../app/domain", __dir__))
+  %w[domain modules].each { |name| loader.push_dir(File.expand_path("../app/#{name}", __dir__)) }
+  loader.ignore(File.expand_path("../app/modules/*/adapters", __dir__))
   loader.setup
+  %w[fixed_clock memory_store a_story_store].each { |name| require_relative "support/#{name}" }
 end

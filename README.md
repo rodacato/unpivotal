@@ -16,7 +16,7 @@ looks is in [design/north-star](design/north-star/README.md).
 | Command | Does |
 |---|---|
 | `bin/ci` | Everything that must pass: style, security, tests and the checks below |
-| `bin/check-domain` | Proves that the rules in `app/domain` need only Ruby |
+| `bin/check-domain` | Proves that the rules and the use cases need no Rails and no database |
 | `bin/check-private-words` | Refuses a push that holds a word from your private list |
 | `bin/backup`, `bin/backup-drill` | Write an encrypted copy; prove that one can be restored |
 | `bin/rails owner:password` | Create the owner or change the password |

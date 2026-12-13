@@ -1,4 +1,4 @@
-# Fails any example in which app code outside app/commands writes a story, a note or an event.
+# Fails any example in which app code outside the commands and the adapters writes a story, a note or an event.
 module OnlyCommandsWriteStories
   Broken = Class.new(StandardError)
   WRITE = /\A\s*(?:INSERT INTO|UPDATE|DELETE FROM) "(stories|notes|events)"/
@@ -6,9 +6,9 @@ module OnlyCommandsWriteStories
   def self.check(sql, stack)
     table = sql[WRITE, 1]
     ours = stack.select { |path| path.include?("/app/") && !path.include?("/gems/") }
-    return if table.nil? || ours.empty? || ours.any? { |path| path.include?("/app/commands/") }
+    return if table.nil? || ours.empty? || ours.any? { |path| path.match?(%r{/app/(commands|modules/\w+/adapters)/}) }
 
-    raise Broken, "#{ours.first} writes #{table} outside app/commands"
+    raise Broken, "#{ours.first} writes #{table} outside the commands and the adapters"
   end
 end
 

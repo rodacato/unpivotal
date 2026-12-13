@@ -11,8 +11,14 @@ module BoardHelper
     CreateStory.call(project, title:, panel:, points:, actor: "owner", now: THURSDAY, **options).story
   end
 
+  def accept_story(story, actor: "owner", now: THURSDAY)
+    Stories::UseCases::Accept.new(clock: FixedClock.new(now: now.in_time_zone)).call(story.id, actor:)
+  end
+
   def take(story, *steps, now: THURSDAY)
     steps.each do |step|
+      next accept_story(story, now:).value! if step == "accept"
+
       result = ChangeState.call(story, step:, actor: "owner", reason: "Falta el caso vacío.", now:)
       raise "#{step}: #{result.reason}" if result.is_a?(Refusal)
     end

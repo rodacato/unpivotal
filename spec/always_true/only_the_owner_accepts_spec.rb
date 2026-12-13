@@ -6,24 +6,35 @@ RSpec.describe "N2: only the owner accepts" do
   let(:chore) { take(add_story(project, type: "chore"), "start") }
   let(:release) { add_story(project, "Abrir a clientes", type: "release") }
 
+  # Every way to reach Accepted. Finish accepts a chore.
+  def ways(actor:)
+    {
+      delivered => -> { accept_story(delivered, actor:) },
+      release => -> { accept_story(release, actor:) },
+      chore => -> { ChangeState.call(chore, step: "finish", actor:) }
+    }
+  end
+
   def everything = [ Story.order(:id).map(&:attributes), Event.count ]
 
   [ "agent", "import", "", nil ].each do |actor|
     it "refuses #{actor.inspect} for every type, and writes nothing" do
-      ways = { delivered => "accept", release => "accept", chore => "finish" }
+      attempts = ways(actor:)
       before = everything
+      refusal = Refusal.new(:only_the_owner_accepts)
 
-      ways.each do |story, step|
-        expect(ChangeState.call(story, step:, actor:)).to eq(Refusal.new(:only_the_owner_accepts))
+      attempts.each_value do |attempt|
+        expect(attempt.call).to eq(refusal).or eq(Dry::Monads::Failure(refusal))
       end
       expect(everything).to eq(before)
     end
   end
 
   it "lets the owner accept all of them" do
-    { delivered => "accept", release => "accept", chore => "finish" }.each do |story, step|
-      expect(ChangeState.call(story, step:, actor: "owner")).to have_attributes(kind: "accepted", actor: "owner")
+    ways(actor: "owner").each do |story, way|
+      way.call
       expect(story.reload.state).to eq("accepted")
+      expect(story.events.last).to have_attributes(kind: "accepted", actor: "owner")
     end
   end
 

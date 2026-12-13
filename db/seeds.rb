@@ -9,9 +9,11 @@ project = lambda do |space, name, velocity, weeks_ago|
   Space.find_or_create_by!(name: space).projects.create!(name:, starting_velocity: velocity, began_on: this_monday - weeks_ago * 7)
 end
 
+clock_at = Data.define(:now)
 add = lambda do |owner, title, panel, points: nil, type: "feature", steps: [], at: Time.current, description: ""|
   story = CreateStory.call(owner, title:, panel:, points:, type:, description:, actor: "owner", now: at).story
-  steps.each { |step| ChangeState.call(story, step:, actor: "owner", now: at) }
+  (steps - %w[accept]).each { |step| ChangeState.call(story, step:, actor: "owner", now: at) }
+  Stories::UseCases::Accept.new(clock: clock_at.new(now: at)).call(story.id, actor: "owner").value! if steps.include?("accept")
   story
 end
 accepted = %w[start finish deliver accept]

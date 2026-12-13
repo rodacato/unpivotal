@@ -1,4 +1,6 @@
 class StoriesController < ApplicationController
+  include Dry::Monads[:result]
+
   before_action :set_story, except: :create
 
   def show
@@ -27,6 +29,13 @@ class StoriesController < ApplicationController
 
   def step
     answer ChangeState.call(@story, step: params[:step], reason: params[:reason].to_s, actor: ACTOR), drop: [ "rechazar" ]
+  end
+
+  def accept
+    case Stories::UseCases::Accept.new.call(@story.id, actor: ACTOR)
+    in Success(event) then answer(event)
+    in Failure(refusal) then refuse(refusal)
+    end
   end
 
   def estimate

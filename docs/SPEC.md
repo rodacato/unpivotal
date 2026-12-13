@@ -137,18 +137,20 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 
 ## Shape of the code
 
-One Rails application. Four places, one direction:
+One Rails application, moving one use case at a time to the modules of [ADR 0002](adr/0002-modules-ports-and-results.md).
+One direction:
 
 | Place | Job | May use |
 |---|---|---|
 | `app/domain` | The rules above as pure functions over plain values. They return the new state and its event, or a named refusal | Ruby only: no Rails, database or clock |
-| `app/commands` | One per state change or plan move, and one `EditStory` for fields. Loads, asks the domain, saves state and event together | domain, models |
+| `app/modules/*/use_cases` | One per thing the owner can do. Asks the domain, saves through a port, and answers `Success` or `Failure` | domain, ports |
+| `app/modules/*/ports`, `adapters` | What a use case needs from outside, and how that is done today | Only the adapters: models, files |
+| `app/commands` | What has not moved yet. One per state change or plan move, and one `EditStory` for fields. Loads, asks the domain, saves state and event together | domain, models |
 | `app/queries` | One per screen. Loads rows, calls the domain, returns what the view shows | domain, models |
 | `app/models` | Tables, relations, constraints. No business rules or callbacks | database |
 
-Spaces and projects are ordinary Rails screens. There is no event bus, repository layer, or interface
-with a single implementation. An adapter appears with the first outside system, in V2. CI fails when
-`app/domain` needs Rails to load, or when anything outside `app/commands` writes a story.
+Spaces and projects are ordinary Rails screens, and a screen reads without a port. CI fails when the domain, a port or a
+use case needs Rails or a model, or when anything outside the commands and the adapters writes a story.
 
 ## Privacy and safety
 

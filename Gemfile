@@ -40,3 +40,6 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
+
+# A use case answers Success or Failure, and the caller matches on it [docs/adr/0002]
+gem "dry-monads", "~> 1.11"
