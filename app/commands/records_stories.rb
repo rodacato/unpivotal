@@ -15,7 +15,7 @@ module RecordsStories
     after = change.story.to_h
     changed = after.keys.reject { |fact| before[fact] == after[fact] }
     data = { before: before.slice(*changed), after: after.slice(*changed) }
-    data[:place] = { before: previous_in_list(story) } if change.place
+    data[:place] = { before: nearest_before(story) } if change.place
 
     story.update!(columns_from(change.story, archived_at: story.archived_at || now))
     if change.place
@@ -43,8 +43,17 @@ module RecordsStories
   end
 
   def previous_in_list(story)
+    nearest_before(story).first
+  end
+
+  # The closest one first. An undo uses the next when the closest has left the list.
+  def nearest_before(story)
     Story.kept.where(project_id: story.project_id, list: story.list)
-         .where("(position, id) < (?, ?)", story.position, story.id).in_order.last&.id
+         .where("(position, id) < (?, ?)", story.position, story.id).in_order.reverse_order.limit(10).pluck(:id)
+  end
+
+  def plain(text)
+    text.encode(universal_newline: true)
   end
 
   def others_in_list(story)

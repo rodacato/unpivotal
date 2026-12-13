@@ -6,12 +6,21 @@ class MoveStory
     change(story, actor:, now:) do |facts|
       next Refusal.new(:place_is_gone) unless there?(story, to, place)
 
-      StoryRules.move(facts, to:, place:)
+      outcome = StoryRules.move(facts, to:, place:)
+      next Refusal.new(:already_there) if outcome.is_a?(Change) && facts.list == to && already_there?(story, place)
+
+      outcome
     end
   end
 
   def self.there?(story, list, place)
     %i[top end].include?(place) || story.project.stories.kept.where(list:).where.not(id: story.id).exists?(id: place)
   end
-  private_class_method :there?
+
+  def self.already_there?(story, place)
+    others = others_in_list(story)
+    current = previous_in_list(story)
+    { top: nil, end: others.last }.fetch(place, place) == current
+  end
+  private_class_method :there?, :already_there?
 end

@@ -6,6 +6,6 @@
   <%= hidden_field_tag :type, type, id: nil if type %>
   <% StoryFacts::ESTIMATES.each do |points| %>
     <%= button_tag points, name: "points", value: points, type: "submit", class: "point", "aria-pressed": story.estimate == points,
-          "aria-label": pluralize(points, "punto", plural: "puntos"), disabled: story.accepted? %>
+          "aria-label": pluralize(points, "punto", plural: "puntos"), disabled: story.accepted? || story.archived %>
   <% end %>
 <% end %>

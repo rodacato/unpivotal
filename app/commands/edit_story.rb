@@ -8,13 +8,13 @@ class EditStory
   def self.call(story, field:, text:, was:, actor:, now: Time.current)
     return Refusal.new(:unknown_field) unless FIELDS.include?(field)
 
-    text = field == "title" ? text.squish : text.gsub("\r\n", "\n")
-    return Refusal.new(:title_missing) if field == "title" && text.empty?
+    text = field == "title" ? text.squish : plain(text)
+    return Refusal.new(:title_missing) if field == "title" && StoryRules.blank?(text)
 
     story.project.with_lock do
       saved = story.reload[field]
       next story if saved == text
-      next Refusal.new(:changed_elsewhere) if saved != was.gsub("\r\n", "\n")
+      next Refusal.new(:changed_elsewhere) if plain(saved) != plain(was)
 
       story.update!(field => text)
       record(story, "edited", { field: }, actor:, now:) unless just_told?(story, field, now)

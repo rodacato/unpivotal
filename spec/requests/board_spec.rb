@@ -88,6 +88,7 @@ RSpec.describe "The board", type: :request do
       expect(notice).to include("##{story.id} quedó en 3 puntos.", "Deshacer")
 
       press("Mandar al Backlog", inside: row(story))
+      expect(notice).to include("está en Current.")
       expect(panel_text("Icebox")).not_to include(story.title)
 
       %w[Start Finish Deliver].each { |step| press("#{step} ##{story.id}") }
@@ -181,9 +182,22 @@ RSpec.describe "The board", type: :request do
       submit(page.at_css(".note-form"), { body: "Falta el caso de un producto agotado." })
       expect(page.at_css("#open-#{story.id} .note").text.squish).to start_with("hoy 10:00 Falta el caso de un producto agotado.")
 
-      submit(page.at_css(".note-correct form"), { _method: "patch", body: "Falta el producto agotado." })
+      submit(page.at_css(".note-correct form"), { _method: "patch", was: "Falta el caso de un producto agotado.", body: "Falta el producto agotado." })
       expect(story.notes.map(&:body)).to eq([ "Falta el producto agotado." ])
       expect(story.events.last.kind).to eq("note_corrected")
+    end
+
+    it "keeps the same form open when a note was corrected in another window" do
+      WriteNote.call(story, body: "original", actor: "owner")
+      get project_path(project, abiertas: story.id)
+      form = page.at_css(".note-correct form")
+      id = page.at_css(".note-correct")["id"]
+      travel 1.second
+      CorrectNote.call(story.notes.first, body: "otra", was: "original", actor: "owner")
+      submit(form, { _method: "patch", was: "original", body: "mía", version: form.at_css("[name=version]")["value"] })
+
+      expect(notice).to include("Este texto cambió en otra ventana.")
+      expect(page.at_css(".note-correct[open]")["id"]).to eq(id)
     end
 
     it "goes up and down one place, and back to the Icebox" do

@@ -7,10 +7,15 @@ module StoryRules
 
   module_function
 
+  # Counts every kind of space, also the ones that strip leaves in place.
+  def blank?(text)
+    !text.match?(/[^[:space:]]/)
+  end
+
   def create(title:, type:, panel:, points: nil)
     list, place = ENTRANCES[panel]
     return Refusal.new(:unknown_list) unless list
-    return Refusal.new(:title_missing) if title.strip.empty?
+    return Refusal.new(:title_missing) if blank?(title)
     return Refusal.new(:unknown_type) unless StoryFacts::TYPES.include?(type)
     return Refusal.new(:unknown_estimate) unless points.nil? || StoryFacts::ESTIMATES.include?(points)
 
@@ -30,6 +35,7 @@ module StoryRules
   end
 
   def start(story)
+    return Refusal.new(:archived) if story.archived
     return Refusal.new(:wrong_state) unless story.unstarted? && !story.release?
     return Refusal.new(:needs_estimate) if story.unestimated?
 
@@ -37,6 +43,7 @@ module StoryRules
   end
 
   def finish(story, actor:, today:)
+    return Refusal.new(:archived) if story.archived
     return Refusal.new(:wrong_state) unless story.state == "started"
     return accepted(story, actor:, today:) if story.chore?
 
@@ -44,12 +51,14 @@ module StoryRules
   end
 
   def deliver(story)
+    return Refusal.new(:archived) if story.archived
     return Refusal.new(:wrong_state) unless story.state == "finished"
 
     Change.new(story: story.with(state: "delivered"), event: "delivered")
   end
 
   def accept(story, actor:, today:)
+    return Refusal.new(:archived) if story.archived
     ready = story.release? ? story.unstarted? && !story.icebox? : story.state == "delivered"
     return Refusal.new(:wrong_state) unless ready
 
@@ -57,13 +66,15 @@ module StoryRules
   end
 
   def reject(story, reason:)
+    return Refusal.new(:archived) if story.archived
     return Refusal.new(:wrong_state) unless story.state == "delivered"
-    return Refusal.new(:reason_missing) if reason.strip.empty?
+    return Refusal.new(:reason_missing) if blank?(reason)
 
     Change.new(story: story.with(state: "started", rejection_reason: reason.strip), event: "rejected")
   end
 
   def estimate(story, points:)
+    return Refusal.new(:archived) if story.archived
     return Refusal.new(:accepted_is_frozen) if story.accepted?
     return Refusal.new(:only_features_have_points) unless story.feature?
     return Refusal.new(:unknown_estimate) unless StoryFacts::ESTIMATES.include?(points)
@@ -73,6 +84,7 @@ module StoryRules
 
   # A bug or chore already in the plan needs its points to become a feature.
   def change_type(story, type:, points: nil)
+    return Refusal.new(:archived) if story.archived
     return Refusal.new(:accepted_is_frozen) if story.accepted?
     return Refusal.new(:unknown_type) unless StoryFacts::TYPES.include?(type)
     return Refusal.new(:unknown_estimate) unless points.nil? || StoryFacts::ESTIMATES.include?(points)
@@ -86,6 +98,7 @@ module StoryRules
   end
 
   def move(story, to:, place:)
+    return Refusal.new(:archived) if story.archived
     return Refusal.new(:only_unstarted_moves) unless story.unstarted?
     return Refusal.new(:unknown_list) unless StoryFacts::LISTS.include?(to)
     return Refusal.new(:needs_estimate) if to == "backlog" && story.unestimated?

@@ -47,6 +47,7 @@ module StoriesHelper
     after = event.data.fetch("after", {})
     key = event.kind == "moved" ? "moved.#{after["list"] || "place"}" : event.kind
     key = "created.#{after["list"]}" if event.kind == "created"
+    key = "moved.current" if key == "moved.backlog" && @board&.current&.stories&.any? { |story| story.id == event.story_id }
     text = t("done.#{key}", count: after["estimate"].to_i, type: TYPE_NAMES[after["type"]])
     safe_join([ story_number(event.story_id), " ", text ])
   end

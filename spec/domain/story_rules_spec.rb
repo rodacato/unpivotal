@@ -72,7 +72,7 @@ RSpec.describe StoryRules do
 
     it "needs only a title in the Icebox, and goes on top" do
       expect(create).to have_attributes(place: :top, story: have_attributes(list: "icebox", estimate: nil, state: "unstarted"))
-      expect(create(title: " ")).to refused(:title_missing)
+      [ " ", "\u00A0", "\u3000\n" ].each { |title| expect(create(title:)).to refused(:title_missing) }
     end
 
     it "needs an estimate for a feature of the plan" do
@@ -182,6 +182,19 @@ RSpec.describe StoryRules do
 
       expect(archived.archived).to be(true)
       expect(described_class.restore(archived).story.archived).to be(false)
+    end
+
+    it "stops everything else until the story is restored" do
+      archived = { archived: true }
+
+      expect(described_class.start(story(**archived))).to refused(:archived)
+      expect(described_class.finish(story(state: "started", **archived), actor: "owner", today:)).to refused(:archived)
+      expect(described_class.deliver(story(state: "finished", **archived))).to refused(:archived)
+      expect(described_class.accept(story(state: "delivered", **archived), actor: "owner", today:)).to refused(:archived)
+      expect(described_class.reject(story(state: "delivered", **archived), reason: "Falta")).to refused(:archived)
+      expect(described_class.estimate(story(**archived), points: 1)).to refused(:archived)
+      expect(described_class.change_type(story(**archived), type: "bug")).to refused(:archived)
+      expect(described_class.move(story(**archived), to: "icebox", place: :top)).to refused(:archived)
     end
 
     it "refuses to repeat itself" do

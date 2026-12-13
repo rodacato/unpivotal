@@ -22,7 +22,7 @@ RSpec.describe "N4: state and history agree" do
       UndoChange => -> { UndoChange.call(started.events.last, actor: "owner", now:) },
       EditStory => -> { EditStory.call(story, field: "title", text: "Otro", was: "Primera", actor: "owner", now:) },
       WriteNote => -> { WriteNote.call(story, body: "Otra nota", actor: "owner", now:) },
-      CorrectNote => -> { CorrectNote.call(note, body: "Corregida", actor: "owner", now:) }
+      CorrectNote => -> { CorrectNote.call(note, body: "Corregida", was: "Primera nota", actor: "owner", now:) }
     }
   end
 

@@ -9,7 +9,7 @@ class UndoChange
       last = event.story.events.where(kind: [ *UNDOABLE, "undone" ]).last
       next Refusal.new(:nothing_to_undo) unless last == event && UNDOABLE.include?(last.kind)
 
-      StoryRules.undo(facts, event: last.kind, before: before(last), place: place(last), today: now.in_time_zone.to_date)
+      StoryRules.undo(facts, event: last.kind, before: before(last), place: place(last, facts), today: now.in_time_zone.to_date)
     end
   end
 
@@ -19,8 +19,12 @@ class UndoChange
     end
   end
 
-  def self.place(event)
-    event.data["place"] && (event.data.dig("place", "before") || :top)
+  def self.place(event, facts)
+    return unless event.data["place"]
+
+    list = event.data["before"].fetch("list", facts.list)
+    still_there = event.story.project.stories.kept.where(list:).where.not(id: facts.id).ids
+    Array(event.data.dig("place", "before")).find { |id| still_there.include?(id) } || :top
   end
   private_class_method :before, :place
 end

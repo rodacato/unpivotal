@@ -3,25 +3,27 @@ import { watch, forget } from "saving"
 
 const PAUSE = 800
 
+// The field's default value is always the text as the server has it. It survives in the copy of the page
+// that Turbo keeps for the Back button, so an unsaved text is never taken for a saved one.
 export default class extends Controller {
   static values = { url: String, field: String, status: String }
 
   connect() {
-    this.savedText = this.element.value
     this.queue = Promise.resolve()
     this.warn = (event) => { if (this.unsaved) event.preventDefault() }
     window.addEventListener("beforeunload", this.warn)
     watch(this)
+    if (this.unsaved) this.save()
   }
 
   disconnect() {
-    clearTimeout(this.timer)
+    this.save()
     window.removeEventListener("beforeunload", this.warn)
     forget(this)
   }
 
   get unsaved() {
-    return this.element.value !== this.savedText
+    return this.element.value !== this.element.defaultValue
   }
 
   changed() {
@@ -43,7 +45,7 @@ export default class extends Controller {
 
   async send() {
     const text = this.element.value
-    if (text === this.savedText) return
+    if (text === this.element.defaultValue) return
 
     this.say("Guardando…")
     try {
@@ -55,7 +57,7 @@ export default class extends Controller {
           Accept: "application/json",
           "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content
         },
-        body: JSON.stringify({ field: this.fieldValue, text, was: this.savedText })
+        body: JSON.stringify({ field: this.fieldValue, text, was: this.element.defaultValue })
       })
       if (response.type === "opaqueredirect") return this.fail("No se guardó: tu sesión terminó. Copia tu texto y vuelve a entrar.")
 
@@ -64,7 +66,7 @@ export default class extends Controller {
 
       // The server may tidy the text. If nobody kept writing, the field shows it as it was saved.
       if (this.element.value === text) this.element.value = answer.text
-      this.savedText = answer.text
+      this.element.defaultValue = answer.text
       this.say("Guardado")
     } catch {
       this.fail("No se guardó. Tu texto sigue aquí.", true)
@@ -72,11 +74,15 @@ export default class extends Controller {
   }
 
   say(text) {
+    if (!this.status) return
+
     this.status.classList.remove("saved-problem")
     this.status.replaceChildren(text)
   }
 
   fail(text, canRetry = false) {
+    if (!this.status) return
+
     this.status.classList.add("saved-problem")
     this.status.replaceChildren(text ?? "No se guardó.")
     if (!canRetry) return

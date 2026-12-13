@@ -31,6 +31,15 @@ RSpec.describe "Commands over stories" do
       expect(titles(project, "icebox")).to eq(%w[G F])
     end
 
+    it "writes nothing when the story is already there" do
+      before = Event.count
+      results = [ move("A", :top), move("B", story("A").id), move("C", :end) ]
+
+      expect(results).to all(refused(:already_there))
+      expect(Event.count).to eq(before)
+      expect(titles(project, "backlog")).to eq(%w[A B C])
+    end
+
     it "refuses to go after a story that is no longer in that list" do
       move("B", :top, to: "icebox")
 
@@ -49,6 +58,15 @@ RSpec.describe "Commands over stories" do
       undo(story("B"))
 
       expect(titles(project, "backlog")).to eq(%w[A B C])
+    end
+
+    it "returns beside its old neighbours when the closest one is gone" do
+      add_story(project, "D")
+      move("C", :end)
+      ArchiveStory.call(story("B"), actor: "owner", now:)
+      undo(story("C"))
+
+      expect(titles(project, "backlog")).to eq(%w[A C D])
     end
 
     it "returns to the Icebox, in its place, when a Start from there is undone" do
@@ -143,6 +161,22 @@ RSpec.describe "Commands over stories" do
 
       expect(story.reload.title).to eq("Otro título")
       expect(edit(" ", was: "Otro título", field: "title")).to refused(:title_missing)
+    end
+
+    it "can edit a description that was created with the line breaks of a form" do
+      created = add_story(project, "Con saltos", description: "a\r\nb")
+
+      expect(created.description).to eq("a\nb")
+      expect(EditStory.call(created, field: "description", text: "c", was: "a\r\nb", actor: "owner", now:)).to have_attributes(description: "c")
+    end
+
+    it "overwrites no note that was corrected in another window" do
+      WriteNote.call(story, body: "original", actor: "owner", now:)
+      note = story.notes.first
+      CorrectNote.call(note, body: "de la otra ventana", was: "original", actor: "owner", now:)
+
+      expect(CorrectNote.call(note, body: "mía", was: "original", actor: "owner", now:)).to refused(:changed_elsewhere)
+      expect(note.reload.body).to eq("de la otra ventana")
     end
 
     it "touches no other field" do

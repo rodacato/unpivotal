@@ -4,6 +4,10 @@ class NotesController < ApplicationController
   end
 
   def update
-    answer CorrectNote.call(Note.find(params[:id]), body: params[:body].to_s, actor: ACTOR)
+    note = Note.find(params[:id])
+    result = CorrectNote.call(note, body: params[:body].to_s, was: params[:was].to_s, actor: ACTOR)
+    return refuse(result, add: { nota: params[:version].to_s }) if result == Refusal.new(:changed_elsewhere)
+
+    answer result, drop: [ "nota" ]
   end
 end

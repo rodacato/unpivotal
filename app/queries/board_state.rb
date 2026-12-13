@@ -1,12 +1,13 @@
 # What the owner has open on the project screen. It lives in the address, so a reload keeps it.
-BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_points) do
+BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_points, :correcting) do
   def self.from(params)
     new(
       open: params[:abiertas].to_s.split(",").map(&:to_i),
       adding: params[:agregar].presence_in(Project::PANELS),
       accepted_shown: params[:aceptadas] == "1",
       rejecting: params[:rechazar].to_i,
-      choosing_points: params[:puntos].to_i
+      choosing_points: params[:puntos].to_i,
+      correcting: params[:nota].to_s[/\A\d+-\d+\z/]
     )
   end
 
@@ -20,6 +21,14 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
 
   def choosing_points?(story)
     choosing_points == story.id && !story.feature?
+  end
+
+  # Names the text that a correction started from. After a conflict it keeps the old name, so the page
+  # keeps what the owner wrote.
+  def version_of(note)
+    return correcting if correcting&.start_with?("#{note.id}-")
+
+    "#{note.id}-#{note.updated_at.strftime("%s%6N")}"
   end
 
   def toggle(story)

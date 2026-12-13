@@ -1,10 +1,13 @@
 <li class="note" id="note-<%= note.id %>">
   <span class="label"><%= moment(note.created_at) %></span>
   <div class="note-body"><%= note.body %></div>
-  <details class="note-correct">
+  <% version = @state.version_of(note) %>
+  <details class="note-correct" id="correct-<%= version %>" <%= "open" if @state.correcting == version %>>
     <summary aria-label="Corregir la nota de <%= moment(note.created_at) %>">Corregir</summary>
-    <%= form_with url: note_path(note), method: :patch, class: "note-form" do |form| %>
-      <%= form.text_area :body, value: note.body, id: "note-body-#{note.id}", class: "text", rows: 2, required: true, "aria-label": "Nota", autocomplete: "off" %>
+    <%= form_with url: note_path(note), method: :patch, class: "note-form", data: { turbo_action: "replace" } do |form| %>
+      <%= hidden_field_tag :version, version, id: nil %>
+      <%= hidden_field_tag :was, note.body, id: "note-was-#{version}", data: { keeps_draft: true }, autocomplete: "off" %>
+      <%= form.text_area :body, value: note.body, id: "note-body-#{version}", class: "text", rows: 2, required: true, "aria-label": "Nota", autocomplete: "off", data: { keeps_draft: true } %>
       <%= form.submit "Guardar", class: "button" %>
     <% end %>
   </details>

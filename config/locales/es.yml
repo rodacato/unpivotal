@@ -20,6 +20,7 @@ es:
       too_many_attempts: "Demasiados intentos. Espera tres minutos y vuelve a intentar."
   refusals:
     wrong_state: "Esta historia ya cambió. Así quedó."
+    archived: "Está archivada. Restáurala para seguir con ella."
     needs_estimate: "Una feature del plan necesita puntos. Elígelos y sigue."
     title_missing: "Escribe el título."
     note_missing: "Escribe la nota."
@@ -34,6 +35,7 @@ es:
     unknown_field: "Ese campo no se edita aquí."
     too_late_for_that_type: "Ya no puede ser de ese tipo en su estado actual."
     only_unstarted_moves: "Solo se mueve una historia sin empezar."
+    already_there: "Ya está en ese lugar."
     place_is_gone: "El plan cambió en otra ventana. Vuelve a moverla."
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
     nothing_to_undo: "Ya no se puede deshacer: la historia cambió después."
@@ -78,6 +80,7 @@ es:
     type_changed: "ahora es %{type}."
     moved:
       backlog: "entró al Backlog."
+      current: "entró al plan y cabe esta semana: está en Current."
       icebox: "regresó al Icebox."
       place: "cambió de lugar."
     note_added: "tiene una nota nueva."
