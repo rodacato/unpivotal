@@ -40,12 +40,12 @@ keyboard behaviour, and anything about the last versions before the shutdown.
 | Pivotal | unpivotal | Why |
 |---|---|---|
 | Row colour by state | **Keep** | It carries most of the recognition |
-| Dark frame with a sidebar that toggles panels | **Keep** the frame and the toggles, **move** them to a strip on top | The list gets the width the sidebar used |
+| Dark frame with a sidebar that toggles panels | **Keep** | It is how the owner knows the tool. It folds to icons when the list needs the width |
 | Coloured type icons | **Keep** the types, **drop** the colour | Colour is reserved for state |
 | One project at a time | **Keep**, plus one view of every project | The work is spread over many projects |
 | Start, Finish, Deliver buttons | **Keep** the buttons, **change** their colours to one | The word already says which step it is |
 | Accept and Reject on the row | **Keep**, Accept in green | It is the one decision only a person makes |
-| Expand a row in place | **Keep**, plus a full page for the story | Quick edits stay in the list |
+| Add and edit a story inside its panel | **Keep**, plus a full page for the story | The rest of the plan stays in view |
 | Iterations, points, velocity | **Keep**, and draw them as the pace bar | They answer "are we late" and "is there room" |
 | Logo, name treatment, original icon files | **Never copy** | They belong to someone else; unpivotal borrows the way of working and draws its own |
 
@@ -57,6 +57,7 @@ links to it. "Lowest contrast" is the worst measured case.
 | Role | Value | Lowest contrast |
 |---|---|---|
 | Frame, ordinary buttons, links, the mark | `#24292E` | 13.8 as a link |
+| Sidebar, with `#C9CDD1` text | `#30363C` | 7.6 |
 | Iteration and group bands | `#4D4D4D` | 8.5 with white |
 | In progress | `#F6EFC4` | 5.8 with secondary text |
 | Accepted | `#DCEBCC` | 5.4 with secondary text |
