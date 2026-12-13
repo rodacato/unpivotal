@@ -9,5 +9,5 @@ unless defined?(Rails)
   %w[domain modules].each { |name| loader.push_dir(File.expand_path("../app/#{name}", __dir__)) }
   loader.ignore(File.expand_path("../app/modules/*/adapters", __dir__))
   loader.setup
-  %w[fixed_clock memory_store a_story_store].each { |name| require_relative "support/#{name}" }
+  %w[fixed_clock memory_store a_story_store importing_in_memory].each { |name| require_relative "support/#{name}" }
 end
