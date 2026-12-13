@@ -3,7 +3,9 @@
 Status: proposed. Once the owner approves it, it replaces the experiment's brief, glossary, gates and
 `AGENTS.md`, in the same change. How it looks is in the
 [visual north star](../design/north-star/README.md); why this stack is in
-[ADR 0001](adr/0001-stack.md).
+[ADR 0001](adr/0001-stack.md). Behaviour starts from Pivotal Tracker's, as its
+[help center](https://litetracker.com/help/) describes it, without what only a team or a configurable tool
+needs. Where this page differs, this page wins.
 
 ## What it is
 
@@ -40,14 +42,14 @@ Status and panel names stay in English in the interface.
 2. A chore has no Deliver or Accept: Finish accepts it. A release goes straight to Accepted.
 3. Reject needs a reason and returns the story to Started. There is no Rejected state.
 4. Only the owner can move a story to Accepted, whatever its type.
-5. The last state change can be undone, which puts back the previous state. An Accept can be undone
+5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
    only during its own iteration.
 6. A feature needs an estimate (0, 1, 2, 3, 5, 8) to enter the Backlog or to start. Bugs and chores
    carry no points. Starting a story from the Icebox puts it at the top of the Backlog.
 7. An unstarted story can go back to the Icebox. Type and estimate are frozen once accepted.
 8. Finish with open tasks asks once, and can go on.
 9. Stories are archived and can be restored. Purging is separate (see Privacy).
-10. A story or project never changes space.
+10. A story can move to another project of the same space. Nothing ever changes space.
 
 ### Plan
 11. Velocity is the mean of the last three closed iterations, rounded down, at least 1. Missing ones
@@ -76,16 +78,26 @@ Status and panel names stay in English in the interface.
 
 ### What comes from history
 21. **Where I left off** is the Started or Finished story with the owner's latest progress: across all
-    spaces in My work, and within the project on its page. The note is optional. With nothing in
-    progress, it is not shown.
-22. **The summary** lists, for a day or a week, what was accepted, what had progress and what was still
-    blocked, in one space or all. It opens on the last day with progress before today, so Monday shows
+    spaces in My work, and within the project on its page. Its latest note is shown,
+    if it has one. With nothing in progress, it is not shown.
+22. **The summary** lists, for a day or a week, what was accepted, what had progress, with the
+    notes of that day, and what was still blocked, in one space or all. It opens on the last day with progress before today, so Monday shows
     Friday or the weekend. Any earlier day or week can be opened.
 23. The summary is read-only and can be copied as text. A copy of one space holds nothing from another.
 
 ### Writing
-24. Text saves on its own and says so. A failed save keeps the text on the page and offers a retry. If
+24. Notes are dated entries, newest first. They can be corrected but do not replace each other.
+25. A description saves on its own and says so; a note is saved with its button. A failed save keeps the text on the page and offers a retry. If
     that field changed in another window, it says so and overwrites nothing.
+
+### Finding and grouping
+26. Search covers titles, descriptions, notes, tasks and labels, in one space or all, in plan order. A
+    label opens its stories.
+27. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
+    planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
+    apart.
+28. Several stories can be selected to label, put in an epic, move to another project or archive.
+29. Pasting a list into tasks makes one task per line.
 
 ## Data
 
@@ -95,7 +107,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | Table | Holds | Phase |
 |---|---|---|
 | `spaces`, `projects`, `project_pauses` | Names, starting velocity, pauses | 1 |
-| `stories` | Project, type, number, title, description, note, estimate, state, list, position, release date, accepted on | 1 |
+| `stories`, `notes` | Project, type, number, title, description, estimate, state, list, position, release date, accepted on | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
@@ -164,26 +176,18 @@ seeded and the clock is fixed in every check.
 | Phase | The owner can | Done when |
 |---|---|---|
 | **0 Foundation** | Open an empty app from their computers | Login works; nothing answers from outside the private network; N1, N5 and N6 pass |
-| **1 The list** | Create spaces and projects; capture with a shortcut; describe, estimate, order and move stories through every state | `project`, `project-estimate`, `project-empty` and `capture` work without iterations; unpivotal is tracked in itself |
+| **1 The list** | Create spaces and projects; capture with a shortcut; describe, add notes, estimate, order and move stories through every state | `project`, `project-estimate`, `project-empty` and `capture` work without iterations; unpivotal is tracked in itself |
 | **2 Moving in** | Import the boards' open items; use My work, Where I left off, the summary, sentence blockers, purge and export | The import's dry run matches the boards' counts; `my-work`, `summary-day` and `summary-week` work. **Daily use starts here** |
-| **3 The plan** | See iterations, velocity, releases, Done, weeks off, story blockers and projects side by side | `project`, `project-reorder` and `side-by-side` show the same iterations and the same "1 semana tarde" |
-| **4 The story** | Use markdown, tasks, labels and search, in a narrow window too | `story`, `story-finish-pending` and `story-save-error` work; losing the connection loses no text |
-| **5 The rest** | Use images and epics, and do everything from the keyboard | The remaining parts of the screens work; the two-week trial is read |
+| **3 The plan** | See iterations, velocity, releases, Done, weeks off, story blockers and projects side by side | `project`, `project-reorder`, `project-done` and `side-by-side` show the same iterations and the same "1 semana tarde" |
+| **4 The story** | Use markdown, tasks, labels, search and several stories at once, in a narrow window too | `story`, `story-finish-pending`, `search`, `project-select` and `story-save-error` work; losing the connection loses no text |
+| **5 The rest** | Use epics and images, and do everything from the keyboard | `epics` and `shortcuts` work, and the rest of `story`; the two-week trial is read |
 
 Until phase 3, Current holds what was accepted this week and what is in progress.
 
 Outside V1: API and command line, GitHub connection, assignees, charts, reminders, LLM, agents,
 accounts for other people, phone app, public demo.
 
-## Corrections to the screens
-
-Made before the phase that builds each one.
-
-- `project-reorder`: show what moved after the drop, not while dragging.
-- `project-empty`: show the starting velocity.
-- Story history: remove "Entra a la iteración 14"; no one did that.
-- Story details: remove Responsable (V2) and Enlaces; addresses in the description become links.
-- Fonts come from the app, not from Google.
+The screens load their fonts from Google only as references; the app serves its own.
 
 ## How we know it works
 

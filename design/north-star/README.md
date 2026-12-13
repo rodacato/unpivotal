@@ -2,7 +2,7 @@
 
 The owner picked this direction on 2026-12-12 from three layouts, three brand colours and three
 icons. It is for the next unpivotal, a personal tracker with its own data. The Rust prototype in this
-repo does not follow it. Every new screen must look like it belongs with these fifteen. All data in them
+repo does not follow it. Every new screen must look like it belongs with these twenty. All data in them
 is invented.
 
 | Flow | Moment | Reference |
@@ -12,14 +12,19 @@ is invented.
 |  | Reject it and say what is missing | [image](story-reject.png), [markup](story-reject.html) |
 |  | Accept it, see what that unblocked, and undo | [image](my-work-accepted.png), [markup](my-work-accepted.html) |
 | Plan the week | One project: what is moving, what is next, whether it is late and why | [image](project.png), [markup](project.html) |
-|  | Estimate an idea from the Icebox | [image](project-estimate.png), [markup](project-estimate.html) |
-|  | Drag it into the Backlog and see what moves | [image](project-reorder.png), [markup](project-reorder.html) |
-|  | See the plan of several projects side by side | [image](side-by-side.png), [markup](side-by-side.html) |
-| Resume | Everything about one story, with its history | [image](story.png), [markup](story.html) |
+|  | Estimate an idea with one click | [image](project-estimate.png), [markup](project-estimate.html) |
+|  | Move it into the Backlog and see what moved | [image](project-reorder.png), [markup](project-reorder.html) |
+|  | Change several stories at once | [image](project-select.png), [markup](project-select.html) |
+| See the direction | Each epic: how far along it is and when it would end | [image](epics.png), [markup](epics.html) |
+|  | What was accepted, week by week | [image](project-done.png), [markup](project-done.html) |
+|  | Several projects side by side | [image](side-by-side.png), [markup](side-by-side.html) |
+| Resume | Everything about one story, with its dated notes and history | [image](story.png), [markup](story.html) |
 |  | Finish with a task still open | [image](story-finish-pending.png), [markup](story-finish-pending.html) |
 | Summary | What was done on one day, in one space | [image](summary-day.png), [markup](summary-day.html) |
 |  | What was done in an earlier week, in every space | [image](summary-week.png), [markup](summary-week.html) |
-| Capture | One line from any screen, with its destination in view | [image](capture.png), [markup](capture.html) |
+| Capture and find | One line from any screen, with its destination in view | [image](capture.png), [markup](capture.html) |
+|  | Search, or open a label | [image](search.png), [markup](search.html) |
+|  | Every keyboard shortcut | [image](shortcuts.png), [markup](shortcuts.html) |
 | When something is not normal | A new project | [image](project-empty.png), [markup](project-empty.html) |
 |  | A save that failed, with the text kept | [image](story-save-error.png), [markup](story-save-error.html) |
 
@@ -48,7 +53,9 @@ is invented.
 - **A forecast says it is a forecast.** "Llegaría el 27 dic" goes with its cause beside the label.
 - **Points say both numbers:** accepted, and planned out of the velocity.
 - **Every text field shows whether it saved,** and a failed save keeps the text.
-- **Accept can be undone. Reject asks for a reason,** which stays in the history.
+- **Accept and moves can be undone. Reject asks for a reason,** which stays in the history.
+- **Notes are dated and never overwritten.** The latest one says where the owner left off.
+- **An estimate is one click on the list.**
 - **A new idea shows where it will be stored** before it is saved.
 - **The summary is read, not written.** It lives in My work, comes from the history, and can be copied.
 
@@ -63,6 +70,5 @@ is invented.
 
 ## Open
 
-Phone and narrow layouts, keyboard use (dragging included), long titles, many stories, loading, search
-results, the Done panel, and a dark version of the rows. None of them is decided by
-these images.
+Phone and narrow layouts, long titles, many stories, loading, project settings and a dark version of the
+rows. None of them is decided by these images.
