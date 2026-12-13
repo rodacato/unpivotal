@@ -75,7 +75,7 @@ Type is IBM Plex Sans for text and IBM Plex Mono for story numbers, points and t
 ## Voice
 
 The interface speaks casual Mexican Spanish. Status and panel names stay in English, exactly as in
-the [glossary](../../docs/GLOSSARY.md).
+the [specification](../../docs/SPEC.md#words).
 
 - **Direct, not bureaucratic:** "Necesita tu atención", not "Elementos pendientes de revisión".
 - **Useful when empty, not decorative:** "Nada listo. Hay 12 ideas en el Icebox por preparar."

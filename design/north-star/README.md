@@ -1,8 +1,7 @@
 # unpivotal visual north star
 
 The owner picked this direction on 2026-12-12 from three layouts, three brand colours and three
-icons. It is for the next unpivotal, a personal tracker with its own data. The Rust prototype in this
-repo does not follow it. Every new screen must look like it belongs with these twenty-five. All data in them
+icons. It is for the next unpivotal, a personal tracker with its own data. Every new screen must look like it belongs with these twenty-five. All data in them
 is invented.
 
 The structure follows Pivotal Tracker: a project switcher and search in the top bar, a sidebar that

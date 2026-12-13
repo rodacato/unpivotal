@@ -1,11 +1,11 @@
 # unpivotal V1 — specification
 
-Status: proposed. Once the owner approves it, it replaces the experiment's brief, glossary, gates and
-`AGENTS.md`, in the same change. How it looks is in the
+Status: approved by the owner on 2026-12-12. Phase in progress: 0. How it looks is in the
 [visual north star](../design/north-star/README.md); why this stack is in
 [ADR 0001](adr/0001-stack.md). Behaviour starts from Pivotal Tracker's, as its
 [help center](https://litetracker.com/help/) describes it, without what only a team or a configurable tool
-needs. Where this page differs, this page wins.
+needs. Where this page differs, this page wins. The Rust experiment that came before is in the
+`rust-experiment` tag.
 
 ## What it is
 
@@ -152,6 +152,7 @@ with a single implementation. An adapter appears with the first outside system, 
   reports use invented seeds. Production access needs the owner present.
 - The server answers only on the owner's private network and asks for a login. Sessions last 14 days
   and one command ends them all. The database publishes no port.
+- It is not opened from the employer's computer.
 - V1 makes no outbound request, from the server or from the page. Fonts and scripts are served by the
   app, and the content security policy allows nothing else. Importing reads a file that the owner
   exports with their own tools and that is deleted after use.
@@ -192,6 +193,8 @@ seeded and the clock is fixed in every check.
 | **3 The plan** | Use releases, Done, weeks off, story blockers and projects side by side, and see what moved after a change | `project`, `project-reorder`, `project-done` and `side-by-side` show the same iterations and the same "1 semana tarde" |
 | **4 The story** | Use markdown, tasks, labels, search and several stories at once, in a narrow window too | `story`, `story-finish-pending`, `search`, `project-select` and `story-save-error` work; losing the connection loses no text |
 | **5 The rest** | Use epics and images, and do everything from the keyboard | `epics` and `shortcuts` work, and the rest of `story`; the two-week trial is read |
+
+If phase 2 is not in daily use by 2027-01-16, the scope is cut instead of the date moved.
 
 A panel appears in the sidebar in the phase that makes it work, never as an empty promise.
 

@@ -1,6 +1,6 @@
 # ADR 0001: Rails with a plain Ruby domain
 
-Status: proposed.
+Status: accepted on 2026-12-12.
 
 ## Context
 

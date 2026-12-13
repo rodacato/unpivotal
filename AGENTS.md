@@ -4,64 +4,54 @@ Instructions for any agent or contributor working in this repo.
 
 ## What this is
 
-unpivotal brings Pivotal Tracker's model (Icebox, an ordered Backlog, Accept/Reject) back on top of
-GitHub Projects v2, which is its only store. Read these first:
+unpivotal is a private tracker for one person, in the manner of Pivotal Tracker: an ordered Backlog that
+velocity splits into weeks, and an Accept or Reject that only the owner gives. Read these first:
 
-- [docs/BRIEF.md](docs/BRIEF.md): what the product is for, the demo, what it does not do yet. Its
-  `Stage:` line says what kind of work is in scope right now.
-- [docs/GLOSSARY.md](docs/GLOSSARY.md): the vocabulary. Code, CLI, UI and conversation use these
-  words and no synonyms.
-- [GATES.md](GATES.md): the properties that must always hold. A change that breaks one is not done,
+- [docs/SPEC.md](docs/SPEC.md): what V1 does, its words, its rules, and the phase in progress. Code,
+  screens and conversation use its words and no synonyms.
+- Its [Always true](docs/SPEC.md#always-true) table: a change that breaks one of those is not done,
   whatever else it achieves.
+- [design/north-star/](design/north-star/README.md): how every screen looks and behaves.
+- [docs/adr/](docs/adr/): why the stack and the structure are what they are.
 
-## Code is written to be learned from
+The earlier version, a Rust command line over GitHub Projects, is kept in the `rust-experiment` tag.
 
-This project is also how its owner learns Rust. Code must be easy to read, follow and maintain by
-someone who is learning the language, not only by an agent.
+## Code
 
-- **Typed data, not JSON poking.** Deserialize GitHub responses into `#[derive(Deserialize)]`
-  structs named after glossary terms. Don't navigate `serde_json::Value` by path.
-- **One job per function**, with a name that says what the job is. If a function needs comments to
-  separate its sections, split it.
-- **Explicit over clever.**
-  - Prefer a `for` loop to an iterator chain that hides the logic.
-  - No custom macros.
-  - No generics or traits until a second real implementation exists.
-  - No lifetime annotations that an owned value would avoid. Optimize later, and only when
-    measured.
-- **Errors say what failed and what to do.** Add `anyhow::Context` to every `?` that crosses a
-  boundary: GitHub, the filesystem, the CLI.
-- **Modules follow the domain.** `github` is transport, `board` is items and fields, `status` is
-  derivation, `cli` is commands. One concept per file.
+The shape is in the spec: `app/domain`, `app/commands`, `app/queries`, `app/models`, in one direction.
+
+- **The domain is plain Ruby.** It receives values and the current date, and returns a new state with its
+  event, or a named refusal. It never loads Rails, reads the clock or touches the database.
+- **One job per method,** with a name that says it. A method that needs comments to separate its parts
+  is two methods.
+- **Explicit over clever.** No metaprogramming, callbacks with business rules, or abstraction before its
+  second real use.
+- **A new gem needs a reason** that the standard library or Rails does not cover, written in the commit.
 - **Comments only for what the code cannot say:** a hidden constraint, an invariant, a workaround.
-  Never narrate what the code does.
-- **Explain the Rust in the PR, not in the code.** Every PR body ends with a short
-  "Rust in this change" section. List 2–4 language concepts the change introduced or relies on, for
-  example ownership and borrowing, `Result` and `?`, `async`, traits or pattern matching. Give each
-  a `file:line` and one sentence on why it is there.
 
 ## Tests
 
-- One test per behavior, named as a sentence (`agent_cannot_accept`).
-- Use real data shapes. Mock only the boundary you don't own: the GitHub API, the clock.
-- Every test must be able to fail for a real reason. A test written to move a coverage number is
-  deleted.
+- One behaviour per example, named as a sentence.
+- Domain specs run without Rails. Everything else uses the real database.
+- Every example must be able to fail for a real reason. One written to move a coverage number is deleted.
+- Dates are fixed in every test. Data is invented.
 
-## GitHub
+## Privacy
 
-- Talk to GitHub through `gh api graphql`. The code never reads, stores or passes a token.
-- Never write to a board or repo the task did not name. Writes against real data happen only
-  behind an explicit dry run and the owner's OK.
-- A security item is never converted to an issue (see `GATES.md` → N1).
+- **Agents never touch production,** its logs, backups or exports.
+- No real project, employer, client or person appears in code, seeds, screenshots, issues or commits.
+- The app makes no outbound request. Adding one changes the spec first.
 
 ## Workflow
 
-- Commits, PRs, code and docs are in English.
+- Commits, code and docs are in English. The interface is in Mexican Spanish, with status and panel names in
+  English.
 - No AI attribution anywhere: no co-author trailers, no "generated with".
-- Never push to `main`. Every change reaches `main` through a PR whose body says what changed, why,
-  and how it was verified.
+- Never push to `main`. Every change reaches it through a PR that says what changed, why, and how it was
+  verified.
+- A screen is done when it matches its reference image, or the difference is written down as intended.
 
 ## Local instructions
 
-If a `CLAUDE.local.md` exists at the repo root, read it too. It holds the owner's personal setup
-and is never committed.
+If a `CLAUDE.local.md` exists at the repo root, read it too. It holds the owner's personal setup and is
+never committed.
