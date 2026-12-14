@@ -61,6 +61,27 @@ module Stories
         end
       end
 
+      def block_story(id, actor:, now:)
+        story = Story.find(id)
+        story.project.with_lock do
+          reason = yield story.reload.facts
+          next reason if reason.is_a?(Domain::Refusal)
+
+          blocker = Blocker.create!(story:, reason:, created_at: now)
+          tell(story, "blocked", { blocker_id: blocker.id }, actor:, now:)
+        end
+      end
+
+      def unblock_story(blocker_id, actor:, now:)
+        blocker = Blocker.find(blocker_id)
+        blocker.story.project.with_lock do
+          next Domain::Refusal.new(:already_so) if blocker.reload.ended_at
+
+          blocker.update!(ended_at: now)
+          tell(blocker.story, "unblocked", { blocker_id: }, actor:, now:)
+        end
+      end
+
       def event(id)
         Event.find(id)
       end
@@ -87,7 +108,7 @@ module Stories
       end
 
       def columns_of(facts, archived_at:)
-        facts.to_h.except(:id, :type, :archived).merge(story_type: facts.type, archived_at: (archived_at if facts.archived))
+        facts.to_h.except(:id, :type, :archived, :blocked).merge(story_type: facts.type, archived_at: (archived_at if facts.archived))
       end
 
       def tell(story, kind, data, actor:, now:)

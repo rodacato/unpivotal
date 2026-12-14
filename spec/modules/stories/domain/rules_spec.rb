@@ -222,6 +222,22 @@ RSpec.describe Stories::Domain::Rules do
     end
   end
 
+  describe "blocking" do
+    it "stops a story from starting, and only warns about one in progress" do
+      expect(described_class.start(story(blocked: true))).to refused(:blocked)
+      expect(described_class.next_steps(story(blocked: true))).to be_empty
+      expect(described_class.next_steps(story(state: "started", blocked: true))).to eq(%w[finish])
+      expect(described_class.finish(story(state: "started", blocked: true), actor: "owner", today:).story.state).to eq("finished")
+    end
+
+    it "needs a sentence, and a story that can still move" do
+      expect(described_class.block(story, reason: " Espera a\n Infraestructura ")).to eq("Espera a Infraestructura")
+      expect(described_class.block(story, reason: "\u00A0")).to refused(:blocker_missing)
+      expect(described_class.block(story(state: "accepted"), reason: "Algo")).to refused(:accepted_is_done)
+      expect(described_class.block(story(archived: true), reason: "Algo")).to refused(:archived)
+    end
+  end
+
   it "has nothing to tell when the points or the type are the ones it had" do
     expect(described_class.estimate(story, points: 3)).to refused(:already_so)
     expect(described_class.change_type(bug(list: "backlog"), type: "bug")).to refused(:already_so)

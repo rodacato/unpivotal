@@ -1,7 +1,7 @@
-# Fails any example in which app code outside the adapters writes a story, a note or an event.
+# Fails any example in which app code outside the adapters writes a story, a note, a blocker or an event.
 module OnlyAdaptersWriteStories
   Broken = Class.new(StandardError)
-  WRITE = /\A\s*(?:INSERT INTO|UPDATE|DELETE FROM) "(stories|notes|events)"/
+  WRITE = /\A\s*(?:INSERT INTO|UPDATE|DELETE FROM) "(stories|notes|blockers|events)"/
 
   def self.check(sql, stack)
     table = sql[WRITE, 1]

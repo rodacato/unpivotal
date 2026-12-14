@@ -1,6 +1,7 @@
 class Story < ApplicationRecord
   belongs_to :project
   has_many :notes, -> { order(created_at: :desc, id: :desc) }, dependent: :restrict_with_error
+  has_many :blockers, -> { where(ended_at: nil).order(:id) }, dependent: :restrict_with_error
   has_many :events, -> { order(:id) }, dependent: :restrict_with_error
 
   scope :kept, -> { where(archived_at: nil) }
@@ -10,7 +11,7 @@ class Story < ApplicationRecord
 
   def facts
     Stories::Domain::Facts.new(
-      id:, type: story_type, state:, list:, estimate:, rejection_reason:, accepted_on:, archived: archived_at.present?
+      id:, type: story_type, state:, list:, estimate:, rejection_reason:, accepted_on:, archived: archived_at.present?, blocked: blockers.any?
     )
   end
 end

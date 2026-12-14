@@ -21,6 +21,12 @@ module Stories
       # Gives the block the note, and saves the Texts::Edit. Returns its event, or nil when there was nothing to tell.
       def change_note(id, actor:, now:, &rule) = raise(NotImplementedError)
 
+      # Gives the block the Facts of the story, and saves the sentence that blocks it. Returns its event.
+      def block_story(id, actor:, now:, &rule) = raise(NotImplementedError)
+
+      # Ends a blocker. Returns its event, or a Refusal when it had already ended.
+      def unblock_story(blocker_id, actor:, now:) = raise(NotImplementedError)
+
       # An event has id, story_id, kind, actor, created_at and data, with the names of data as text.
       def event(id) = raise(NotImplementedError)
 

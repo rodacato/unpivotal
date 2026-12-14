@@ -61,6 +61,18 @@ RSpec.shared_examples "a story store" do
     expect(seen).to eq([ "dos", now ])
   end
 
+  it "blocks a story until its last blocker ends" do
+    first, second = Array.new(2) { store.block_story(id, **by) { "Espera accesos" }.data.fetch("blocker_id") }
+    expect(look.first.blocked).to be(true)
+
+    expect(store.unblock_story(first, **by)).to have_attributes(kind: "unblocked", story_id: id)
+    expect(look.first.blocked).to be(true)
+    store.unblock_story(second, **by)
+    expect(look.first.blocked).to be(false)
+    expect(store.unblock_story(second, **by)).to eq(Stories::Domain::Refusal.new(:already_so))
+    expect(store.block_story(id, **by) { refusal }).to eq(refusal)
+  end
+
   it "saves a note and its correction" do
     added = store.add_note(id, edit_of("uno"), **by)
     note_id = added.data.fetch("note_id")

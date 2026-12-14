@@ -9,7 +9,7 @@ module Journal
 
       def summary(period)
         accepted_on, facts = week(period.week)
-        Domain::Summary.of(period, accepted_on:, facts:)
+        Domain::Summary.of(period, accepted_on:, facts:, blockers:)
       end
 
       # The last day before another with something done in it. Skips the days where all was undone.
@@ -38,6 +38,14 @@ module Journal
           events = Event.where(story_id: progress.where(created_at: time).select(:story_id), created_at: time.begin..).order(:id)
           facts = events.map { |event| Domain::Fact.new(id: event.id, story_id: event.story_id, kind: event.kind, actor: event.actor, on: event.created_at.to_date) }
           [ stories.where(state: "accepted", accepted_on: period.days).pluck(:id, :accepted_on).to_h, Domain::Progress.standing(facts) ]
+        end
+      end
+
+      # A story stops being blocked when it is accepted or archived, whatever its blockers say.
+      def blockers
+        @blockers ||= Blocker.joins(:story).merge(stories).pluck(:story_id, :created_at, :ended_at, "stories.archived_at", "stories.accepted_on")
+                             .map do |story_id, from, *ends, accepted_on|
+          Domain::Blocked.new(story_id:, from: from.to_date, until: [ *ends.compact.map(&:to_date), accepted_on ].compact.min)
         end
       end
 

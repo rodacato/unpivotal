@@ -2,11 +2,12 @@ module Journal
   module Domain
     # What counts as having moved a story forward. Creating, estimating, ordering and importing do not.
     module Progress
-      KINDS = %w[started finished delivered accepted rejected note_added].freeze
+      KINDS = %w[started finished delivered accepted rejected note_added blocked unblocked].freeze
       BY = "owner"
 
-      # An undo takes back the last change of its story. Texts and notes are corrected instead.
-      NEVER_UNDONE = %w[created edited note_added note_corrected].freeze
+      # An undo takes back the last change of its story. Texts and notes are corrected instead, and a blocker is added or
+      # removed.
+      NEVER_UNDONE = %w[created edited note_added note_corrected blocked unblocked].freeze
 
       module_function
 

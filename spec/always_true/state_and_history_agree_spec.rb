@@ -13,6 +13,8 @@ RSpec.describe "N4: state and history agree" do
   let!(:archived) { add_story(project, "Vieja").tap { |old| run(:Archive, old.id, now:) } }
   let!(:note) { run(:WriteNote, story.id, body: "Primera nota", now:).value!.story.notes.first }
 
+  let!(:blocker) { run(:Block, other.id, reason: "Espera accesos", now:).value!.then { |event| Blocker.find(event.data["blocker_id"]) } }
+
   def use_cases
     {
       Create: -> { run(:Create, project.id, title: "Nueva", panel: "icebox", now:) },
@@ -29,11 +31,13 @@ RSpec.describe "N4: state and history agree" do
       Undo: -> { run(:Undo, started.events.last.id, now:) },
       EditText: -> { run(:EditText, story.id, field: "title", text: "Otro", was: "Primera", now:) },
       WriteNote: -> { run(:WriteNote, story.id, body: "Otra nota", now:) },
+      Block: -> { run(:Block, started.id, reason: "Espera respuesta", now:) },
+      Unblock: -> { run(:Unblock, blocker.id, now:) },
       CorrectNote: -> { run(:CorrectNote, note.id, body: "Corregida", was: "Primera nota", now:) }
     }
   end
 
-  def everything = [ Story, Note, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Story, Note, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
 
   def break_the_history
     ActiveRecord::Base.connection.execute(<<~SQL)

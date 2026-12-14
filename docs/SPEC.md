@@ -81,7 +81,7 @@ Status and panel names stay in English in the interface.
 ### Blockers
 18. A story blocker belongs to the same space. It ends when the blocking story is accepted or archived
     and returns if that is undone. A cycle is refused.
-19. A sentence blocker ends when the owner removes it.
+19. A sentence blocker ends when the owner removes it. It stays in the history, and one story can have several.
 20. A blocked story offers no Start. If it had already started, the blocker only warns.
 
 ### What comes from history

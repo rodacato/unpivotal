@@ -25,7 +25,7 @@ module Stories
 
       # What the interface offers next. Every one is checked again when it is asked for. An idea first enters the plan.
       def next_steps(story)
-        return [] if story.archived || story.icebox?
+        return [] if story.archived || story.icebox? || (story.blocked && story.unstarted?)
         return %w[accept] if story.release? && story.unstarted?
 
         { "unstarted" => %w[start], "started" => %w[finish], "finished" => %w[deliver], "delivered" => %w[accept reject] }
@@ -35,6 +35,7 @@ module Stories
       def start(story)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:wrong_state) unless story.unstarted? && !story.release?
+        return Refusal.new(:blocked) if story.blocked
         return Refusal.new(:needs_estimate) if story.unestimated?
 
         Change.new(story: story.with(state: "started", list: "current"), event: "started", place: (:top unless story.list == "current"))
@@ -124,6 +125,15 @@ module Stories
         return Refusal.new(:wrong_state) unless story.archived
 
         Change.new(story: story.with(archived: false), event: "restored", place: :end)
+      end
+
+      # A sentence that says why the story cannot move. Returns it on one line.
+      def block(story, reason:)
+        return Refusal.new(:archived) if story.archived
+        return Refusal.new(:accepted_is_done) if story.accepted?
+        return Refusal.new(:blocker_missing) if Texts.blank?(reason)
+
+        Texts.one_line(reason)
       end
 
       # Undoes the last change of a story, and only the last. Texts and notes are corrected, not undone.

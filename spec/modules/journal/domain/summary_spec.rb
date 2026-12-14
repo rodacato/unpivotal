@@ -36,6 +36,28 @@ RSpec.describe Journal::Domain::Summary do
     expect(summary(day, accepted_on: { 1 => wednesday })).not_to be_empty
   end
 
+  describe "what is blocked" do
+    def blocked(from:, until_day: nil) = Journal::Domain::Blocked.new(story_id: 26, from:, until: until_day)
+    def on(date, *blockers, facts: []) = described_class.of(Journal::Domain::Period.day(date), accepted_on: {}, facts:, blockers:)
+
+    it "is told from the day it began to the one before it ended" do
+      tuesday = wednesday - 1
+      blocker = blocked(from: tuesday, until_day: wednesday + 1)
+
+      expect((-2..1).to_h { |days| [ days, on(wednesday + days, blocker).blocked ] }).to eq(-2 => {}, -1 => { 26 => tuesday }, 0 => { 26 => tuesday }, 1 => {})
+      expect(on(tuesday, blocker).newly_blocked).to eq([ 26 ])
+      expect(on(wednesday, blocker)).to be_empty
+    end
+
+    it "is told once when blocking it was all that happened" do
+      blocker = blocked(from: wednesday)
+      steps = [ fact(1, "blocked", story_id: 26), fact(2, "note_added", story_id: 26) ]
+
+      expect(on(wednesday, blocker, facts: steps.first(1)).progressed).to be_empty
+      expect(on(wednesday, blocker, facts: steps).progressed).to eq(26 => %w[blocked note_added])
+    end
+  end
+
   describe "progress" do
     it "leaves out what was undone, also when a note came between" do
       expect(standing(fact(1, "started"), fact(2, "finished"), fact(3, "note_added"), fact(4, "undone")).map(&:id)).to eq([ 1, 3 ])

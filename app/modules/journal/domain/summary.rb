@@ -1,16 +1,20 @@
 module Journal
   module Domain
-    # What was done in a period. accepted are the numbers of the stories, in order, and progressed says which steps each of
-    # the others took. A story accepted in the period is not told twice.
-    Summary = Data.define(:accepted, :progressed) do
+    # What was done in a period, and what was still blocked at its end. accepted are the numbers of the stories, in order.
+    # progressed says which steps each of the others took. blocked says since when. A story accepted in the period is not
+    # told twice, nor is one that was only blocked.
+    Summary = Data.define(:period, :accepted, :progressed, :blocked) do
       # accepted_on holds the day of each accepted story. facts is progress that nobody undid.
-      def self.of(period, accepted_on:, facts:)
+      def self.of(period, accepted_on:, facts:, blockers: [])
         accepted = accepted_on.select { |_, day| period.days.cover?(day) }.sort_by { |id, day| [ day, id ] }.map(&:first)
         moved = facts.select { |fact| period.days.cover?(fact.on) && !accepted.include?(fact.story_id) }
-        new(accepted:, progressed: moved.group_by(&:story_id).transform_values { |steps| steps.map(&:kind).uniq })
+        steps = moved.group_by(&:story_id).transform_values { |story_facts| story_facts.map(&:kind).uniq }
+        blocked = blockers.select { |blocker| blocker.at?(period.ends_on) }.group_by(&:story_id).transform_values { |own| own.map(&:from).min }
+        new(period:, accepted:, progressed: steps.reject { |id, kinds| kinds == %w[blocked] && blocked.key?(id) }, blocked:)
       end
 
-      def empty? = accepted.empty? && progressed.empty?
+      def newly_blocked = blocked.select { |_, from| period.days.cover?(from) }.keys
+      def empty? = accepted.empty? && progressed.empty? && newly_blocked.empty?
     end
   end
 end

@@ -40,6 +40,41 @@ CREATE TABLE public.ar_internal_metadata (
 
 
 --
+-- Name: blockers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.blockers (
+    id bigint NOT NULL,
+    story_id bigint NOT NULL,
+    reason character varying NOT NULL,
+    ended_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT blockers_have_a_reason CHECK (((reason)::text ~ '[^[:space:]]'::text)),
+    CONSTRAINT blockers_in_order CHECK ((ended_at >= created_at))
+);
+
+
+--
+-- Name: blockers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.blockers_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: blockers_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.blockers_id_seq OWNED BY public.blockers.id;
+
+
+--
 -- Name: events; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -333,6 +368,13 @@ ALTER SEQUENCE public.stories_id_seq OWNED BY public.stories.id;
 
 
 --
+-- Name: blockers id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.blockers ALTER COLUMN id SET DEFAULT nextval('public.blockers_id_seq'::regclass);
+
+
+--
 -- Name: events id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -394,6 +436,14 @@ ALTER TABLE ONLY public.stories ALTER COLUMN id SET DEFAULT nextval('public.stor
 
 ALTER TABLE ONLY public.ar_internal_metadata
     ADD CONSTRAINT ar_internal_metadata_pkey PRIMARY KEY (key);
+
+
+--
+-- Name: blockers blockers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.blockers
+    ADD CONSTRAINT blockers_pkey PRIMARY KEY (id);
 
 
 --
@@ -466,6 +516,13 @@ ALTER TABLE ONLY public.spaces
 
 ALTER TABLE ONLY public.stories
     ADD CONSTRAINT stories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: index_blockers_on_story_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_blockers_on_story_id ON public.blockers USING btree (story_id);
 
 
 --
@@ -631,12 +688,21 @@ ALTER TABLE ONLY public.sessions
 
 
 --
+-- Name: blockers fk_rails_da6f28ba41; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.blockers
+    ADD CONSTRAINT fk_rails_da6f28ba41 FOREIGN KEY (story_id) REFERENCES public.stories(id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213210000'),
 ('20261213200000'),
 ('20261213180000'),
 ('20261212220000');
