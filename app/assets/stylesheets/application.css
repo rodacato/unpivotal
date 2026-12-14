@@ -354,7 +354,6 @@ p.panel-empty { display: block; }
 .row[data-gap] > * { visibility: hidden; }
 .row-copy { position: fixed; z-index: 3; border: 1px solid var(--frame); box-shadow: 0 6px 18px rgb(0 0 0 / 25%); pointer-events: none; rotate: 1deg; }
 :root[data-dragging] * { cursor: grabbing !important; }
-:root[data-dragging] .row-tools { display: none; }
 .week-fill { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; }
 .row-arrow { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; color: inherit; }
 .row-points { flex-shrink: 0; width: 16px; font: 600 12px var(--mono); text-align: center; }
@@ -379,20 +378,6 @@ p.panel-empty { display: block; }
 }
 .step-accept { background: var(--accept); }
 .step-reject { border: 1px solid var(--text-secondary); background: #fff; color: var(--text); line-height: 24px; text-align: center; text-decoration: none; }
-/* Always there, but it does not compete with the next thing to do. */
-.step-quiet { border: 1px solid #8a8a8a; background: transparent; color: var(--text); line-height: 24px; text-align: center; }
-.step-quiet:hover { background: var(--frame); color: #fff; }
-.row-actions { flex-shrink: 0; background: inherit; }
-.row-actions > .step { display: block; }
-.row-tools { position: absolute; top: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; background: inherit; opacity: 0; pointer-events: none; }
-/* Only from the action itself, so the title can be read with the pointer on it. */
-.row-actions:is(:hover, :focus-within) .row-tools { opacity: 1; pointer-events: auto; }
-@media (hover: none) {
-  .row:has(.row-tools) { flex-wrap: wrap; }
-  .row-actions { flex-basis: 100%; }
-  .row-actions > .step { display: none; }
-  .row-tools { position: static; padding: 0 0 6px 60px; opacity: 1; pointer-events: auto; }
-}
 
 /* Asks for the points of an idea where it was dropped */
 .landing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border: 2px solid var(--frame); background: #fff; font-size: 13px; }
@@ -413,8 +398,6 @@ p.panel-empty { display: block; }
   font: 600 12px var(--mono);
   cursor: pointer;
 }
-.points-small { flex-wrap: nowrap; gap: 2px; }
-.points-small .point { width: 26px; height: 24px; }
 .point:hover { border-color: var(--frame); }
 .point:is([aria-pressed="true"], :has(:checked)) { border-color: var(--frame); background: var(--frame); color: #fff; }
 .point:has(:focus-visible) { outline: 2px solid var(--frame); outline-offset: 2px; }

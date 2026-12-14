@@ -23,10 +23,10 @@ module Stories
         Change.new(story:, event: "created", place:)
       end
 
-      # What the interface offers next. Every one is checked again when it is asked for.
+      # What the interface offers next. Every one is checked again when it is asked for. An idea first enters the plan.
       def next_steps(story)
-        return [] if story.archived || story.unestimated?
-        return (story.icebox? ? [] : %w[accept]) if story.release? && story.unstarted?
+        return [] if story.archived || story.icebox?
+        return %w[accept] if story.release? && story.unstarted?
 
         { "unstarted" => %w[start], "started" => %w[finish], "finished" => %w[deliver], "delivered" => %w[accept reject] }
           .fetch(story.state, [])

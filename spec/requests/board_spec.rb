@@ -123,12 +123,11 @@ RSpec.describe "The board", type: :request do
       expect(panel("Current").css(".pace-room").size).to eq(3)
     end
 
-    it "offers Start in Current and on the next story of the Backlog, and quietly on the others" do
+    it "offers the same Start on every story of the plan" do
       stories = [ add_story(project, "Uno", panel: "current"), add_story(project, "Dos"), add_story(project, "Tres") ]
       get project_path(project)
-      quiet = stories.map { |story| row(story).at_css("button[aria-label='Start ##{story.id}']")["class"].include?("step-quiet") }
 
-      expect(quiet).to eq([ false, false, true ])
+      expect(stories.map { |story| row(story).at_css("button[aria-label='Start ##{story.id}']")["class"] }).to all(eq("step"))
     end
   end
 
@@ -144,12 +143,9 @@ RSpec.describe "The board", type: :request do
     let!(:story) { add_story(project, "Pagar con tarjeta guardada", panel: "icebox", points: nil) }
 
     it "go from an idea to Accepted without leaving the panel" do
-      get project_path(project)
-      press("3 puntos", inside: row(story))
-      expect(notice).to include("##{story.id} quedó en 3 puntos.", "Deshacer")
-
-      expect(row(story).css("button").map(&:text)).to eq([ "Start" ])
       get project_path(project, abiertas: story.id)
+      press("3 puntos")
+      expect(notice).to include("##{story.id} quedó en 3 puntos.", "Deshacer")
       press("Mandar al Backlog")
       expect(notice).to include("pasó al Backlog.")
       get row(story).at_css(".row-arrow")["href"]
@@ -167,12 +163,15 @@ RSpec.describe "The board", type: :request do
       expect(row(story).text).to include(story.title)
     end
 
-    it "offers points and nothing else to an idea without them" do
-      get project_path(project)
-      expect(row(story).at_css(".row-actions > .step").text).to eq("Estimar")
+    it "has no button on the ideas of the Icebox, with or without points, closed or open" do
+      estimated = add_story(project, "Con puntos", panel: "icebox")
+      [ project_path(project), project_path(project, abiertas: "#{story.id},#{estimated.id}") ].each do |path|
+        get path
+        expect([ story, estimated ].flat_map { |idea| row(idea).css("button").to_a }).to be_empty
+      end
 
-      expect(row(story).css("button").map { |button| button["aria-label"] }).to eq([ "0 puntos", "1 punto", "2 puntos", "3 puntos", "5 puntos", "8 puntos" ])
       expect(row(story)["data-needs-points"]).not_to be_nil
+      expect(row(estimated)["data-needs-points"]).to be_nil
     end
 
     it "takes an idea to its place with its points, and one undo returns both" do
@@ -215,8 +214,8 @@ RSpec.describe "The board", type: :request do
     end
 
     it "undoes the last change from its notice" do
-      get project_path(project)
-      press("5 puntos", inside: row(story))
+      get project_path(project, abiertas: story.id)
+      press("5 puntos")
       press("Deshacer")
 
       expect(notice).to include("quedó como antes.")
@@ -224,7 +223,7 @@ RSpec.describe "The board", type: :request do
     end
 
     it "says so when another window already changed the story" do
-      run(:Estimate, story.id, points: 3)
+      run(:Move, story.id, to: "backlog", place: :end, points: 3)
       get project_path(project)
       take(story, "start")
       press("Start ##{story.id}")

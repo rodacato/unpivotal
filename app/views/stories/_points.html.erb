@@ -1,6 +1,6 @@
 <%# With a type, choosing the points also changes the story to that type. %>
 <% type = local_assigns[:type] %>
-<%= form_with url: type ? type_story_path(record) : estimate_story_path(record), method: :patch, class: [ "points", { "points-small": local_assigns[:small] } ],
+<%= form_with url: type ? type_story_path(record) : estimate_story_path(record), method: :patch, class: "points",
       data: { turbo_action: "replace" }, role: "group", "aria-label": "Puntos de ##{story.id}" do |form| %>
   <%= hidden_field_tag :type, type, id: nil if type %>
   <% Stories::Domain::Facts::ESTIMATES.each do |points| %>

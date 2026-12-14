@@ -82,8 +82,8 @@ What is built differs from the images on purpose in this:
 - My work has no list of views until there is a second one.
 - **Ajustes** lists the archived stories, to bring them back.
 - My work is the first page. The menu of projects also leads to a new project and to the import.
-- Every row shows its next action at the right: solid when it is what comes next, outlined in the rest of the Backlog and in
-  the Icebox. Pointing at **Estimar** shows the points. Dragging is how a story changes list; an open story also has buttons.
+- Every story of the plan shows its next action at the right, always, in one tone. The order says which one is next. An Icebox
+  row has no button: it is dragged, or opened to estimate it. Its points are asked for when it enters the plan.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
 - An open story has a **Lugar** line to move it up, down, to the Backlog or to the Icebox, because dragging

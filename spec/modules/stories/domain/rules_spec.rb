@@ -40,8 +40,8 @@ RSpec.describe Stories::Domain::Rules do
                             "delivered" => %w[accept reject], "accepted" => [])
     end
 
-    it "offers nothing to an idea without points or to an archived story" do
-      expect(described_class.next_steps(story(list: "icebox", estimate: nil))).to be_empty
+    it "offers nothing to an idea of the Icebox or to an archived story" do
+      expect(described_class.next_steps(story(list: "icebox"))).to be_empty
       expect(described_class.next_steps(story(archived: true))).to be_empty
     end
 

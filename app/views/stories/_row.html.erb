@@ -1,6 +1,5 @@
 <% record = @board.record(story) %>
 <% open = @state.open?(story) %>
-<%# The next action is always at the right. Pointing at Estimar shows the points in its place. %>
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>"
      <% unless story.accepted? %>data-story="<%= story.id %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
@@ -21,13 +20,8 @@
       </div>
     <% end %>
   </div>
-  <% if story.unestimated? && !open %>
-    <div class="row-actions">
-      <span class="step step-quiet" aria-hidden="true">Estimar</span>
-      <div class="row-tools"><%= render "stories/points", story:, record:, small: true %></div>
-    </div>
-  <% elsif !@state.rejecting?(story) %>
-    <%= render "stories/next_step", story:, record:, quiet: !start_shown && !open, reject_path: here_path(@state, also: { rechazar: story.id }) %>
+  <% unless @state.rejecting?(story) %>
+    <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rechazar: story.id }) %>
   <% end %>
 </div>
 <%= render "stories/open", story:, record:, board: @board if open %>
