@@ -30,7 +30,7 @@ services:
   # No host port: the app reaches db over the compose network, and forwardPorts exposes it.
   db:
     # The same major version as the client in the app image, so a dump always restores.
-    image: postgres:17
+    image: postgres:19
     restart: unless-stopped
     volumes:
       - postgres_data:/var/lib/postgresql/data
