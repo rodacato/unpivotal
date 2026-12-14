@@ -39,7 +39,8 @@ A chore has no review, so an agent that finishes one accepts it. Accept, Reject 
 the owner asked, and the history will keep them. Until that is built, the domain refuses them.
 
 **6. A project knows its repository.** An agent asks for the context of the repository where it is working and gets that
-project alone. It reads another one only by its name, so the paid job does not enter a session about something else.
+project alone. Every later request names its project too, and the number of a story of another one opens nothing. It reads
+another project only by its name, so the paid job does not enter a session about something else.
 
 **7. A lesson is a note with a mark.** It is read from its project.
 

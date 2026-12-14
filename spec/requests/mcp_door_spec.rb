@@ -71,7 +71,7 @@ RSpec.describe "The door of the agents", type: :request do
     allow(Journal::Queries::NoteAuthors).to receive(:of).and_raise("la nota privada")
     subscriber = ActiveSupport::Notifications.subscribe("process_action.action_controller") { |event| log.puts(event.payload[:params]) }
     story = add_story(project, "Una idea privada")
-    broken = ask_mcp("tools/call", token:, name: "read_story", arguments: { story: story.id })
+    broken = ask_mcp("tools/call", token:, name: "read_story", arguments: { project: project.name, story: story.id })
     use("search", token:, text: "la palabra privada", project: project.name)
 
     expect(broken["error"].to_json).not_to include("la nota privada")

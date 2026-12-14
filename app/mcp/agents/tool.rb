@@ -15,7 +15,7 @@ module Agents
       repository: { type: "string", description: "URL of the git remote where you are working. It names the project." },
       project: { type: "string", description: "Name of the project, when the owner named it. Use Space/Name if two share the name." }
     }.freeze
-    STORY = { story: { type: "integer", description: "Number of the story, as in #142." } }.freeze
+    STORY = { story: { type: "integer", description: "Number of the story, as in #142. It has to be of the project that you name." }, **PROJECT }.freeze
 
     class << self
       # Anything else is refused, so an agent cannot say that it is another one.
@@ -48,8 +48,10 @@ module Agents
 
     attr_reader :agent
 
-    def find_story(number)
-      Story.find_by(id: number) || problem("There is no story ##{number}.")
+    # The numbers are shared by every project. One that was mistyped, or read in a text, must not open another project.
+    def find_story(number, **where)
+      project = find_project(**where)
+      project.stories.find_by(id: number) || problem("There is no story ##{number} in #{project.name}.")
     end
 
     def find_project(repository: nil, project: nil)

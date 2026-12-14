@@ -12,8 +12,8 @@ module Agents
 
     private
 
-    def change(story:, text:, lesson: false)
-      story = find_story(story)
+    def change(story:, text:, lesson: false, **where)
+      story = find_story(story, **where)
       outcome(UseCases::WriteNote.new.call(story.id, body: text, lesson:, actor:), story:)
     end
   end

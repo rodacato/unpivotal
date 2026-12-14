@@ -13,8 +13,8 @@ module Agents
 
     private
 
-    def change(story:)
-      story = find_story(story)
+    def change(story:, **where)
+      story = find_story(story, **where)
       outcome(self.class.use_case.new.call(story.id, actor:), story:)
     end
   end

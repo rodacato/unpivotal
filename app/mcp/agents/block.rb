@@ -6,8 +6,8 @@ module Agents
 
     private
 
-    def change(story:, reason:)
-      story = find_story(story)
+    def change(story:, reason:, **where)
+      story = find_story(story, **where)
       outcome(UseCases::Block.new.call(story.id, reason:, actor:), story:)
     end
   end

@@ -13,9 +13,10 @@ module Agents
 
     private
 
-    def change(story:, text_version:, **texts)
+    def change(story:, text_version:, title: nil, description: nil, **where)
+      texts = { title:, description: }.compact
       problem("Say the new title or the new description.") if texts.empty?
-      story = find_story(story)
+      story = find_story(story, **where)
       saved = story.slice(:title, :description).symbolize_keys
       raise Problem.new(refused(changed_elsewhere)) unless text_version == Card.text_version(story)
 

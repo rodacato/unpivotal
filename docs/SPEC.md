@@ -130,11 +130,11 @@ Status and panel names stay in English in the interface.
 
 ### Agents
 35. An agent uses the same rules as the screen. On its own it reads, creates stories, edits their texts, writes notes,
-    blocks and unblocks, estimates, and takes a story as far as Delivered.
+    blocks and unblocks, gives the first points, and takes a story as far as Delivered.
 36. What an agent does carries its name, its role and the model that it declares. It is kept as it was that day, so changing an agent
     later changes nothing of what is told.
-37. An agent gets the context of one project: that of the repository where it works, or one that it names. A repository
-    belongs to one project at most.
+37. An agent always says in which project it works: that of its repository, or one that it names. It reads and changes nothing of
+    another one, even if it has the number of a story. A repository belongs to one project at most.
 
 ## Data
 
