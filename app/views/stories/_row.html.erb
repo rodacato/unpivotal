@@ -16,6 +16,7 @@
       <%= link_to record, class: "row-title", draggable: false do %><%= story_number(story.id) %><%= record.title %><% end %>
       <div class="row-facts">
         <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
+        <% if story.in_progress? && (agent = agent_name(@board.working_on(story))) %><span class="row-agent"><%= agent %></span><% end %>
         <% if story.icebox? && story.estimate %><span class="row-state"><%= pluralize(story.estimate, "punto", plural: "puntos") %></span><% end %>
         <%= render "stories/blocked", story:, record: %>
         <% if story.rejection_reason %><span class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></span><% end %>

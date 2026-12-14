@@ -1,4 +1,5 @@
 <% notes = record.notes.to_a %>
+<% signed = Journal::Queries::NoteAuthors.of(record.id) if notes.any? %>
 <% resumes_at = notes.first if left_off&.story == record %>
 <%= form_with url: story_notes_path(record), id: "note-of-#{record.id}", class: "note-form", data: { turbo_action: "replace" } do |form| %>
   <%= form.text_area :body, id: "note-text-#{record.id}", class: "text", rows: 1, required: true, placeholder: "Escribe una nota",
@@ -7,11 +8,11 @@
 <% end %>
 <% shown = local_assigns[:only_latest] ? notes.first(1) : notes %>
 <ol class="notes">
-  <%= render partial: "stories/note", collection: shown, locals: { resumes_at: } %>
+  <%= render partial: "stories/note", collection: shown, locals: { resumes_at:, signed: } %>
 </ol>
 <% if shown.size < notes.size %>
   <details class="older-notes">
     <summary>Ver <%= pluralize(notes.size - shown.size, "anterior", plural: "anteriores") %></summary>
-    <ol class="notes"><%= render partial: "stories/note", collection: notes.drop(1), locals: { resumes_at: } %></ol>
+    <ol class="notes"><%= render partial: "stories/note", collection: notes.drop(1), locals: { resumes_at:, signed: } %></ol>
   </details>
 <% end %>

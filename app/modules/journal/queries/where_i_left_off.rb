@@ -1,8 +1,8 @@
 module Journal
   module Queries
-    # The Started or Finished story with the owner's latest progress, everywhere or in some projects.
+    # The Started or Finished story with the latest progress, everywhere or in some projects.
     class WhereILeftOff
-      Place = Data.define(:story, :at, :note)
+      Place = Data.define(:story, :at, :note, :by)
 
       # where narrows the events, as in project_id: 4 or project_id: [4, 7].
       def self.call(**where)
@@ -11,7 +11,7 @@ module Journal
         latest = Domain::Progress.standing(facts).last or return
 
         event = Event.find(latest.id)
-        Place.new(story: event.story, at: event.created_at, note: event.story.notes.first)
+        Place.new(story: event.story, at: event.created_at, note: event.story.notes.first, by: latest.actor)
       end
     end
   end

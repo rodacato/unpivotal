@@ -31,6 +31,12 @@ class Board
     current.stories.select(&:in_progress?)
   end
 
+  # Who took a story in progress as far as it is.
+  def working_on(story)
+    @working_on ||= Journal::Queries::WorkingOn.of(in_progress.map(&:id))
+    @working_on[story.id]
+  end
+
   # The first story of the plan that can start.
   def next_up
     (current.stories + backlog).find { |story| story.unstarted? && !story.blocked }

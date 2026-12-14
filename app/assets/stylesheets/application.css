@@ -405,6 +405,7 @@ p.panel-empty { display: block; }
 .row-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .row-facts .link { font-size: 12px; }
 .row-state { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.row-agent { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
 .blocked { color: var(--problem); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .work .blocked { display: block; }
 /* One line keeps the rhythm of the list. The whole reason is in the open story and in My work. */
@@ -516,6 +517,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .history { padding: 0 14px 12px; font-size: 13px; }
 .history li { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; min-height: 33px; padding: 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .history time { display: grid; grid-template-columns: 60px 1fr; align-items: center; }
+.history-agent { display: block; color: var(--text-secondary); font-size: 12px; }
 .history .number { color: var(--text-secondary); font-weight: 500; }
 @media (max-width: 1000px) { .story-page { grid-template-columns: minmax(0, 1fr); } }
 
