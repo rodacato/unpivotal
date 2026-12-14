@@ -10,7 +10,7 @@ module ApplicationHelper
   end
 
   def in_my_work?
-    %w[home summaries].include?(controller_name)
+    %w[home summaries settings].include?(controller_name)
   end
 
   def week_dates(iteration)

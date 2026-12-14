@@ -10,7 +10,7 @@ RSpec.describe "Exporting", type: :request do
   end
 
   def export(*spaces)
-    get export_path(format: :json, espacios: spaces.map(&:id))
+    get export_path(espacios: spaces.map(&:id))
     JSON.parse(response.body)
   end
 
@@ -52,13 +52,20 @@ RSpec.describe "Exporting", type: :request do
 
   it "names no space by itself, and asks for one" do
     tasks
-    get export_path
+    get settings_path
     expect(page.css("input[type=checkbox]").map { |box| [ box.parent.text.squish, box["checked"] ] }).to eq([ [ "Empleo", nil ] ])
 
-    get export_path(format: :json)
-    expect(response).to redirect_to(export_path)
+    get export_path
+    expect(response).to redirect_to(settings_path)
     follow_redirect!
     expect(notice).to include("Elige al menos un espacio.")
+  end
+
+  it "is reached from My work and from the settings of a project" do
+    get root_path
+    expect(page.at_css(".sidebar a[aria-label='Ajustes']")["href"]).to eq(settings_path)
+    get edit_project_path(cafe)
+    expect(page.at_css("a:contains('Ir a exportar')")["href"]).to eq(settings_path)
   end
 
   it "is a file with its date that no cache keeps" do
@@ -79,7 +86,7 @@ RSpec.describe "Exporting", type: :request do
 
   it "needs a login" do
     delete session_path
-    get export_path(format: :json, espacios: [ cafe.space_id ])
+    get export_path(espacios: [ cafe.space_id ])
 
     expect(response).not_to have_http_status(:ok)
     expect(response.body).not_to include("Cafetería Nube")

@@ -81,7 +81,8 @@ What is built differs from the images on purpose in this:
 - The top bar always shows the two places, **Mi trabajo** and the last project, so one click leaves either of them.
 - A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. The
   **Bloqueadas** panel of a project comes with the other extra panels.
-- **Exportar** is beside **Importar un tablero** at the foot of the project menu, and opens a page to choose the spaces.
+- My work has its own **Ajustes** at the foot of its sidebar, for what is of the whole account: export and import. The
+  settings of a project lead there too, because a file holds whole spaces.
 - A row of the summary has no arrow, because the summary is read only: its title opens the story. A week also lists what
   moved and was not accepted. The days of an earlier week appear when it is open.
 - **Ajustes** lists the archived stories, to bring them back.

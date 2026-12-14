@@ -31,6 +31,13 @@
       <% end %>
     </div>
   </section>
+  <section class="panel form-panel" aria-labelledby="export">
+    <div class="panel-head"><h2 class="panel-title" id="export">Exportar</h2></div>
+    <div class="stacked-form">
+      <p>Este proyecto sale en el archivo de su espacio, <strong><%= @project.space.name %></strong>.</p>
+      <div class="form-buttons"><%= link_to "Ir a exportar", settings_path, class: "button button-outline" %></div>
+    </div>
+  </section>
   <section class="panel form-panel" aria-labelledby="archived">
     <div class="panel-head"><h2 class="panel-title" id="archived">Archivadas</h2></div>
     <% archived = @project.stories.archived.to_a %>

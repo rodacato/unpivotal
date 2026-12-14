@@ -7,7 +7,7 @@
       <% end %>
     <% end %>
   </nav>
-  <% if project_list.spaces.many? %>
+  <% if project_list.spaces.many? && !current_page?(settings_path) %>
     <nav aria-label="Espacio" class="sidebar-spaces">
       <p class="sidebar-label">Espacio</p>
       <% [ nil, *project_list.spaces ].each do |space| %>
@@ -15,5 +15,10 @@
       <% end %>
     </nav>
   <% end %>
-  <div class="sidebar-end"><%= render "layouts/sign_out" %></div>
+  <div class="sidebar-end">
+    <%= link_to settings_path, class: "sidebar-item", title: "Ajustes", "aria-label": "Ajustes", "aria-current": ("page" if current_page?(settings_path)) do %>
+      <%= icon "settings" %><span class="sidebar-name">Ajustes</span>
+    <% end %>
+    <%= render "layouts/sign_out" %>
+  </div>
 </aside>
