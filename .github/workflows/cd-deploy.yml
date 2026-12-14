@@ -34,6 +34,8 @@ jobs:
       HOST_IP: ${{ secrets.HOST_IP }}
       SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      LOGIN_GITHUB_SECRET: ${{ secrets.LOGIN_GITHUB_SECRET }}
+      LOGIN_GITHUB_ID: ${{ vars.LOGIN_GITHUB_ID }}
       APP_HOST: ${{ vars.APP_HOST }}
       OWNER_TIME_ZONE: ${{ vars.OWNER_TIME_ZONE }}
 

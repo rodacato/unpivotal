@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
   resource :session, only: %i[new create destroy], path_names: { new: "entrar" }, path: "sesion"
+  get "auth/github/callback", to: "git_hub_logins#create"
+  get "auth/failure", to: "git_hub_logins#failure"
   resource :sidebar, only: :update, path: "barra-lateral"
 
   resource :search, only: %i[show create], path: "buscar"

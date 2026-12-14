@@ -3,13 +3,18 @@ module Authentication
 
   included do
     before_action :require_session
-    helper_method :signed_in?
+    helper_method :signed_in?, :git_hub_login?
   end
 
   private
 
   def signed_in?
     Current.session.present?
+  end
+
+  # One door at a time: with GitHub on, the password opens nothing.
+  def git_hub_login?
+    Rails.configuration.x.git_hub_login
   end
 
   def require_session

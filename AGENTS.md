@@ -41,7 +41,7 @@ The shape is in the [spec](docs/SPEC.md#shape-of-the-code) and the reasons in [A
 
 - **Agents never touch production,** its logs, backups or exports.
 - No real project, employer, client or person appears in code, seeds, screenshots, issues or commits.
-- The app makes no outbound request. Adding one changes the spec first.
+- The app makes no outbound request, except to GitHub when somebody logs in with it. Adding another changes the spec first.
 
 ## Workflow
 

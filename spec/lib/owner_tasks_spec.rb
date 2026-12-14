@@ -35,4 +35,31 @@ RSpec.describe "owner tasks" do
       .to raise_error(SystemExit).and output(/No se guardó/).to_stderr
     expect(owner.reload.authenticate("una-clave-inventada")).to be_truthy
   end
+
+  describe "the account of GitHub" do
+    def let_in(id)
+      stub_const("ENV", ENV.to_h.merge("ID" => id))
+      Rake::Task["owner:github"].tap(&:reenable).invoke
+    end
+
+    it "creates the owner in a new installation" do
+      expect { let_in("1234567") }.to output(/1234567/).to_stdout
+
+      expect(Owner.first.identities.pluck(:provider, :uid)).to eq([ %w[github 1234567] ])
+    end
+
+    it "replaces the one before, and ends its sessions" do
+      owner.identities.create!(provider: "github", uid: "1234567")
+      owner.sessions.create!
+
+      expect { let_in("7654321") }.to output.to_stdout
+      expect(Identity.pluck(:uid)).to eq([ "7654321" ])
+      expect(Session.count).to eq(0)
+    end
+
+    it "refuses a name, which can change hands" do
+      expect { let_in("octocat") }.to raise_error(SystemExit).and output(/Falta el número/).to_stderr
+      expect(Identity.count).to eq(0)
+    end
+  end
 end

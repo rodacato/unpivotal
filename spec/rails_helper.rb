@@ -1,4 +1,6 @@
 ENV["RAILS_ENV"] ||= "test"
+# Invented. They put the login with GitHub in place, and each example says if it is on.
+ENV.update("LOGIN_GITHUB_ID" => "invented-id", "LOGIN_GITHUB_SECRET" => "invented-secret")
 require_relative "../config/environment"
 abort("The Rails environment is running in production mode!") if Rails.env.production?
 
@@ -15,4 +17,5 @@ RSpec.configure do |config|
   config.include GitHubExport
   config.include PageHelper, type: :request
   config.before { Rails.cache.clear }
+  config.before { |example| Rails.configuration.x.git_hub_login = example.metadata.fetch(:git_hub_login, false) }
 end

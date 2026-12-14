@@ -4,6 +4,8 @@
   image = required.("GITHUB_REPOSITORY").downcase
   host_ip = required.("HOST_IP")
   app_host = required.("APP_HOST")
+  git_hub_login = !ENV["LOGIN_GITHUB_ID"].to_s.empty?
+  required.(git_hub_login ? "LOGIN_GITHUB_SECRET" : "LOGIN_GITHUB_ID") if git_hub_login == ENV["LOGIN_GITHUB_SECRET"].to_s.empty?
 %>
 service: unpivotal
 
@@ -38,11 +40,15 @@ env:
   clear:
     APP_HOST: <%= app_host %>
     OWNER_TIME_ZONE: <%= ENV["OWNER_TIME_ZONE"].to_s.empty? ? "America/Mexico_City" : ENV["OWNER_TIME_ZONE"] %>
+    LOGIN_GITHUB_ID: "<%= ENV["LOGIN_GITHUB_ID"] %>"
     DATABASE_HOST: unpivotal-postgres
     DATABASE_USERNAME: unpivotal
   secret:
     - SECRET_KEY_BASE
     - DATABASE_PASSWORD
+<% if git_hub_login %>
+    - LOGIN_GITHUB_SECRET
+<% end %>
 
 builder:
   arch: amd64

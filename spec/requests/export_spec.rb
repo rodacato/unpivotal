@@ -32,7 +32,7 @@ RSpec.describe "Exporting", type: :request do
     cafe.pauses.create!(paused_on: Date.new(2026, 12, 8), resumed_on: Date.new(2026, 12, 9))
 
     file = export(cafe.space)
-    tables = ActiveRecord::Base.connection.tables - %w[ar_internal_metadata schema_migrations owners sessions]
+    tables = ActiveRecord::Base.connection.tables - %w[ar_internal_metadata schema_migrations owners identities sessions]
 
     tables.each do |table|
       saved = table.classify.constantize.order(:id).map { |row| row.attributes.as_json }

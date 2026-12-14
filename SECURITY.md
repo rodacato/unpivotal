@@ -14,7 +14,8 @@ Say what is affected, how to reproduce it and what an attacker gains. The report
 published, and the advisory is published with it.
 
 In scope: getting past the login, reading or changing another installation's data, injection, cross-site scripting
-or request forgery, and anything that makes the app contact an outside address. Out of scope: what needs access to
+or request forgery, and anything that makes the app contact an outside address other than
+GitHub during a login. Out of scope: what needs access to
 the host that the owner already controls.
 
 ## Never in this repository
