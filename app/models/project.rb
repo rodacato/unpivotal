@@ -6,8 +6,10 @@ class Project < ApplicationRecord
   has_many :pauses, class_name: "ProjectPause", dependent: :delete_all
 
   normalizes :name, with: ->(name) { name.squish }
+  normalizes :repository, with: ->(text) { Repository.address(text) }
   validates :name, presence: true, length: { maximum: 80 }, uniqueness: { scope: :space_id, case_sensitive: false }
   validates :starting_velocity, numericality: { only_integer: true, in: 1..100 }
+  validates :repository, format: { with: Repository::FORMAT }, length: { maximum: 200 }, uniqueness: true, allow_nil: true
 
   def paused?
     pauses.any?(&:open?)
