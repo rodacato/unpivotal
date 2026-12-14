@@ -83,15 +83,11 @@ What is built differs from the images on purpose in this:
 - **Ajustes** lists the archived stories, to bring them back.
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every row shows its next action at the right: solid when it is what comes next, outlined in the rest of the Backlog and in
-  the Icebox. There, pointing at it shows the points, or **Al Backlog** beside Start.
+  the Icebox. Pointing at **Estimar** shows the points. Dragging is how a story changes list; an open story also has buttons.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
 - An open story has a **Lugar** line to move it up, down, to the Backlog or to the Icebox, because dragging
   cannot be the only way. It also has **Archivar**.
-- Start shows on the stories of Current and on the first of the Backlog. On the others it appears on hover or
-  keyboard focus, and when the story is open.
-- An Icebox row rests as a number and a title. Its points, Start and **Al Backlog** appear over its right side, on
-  hover or keyboard focus, and are always there on a touch screen. The images had three ideas; a real Icebox has sixty.
 - A feature dropped on the plan without points asks for them in that place.
 - The band says "6 en curso" when nothing in progress has points, because the pace bar would look empty.
 - The description is always a text field while it is plain text. "Editar" comes with markdown.

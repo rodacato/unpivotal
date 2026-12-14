@@ -1,7 +1,6 @@
 <% record = @board.record(story) %>
 <% open = @state.open?(story) %>
-<%# In the Icebox the row rests as a number and a title. Its next action is always at the right, and pointing at it shows the rest. %>
-<% idea = story.icebox? && !open %>
+<%# The next action is always at the right. Pointing at Estimar shows the points in its place. %>
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>"
      <% unless story.accepted? %>data-story="<%= story.id %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
@@ -22,17 +21,10 @@
       </div>
     <% end %>
   </div>
-  <% if idea %>
+  <% if story.unestimated? && !open %>
     <div class="row-actions">
-      <span class="step step-quiet" aria-hidden="true"><%= story.unestimated? ? "Estimar" : "Start" %></span>
-      <div class="row-tools">
-        <% if story.unestimated? %>
-          <%= render "stories/points", story:, record:, small: true %>
-        <% else %>
-          <%= story_button "Al Backlog", move_story_path(record), story: story.id, params: { list: "backlog", place: "end" }, class: "step step-reject", "aria-label": "Mandar al Backlog ##{story.id}" %>
-          <%= render "stories/next_step", story:, record:, quiet: false, reject_path: nil %>
-        <% end %>
-      </div>
+      <span class="step step-quiet" aria-hidden="true">Estimar</span>
+      <div class="row-tools"><%= render "stories/points", story:, record:, small: true %></div>
     </div>
   <% elsif !@state.rejecting?(story) %>
     <%= render "stories/next_step", story:, record:, quiet: !start_shown && !open, reject_path: here_path(@state, also: { rechazar: story.id }) %>

@@ -148,8 +148,11 @@ RSpec.describe "The board", type: :request do
       press("3 puntos", inside: row(story))
       expect(notice).to include("##{story.id} quedó en 3 puntos.", "Deshacer")
 
-      press("Mandar al Backlog ##{story.id}")
+      expect(row(story).css("button").map(&:text)).to eq([ "Start" ])
+      get project_path(project, abiertas: story.id)
+      press("Mandar al Backlog")
       expect(notice).to include("pasó al Backlog.")
+      get row(story).at_css(".row-arrow")["href"]
       expect(panel_text("Icebox")).not_to include(story.title)
 
       %w[Start Finish Deliver].each { |step| press("#{step} ##{story.id}") }
