@@ -5,6 +5,10 @@ module ApplicationHelper
     tag.svg(tag.use(href: "#icon-#{name}"), width: size, height: size, class: "icon", **meaning)
   end
 
+  def on_board?
+    controller_name == "projects" && action_name == "show"
+  end
+
   def week_dates(iteration)
     first, last = iteration.starts_on, iteration.ends_on
     first_day = first.month == last.month ? first.day.to_s : l(first, format: "%-d %b")

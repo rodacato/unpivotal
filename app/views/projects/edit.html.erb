@@ -31,4 +31,17 @@
       <% end %>
     </div>
   </section>
+  <section class="panel form-panel" aria-labelledby="archived">
+    <div class="panel-head"><h2 class="panel-title" id="archived">Archivadas</h2></div>
+    <% archived = @project.stories.archived.to_a %>
+    <ul class="archived">
+      <% archived.each do |story| %>
+        <li>
+          <%= link_to story do %><%= story_number(story.id) %><%= story.title %><% end %>
+          <%= story_button "Restaurar", restore_story_path(story), story: story.id, class: "link", "aria-label": "Restaurar ##{story.id}" %>
+        </li>
+      <% end %>
+    </ul>
+    <% if archived.empty? %><p class="group-empty">Aquí quedan las historias que archives, por si las quieres de vuelta.</p><% end %>
+  </section>
 </main>

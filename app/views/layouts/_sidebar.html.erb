@@ -1,18 +1,21 @@
 <aside class="sidebar" <%= "data-folded" if sidebar_folded? %>>
   <%= render "layouts/sidebar_fold" %>
-  <%# Away from the board, a panel takes the owner to it. %>
-  <% on_board = controller_name == "projects" && action_name == "show" %>
+  <%# On the board these open and close its panels. Anywhere else they go to the board. %>
   <nav aria-label="Paneles del proyecto">
+    <p class="sidebar-label"><%= on_board? ? "Paneles a la vista" : "Ir al tablero" %></p>
     <% Project::PANELS.each do |panel| %>
-      <% open = @project.open_panels.include?(panel) %>
-      <%= button_to project_panel_path(@project, panel), method: :patch, params: { open: !on_board || !open, go: !on_board }, class: "sidebar-item",
-            form: { data: { turbo_action: ("replace" if on_board) } }, "aria-pressed": (open if on_board), "aria-label": "Panel #{panel.capitalize}", title: panel.capitalize do %>
+      <% shown = on_board? && @project.open_panels.include?(panel) %>
+      <% action = on_board? ? (shown ? "Ocultar" : "Mostrar") : "Ir a" %>
+      <%= button_to project_panel_path(@project, panel), method: :patch, params: { open: !shown, go: !on_board? }, class: "sidebar-item",
+            form: { data: { turbo_action: ("replace" if on_board?) } }, "aria-pressed": (shown if on_board?), "aria-label": "Panel #{panel.capitalize}", title: "#{action} #{panel.capitalize}" do %>
         <%= icon panel %><span class="sidebar-name"><%= panel.capitalize %></span>
+        <% if shown %><span class="sidebar-shown"><%= icon "check", size: 12 %></span><% end %>
       <% end %>
     <% end %>
   </nav>
   <div class="sidebar-end">
-    <%= link_to edit_project_path(@project), class: "sidebar-item", title: "Ajustes", "aria-label": "Ajustes del proyecto" do %>
+    <%= link_to edit_project_path(@project), class: "sidebar-item", title: "Ajustes", "aria-label": "Ajustes del proyecto",
+          "aria-current": ("page" if current_page?(edit_project_path(@project))) do %>
       <%= icon "settings" %><span class="sidebar-name">Ajustes</span>
     <% end %>
     <%= render "layouts/sign_out" %>

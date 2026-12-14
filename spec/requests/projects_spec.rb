@@ -91,6 +91,18 @@ RSpec.describe "Spaces and projects", type: :request do
     expect(panel("Icebox")).to be_present
   end
 
+  it "lists what was archived in its settings, and brings it back from there" do
+    project = create_project
+    story = add_story(project, "Programa de puntos")
+    run(:Archive, story.id)
+    get edit_project_path(project)
+    press("Restaurar ##{story.id}")
+
+    expect(request.path).to eq(edit_project_path(project))
+    expect(page.css(".archived li")).to be_empty
+    expect(titles(project, "backlog")).to eq([ "Programa de puntos" ])
+  end
+
   it "folds the sidebar and remembers it in every project" do
     get project_path(create_project)
     press("Plegar la barra lateral")

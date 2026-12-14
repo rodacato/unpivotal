@@ -1,11 +1,15 @@
 <header class="top-bar">
   <div class="top-bar-start">
     <span class="brand"><%= render "layouts/mark" %>unpivotal</span>
-    <%= link_to "Mi trabajo", root_path, class: "top-bar-button", "aria-current": ("page" if @my_work) %>
+    <%# Already there, with nothing open or chosen, it is a name and not a link that does nothing. %>
+    <%= link_to_unless request.fullpath == root_path, "Mi trabajo", root_path, class: "top-bar-place", "aria-current": ("page" if @my_work) do |name| %>
+      <span class="top-bar-place" aria-current="page"><%= name %></span>
+    <% end %>
     <%= render "layouts/switcher" if project_list.spaces.any? %>
   </div>
   <% if @project&.persisted? %>
-    <%= link_to "+ Nueva historia", project_path(@project, agregar: "icebox"), class: "button button-light" %>
+    <% adding = on_board? ? board_path(@state, adding: "icebox") : project_path(@project, agregar: "icebox") %>
+    <%= link_to "+ Nueva historia", adding, class: "button button-light", data: { turbo_action: ("replace" if on_board?) } %>
   <% elsif @my_work.nil? %>
     <%= button_to "Cerrar sesión", session_path, method: :delete, form: { data: { ends_session: true } }, class: "top-bar-button" %>
   <% end %>

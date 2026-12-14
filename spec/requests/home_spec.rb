@@ -66,7 +66,7 @@ RSpec.describe "My work", type: :request do
     get root_path(espacio: cafe.space_id)
     expect(page.at_css("main").text).not_to include("Regar", "Huerto")
     expect(page.at_css(".left-off").text).not_to include("manguera")
-    expect(page.at_css(".sidebar-space[aria-current]").text).to eq("Freelance")
+    expect(page.at_css(".sidebar-spaces [aria-current]").text).to eq("Freelance")
   end
 
   it "says how each project is going, and leaves out the paused ones" do
@@ -79,6 +79,17 @@ RSpec.describe "My work", type: :request do
     expect(page.css(".project-band").map { |band| band.text.squish }).to eq([ "Cafetería Nube Freelance 5 de 8 planeados" ])
     expect(group("Sigue")).not_to include("Regar")
     expect(page.at_css(".left-off")).to be_nil
+  end
+
+  it "is a place: a link from anywhere else, and a name once there" do
+    cafe
+    get root_path
+    expect(page.at_css(".top-bar-place").name).to eq("span")
+
+    [ root_path(espacio: cafe.space_id), project_path(cafe) ].each do |path|
+      get path
+      expect(page.at_css("a.top-bar-place")["href"]).to eq(root_path)
+    end
   end
 
   it "starts by creating or importing a project" do

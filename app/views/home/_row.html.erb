@@ -8,7 +8,11 @@
   <%= icon story.type, size: 14, label: story.type %>
   <span class="row-points"><%= story.estimate || "–" %></span>
   <div class="row-text">
-    <%= link_to record, class: "row-title" do %><%= story_number(story.id) %><%= record.title %><% end %>
+    <% if open %>
+      <%= story_number(story.id) %>
+    <% else %>
+      <%= link_to record, class: "row-title" do %><%= story_number(story.id) %><%= record.title %><% end %>
+    <% end %>
     <% if story.rejection_reason %><div class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></div><% end %>
   </div>
   <%= link_to project.name, project, class: "row-project" %>

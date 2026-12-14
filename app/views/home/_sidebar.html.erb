@@ -1,15 +1,10 @@
 <aside class="sidebar" <%= "data-folded" if sidebar_folded? %>>
   <%= render "layouts/sidebar_fold" %>
-  <nav aria-label="Mi trabajo">
-    <%= link_to root_path({ espacio: @my_work.space&.id }.compact), class: "sidebar-item", title: "Qué me toca", "aria-current": "page" do %>
-      <%= icon "inbox" %><span class="sidebar-name">Qué me toca</span>
-    <% end %>
-  </nav>
   <% if project_list.spaces.many? %>
     <nav aria-label="Espacio" class="sidebar-spaces">
       <p class="sidebar-label">Espacio</p>
       <% [ nil, *project_list.spaces ].each do |space| %>
-        <%= link_to space&.name || "Todos", root_path({ espacio: space&.id }.compact), class: "sidebar-item sidebar-space", "aria-current": ("true" if space == @my_work.space) %>
+        <%= link_to space&.name || "Todos", root_path({ espacio: space&.id }.compact), class: "sidebar-item", "aria-current": ("true" if space == @my_work.space) %>
       <% end %>
     </nav>
   <% end %>

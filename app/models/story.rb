@@ -4,6 +4,7 @@ class Story < ApplicationRecord
   has_many :events, -> { order(:id) }, dependent: :restrict_with_error
 
   scope :kept, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil).order(archived_at: :desc) }
   scope :in_order, -> { order(:position, :id) }
   scope :accepted, -> { where(state: "accepted") }
 

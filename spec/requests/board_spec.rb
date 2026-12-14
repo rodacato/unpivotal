@@ -45,6 +45,15 @@ RSpec.describe "The board", type: :request do
       expect(panel_text("Current")).to include("Urgente")
     end
 
+    it "keeps what is open when a story is added from the top bar" do
+      story = add_story(project)
+      get project_path(project, abiertas: story.id)
+      get page.at_css("a:contains('Nueva historia')")["href"]
+
+      expect(page.at_css("#open-#{story.id}")).to be_present
+      expect(panel("Icebox").at_css("form.add")).to be_present
+    end
+
     it "opens the panel that was closed" do
       project.update!(open_panels: [ "current" ])
       get project_path(project)
