@@ -181,7 +181,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   not on the server. Copies last 30 days, and the app warns when the last pull is over 3 days old.
 - One story or a whole space can be purged with a command on the server that asks for its name. It
   removes everything that belongs to it. Backups keep it until they expire.
-- Export gives JSON, plus images from phase 5. Empleo is included only when named.
+- Export gives JSON, plus images from phase 5. It holds only the spaces that the owner names each time, so Empleo is never
+  included by default. The file is not encrypted, and the page says so.
 - Empleo holds the owner's notes and links, never copied tickets, code or internal data. The app
   cannot check this; it is the owner's rule.
 - A public demo is another installation with its own database and invented data. It is not part of V1.

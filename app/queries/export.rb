@@ -1,0 +1,49 @@
+# Everything that belongs to some spaces, each row whole, nested the way it belongs. It leaves out only what is not of a
+# space: the owner's password and sessions.
+class Export
+  # Goes up when a file of before could no longer be read the same way.
+  FORMAT = 1
+
+  def initialize(spaces, now:)
+    @spaces = spaces
+    @now = now
+  end
+
+  def as_json(*)
+    { format: FORMAT, exported_at: @now, spaces: @spaces.map { |space| space_row(space) } }.as_json
+  end
+
+  private
+
+  def space_row(space)
+    space.attributes.merge(projects: rows(:projects, space.id) { |project| project_row(project) })
+  end
+
+  def project_row(project)
+    project.attributes.merge(pauses: rows(:pauses, project.id), stories: rows(:stories, project.id) { |story| story_row(story) })
+  end
+
+  def story_row(story)
+    story.attributes.merge(%i[notes blockers events].index_with { |name| rows(name, story.id) })
+  end
+
+  def rows(name, owner_id, &row)
+    tables.fetch(name).fetch(owner_id, []).map(&(row || :attributes))
+  end
+
+  # Each table is read once and grouped by what its rows belong to.
+  def tables
+    @tables ||= begin
+      projects = Project.where(space_id: @spaces.map(&:id))
+      stories = Story.where(project: projects)
+      {
+        projects: projects.order(:id).group_by(&:space_id),
+        pauses: ProjectPause.where(project: projects).order(:id).group_by(&:project_id),
+        stories: stories.order(:id).group_by(&:project_id),
+        notes: Note.where(story: stories).order(:id).group_by(&:story_id),
+        blockers: Blocker.where(story: stories).order(:id).group_by(&:story_id),
+        events: Event.where(story: stories).order(:id).group_by(&:story_id)
+      }
+    end
+  end
+end

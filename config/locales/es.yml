@@ -44,6 +44,8 @@ es:
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
     nothing_to_undo: "Ya no se puede deshacer: la historia cambió después."
     changed_elsewhere: "Este texto cambió en otra ventana. Copia el tuyo y recarga."
+  exports:
+    no_space: "Elige al menos un espacio."
   imports:
     done:
       one: "Listo: entró 1 historia."

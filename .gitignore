@@ -34,6 +34,7 @@
 /.devcontainer/.host.env
 /.devcontainer/.host.env.tmp
 
-# Backups never enter the repository.
+# Backups and exports never enter the repository.
 *.age
+/unpivotal-*.json
 /backups/

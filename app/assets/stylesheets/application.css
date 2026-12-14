@@ -503,6 +503,11 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .form-panel + .form-panel { margin-top: 12px; }
 .form-apart { align-items: flex-start; border-top: 1px solid var(--line); font-size: 13px; }
 
+.choices { margin: 0; border: 0; padding: 0; }
+.choices legend { padding: 0; }
+.stacked-form .choice { display: flex; align-items: center; gap: 8px; min-height: 34px; margin: 0; font-weight: 500; cursor: pointer; }
+.choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--frame); }
+
 /* An import, before it is saved */
 
 .step-name { font-size: 13px; font-weight: 700; }

@@ -1,0 +1,87 @@
+require "rails_helper"
+
+RSpec.describe "Exporting", type: :request do
+  let(:cafe) { create_project(name: "Cafetería Nube", space: "Freelance") }
+  let(:tasks) { create_project(name: "Mis pendientes", space: "Empleo") }
+
+  before do
+    create_owner
+    log_in
+  end
+
+  def export(*spaces)
+    get export_path(format: :json, espacios: spaces.map(&:id))
+    JSON.parse(response.body)
+  end
+
+  # Every row of a kind in the file, wherever it is nested.
+  def rows(file, kind)
+    spaces = file["spaces"]
+    projects = spaces.flat_map { |space| space["projects"] }
+    stories = projects.flat_map { |project| project["stories"] }
+    { "spaces" => spaces, "projects" => projects, "project_pauses" => projects.flat_map { |project| project["pauses"] }, "stories" => stories }
+      .fetch(kind) { stories.flat_map { |story| story.fetch(kind) } }
+  end
+
+  it "holds every row of every table, also what was archived or has ended" do
+    story = take(add_story(cafe), "start")
+    run(:WriteNote, story.id, body: "Falta el caso de un producto agotado.")
+    blocker = run(:Block, story.id, reason: "Espera los precios").value!.data["blocker_id"]
+    run(:Unblock, blocker)
+    run(:Archive, add_story(cafe, "Vieja").id)
+    cafe.pauses.create!(paused_on: Date.new(2026, 12, 8), resumed_on: Date.new(2026, 12, 9))
+
+    file = export(cafe.space)
+    tables = ActiveRecord::Base.connection.tables - %w[ar_internal_metadata schema_migrations owners sessions]
+
+    tables.each do |table|
+      saved = table.classify.constantize.order(:id).map { |row| row.attributes.as_json }
+      exported = rows(file, table).map { |row| row.slice(*saved.first.keys) }.sort_by { |row| row["id"] }
+      expect(exported).to eq(saved), "#{table} is not whole in the export"
+    end
+  end
+
+  it "includes only the spaces that were named" do
+    add_story(cafe)
+    add_story(tasks, "Revisar el contrato del API")
+
+    expect(export(cafe.space)["spaces"].pluck("name")).to eq([ "Freelance" ])
+    expect(response.body).not_to include("Empleo", "Mis pendientes", "Revisar el contrato del API")
+    expect(export(cafe.space, tasks.space)["spaces"].pluck("name")).to eq(%w[Freelance Empleo])
+  end
+
+  it "names no space by itself, and asks for one" do
+    tasks
+    get export_path
+    expect(page.css("input[type=checkbox]").map { |box| [ box.parent.text.squish, box["checked"] ] }).to eq([ [ "Empleo", nil ] ])
+
+    get export_path(format: :json)
+    expect(response).to redirect_to(export_path)
+    follow_redirect!
+    expect(notice).to include("Elige al menos un espacio.")
+  end
+
+  it "is a file with its date that no cache keeps" do
+    travel_to BoardHelper::THURSDAY
+    log_in
+    export(cafe.space)
+
+    expect(response.headers["content-disposition"]).to include("attachment", "unpivotal-2026-12-10.json")
+    expect(response.headers["cache-control"]).to eq("no-store")
+  end
+
+  it "holds nothing about the owner's login" do
+    cafe
+    export(cafe.space)
+
+    expect(response.body).not_to include("password", Owner.first.password_digest)
+  end
+
+  it "needs a login" do
+    delete session_path
+    get export_path(format: :json, espacios: [ cafe.space_id ])
+
+    expect(response).not_to have_http_status(:ok)
+    expect(response.body).not_to include("Cafetería Nube")
+  end
+end

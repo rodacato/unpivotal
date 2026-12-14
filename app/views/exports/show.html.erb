@@ -1,0 +1,27 @@
+<% content_for :title, "Exportar" %>
+<main class="page">
+  <section class="panel form-panel" aria-labelledby="export">
+    <div class="panel-head"><h1 class="panel-title" id="export">Exportar</h1></div>
+    <% if @spaces.empty? %>
+      <div class="stacked-form">
+        <p>Todavía no hay nada que exportar.</p>
+        <div class="form-buttons"><%= link_to "Volver", root_path, class: "button button-outline" %></div>
+      </div>
+    <% else %>
+      <%= form_with url: export_path(format: :json), method: :get, class: "stacked-form", data: { turbo: false } do |form| %>
+        <p>Descarga un archivo JSON con todo lo de los espacios que elijas: proyectos, historias, notas, bloqueos e historial, también lo archivado.</p>
+        <fieldset class="choices">
+          <legend class="step-name">Espacios</legend>
+          <% @spaces.each do |space| %>
+            <label class="choice"><%= check_box_tag "espacios[]", space.id, false, id: "space-#{space.id}" %> <%= space.name %></label>
+          <% end %>
+        </fieldset>
+        <p class="help">El archivo no va cifrado: cualquiera que lo abra puede leerlo. Todavía no se puede volver a importar.</p>
+        <div class="form-buttons">
+          <%= link_to "Volver", root_path, class: "button button-outline" %>
+          <%= form.submit "Descargar", name: nil, class: "button" %>
+        </div>
+      <% end %>
+    <% end %>
+  </section>
+</main>
