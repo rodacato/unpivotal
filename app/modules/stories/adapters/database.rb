@@ -9,7 +9,7 @@ module Stories
         project.with_lock do
           story = project.stories.create!(title:, description:, created_at: now, **columns_of(change.story, archived_at: nil))
           lists = lists_of(project).put(story.facts, change.place)
-          save_order(lists.in(story.list))
+          save_place(story, lists.in(story.list))
           after = change.story.to_h.slice(:type, :list, :estimate)
           tell(story, change.event, { after:, place: { after: lists.before(story.facts).first } }, actor:, now:)
         end
@@ -23,7 +23,7 @@ module Stories
           next change if change.is_a?(Domain::Refusal)
 
           story.update!(columns_of(change.story, archived_at: story.archived_at || now))
-          save_order(lists.put(change.story, change.place).in(change.story.list)) if change.place
+          save_place(story, lists.put(change.story, change.place).in(change.story.list)) if change.place
           tell(story, change.event, change.data(from: facts, lists:), actor:, now:)
         end
       end
@@ -76,8 +76,14 @@ module Stories
         Domain::Lists.new(**ids.symbolize_keys)
       end
 
-      def save_order(ids)
-        Story.where(id: ids).update_all([ "position = array_position(ARRAY[?]::bigint[], id)", ids ])
+      # At either end only this story is written. In between, the whole list is numbered again.
+      def save_place(story, ids)
+        others = Story.where(id: ids - [ story.id ])
+        case story.id
+        when ids.first then story.update_columns(position: (others.minimum(:position) || 1) - 1)
+        when ids.last then story.update_columns(position: others.maximum(:position) + 1)
+        else Story.where(id: ids).update_all([ "position = array_position(ARRAY[?]::bigint[], id)", ids ])
+        end
       end
 
       def columns_of(facts, archived_at:)
