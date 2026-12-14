@@ -1,6 +1,6 @@
 <% content_for :title, @project.name %>
 <% content_for :strip do %>
-  <% if (place = Journal::Queries::WhereILeftOff.call(project_id: @project.id)) %>
+  <% if (place = left_off) %>
     <%= render "journal/left_off", place: %>
   <% end %>
   <% if @project.paused? %>

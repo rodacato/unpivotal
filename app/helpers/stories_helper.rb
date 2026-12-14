@@ -22,6 +22,13 @@ module StoriesHelper
     button_to text, path, method: :patch, form: { data: { turbo_action: "replace", changes_story: story } }, **options
   end
 
+  # Where the strip of this screen says that the owner left off, so its note says the same.
+  def left_off
+    return @left_off if defined?(@left_off)
+
+    @left_off = @my_work ? @my_work.left_off : Journal::Queries::WhereILeftOff.call(project_id: @project.id)
+  end
+
   def row_tone(story)
     return "row-accepted" if story.accepted?
     return "row-in-progress" if story.in_progress?

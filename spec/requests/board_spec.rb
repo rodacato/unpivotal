@@ -320,6 +320,27 @@ RSpec.describe "The board", type: :request do
       expect(page.css("button").map(&:text)).to include("Start")
     end
 
+    it "marks where the owner left off only in the story that the strip names" do
+      other = take(add_story(project, "Otra"), "start")
+      run(:WriteNote, other.id, body: "Antes", now: BoardHelper::THURSDAY - 1.hour)
+      take(story, "start")
+      run(:WriteNote, story.id, body: "Falta el caso vacío.", now: BoardHelper::THURSDAY + 1.hour)
+      get project_path(project, abiertas: "#{story.id},#{other.id}")
+
+      expect(page.at_css("#open-#{story.id} .note").text.squish).to start_with("Dónde me quedé hoy 11:00 Falta el caso vacío.")
+      expect(page.at_css("#open-#{other.id} .note").text).not_to include("Dónde me quedé")
+      get story_path(other)
+      expect(page.at_css(".strip .left-off").text.squish).to eq("Dónde me quedé: ##{story.id} · hoy 11:00")
+    end
+
+    it "says the points of an idea in words, because only the plan has a column for them" do
+      idea = add_story(project, "Idea", panel: "icebox", points: 3)
+      get project_path(project)
+
+      expect(row(idea).at_css(".row-points")).to be_nil
+      expect(row(idea).text.squish).to eq("##{idea.id}Idea 3 puntos")
+    end
+
     it "says how many points are above the velocity" do
       add_story(project, "Grande", panel: "current", points: 8)
       add_story(project, "Otra", panel: "current", points: 3)

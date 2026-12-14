@@ -1,6 +1,7 @@
 <% content_for :title, "##{@story.id}" %>
 <% content_for :strip do %>
   <%= render "projects/path", here: story_number(@story.id) %>
+  <% if (place = left_off) %><%= render "journal/left_off", place: %><% end %>
 <% end %>
 <% story = @story.facts %>
 <main class="story-page">

@@ -1,4 +1,5 @@
 <%# In words and not by colour alone. Accepted stories have nothing left to wait for. %>
 <% if story.blocked && !story.accepted? %>
-  <span class="blocked"><%= icon "lock", size: 11, label: "Bloqueada:" %> <%= record.blockers.map(&:reason).join(" · ") %></span>
+  <% reasons = record.blockers.map(&:reason).join(" · ") %>
+  <span class="blocked" title="<%= reasons %>"><%= icon "lock", size: 11, label: "Bloqueada:" %> <%= reasons %></span>
 <% end %>

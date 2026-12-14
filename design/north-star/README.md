@@ -79,17 +79,20 @@ What is built differs from the images on purpose in this:
 - A place and a switch do not look alike. A bar marks where the owner is (**Mi trabajo**, a space, **Ajustes**); a check marks
   the panels in view, which the sidebar shows and hides. In the images both have the bar, and the owner took one for the other.
 - The top bar always shows the two places, **Mi trabajo** and the last project, so one click leaves either of them.
-- A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. The
+- A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. In a panel it
+  takes one line and is cut, so the list keeps its rhythm; the open story and My work have it whole. The
   **Bloqueadas** panel of a project comes with the other extra panels.
 - My work has its own **Ajustes** at the foot of its sidebar, for what is of the whole account: export and import. The
   settings of a project lead there too, because a file holds whole spaces.
 - A row of the summary has no arrow, because the summary is read only: its title opens the story. A week also lists what
   moved and was not accepted. The days of an earlier week appear when it is open.
+- **Corregir** is beside the time of each note. The images had no way to correct one.
 - **Ajustes** lists the archived stories, to bring them back.
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images
   have it solid. Only Accept is solid, because it is the owner's decision. The order says which one is next. An Icebox
-  row has no button: it is dragged, or opened to estimate it. Its points are asked for when it enters the plan.
+  row has no button: it is dragged, or opened to estimate it. Its points are asked for when it enters the plan, and one that
+  has them says so in words, without a column that would be empty in the others.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
 - An open story has a **Lugar** line to move it up, down, to the Backlog or to the Icebox, because dragging

@@ -1,5 +1,5 @@
-<li class="note" id="note-<%= note.id %>">
-  <span class="label"><%= moment(note.created_at) %></span>
+<li class="note" id="note-<%= note.id %>" <%= "data-resumes-here" if note == resumes_at %>>
+  <span class="label"><% if note == resumes_at %><strong>Dónde me quedé</strong> <% end %><%= moment(note.created_at) %></span>
   <div class="note-body"><%= note.body %></div>
   <% version = @state.version_of(note) %>
   <details class="note-correct" id="correct-<%= version %>" <%= "open" if @state.correcting == version %>>
