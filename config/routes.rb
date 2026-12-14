@@ -49,6 +49,9 @@ Rails.application.routes.draw do
     patch :undo, on: :member, path: "deshacer"
   end
 
+  # The only door of the agents. It answers no page, and no page leads here.
+  match "mcp", to: "mcp#answer", via: %i[get post delete]
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "home#show"

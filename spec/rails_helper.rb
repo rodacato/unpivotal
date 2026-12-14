@@ -16,6 +16,7 @@ RSpec.configure do |config|
   config.include BoardHelper
   config.include GitHubExport
   config.include PageHelper, type: :request
+  config.include McpHelper, type: :request
   config.before { Rails.cache.clear }
   config.before { |example| Rails.configuration.x.git_hub_login = example.metadata.fetch(:git_hub_login, false) }
 end

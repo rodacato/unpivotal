@@ -1,0 +1,43 @@
+module Agents
+  # Everything an agent needs before it starts, of one project and of no other.
+  class Context < Tool
+    NOTES = 3
+    NEXT = 5
+    LESSONS = 30
+
+    description "Start here. What is being done in one project: its current stories in order, the notes of those in progress, " \
+                "what is blocked, what comes next, and its lessons. Give the repository where you work, or the name of the project."
+    takes(**PROJECT)
+    only_reads
+
+    def answer(**where)
+      project = find_project(**where)
+      stories = project.stories.kept.where.not(state: "accepted").includes(:blockers).in_order
+      current, backlog = %w[current backlog].map { |list| stories.where(list:).to_a }
+      {
+        project: { name: project.name, space: project.space.name, repository: project.repository, paused: (true if project.paused?) }.compact,
+        you: { agent: agent.handle, name: agent.name, role: agent.role }.compact,
+        lessons: lessons_of(project),
+        current: with_progress(current),
+        next_in_backlog: backlog.first(NEXT).map { |story| Card.brief(story) },
+        more_in_backlog: [ backlog.size - NEXT, 0 ].max,
+        instructions: Server::INSTRUCTIONS
+      }
+    end
+
+    private
+
+    def with_progress(stories)
+      working_on = Journal::Queries::WorkingOn.of(stories.map(&:id))
+      stories.map do |story|
+        next Card.brief(story) if story.state == "unstarted"
+
+        Card.brief(story).merge(in_progress_by: Card.name(working_on[story.id]), latest_notes: Card.notes(story.notes.first(NOTES), of: story)).compact
+      end
+    end
+
+    def lessons_of(project)
+      Note.lessons.joins(:story).where(stories: { project_id: project.id }).limit(LESSONS).map { |note| { story: note.story_id, text: note.body } }
+    end
+  end
+end

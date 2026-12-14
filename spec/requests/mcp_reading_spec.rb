@@ -1,0 +1,88 @@
+require "rails_helper"
+
+RSpec.describe "What an agent reads", type: :request do
+  let(:token) { token_of(create_agent(role: "review")) }
+  let(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
+  let(:tasks) { create_project(name: "Mis pendientes", space: "Empleo") }
+  let(:codex) { Actor.agent("codex", name: "Codex", tool: "Codex") }
+
+  def context(**where) = use("context", token:, **where)
+  def titles_in(stories) = stories.map { |story| story[:title] }
+
+  it "is the context of the repository where it works, however its address is written" do
+    started = add_story(cafe, "Repetir el último pedido")
+    run(:Start, started.id, actor: codex)
+    5.times { |index| run(:WriteNote, started.id, body: "Nota #{index}", actor: codex, now: BoardHelper::THURSDAY + index.minutes) }
+    take(add_story(cafe, "Terminada"), "start", "finish", "deliver", "accept")
+    add_story(cafe, "Elegida", panel: "current")
+    7.times { |index| add_story(cafe, "Después #{index}") }
+    run(:Block, Story.find_by!(title: "Después 0").id, reason: "Espera los precios")
+    add_story(cafe, "Idea", panel: "icebox")
+
+    said = context(repository: "git@github.com:Nube/cafeteria.git")
+    expect(said[:project]).to eq(name: "Cafetería Nube", space: "Freelance", repository: "github.com/nube/cafeteria")
+    expect(said[:you]).to eq(agent: "claude", name: "Claude", role: "review")
+    expect(titles_in(said[:current])).to eq([ "Elegida", "Repetir el último pedido" ])
+    expect(said[:current].last).to include(state: "started", in_progress_by: "codex")
+    expect(said[:current].last[:latest_notes].map { |note| note.values_at(:by, :text) }).to eq([ [ "codex", "Nota 4" ], [ "codex", "Nota 3" ], [ "codex", "Nota 2" ] ])
+    expect(titles_in(said[:next_in_backlog])).to eq((0..4).map { |index| "Después #{index}" })
+    expect(said[:next_in_backlog].first[:waits_for]).to match([ include(reason: "Espera los precios") ])
+    expect(said[:more_in_backlog]).to eq(2)
+    expect(said[:instructions]).to include("Work on one story at a time")
+  end
+
+  it "brings the lessons of that project" do
+    run(:WriteNote, add_story(cafe).id, body: "La pasarela cobra dos veces si se reintenta.", lesson: true)
+    run(:WriteNote, add_story(tasks).id, body: "De otro proyecto", lesson: true)
+
+    expect(context(project: "cafetería nube")[:lessons].map { |lesson| lesson[:text] }).to eq([ "La pasarela cobra dos veces si se reintenta." ])
+  end
+
+  it "holds nothing of another project" do
+    cafe
+    run(:WriteNote, take(add_story(tasks, "Documentar las altas"), "start").id, body: "Falta el permiso")
+    context(project: "Cafetería Nube")
+
+    expect(response.body).not_to include("Mis pendientes", "Empleo", "Documentar", "permiso")
+  end
+
+  it "does not guess a project, and does not name the others" do
+    tasks
+    expect(context(repository: "https://github.com/nube/otro")[:problem]).to include("No project has that repository")
+    expect(said_an_error?).to be(true)
+    expect(response.body).not_to include("Mis pendientes")
+    expect(context[:problem]).to include("Say which project")
+    expect(context(project: "Otro")[:problem]).to include("There is no project")
+  end
+
+  it "asks for the space when two projects share the name" do
+    cafe
+    create_project(name: "Cafetería Nube", space: "Personal")
+
+    expect(context(project: "Cafetería Nube")[:problem]).to include("Space/Name")
+    expect(context(project: "Personal/Cafetería Nube")[:project]).to include(space: "Personal")
+  end
+
+  it "finds stories of one project only" do
+    add_story(cafe, "Pagar con tarjeta")
+    add_story(tasks, "Pagar la tarjeta de accesos")
+
+    expect(titles_in(use("search", token:, text: "TARJETA", project: "Cafetería Nube")[:stories])).to eq([ "Pagar con tarjeta" ])
+  end
+
+  it "reads a story whole, with who wrote each note" do
+    story = add_story(cafe, "Pagar con tarjeta", description: "Sin volver a escribirla.")
+    run(:WriteNote, story.id, body: "Mía")
+    run(:WriteNote, story.id, body: "Del agente", actor: codex, lesson: true, now: BoardHelper::THURSDAY + 1.hour)
+    said = use("read_story", token:, story: story.id)
+
+    expect(said).to include(title: "Pagar con tarjeta", description: "Sin volver a escribirla.", project: "Cafetería Nube", points: 3, text_version: be_present)
+    expect(said[:notes]).to match([ include(by: "codex", text: "Del agente", lesson: true), include(by: "owner", text: "Mía") ])
+    expect(use("read_story", token:, story: 99_999_999)[:problem]).to eq("There is no story #99999999.")
+  end
+
+  it "refuses what a tool does not take" do
+    expect(use("search", token:, text: "x", project: cafe.name, actor: "owner")).to include("actor")
+    expect(said_an_error?).to be(true)
+  end
+end
