@@ -552,6 +552,13 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .space-rename .space-form { padding: 6px 0; }
 .space-new { padding: 14px 18px; }
 
+.team-new { padding: 12px 18px; }
+.team-new summary { font-size: 13px; }
+.team-new .stacked-form { padding: 14px 0 6px; }
+.token-new { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-bottom: 2px solid var(--frame); }
+.token-new .field { font: 500 12px var(--mono); }
+.token-new .form-buttons { align-items: center; font-size: 12px; }
+
 /* An import, before it is saved */
 
 .step-name { font-size: 13px; font-weight: 700; }

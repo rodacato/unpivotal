@@ -10,12 +10,12 @@ module ApplicationHelper
   end
 
   def in_my_work?
-    %w[home summaries settings spaces searches].include?(controller_name)
+    %w[home summaries settings spaces agents agent_tokens searches].include?(controller_name)
   end
 
-  # A space that could not be saved is drawn from its own address.
+  # A space or an agent that could not be saved is drawn from its own address.
   def in_settings?
-    %w[settings spaces].include?(controller_name)
+    %w[settings spaces agents agent_tokens].include?(controller_name)
   end
 
   # The same view for another space. Where there is nothing to narrow, it goes to what needs the owner.

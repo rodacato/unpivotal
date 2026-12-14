@@ -64,6 +64,12 @@ es:
   spaces:
     created: "Listo: ya existe el espacio %{name}. Agrégale su primer proyecto."
     renamed: "Listo: ahora se llama %{name}."
+  agents:
+    saved: "Listo: se guardó %{name}."
+    revoked: "Listo: el token de %{computer} ya no abre nada."
+    roles:
+      implementation: "Implementación"
+      review: "Revisión"
   exports:
     no_space: "Elige al menos un espacio."
   imports:
@@ -165,11 +171,29 @@ es:
         repository: "El repositorio"
       space:
         name: "El nombre del espacio"
+      agent:
+        handle: "El identificador"
+        name: "El nombre"
+        tool: "La herramienta"
+        role: "El rol"
+      agent_token:
+        computer: "Esa computadora"
       owner:
         password: "La contraseña"
     errors:
+      models:
+        agent:
+          attributes:
+            handle:
+              invalid: "solo lleva minúsculas, números y guiones"
+        agent_token:
+          attributes:
+            computer:
+              blank: "necesita un nombre"
+              taken: "ya tiene un token. Revócalo primero"
       messages:
         blank: "no puede quedar vacío"
+        inclusion: "no existe"
         invalid: "no tiene una dirección válida"
         required: "hace falta"
         too_short: "debe tener al menos %{count} caracteres"

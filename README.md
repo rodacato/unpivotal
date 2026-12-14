@@ -25,6 +25,7 @@ looks is in [design/north-star](design/north-star/README.md).
 | `bin/rails owner:password` | Create the owner or change the password |
 | `bin/rails owner:github ID=1234567` | Let one GitHub account in, when the [login with GitHub](docs/deploy.md#log-in-with-github) is on |
 | `bin/rails owner:sign_out_everywhere` | End every session |
+| `bin/rails agents:revoke_tokens` | Close the app to every agent |
 
 ## Install it on a server
 

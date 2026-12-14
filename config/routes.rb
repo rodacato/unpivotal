@@ -36,6 +36,13 @@ Rails.application.routes.draw do
 
   resource :settings, only: :show, path: "ajustes"
   resources :spaces, only: %i[create update], path: "espacios"
+  resources :agents, only: %i[create show update], path: "equipo" do
+    member do
+      patch :turn_off, path: "apagar"
+      patch :turn_on, path: "encender"
+    end
+    resources :tokens, only: %i[create destroy], controller: "agent_tokens", shallow: true
+  end
   resource :export, only: :create, path: "exportar"
 
   resources :events, only: [], path: "eventos" do
