@@ -15,7 +15,7 @@
       <% unless @state.rejecting?(story) %>
         <%= render "stories/next_step", story:, record: @story, quiet: false, reject_path: story_path(@story, rechazar: story.id) %>
       <% end %>
-      <%= button_to "Restaurar", restore_story_path(@story), method: :patch, class: "step" if story.archived %>
+      <%= story_button "Restaurar", restore_story_path(@story), story: story.id, class: "step" if story.archived %>
     </div>
     <div class="story-page-body">
       <%= render "stories/reject", record: @story, cancel_path: story_path(@story) if @state.rejecting?(story) %>
@@ -46,7 +46,7 @@
           <div class="fact"><span class="label">Lugar</span><div>Fuera de los paneles hasta restaurarla.</div></div>
         <% else %>
           <%= render "stories/place", story:, record: @story, board: @board if story.unstarted? %>
-          <div class="fact"><span class="label">Archivar</span><div><%= button_to "Quitar de los paneles", archive_story_path(@story), method: :patch, class: "link" %></div></div>
+          <div class="fact"><span class="label">Archivar</span><div><%= story_button "Quitar de los paneles", archive_story_path(@story), story: story.id, class: "link" %></div></div>
         <% end %>
       </div>
     </section>

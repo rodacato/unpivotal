@@ -18,12 +18,14 @@ class ApplicationController < ActionController::Base
     Current.session.owner.sidebar_folded?
   end
 
-  # Returns to the same view after a use case, with what happened or why it was refused.
-  def answer(result, drop: [])
+  # Returns to the same view after a use case, with what happened or why it was refused. emptied is the form that starts
+  # again when its text was saved.
+  def answer(result, drop: [], emptied: nil)
     return redirect_to(same_view(drop:), status: :see_other) if result.failure? && NOTHING_CHANGED.include?(result.failure.reason)
     return refuse(result.failure) if result.failure?
 
     flash[:done] = result.value!&.id
+    flash[:emptied] = emptied
     redirect_to same_view(drop:), status: :see_other
   end
 

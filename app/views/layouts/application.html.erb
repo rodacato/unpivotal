@@ -7,6 +7,8 @@
     <meta name="turbo-refresh-method" content="morph">
     <meta name="turbo-refresh-scroll" content="preserve">
     <meta name="turbo-prefetch" content="false">
+    <%# A preview would leave the page before its texts are saved. %>
+    <meta name="turbo-cache-control" content="no-preview">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -14,7 +16,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body data-login-path="<%= new_session_path %>">
     <%= render "layouts/icons" %>
     <% if signed_in? %>
       <%= render "layouts/top_bar" %>

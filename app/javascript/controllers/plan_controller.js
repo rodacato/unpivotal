@@ -37,6 +37,7 @@ export default class extends Controller {
     const spot = this.spotIn(panel, event.clientY)
     const form = this.formTarget
     form.action = this.row.dataset.url
+    form.dataset.changesStory = this.row.dataset.story
     form.elements.list.value = panel.dataset.list
     form.elements.points.value = ""
     form.elements.place.value = spot.previous?.dataset.story ?? panel.dataset.firstPlace

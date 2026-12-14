@@ -23,15 +23,17 @@ RSpec.describe "The board", type: :request do
       expect(page.at_css("form.add input[name=title]")["value"]).to be_nil
     end
 
-    it "changes the form after a story is saved, and keeps the same one after a refusal" do
-      get project_path(project, agregar: "backlog")
-      first = page.at_css("form.add")["id"]
+    it "empties the form after a story is saved, and only then" do
       fill_story(panel: "backlog", title: "Sin puntos")
       expect(notice).to include("Una feature del plan necesita puntos")
-      expect(page.at_css("form.add")["id"]).to eq(first)
+      expect(page.at_css("[data-notice-emptied-value]")).to be_nil
 
       fill_story(panel: "backlog", title: "Con puntos", points: 2)
-      expect(page.at_css("form.add")["id"]).not_to eq(first)
+      expect(page.at_css("[data-notice-emptied-value]")["data-notice-emptied-value"]).to eq(page.at_css("form.add")["id"])
+
+      add_story(project, "De otra ventana")
+      press("Start ##{Story.find_by(title: "Con puntos").id}")
+      expect(page.at_css("[data-notice-emptied-value]")["data-notice-emptied-value"]).to be_empty
     end
 
     it "puts a story of Current first in the plan and one of the Backlog last" do
@@ -228,6 +230,7 @@ RSpec.describe "The board", type: :request do
 
     it "keeps dated notes and lets them be corrected" do
       submit(page.at_css(".note-form"), { body: "Falta el caso de un producto agotado." })
+      expect(page.at_css("[data-notice-emptied-value]")["data-notice-emptied-value"]).to eq(page.at_css(".note-form")["id"])
       expect(page.at_css("#open-#{story.id} .note").text.squish).to start_with("hoy 10:00 Falta el caso de un producto agotado.")
 
       submit(page.at_css(".note-correct form"), { _method: "patch", was: "Falta el caso de un producto agotado.", body: "Falta el producto agotado." })
@@ -289,13 +292,27 @@ RSpec.describe "The board", type: :request do
 
   # Turbo draws the whole page again, and loses what is being written in it, when the answer to a form
   # has another address and the form does not say that it replaces the same page.
-  it "replaces the page in place after every form that can change its address" do
-    story = take(add_story(project), "start", "finish", "deliver")
-    get project_path(project, abiertas: story.id, rechazar: story.id, agregar: "icebox")
-    forms = page.css("form.reject, form[action='#{type_story_path(story)}'], form[action='#{estimate_story_path(story)}'], form[action='#{project_panel_path(project, "icebox")}']")
+  it "replaces the page in place after every form" do
+    delivered, planned = take(add_story(project), "start", "finish", "deliver"), add_story(project)
+    run(:WriteNote, planned.id, body: "Una nota")
+    open = { abiertas: "#{delivered.id},#{planned.id}", rechazar: delivered.id }
 
-    expect(forms.size).to eq(5)
-    expect(forms.map { |form| form["data-turbo-action"] }).to all(eq("replace"))
+    [ project_path(project, agregar: "icebox", **open), root_path(open), story_path(planned) ].each do |path|
+      get path
+      forms = page.css("main form")
+      expect(forms.size).to be > 5
+      expect(forms.reject { |form| form["data-turbo-action"] == "replace" }.map { |form| form["action"] }).to be_empty
+    end
+  end
+
+  it "names the story that each button changes, so an unsaved note can stop it" do
+    story = add_story(project)
+    get project_path(project, abiertas: story.id)
+
+    [ start_story_path(story), archive_story_path(story), move_story_path(story) ].each do |path|
+      form = page.at_css("form[action='#{path}']")
+      expect(page.at_css("#note-text-#{form["data-changes-story"]}")).to be_present
+    end
   end
 
   describe "a text that saves on its own" do

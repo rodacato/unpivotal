@@ -27,7 +27,7 @@
       <% if story.unestimated? %>
         <%= render "stories/points", story:, record:, small: true %>
       <% else %>
-        <%= button_to "Al Backlog", move_story_path(record), method: :patch, params: { list: "backlog", place: "end" }, class: "step step-reject", "aria-label": "Mandar al Backlog ##{story.id}" %>
+        <%= story_button "Al Backlog", move_story_path(record), story: story.id, params: { list: "backlog", place: "end" }, class: "step step-reject", "aria-label": "Mandar al Backlog ##{story.id}" %>
         <%= render "stories/next_step", story:, record:, quiet: false, reject_path: nil %>
       <% end %>
     </div>

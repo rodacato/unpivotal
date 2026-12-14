@@ -15,7 +15,7 @@ class StoriesController < ApplicationController
     answer UseCases::Create.new.call(
       params[:project_id], title: params[:title].to_s, type: params[:type].to_s, panel: params[:panel].to_s, points:,
       description: params[:description].to_s, actor: ACTOR
-    )
+    ), emptied: "add-#{params[:panel]}"
   end
 
   # Saves one text while the owner writes. The page stays as it is.

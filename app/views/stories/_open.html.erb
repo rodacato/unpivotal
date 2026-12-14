@@ -19,6 +19,6 @@
     <%= render "stories/text_field", record:, field: "description", label: "Descripción", placeholder: "Qué hace y cuándo está lista", rows: 2 %>
   </div>
   <div class="story-end">
-    <%= button_to "Archivar", archive_story_path(record), method: :patch, class: "link", "aria-label": "Archivar ##{story.id}" %>
+    <%= story_button "Archivar", archive_story_path(record), story: story.id, class: "link", "aria-label": "Archivar ##{story.id}" %>
   </div>
 </div>

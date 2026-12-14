@@ -1,34 +1,32 @@
-<% key = "#{panel}-#{@project.stories.maximum(:id).to_i}" %>
-<%# The key changes with each new story, so a saved form gives way to an empty one and a refused one keeps its text. %>
-<%= form_with url: project_stories_path(@project), id: "add-#{key}", class: "add", data: { controller: "add", action: "keydown.esc->add#cancel" } do |form| %>
+<%= form_with url: project_stories_path(@project), id: "add-#{panel}", class: "add", data: { turbo_action: "replace", controller: "add", action: "keydown.esc->add#cancel" } do |form| %>
   <%= hidden_field_tag :panel, panel, id: nil %>
   <div>
-    <%= form.text_field :title, id: "add-title-#{key}", class: "field add-title", required: true, maxlength: 250, autocomplete: "off", "aria-label": "Título de la historia",
-          "aria-describedby": "add-help-#{key}", data: { keeps_draft: true, controller: "focus" } %>
+    <%= form.text_field :title, id: "add-title-#{panel}", class: "field add-title", required: true, maxlength: 250, autocomplete: "off", "aria-label": "Título de la historia",
+          "aria-describedby": "add-help-#{panel}", data: { keeps_draft: true, controller: "focus" } %>
     <p class="label add-keys"><kbd>Enter</kbd> guarda y deja lista otra · <kbd>Esc</kbd> cancela</p>
   </div>
   <div class="facts">
     <div class="fact">
-      <%= form.label :type, "Tipo", class: "label", for: "add-type-#{key}" %>
-      <div><%= form.select :type, StoriesHelper::TYPE_OPTIONS, {}, id: "add-type-#{key}", class: "select", autocomplete: "off", data: { keeps_draft: true } %></div>
+      <%= form.label :type, "Tipo", class: "label", for: "add-type-#{panel}" %>
+      <div><%= form.select :type, StoriesHelper::TYPE_OPTIONS, {}, id: "add-type-#{panel}", class: "select", autocomplete: "off", data: { keeps_draft: true } %></div>
     </div>
     <div class="fact add-points">
-      <span class="label" id="add-points-<%= key %>">Puntos</span>
-      <div class="points" role="radiogroup" aria-labelledby="add-points-<%= key %>">
+      <span class="label" id="add-points-<%= panel %>">Puntos</span>
+      <div class="points" role="radiogroup" aria-labelledby="add-points-<%= panel %>">
         <% Stories::Domain::Facts::ESTIMATES.each do |points| %>
           <label class="point">
-            <%= radio_button_tag :points, points, false, id: "add-points-#{key}-#{points}", autocomplete: "off", data: { keeps_draft: true } %><%= points %>
+            <%= radio_button_tag :points, points, false, id: "add-points-#{panel}-#{points}", autocomplete: "off", data: { keeps_draft: true } %><%= points %>
           </label>
         <% end %>
       </div>
     </div>
   </div>
   <div class="story-part">
-    <%= form.label :description, "Descripción", class: "story-heading", for: "add-description-#{key}" %>
-    <%= form.text_area :description, id: "add-description-#{key}", class: "text", rows: 2, placeholder: "Qué hace y cuándo está lista", autocomplete: "off", data: { keeps_draft: true } %>
+    <%= form.label :description, "Descripción", class: "story-heading", for: "add-description-#{panel}" %>
+    <%= form.text_area :description, id: "add-description-#{panel}", class: "text", rows: 2, placeholder: "Qué hace y cuándo está lista", autocomplete: "off", data: { keeps_draft: true } %>
   </div>
   <div class="add-end">
-    <span class="label" id="add-help-<%= key %>">
+    <span class="label" id="add-help-<%= panel %>">
       <%= { "icebox" => "Solo el título es obligatorio.", "current" => "Entra al principio del plan. Una feature necesita puntos.",
             "backlog" => "Entra al final del Backlog. Una feature necesita puntos." }.fetch(panel) %>
     </span>

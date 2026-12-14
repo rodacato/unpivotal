@@ -17,6 +17,11 @@ module StoriesHelper
     @project ? project_path(@project, open) : root_path({ espacio: @my_work.space&.id }.compact.merge(open))
   end
 
+  # A button that changes a story and stays on the same screen, with what is written in other forms.
+  def story_button(text, path, story:, **options)
+    button_to text, path, method: :patch, form: { data: { turbo_action: "replace", changes_story: story } }, **options
+  end
+
   def row_tone(story)
     return "row-accepted" if story.accepted?
     return "row-in-progress" if story.in_progress?

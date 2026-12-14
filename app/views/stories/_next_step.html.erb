@@ -2,7 +2,7 @@
   <% if step == "reject" %>
     <%= link_to "Reject", reject_path, class: "step step-reject", "aria-label": "Reject ##{story.id}", draggable: false, data: { turbo_action: "replace" } %>
   <% else %>
-    <%= button_to step.capitalize, [ step.to_sym, record ], method: :patch, "aria-label": "#{step.capitalize} ##{story.id}",
+    <%= story_button step.capitalize, [ step.to_sym, record ], story: story.id, "aria-label": "#{step.capitalize} ##{story.id}",
           class: [ "step", { "step-accept": step == "accept", "step-quiet": quiet } ] %>
   <% end %>
 <% end %>

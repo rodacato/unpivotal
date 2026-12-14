@@ -7,6 +7,6 @@
   <% if @project&.persisted? %>
     <%= link_to "+ Nueva historia", project_path(@project, agregar: "icebox"), class: "button button-light" %>
   <% elsif @my_work.nil? %>
-    <%= button_to "Cerrar sesión", session_path, method: :delete, class: "top-bar-button" %>
+    <%= button_to "Cerrar sesión", session_path, method: :delete, form: { data: { ends_session: true } }, class: "top-bar-button" %>
   <% end %>
 </header>

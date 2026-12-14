@@ -1,10 +1,15 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import { saveEverything } from "saving"
+import { sayProblem } from "notice"
 
 // A refresh changes the page in place. It never replaces a text that someone may be writing.
 document.addEventListener("turbo:before-morph-element", (event) => {
-  if (event.detail.newElement && event.target.matches("[data-keeps-draft]")) event.preventDefault()
+  const { target, detail } = event
+  if (!detail.newElement || !target.matches("[data-keeps-draft]")) return
+
+  const untouched = target.matches("[data-controller~=autosave]") && target !== document.activeElement && target.value === target.defaultValue
+  if (!untouched) event.preventDefault()
 })
 
 // Nor does it close a correction that is open.
@@ -24,4 +29,25 @@ document.addEventListener("turbo:before-fetch-request", async (event) => {
 
   event.preventDefault()
   if (await saving) event.detail.resume()
+})
+
+// A change of state or place can take the story off the page, and its unsaved note with it.
+document.addEventListener("submit", (event) => {
+  const { changesStory } = event.target.dataset
+  const note = changesStory && document.getElementById(`note-text-${changesStory}`)
+  if (!note?.value.trim()) return
+
+  event.preventDefault()
+  sayProblem(`Tienes una nota sin guardar en #${changesStory}. Guárdala o bórrala, y sigue.`)
+  note.focus()
+}, true)
+
+// When the session ended, the answer to a form is the login page. Drawing it would lose what was written.
+document.addEventListener("turbo:before-fetch-response", (event) => {
+  const { response } = event.detail.fetchResponse
+  const form = event.target.closest("form:not([data-ends-session])")
+  if (!form || !response.redirected || new URL(response.url).pathname !== document.body.dataset.loginPath) return
+
+  event.preventDefault()
+  sayProblem("No se guardó: tu sesión terminó. Copia tu texto y vuelve a entrar.")
 })

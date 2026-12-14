@@ -28,7 +28,7 @@ export default class extends Controller {
 
   changed() {
     clearTimeout(this.timer)
-    this.timer = setTimeout(() => this.save(), PAUSE)
+    this.timer = setTimeout(() => this.save({ tidy: false }), PAUSE)
   }
 
   enter(event) {
@@ -37,13 +37,13 @@ export default class extends Controller {
   }
 
   // One at a time, so a slow answer never lands on top of a newer one.
-  save() {
+  save({ tidy = true } = {}) {
     clearTimeout(this.timer)
-    this.queue = this.queue.then(() => this.send())
+    this.queue = this.queue.then(() => this.send(tidy))
     return this.queue
   }
 
-  async send() {
+  async send(tidy) {
     const text = this.element.value
     if (text === this.element.defaultValue) return
 
@@ -64,8 +64,8 @@ export default class extends Controller {
       const answer = await response.json()
       if (!response.ok) return this.fail(answer.message)
 
-      // The server may tidy the text. If nobody kept writing, the field shows it as it was saved.
-      if (this.element.value === text) this.element.value = answer.text
+      // The server may tidy the text. The field shows it as it was saved, but never in the middle of writing.
+      if (tidy && this.element.value === text) this.element.value = answer.text
       this.element.defaultValue = answer.text
       this.say("Guardado")
     } catch {

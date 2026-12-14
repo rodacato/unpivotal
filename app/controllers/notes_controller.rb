@@ -2,7 +2,8 @@ class NotesController < ApplicationController
   include Dry::Monads[:result]
 
   def create
-    answer Stories::UseCases::WriteNote.new.call(params[:story_id], body: params[:body].to_s, actor: ACTOR)
+    answer Stories::UseCases::WriteNote.new.call(params[:story_id], body: params[:body].to_s, actor: ACTOR),
+           emptied: "note-of-#{params[:story_id]}"
   end
 
   def update

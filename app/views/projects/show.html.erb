@@ -39,7 +39,7 @@
   <% if panels.empty? %>
     <p class="board-empty">Abre un panel en la barra lateral.</p>
   <% end %>
-  <%= form_with url: "#", method: :patch, html: { hidden: true }, data: { plan_target: "form" } do |form| %>
+  <%= form_with url: "#", method: :patch, html: { hidden: true }, data: { plan_target: "form", turbo_action: "replace" } do |form| %>
     <%= form.hidden_field :list, id: nil %>
     <%= form.hidden_field :place, id: nil %>
     <%= form.hidden_field :points, id: nil %>

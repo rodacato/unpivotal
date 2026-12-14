@@ -3,19 +3,19 @@
   <span class="label">Lugar</span>
   <div class="fact-links">
     <% if places[:up] && places[:up] != :top %>
-      <%= button_to "Hasta arriba", move_story_path(record), method: :patch, params: { list: story.list, place: "top" }, class: "link", "aria-label": "Hasta arriba ##{story.id}" %>
+      <%= story_button "Hasta arriba", move_story_path(record), story: story.id, params: { list: story.list, place: "top" }, class: "link", "aria-label": "Hasta arriba ##{story.id}" %>
     <% end %>
     <% { up: "Subir", down: "Bajar" }.each do |way, text| %>
       <% if places[way] %>
-        <%= button_to text, move_story_path(record), method: :patch, params: { list: story.list, place: places[way] }, class: "link", "aria-label": "#{text} ##{story.id}" %>
+        <%= story_button text, move_story_path(record), story: story.id, params: { list: story.list, place: places[way] }, class: "link", "aria-label": "#{text} ##{story.id}" %>
       <% end %>
     <% end %>
     <% if story.icebox? && !story.unestimated? %>
-      <%= button_to "Mandar al Backlog", move_story_path(record), method: :patch, params: { list: "backlog", place: "end" }, class: "link" %>
+      <%= story_button "Mandar al Backlog", move_story_path(record), story: story.id, params: { list: "backlog", place: "end" }, class: "link" %>
     <% elsif story.icebox? %>
       <span class="secondary">Elige sus puntos para mandarla al Backlog.</span>
     <% else %>
-      <%= button_to "Regresar al Icebox", move_story_path(record), method: :patch, params: { list: "icebox", place: "top" }, class: "link" %>
+      <%= story_button "Regresar al Icebox", move_story_path(record), story: story.id, params: { list: "icebox", place: "top" }, class: "link" %>
     <% end %>
   </div>
 </div>
