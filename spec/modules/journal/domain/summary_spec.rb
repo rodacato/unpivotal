@@ -31,6 +31,15 @@ RSpec.describe Journal::Domain::Summary do
     expect(summary(week, facts:).progressed.keys).to eq([ 0, 1 ])
   end
 
+  it "says which agents worked on a story, also when it ended accepted, and names each one once" do
+    claude = Actor.agent("claude", name: "Claude", model: "uno")
+    codex = Actor.agent("codex", name: "Codex", role: "review")
+    facts = [ fact(1, "started", actor: claude), fact(2, "note_added", actor: codex), fact(3, "finished", actor: claude.with(model: "dos")),
+              fact(4, "started", story_id: 25), fact(5, "started", story_id: 26, actor: claude, on: wednesday - 1) ]
+
+    expect(summary(day, facts:, accepted_on: { 24 => wednesday }).agents).to eq(24 => [ claude.with(model: nil), codex ])
+  end
+
   it "is empty without changes" do
     expect(summary(day)).to be_empty
     expect(summary(day, accepted_on: { 1 => wednesday })).not_to be_empty
@@ -59,6 +68,10 @@ RSpec.describe Journal::Domain::Summary do
   end
 
   describe "progress" do
+    it "counts what an agent did" do
+      expect(standing(fact(1, "started", actor: Actor.agent("claude"))).map(&:id)).to eq([ 1 ])
+    end
+
     it "leaves out what was undone, also when a note came between" do
       expect(standing(fact(1, "started"), fact(2, "finished"), fact(3, "note_added"), fact(4, "undone")).map(&:id)).to eq([ 1, 3 ])
     end

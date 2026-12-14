@@ -37,6 +37,16 @@ class SummaryPage
     @notes.fetch(story.id, [])
   end
 
+  def author_of(note)
+    @authors ||= Journal::Queries::NoteAuthors.of(stories.keys)
+    @authors[note.id]&.wrote
+  end
+
+  # The agents that worked on a story in the period.
+  def agents_of(story)
+    summary.agents.fetch(story.id, [])
+  end
+
   # Each story with the day since when it waits.
   def blocked
     summary.blocked.sort_by { |id, from| [ from, id ] }.map { |id, from| [ stories.fetch(id), from ] }

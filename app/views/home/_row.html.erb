@@ -13,6 +13,7 @@
     <% else %>
       <%= link_to record, class: "row-title" do %><%= story_number(story.id) %><%= record.title %><% end %>
     <% end %>
+    <% if story.in_progress? && (agent = agent_name(entry.board.working_on(story))) %><div class="row-agent"><%= agent %></div><% end %>
     <% unless open %><%= render "stories/blocked", story:, record: %><% end %>
     <% if story.rejection_reason %><div class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></div><% end %>
   </div>

@@ -59,7 +59,8 @@
           <% time = event.created_at.in_time_zone %>
           <li>
             <time datetime="<%= time.iso8601 %>"><span class="secondary"><%= l time, format: (time.to_date > 7.days.ago.to_date ? "%a %-d" : "%-d %b") %></span><span class="number"><%= time.strftime("%H:%M") %></span></time>
-            <span><%= event_text(event) %></span>
+            <% actor = Actor.of(event) %>
+            <span><%= event_text(event) %><% if actor.agent? %><span class="history-agent"><%= agent_name(actor) %><%= " · modelo declarado: #{actor.model}" if actor.model %></span><% end %></span>
           </li>
         <% end %>
       </ol>
