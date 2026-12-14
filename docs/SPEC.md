@@ -149,6 +149,7 @@ One Rails application, divided by the parts of its domain. The reasons are in
 |---|---|---|
 | `app/modules/*/domain` | The rules above as pure functions over plain values. They return the new state and its event, or a named refusal | Ruby only: no Rails, database or clock |
 | `app/modules/*/use_cases` | One per thing the owner can do. Asks the domain, saves through a port, and answers `Success` or `Failure` | domain, ports |
+| `app/modules/*/queries` | Answers that only read, straight from the models | Models, domain |
 | `app/modules/*/ports`, `adapters` | What a use case needs from outside, and how that is done today | Only the adapters: models, files |
 | `app/domain` | Planning, until its code is next touched and it becomes a module | Ruby only |
 | `app/queries` | One per screen. Loads rows, calls the domain, returns what the view shows | domain, models |

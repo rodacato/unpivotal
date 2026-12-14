@@ -11,6 +11,12 @@ module ApplicationHelper
     "#{first_day}–#{l last, format: "%-d %b"}"
   end
 
+  def week_points(week, velocity)
+    waiting = week.in_progress_without_points
+    [ ("#{waiting} en curso" if waiting.positive?), ("#{week.accepted_points} aceptados" if week.accepted_points.positive?),
+      "#{week.planned_points} de #{velocity} planeados" ].compact.join(" · ")
+  end
+
   def moment(time)
     time = time.in_time_zone
     day = case Date.current - time.to_date

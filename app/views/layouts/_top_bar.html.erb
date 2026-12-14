@@ -1,15 +1,12 @@
 <header class="top-bar">
   <div class="top-bar-start">
-    <%= link_to root_path, class: "brand" do %>
-      <%= render "layouts/mark" %>unpivotal
-    <% end %>
-    <% if @project&.persisted? %>
-      <%= render "layouts/switcher" %>
-    <% end %>
+    <span class="brand"><%= render "layouts/mark" %>unpivotal</span>
+    <%= link_to "Mi trabajo", root_path, class: "top-bar-button", "aria-current": ("page" if @my_work) %>
+    <%= render "layouts/switcher" if project_list.spaces.any? %>
   </div>
   <% if @project&.persisted? %>
     <%= link_to "+ Nueva historia", project_path(@project, agregar: "icebox"), class: "button button-light" %>
-  <% else %>
+  <% elsif @my_work.nil? %>
     <%= button_to "Cerrar sesión", session_path, method: :delete, class: "top-bar-button" %>
   <% end %>
 </header>

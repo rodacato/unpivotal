@@ -76,6 +76,7 @@ What is built differs from the images on purpose in this:
 
 - A panel, a field or a button appears in the phase that makes it work. Until then it is absent, not disabled.
 - **Cerrar sesión** is at the foot of the sidebar; the images did not place it.
+- My work is the first page. The menu of projects also leads to a new project and to the import.
 - An open story has a **Lugar** line to move it up, down, to the Backlog or to the Icebox, because dragging
   cannot be the only way. It also has **Archivar**.
 - Start shows on the stories of Current and on the first of the Backlog. On the others it appears on hover or

@@ -1,0 +1,22 @@
+<% story, record, project = entry.story, entry.record, entry.project %>
+<% open = @state.open?(story) %>
+<div class="row <%= row_tone(story) %>" id="story-<%= story.id %>">
+  <%= link_to board_path(@state.toggle(story)), class: "row-arrow", data: { turbo_action: "replace" },
+        "aria-expanded": open, "aria-label": open ? "Cerrar ##{story.id}" : "Abrir ##{story.id} aquí" do %>
+    <%= icon open ? "down" : "right", size: 12 %>
+  <% end %>
+  <%= icon story.type, size: 14, label: story.type %>
+  <span class="row-points"><%= story.estimate || "–" %></span>
+  <div class="row-text">
+    <%= link_to record, class: "row-title" do %><%= story_number(story.id) %><%= record.title %><% end %>
+    <% if story.rejection_reason %><div class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></div><% end %>
+  </div>
+  <%= link_to project.name, project, class: "row-project" %>
+  <div class="row-end">
+    <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
+    <% unless @state.rejecting?(story) %>
+      <%= render "stories/next_step", story:, record:, quiet: false, reject_path: here_path(@state, also: { rechazar: story.id }) %>
+    <% end %>
+  </div>
+</div>
+<%= render "stories/open", story:, record:, board: entry.board if open %>

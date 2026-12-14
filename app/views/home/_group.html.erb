@@ -1,0 +1,8 @@
+<section aria-label="<%= title %>">
+  <div class="band band-facts">
+    <h2 class="band-title"><%= title %></h2>
+    <span class="band-points"><%= local_assigns[:fact] || entries.size %></span>
+  </div>
+  <%= render partial: "home/row", collection: entries, as: :entry %>
+  <% if entries.empty? %><p class="group-empty"><%= empty %></p><% end %>
+</section>

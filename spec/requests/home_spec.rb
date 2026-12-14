@@ -1,0 +1,87 @@
+require "rails_helper"
+
+RSpec.describe "My work", type: :request do
+  let(:cafe) { create_project(starting_velocity: 8) }
+  let(:garden) { create_project(name: "Huerto", space: "Personal", starting_velocity: 5) }
+
+  before do
+    create_owner
+    travel_to BoardHelper::THURSDAY
+    log_in
+  end
+
+  def group(name) = page.at_css("section[aria-label='#{name}']").text.squish
+
+  it "gathers what needs the owner from every project" do
+    take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
+    take(add_story(garden, "Regar", type: "bug", points: nil), "start")
+    %w[Primero Segundo].each { |title| add_story(cafe, title) }
+    get root_path
+
+    expect(group("Te toca decidir")).to match(/1.*Pagar con tarjeta Cafetería Nube Delivered Accept Reject/)
+    expect(group("Started y Finished")).to match(/1.*Regar Huerto Started Finish/)
+    expect(group("Sigue")).to include("Primero Cafetería Nube Start")
+    expect(group("Sigue")).not_to include("Segundo")
+  end
+
+  it "takes a story to Accepted, and back with one undo, without leaving" do
+    story = take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
+    get root_path(espacio: cafe.space_id)
+    press("Accept ##{story.id}")
+
+    expect(request.fullpath).to eq(root_path(espacio: cafe.space_id))
+    expect(notice).to include("quedó aceptada.")
+    expect(group("Te toca decidir")).to include("Nada espera tu decisión.")
+    press("Deshacer")
+    expect(group("Te toca decidir")).to include("Pagar con tarjeta")
+  end
+
+  it "asks for the reason of a Reject in place, and keeps the space" do
+    story = take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
+    get root_path(espacio: cafe.space_id)
+    get row(story).at_css("a[aria-label='Reject ##{story.id}']")["href"]
+    expect(page.at_css("form.reject a")["href"]).to eq(root_path(espacio: cafe.space_id, abiertas: story.id))
+
+    submit(page.at_css("form.reject"), { _method: "patch", reason: "No deja elegir otra tarjeta." })
+    expect(request.fullpath).to eq(root_path(espacio: cafe.space_id))
+    expect(group("Started y Finished")).to include("Rechazada: No deja elegir otra tarjeta.")
+  end
+
+  it "opens a story of the plan in place, with its own neighbours" do
+    first, second = %w[Primero Segundo].map { |title| add_story(cafe, title) }
+    get root_path(abiertas: first.id)
+    press("Bajar ##{first.id}")
+
+    expect(titles(cafe, "backlog")).to eq(%w[Segundo Primero])
+    expect(group("Sigue")).to include(second.title)
+  end
+
+  it "shows one space only, also where the owner left off" do
+    take(add_story(cafe, "Pagar con tarjeta"), "start", now: BoardHelper::THURSDAY - 1.hour)
+    watering = take(add_story(garden, "Regar"), "start")
+    run(:WriteNote, watering.id, body: "Falta la manguera.")
+    get root_path
+    expect(page.at_css(".left-off").text.squish).to eq("Dónde me quedé: ##{watering.id} · hoy 10:00 · «Falta la manguera.»")
+
+    get root_path(espacio: cafe.space_id)
+    expect(page.at_css("main").text).not_to include("Regar", "Huerto")
+    expect(page.at_css(".left-off").text).not_to include("manguera")
+    expect(page.at_css(".sidebar-space[aria-current]").text).to eq("Freelance")
+  end
+
+  it "says how each project is going, and leaves out the paused ones" do
+    add_story(cafe, points: 5)
+    garden.pauses.create!(paused_on: Date.current)
+    add_story(garden, "Regar")
+    get root_path
+
+    expect(page.css(".project-band").map { |band| band.text.squish }).to eq([ "Cafetería Nube Freelance 5 de 8 planeados" ])
+    expect(group("Sigue")).not_to include("Regar")
+  end
+
+  it "starts by creating or importing a project" do
+    get root_path
+
+    expect(page.css("main a").map { |link| link["href"] }).to eq([ new_project_path, new_import_path ])
+  end
+end

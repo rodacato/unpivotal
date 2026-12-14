@@ -1,33 +1,45 @@
-<main class="page">
-  <section class="panel home" aria-labelledby="projects">
-    <div class="panel-head">
-      <h1 class="panel-title" id="projects">Proyectos</h1>
-      <% if project_list.spaces.any? %>
-        <span class="panel-buttons">
-          <%= link_to "Importar", new_import_path, class: "panel-button" %>
-          <%= link_to "+ Nuevo proyecto", new_project_path, class: "panel-button" %>
-        </span>
-      <% end %>
-    </div>
-    <% if project_list.spaces.empty? %>
+<% content_for :title, "Mi trabajo" %>
+<% content_for :strip do %>
+  <% if (place = Journal::Queries::WhereILeftOff.call(**{ space_id: @my_work.space&.id }.compact)) %>
+    <%= render "journal/left_off", place:, with_note: true %>
+  <% end %>
+<% end %>
+
+<% if project_list.spaces.empty? %>
+  <main class="page">
+    <section class="panel form-panel" aria-labelledby="start">
+      <div class="panel-head"><h1 class="panel-title" id="start">Mi trabajo</h1></div>
       <div class="panel-empty">
         <strong>Empieza aquí.</strong>
         <p>Crea tu primer proyecto y dile a qué espacio pertenece: Personal, Empleo, Freelance o el que quieras.</p>
         <%= link_to "Crear proyecto", new_project_path, class: "button" %>
         <%= link_to "Importar un tablero de GitHub", new_import_path, class: "link" %>
       </div>
-    <% else %>
-      <nav aria-label="Proyectos por espacio" class="home-list">
-        <% project_list.spaces.each do |space| %>
-          <h2 class="switcher-group"><%= space.name %></h2>
-          <% project_list.projects_of(space).each do |project| %>
-            <%= link_to project, class: "switcher-item" do %>
-              <span class="switcher-item-name"><%= project.name %></span>
-              <span class="switcher-status"><%= project_status(project) %></span>
-            <% end %>
-          <% end %>
-        <% end %>
-      </nav>
-    <% end %>
-  </section>
-</main>
+    </section>
+  </main>
+<% else %>
+  <main class="work">
+    <section class="panel" aria-labelledby="my-work">
+      <div class="panel-head">
+        <h1 class="panel-title" id="my-work">Qué me toca</h1>
+        <span class="panel-fact"><%= @my_work.space&.name || "todos los espacios" %></span>
+      </div>
+      <div class="panel-body">
+        <%= render "home/group", title: "Te toca decidir", entries: @my_work.to_decide, empty: "Nada espera tu decisión." %>
+        <%= render "home/group", title: "Started y Finished", entries: @my_work.to_finish, empty: "Nada en curso." %>
+        <%= render "home/group", title: "Sigue", fact: "lo primero de cada proyecto", entries: @my_work.next_up,
+              empty: "Ningún Backlog tiene historias. Abre un proyecto y manda algo del Icebox." %>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="projects">
+      <div class="panel-head">
+        <h2 class="panel-title" id="projects">Proyectos</h2>
+        <span class="panel-fact">iteración <%= week_dates(@my_work.week) %></span>
+      </div>
+      <div class="panel-body">
+        <%= render partial: "home/project", collection: @my_work.boards, as: :board %>
+        <% if @my_work.boards.empty? %><p class="panel-empty">Aquí no hay proyectos activos.</p><% end %>
+      </div>
+    </section>
+  </main>
+<% end %>

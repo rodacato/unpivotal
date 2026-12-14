@@ -27,6 +27,15 @@ class Board
     plan.current
   end
 
+  def in_progress
+    current.stories.select(&:in_progress?)
+  end
+
+  # The first story of the plan that nobody has started.
+  def next_up
+    facts.find(&:unstarted?)
+  end
+
   def later_weeks
     plan.later_weeks
   end

@@ -32,7 +32,7 @@
       <% end %>
     </div>
   <% elsif !@state.rejecting?(story) %>
-    <%= render "stories/next_step", story:, record:, quiet: !start_shown && !open, reject_path: project_path(@project, @state.to_params.merge(rechazar: story.id)) %>
+    <%= render "stories/next_step", story:, record:, quiet: !start_shown && !open, reject_path: here_path(@state, also: { rechazar: story.id }) %>
   <% end %>
 </div>
-<%= render "stories/open", story: story, record: record if open %>
+<%= render "stories/open", story:, record:, board: @board if open %>

@@ -1,8 +1,5 @@
 <aside class="sidebar" <%= "data-folded" if sidebar_folded? %>>
-  <%= button_to sidebar_path, method: :patch, params: { folded: !sidebar_folded? }, class: "sidebar-item sidebar-fold",
-        "aria-expanded": !sidebar_folded?, "aria-label": sidebar_folded? ? "Abrir la barra lateral" : "Plegar la barra lateral" do %>
-    <%= icon sidebar_folded? ? "unfold" : "fold" %>
-  <% end %>
+  <%= render "layouts/sidebar_fold" %>
   <%# Away from the board, a panel takes the owner to it. %>
   <% on_board = controller_name == "projects" && action_name == "show" %>
   <nav aria-label="Paneles del proyecto">
@@ -18,8 +15,6 @@
     <%= link_to edit_project_path(@project), class: "sidebar-item", title: "Ajustes", "aria-label": "Ajustes del proyecto" do %>
       <%= icon "settings" %><span class="sidebar-name">Ajustes</span>
     <% end %>
-    <%= button_to session_path, method: :delete, class: "sidebar-item", title: "Cerrar sesión", "aria-label": "Cerrar sesión" do %>
-      <%= icon "leave" %><span class="sidebar-name">Cerrar sesión</span>
-    <% end %>
+    <%= render "layouts/sign_out" %>
   </div>
 </aside>

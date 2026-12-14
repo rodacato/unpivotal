@@ -8,7 +8,13 @@ module StoriesHelper
   end
 
   def board_path(state, **changes)
-    project_path(@project, state.with(**changes).to_params)
+    here_path(state.with(**changes))
+  end
+
+  # The same screen, project or My work, with that open. also has what a state does not keep.
+  def here_path(state, also: {})
+    open = state.to_params.merge(also)
+    @project ? project_path(@project, open) : root_path({ espacio: @my_work.space&.id }.compact.merge(open))
   end
 
   def row_tone(story)

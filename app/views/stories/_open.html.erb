@@ -4,11 +4,11 @@
     <%= link_to "Historial", story_path(record, anchor: "history") %>
     <%= render "stories/saved", record: %>
   </div>
-  <%= render "stories/reject", record:, cancel_path: project_path(@project, @state.with(open: @state.open | [ story.id ], rejecting: 0).to_params) if @state.rejecting?(story) %>
+  <%= render "stories/reject", record:, cancel_path: board_path(@state, open: @state.open | [ story.id ], rejecting: 0) if @state.rejecting?(story) %>
   <%= render "stories/text_field", record:, field: "title", label: "Título", placeholder: "", rows: 1 %>
   <div class="facts">
     <%= render "stories/facts", story:, record: %>
-    <%= render "stories/place", story: story, record: record if story.unstarted? %>
+    <%= render("stories/place", story:, record:, board:) if story.unstarted? %>
   </div>
   <div class="story-part">
     <h4 class="story-heading">Notas</h4>

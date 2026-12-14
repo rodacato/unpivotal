@@ -20,6 +20,7 @@
       <%= render "layouts/top_bar" %>
       <div class="shell">
         <%= render "layouts/sidebar" if @project&.persisted? %>
+        <%= render "home/sidebar" if @my_work %>
         <div class="content">
           <div class="strip">
             <%= yield :strip %>

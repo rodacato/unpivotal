@@ -1,21 +1,22 @@
-<button type="button" class="switcher-button" popovertarget="switcher" aria-label="<%= @project.name %>, cambiar de proyecto">
-  <span class="switcher-name"><%= @project.name %></span>
-  <span class="switcher-space"><%= @project.space.name %></span>
+<% here = @project if @project&.persisted? %>
+<button type="button" class="switcher-button" popovertarget="switcher" aria-label="<%= here&.name || "Proyectos" %>, cambiar de proyecto">
+  <span class="switcher-name"><%= here&.name || "Proyectos" %></span>
+  <% if here %><span class="switcher-space"><%= here.space.name %></span><% end %>
   <%= icon "down", size: 12 %>
 </button>
 <nav id="switcher" class="switcher" popover aria-label="Proyectos">
   <% project_list.spaces.each do |space| %>
     <h2 class="switcher-group"><%= space.name %></h2>
     <% project_list.projects_of(space).each do |project| %>
-      <%= link_to project, class: "switcher-item", "aria-current": ("page" if project == @project) do %>
-        <span class="switcher-tick"><%= icon "check", size: 12 if project == @project %></span>
+      <%= link_to project, class: "switcher-item", "aria-current": ("page" if project == here) do %>
+        <span class="switcher-tick"><%= icon "check", size: 12 if project == here %></span>
         <span class="switcher-item-name"><%= project.name %></span>
         <span class="switcher-status"><%= project_status(project) %></span>
       <% end %>
     <% end %>
   <% end %>
   <div class="switcher-foot">
-    <%= link_to "Ver todos", root_path %>
-    <%= link_to "Nuevo proyecto", new_project_path(espacio: @project.space_id) %>
+    <%= link_to "Importar un tablero", new_import_path %>
+    <%= link_to "Nuevo proyecto", new_project_path(espacio: here&.space_id || @my_work&.space&.id) %>
   </div>
 </nav>
