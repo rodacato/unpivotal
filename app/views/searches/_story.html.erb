@@ -1,0 +1,22 @@
+<% facts = story.facts %>
+<div class="row row-found <%= row_tone(facts) %>">
+  <%= icon facts.type, size: 14, label: facts.type %>
+  <% unless facts.icebox? %><span class="row-points"><%= facts.estimate || "–" %></span><% end %>
+  <div class="row-text">
+    <%= link_to story, class: "row-title" do %><%= story_number(story.id) %><%= story.title %><% end %>
+    <div class="row-facts">
+      <% if facts.accepted? %>
+        <span class="row-done"><%= icon "check", size: 12 %> Accepted</span>
+      <% elsif facts.in_progress? %>
+        <span class="row-state"><%= facts.state.capitalize %></span>
+      <% elsif facts.icebox? && facts.estimate %>
+        <span class="row-state"><%= points_count(facts.estimate) %></span>
+      <% elsif facts.list == "backlog" && @board&.forecast? && (week = @board.week_of(facts)) %>
+        <span class="row-state">Iteración <%= @board.iteration(week).number %></span>
+      <% end %>
+      <%= render "stories/blocked", story: facts, record: story %>
+    </div>
+  </div>
+  <% unless @board %><%= link_to story.project.name, story.project, class: "row-project" %><% end %>
+  <div class="<%= "row-end" unless @board %> found-steps"><%= render "stories/next_step", story: facts, record: story, reject_path: story_path(story, rechazar: story.id) %></div>
+</div>

@@ -1,0 +1,8 @@
+<% searching = @search.present? %>
+<% where = @project&.persisted? ? "en el proyecto" : "en #{@space&.name || "todo"}" %>
+<%= form_with url: search_path, class: "search", role: "search" do |form| %>
+  <%= hidden_field_tag(:project_id, @project.id, id: nil) if @project&.persisted? %>
+  <%= hidden_field_tag(:espacio, @space.id, id: nil) if @space && !@project %>
+  <%= icon "search", size: 14 %>
+  <%= form.search_field :text, id: "search-text", value: (@search.text if searching), maxlength: Search::LONGEST, autocomplete: "off", placeholder: "Buscar #{where}", "aria-label": "Buscar #{where}" %>
+<% end %>

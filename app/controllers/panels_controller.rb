@@ -13,8 +13,11 @@ class PanelsController < ApplicationController
   def view_after(project, panel)
     return project_path(project) if params[:go] == "true"
 
+    # A search takes the place of the third panel, so opening one closes the search.
+    return same_view(drop: project.open_panels.size > 2 ? [ "buscar" ] : []) if params[:open] == "true"
+
     # A form left open in a closed panel would bring it back.
     adding_there = request.referer.to_s.include?("agregar=#{panel}")
-    same_view(drop: params[:open] != "true" && adding_there ? [ "agregar" ] : [])
+    same_view(drop: adding_there ? [ "agregar" ] : [])
   end
 end

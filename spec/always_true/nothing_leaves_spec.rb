@@ -17,7 +17,7 @@ RSpec.describe "N1: nothing leaves the app on its own", type: :request do
     story = add_story(project)
     add_story(project, "Idea", panel: "icebox")
     pages = [
-      new_session_path, root_path, summary_path, settings_path, new_project_path, edit_project_path(project), project_path(project), story_path(story),
+      new_session_path, root_path, summary_path, settings_path, search_path, project_path(project, buscar: 1), new_project_path, edit_project_path(project), project_path(project), story_path(story),
       project_path(project, abiertas: story.id, agregar: "icebox")
     ]
     log_in

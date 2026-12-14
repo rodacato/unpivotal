@@ -12,7 +12,7 @@
   <% end %>
 <% end %>
 
-<% panels = Project::PANELS & [ *@project.open_panels, @state.adding ] %>
+<% panels = @state.panels(@project.open_panels) %>
 <main class="board" data-controller="plan" data-action="dragstart->plan#refuseNative">
   <h1 class="only-read"><%= @project.name %></h1>
   <% panels.each do |panel| %>
@@ -34,7 +34,17 @@
       </div>
     </section>
   <% end %>
-  <% if panels.empty? %>
+  <% if @search %>
+    <section class="panel" aria-label="Búsqueda" id="panel-search">
+      <div class="panel-head">
+        <h2 class="panel-title"><%= @search.text.presence || "Buscar" %></h2>
+        <span class="panel-buttons"><%= link_to "×", board_path(@state, searching: false), class: "panel-button panel-close", data: { turbo_action: "replace" }, "aria-label": "Cerrar la búsqueda" %></span>
+      </div>
+      <div class="panel-body">
+        <%= render "searches/results", wider: [ "Buscar en todo #{@project.space.name}", search_path(espacio: @project.space_id) ] %>
+      </div>
+    </section>
+  <% elsif panels.empty? %>
     <p class="board-empty">Abre un panel en la barra lateral.</p>
   <% end %>
   <%= form_with url: "#", method: :patch, html: { hidden: true }, data: { plan_target: "form", turbo_action: "replace", action: "turbo:submit-end->plan#answered unpivotal:stopped->plan#undoDrop" } do |form| %>

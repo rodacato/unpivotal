@@ -1,0 +1,105 @@
+require "rails_helper"
+
+RSpec.describe "Searching", type: :request do
+  let(:cafe) { create_project(starting_velocity: 8) }
+  let(:tasks) { create_project(name: "Mis pendientes", space: "Empleo") }
+  let!(:card) { add_story(cafe, "Pagar con tarjeta de crédito") }
+
+  before do
+    create_owner
+    travel_to BoardHelper::THURSDAY
+    log_in
+  end
+
+  def search(text, from: project_path(cafe))
+    get from
+    submit(page.at_css("form.search"), page.css("form.search input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }.merge("text" => text))
+  end
+
+  def found = page.css(".row-found .row-title").map { |link| link.text.sub(/\A#\d+/, "") }
+
+  it "finds every word in titles, descriptions and notes, whatever the capitals and accents" do
+    described = add_story(cafe, "Cobro", description: "Con tarjeta de otro banco")
+    noted = add_story(cafe, "Recibo")
+    run(:WriteNote, noted.id, body: "Falta la TARJETA")
+
+    search("tarjeta")
+    expect(found).to eq([ card, described, noted ].map(&:title))
+    search("CREDITO tarjeta")
+    expect(found).to eq([ card.title ])
+    search("100%")
+    expect(found).to be_empty
+    expect(panel_text("Búsqueda")).to include("Nada con esas palabras.")
+  end
+
+  it "finds a story by its number" do
+    add_story(cafe, "Otra")
+    search("##{card.id}")
+
+    expect(found).to eq([ card.title ])
+  end
+
+  it "groups them by panel, in the order of the plan, with what was accepted at the end" do
+    add_story(cafe, "Tarjeta guardada", panel: "icebox", points: nil)
+    take(add_story(cafe, "Tarjeta nueva", points: 5), "start", "finish", "deliver", "accept")
+    take(add_story(cafe, "Tarjeta vencida", points: 2), "start")
+    run(:Archive, add_story(cafe, "Tarjeta vieja").id)
+    search("tarjeta")
+
+    expect(panel_text("Búsqueda")).to match(/\Atarjeta × 4 historias · 10 puntos Buscar en todo Freelance Current1 .*vencida Started Finish Backlog1 .*crédito Iteración 2 Start Icebox1 .*guardada Done1 .*nueva Accepted\z/)
+  end
+
+  it "takes the place of the last panel, which comes back on closing" do
+    search("tarjeta")
+    expect([ panel("Current"), panel("Backlog"), panel("Búsqueda") ]).to all(be_present)
+    expect(panel("Icebox")).to be_nil
+
+    get panel("Búsqueda").at_css("a[aria-label='Cerrar la búsqueda']")["href"]
+    expect(panel("Icebox")).to be_present
+    expect(panel("Búsqueda")).to be_nil
+  end
+
+  it "gives its place back when the covered panel is asked for" do
+    search("tarjeta")
+    press("Panel Icebox", inside: page.at_css(".sidebar"))
+
+    expect(panel("Icebox")).to be_present
+    expect(cafe.reload.open_panels).to eq(Project::PANELS)
+  end
+
+  it "keeps what was open, and stays after changing a story" do
+    search("tarjeta", from: project_path(cafe, abiertas: card.id))
+    expect(page.at_css("#open-#{card.id}")).to be_present
+
+    press("Start ##{card.id}", inside: panel("Búsqueda"))
+    expect(panel_text("Búsqueda")).to include("Current1", "Started")
+  end
+
+  it "covers one space or all of them from My work, and keeps the spaces apart" do
+    add_story(tasks, "Renovar la tarjeta de acceso")
+
+    search("tarjeta", from: root_path)
+    expect(found).to eq([ card.title, "Renovar la tarjeta de acceso" ])
+    search("tarjeta", from: root_path(espacio: tasks.space_id))
+    expect(found).to eq([ "Renovar la tarjeta de acceso" ])
+    expect(page.at_css("#search-text")["value"]).to eq("tarjeta")
+  end
+
+  it "never writes in an address what was searched for, and forgets it on logging out" do
+    search("tarjeta")
+    expect(request.fullpath).to eq(project_path(cafe, buscar: 1))
+    expect(page.css("a, form").map { |element| element["href"] || element["action"] }.join).not_to include("tarjeta")
+
+    delete session_path
+    log_in
+    get search_path
+    expect(page.text).to include("Escribe arriba qué buscas.")
+  end
+
+  it "closes with an empty search" do
+    search("tarjeta")
+    search("  ", from: project_path(cafe, buscar: 1))
+
+    expect(panel("Búsqueda")).to be_nil
+  end
+end

@@ -4,7 +4,7 @@
   <nav aria-label="Paneles del proyecto">
     <p class="sidebar-label"><%= on_board? ? "Paneles a la vista" : "Ir al tablero" %></p>
     <% Project::PANELS.each do |panel| %>
-      <% shown = on_board? && @project.open_panels.include?(panel) %>
+      <% shown = on_board? && @state.panels(@project.open_panels).include?(panel) %>
       <% action = on_board? ? (shown ? "Ocultar" : "Mostrar") : "Ir a" %>
       <%= button_to project_panel_path(@project, panel), method: :patch, params: { open: !shown, go: !on_board? }, class: "sidebar-item",
             form: { data: { turbo_action: ("replace" if on_board?) } }, "aria-pressed": (shown if on_board?), "aria-label": "Panel #{panel.capitalize}", title: "#{action} #{panel.capitalize}" do %>

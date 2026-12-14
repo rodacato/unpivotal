@@ -111,7 +111,8 @@ Status and panel names stay in English in the interface.
 
 ### Finding and grouping
 30. Search covers titles, descriptions, notes, tasks and labels, in one project, one space or all, in plan
-    order. `etiqueta:` narrows it to a label.
+    order. Every word has to be there, whatever its capitals and accents, and a number finds its story. `etiqueta:` narrows
+    it to a label. Tasks and labels join it in phase 4, when they exist.
 31. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
     planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
     apart.
@@ -174,7 +175,7 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   exports with their own tools. It waits in a private folder, and is deleted on importing or on cancelling. After an
   hour it no longer works, and it is deleted the next time the import is used.
 - Content is filtered from logs, which stay on the server for 14 days. Page titles and addresses use
-  the story number, not its text.
+  the story number, not its text. What is searched for is in neither.
 - Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,
   WebP or GIF up to 10 MB, served only to a logged-in session.
 - Every night an encrypted backup is made, and the owner's computer pulls it. The key to open it is
@@ -208,9 +209,9 @@ seeded and the clock is fixed in every check.
 |---|---|---|
 | **0 Foundation** | Open an empty app from their computers | Login works; nothing answers from outside the private network; N1, N5 and N6 pass |
 | **1 The board** | Create spaces and projects and switch between them; open and close panels; add, edit, estimate, order and move stories through every state without leaving the panel; see the Backlog split into iterations by velocity | The project, its switcher, adding, editing in the panel, estimating, rejecting and the empty project work as drawn; the planner passes its reference cases; unpivotal is tracked in itself |
-| **2 Moving in** | Import the boards' open items; use My work, Where I left off, the summary, sentence blockers, purge and export | The import's dry run matches the boards' counts; `my-work`, `summary-day` and `summary-week` work. **Daily use starts here** |
+| **2 Moving in** | Import the boards' open items; use My work, Where I left off, the summary, sentence blockers, purge, export and search | The import's dry run matches the boards' counts; `my-work`, `summary-day` and `summary-week` work. **Daily use starts here** |
 | **3 The plan** | Use releases, Done, weeks off, story blockers and projects side by side, and see what moved after a change | `project`, `project-reorder`, `project-done` and `side-by-side` show the same iterations and the same "1 semana tarde" |
-| **4 The story** | Use markdown, tasks, labels, search and several stories at once, in a narrow window too | `story`, `story-finish-pending`, `search`, `project-select` and `story-save-error` work; losing the connection loses no text |
+| **4 The story** | Use markdown, tasks, labels, the search of both and several stories at once, in a narrow window too | `story`, `story-finish-pending`, `search`, `project-select` and `story-save-error` work; losing the connection loses no text |
 | **5 The rest** | Use epics and images, and do everything from the keyboard | `epics` and `shortcuts` work, and the rest of `story`; the two-week trial is read |
 
 If phase 2 is not in daily use by 2027-01-16, the scope is cut instead of the date moved.

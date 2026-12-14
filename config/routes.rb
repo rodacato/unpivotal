@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy], path_names: { new: "entrar" }, path: "sesion"
   resource :sidebar, only: :update, path: "barra-lateral"
 
+  resource :search, only: %i[show create], path: "buscar"
   resource :summary, only: :show, path: "resumen"
 
   resources :projects, except: %i[index destroy], path: "proyectos", path_names: { new: "nuevo", edit: "ajustes" } do

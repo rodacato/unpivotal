@@ -11,6 +11,20 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
+-- Name: unaccent; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION unaccent; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION unaccent IS 'text search dictionary that removes accents';
+
+
+--
 -- Name: refuse_to_rewrite_history(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -346,7 +360,7 @@ CREATE TABLE public.stories (
     CONSTRAINT stories_estimate CHECK ((estimate = ANY (ARRAY[0, 1, 2, 3, 5, 8]))),
     CONSTRAINT stories_have_a_title CHECK (((title)::text ~ '[^[:space:]]'::text)),
     CONSTRAINT stories_in_progress_are_in_current CHECK ((((list)::text = 'current'::text) OR ((state)::text = 'unstarted'::text))),
-    CONSTRAINT stories_list CHECK (((list)::text = ANY ((ARRAY['icebox'::character varying, 'current'::character varying, 'backlog'::character varying])::text[]))),
+    CONSTRAINT stories_list CHECK (((list)::text = ANY (ARRAY[('icebox'::character varying)::text, ('current'::character varying)::text, ('backlog'::character varying)::text]))),
     CONSTRAINT stories_only_features_have_points CHECK ((((story_type)::text = 'feature'::text) OR (estimate IS NULL))),
     CONSTRAINT stories_plan_is_estimated CHECK ((((list)::text = 'icebox'::text) OR ((story_type)::text <> 'feature'::text) OR (estimate IS NOT NULL))),
     CONSTRAINT stories_state CHECK (((state)::text = ANY (ARRAY[('unstarted'::character varying)::text, ('started'::character varying)::text, ('finished'::character varying)::text, ('delivered'::character varying)::text, ('accepted'::character varying)::text]))),
@@ -708,6 +722,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213230000'),
 ('20261213220000'),
 ('20261213210000'),
 ('20261213200000'),
