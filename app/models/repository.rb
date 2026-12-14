@@ -3,14 +3,18 @@ module Repository
   # A host, and at least who owns it and its name.
   FORMAT = %r{\A[a-z0-9.-]+(/[a-z0-9._-]+){2,}\z}
 
+  # What follows the colon is a port in ssh://host:22/owner, and already the owner in git@host:owner.
+  PORT = [ %r{\A([^/:]+):\d+}, '\1' ].freeze
+  START_OF_PATH = [ %r{\A([^/:]+):/*}, '\1/' ].freeze
+
   module_function
 
   # "git@github.com:Owner/repo.git" and "https://github.com/owner/repo/" are both "github.com/owner/repo".
   def address(text)
-    text.strip.downcase
-        .sub(%r{\A[a-z+]+://}, "")
-        .sub(%r{\A[^/@]+@}, "")
-        .sub(%r{\A([^/:]+):(?:\d+/)?/*}, '\1/')
-        .sub(%r{/+\z}, "").delete_suffix(".git").presence
+    without_scheme = text.strip.downcase.sub(%r{\A[a-z+]+://}, "")
+    has_scheme = without_scheme != text.strip.downcase
+    without_scheme.sub(%r{\A[^/@]+@}, "")
+                  .sub(*(has_scheme ? PORT : START_OF_PATH))
+                  .sub(%r{/+\z}, "").delete_suffix(".git").presence
   end
 end

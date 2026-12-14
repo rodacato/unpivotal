@@ -63,6 +63,12 @@ RSpec.describe "What an agent reads", type: :request do
     expect(context(project: "Personal/Cafetería Nube")[:project]).to include(space: "Personal")
   end
 
+  it "finds a project with a slash in its name" do
+    create_project(name: "CI/CD", space: "Personal")
+
+    [ "CI/CD", "personal/ci/cd" ].each { |name| expect(context(project: name)[:project]).to include(name: "CI/CD") }
+  end
+
   it "finds stories of one project only" do
     add_story(cafe, "Pagar con tarjeta")
     add_story(tasks, "Pagar la tarjeta de accesos")

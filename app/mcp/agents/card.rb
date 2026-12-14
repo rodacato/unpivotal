@@ -14,8 +14,16 @@ module Agents
     def whole(story)
       brief(story).merge(
         project: story.project.name, space: story.project.space.name, description: story.description,
-        text_version: text_version(story), notes: notes(story.notes, of: story)
-      )
+        text_version: text_version(story), last_change: last_change(story), notes: notes(story.notes, of: story)
+      ).compact
+    end
+
+    # What an undo would take back. There is nothing after another undo.
+    def last_change(story)
+      event = story.events.where(kind: [ *Stories::Domain::Rules::UNDOABLE, "undone" ]).last
+      return if event.nil? || event.kind == "undone"
+
+      { change: event.id, what: event.kind, by: name(Actor.of(event)), at: event.created_at.iso8601 }
     end
 
     def notes(notes, of:)

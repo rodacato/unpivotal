@@ -1,8 +1,8 @@
 module Agents
-  # The history is of stories, so nothing keeps who created a project.
-  class CreateProject < Tool
+  # It asks for the words of the owner as every decision does, but the history is of stories, so nothing keeps them.
+  class CreateProject < WritingTool
     description "Creates a project in a space that already exists, only when the owner asked for it. Ask for the name and the space if they did not say them."
-    takes(
+    takes_order(
       required: %i[name space],
       name: { type: "string" },
       space: { type: "string", description: "Name of the space, as the owner said it." },
@@ -11,7 +11,9 @@ module Agents
     )
     annotations(read_only_hint: false, destructive_hint: false, idempotent_hint: false, open_world_hint: false)
 
-    def answer(name:, space:, repository: nil, starting_velocity: 5)
+    private
+
+    def change(name:, space:, repository: nil, starting_velocity: 5)
       space = Space.find_by("lower(name) = lower(?)", space.squish) || problem("There is no space with that name. Ask the owner: only they create one.")
       project = space.projects.create(name:, repository:, starting_velocity:, began_on: Date.current)
       problem(project.errors.full_messages.join(" ")) unless project.persisted?

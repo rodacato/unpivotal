@@ -20,7 +20,7 @@ class McpController < ActionController::API
     head :unauthorized
   end
 
-  # Rails already read the body to fill the parameters.
+  # raw_post is the body from its start, whoever read it before.
   def rack_request
     Rack::Request.new(request.env.merge("rack.input" => StringIO.new(request.raw_post)))
   end

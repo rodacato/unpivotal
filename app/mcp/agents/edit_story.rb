@@ -20,10 +20,17 @@ module Agents
       saved = story.slice(:title, :description).symbolize_keys
       raise Problem.new(refused(changed_elsewhere)) unless text_version == Card.text_version(story)
 
-      texts.each do |field, text|
-        outcome(UseCases::EditText.new.call(story.id, field: field.to_s, text:, was: saved[field], actor:), story:)
-      end
+      save_all(story, texts, saved)
       Card.brief(story).merge(text_version: Card.text_version(story))
+    end
+
+    # Both texts or none. A refusal of the second one takes back the first.
+    def save_all(story, texts, saved)
+      Story.transaction do
+        texts.each { |field, text| outcome(UseCases::EditText.new.call(story.id, field: field.to_s, text:, was: saved[field], actor:), story:) }
+      end
+    rescue Problem => problem
+      raise Problem.new(problem.answer.merge(now: Card.brief(story.reload)))
     end
 
     def changed_elsewhere = Stories::Domain::Refusal.new(:changed_elsewhere)

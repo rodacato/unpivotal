@@ -50,7 +50,9 @@ Rails.application.routes.draw do
   end
 
   # The only door of the agents. It answers no page, and no page leads here.
-  match "mcp", to: "mcp#answer", via: %i[get post delete]
+  # Rails must not read its body into parameters: what it cannot read, it writes whole in the log.
+  match "mcp", via: %i[get post delete],
+               to: ->(env) { McpController.action(:answer).call(env.merge("action_dispatch.request.request_parameters" => {})) }
 
   get "up" => "rails/health#show", as: :rails_health_check
 
