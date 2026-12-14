@@ -63,9 +63,7 @@ module Agents
     end
 
     def project_named(text)
-      name, space = text.split("/", 2).reverse.map(&:squish)
-      found = Project.where("lower(projects.name) = lower(?)", name)
-      found = found.joins(:space).where("lower(spaces.name) = lower(?)", space) if space
+      found = Project.joins(:space).where("lower(:text) IN (lower(projects.name), lower(spaces.name || '/' || projects.name))", text: text.squish).to_a
       return found.first if found.one?
 
       problem(found.none? ? "There is no project with that name." : "More than one space has a project with that name. Say it as Space/Name.")

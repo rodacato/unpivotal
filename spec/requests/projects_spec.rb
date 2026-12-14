@@ -154,6 +154,13 @@ RSpec.describe "Spaces and projects", type: :request do
       end
     end
 
+    it "keeps an owner that is a number, which is not a port" do
+      { "git@github.com:12345/tienda.git" => "github.com/12345/tienda", "https://gitlab.com:8443/123/grupo/tienda" => "gitlab.com/123/grupo/tienda",
+        "git@gitlab.com:123/grupo/tienda.git" => "gitlab.com/123/grupo/tienda" }.each do |written, address|
+        expect(Repository.address(written)).to eq(address)
+      end
+    end
+
     it "can be left out, and belongs to one project" do
       create_project(name: "Huerto", repository: "github.com/nube/huerto")
       project = create_project

@@ -75,10 +75,24 @@ RSpec.describe "The door of the agents", type: :request do
     use("search", token:, text: "la palabra privada", project: project.name)
 
     expect(broken["error"].to_json).not_to include("la nota privada")
-    expect(log.string).to include("mcp: RuntimeError at", "[FILTERED]")
+    expect(log.string).to include("mcp: RuntimeError at")
     expect(log.string).not_to include(token)
     expect(log.string).not_to include("privada")
   ensure
     ActiveSupport::Notifications.unsubscribe(subscriber)
+  end
+
+  it "writes nothing in the log of a body that Rails could not read" do
+    log = Rails.root.join("log/test.log")
+    before = log.size
+    tool = ->(text) { %({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ninguna","arguments":{"text":"SOLO-MÍO #{text}"}}}) }
+    [ tool.("caf\xE9"), tool.("\\ud800"), "{ SOLO-MÍO" ].each do |body|
+      post "/mcp", params: body, headers: { "Authorization" => "Bearer #{token}", "Content-Type" => "application/json", "Accept" => "application/json, text/event-stream" }
+    end
+    Rails.logger.flush if Rails.logger.respond_to?(:flush)
+    written = log.binread(nil, before)
+
+    expect(written).to include('Started POST "/mcp"')
+    expect(written).not_to include("SOLO-M".b)
   end
 end

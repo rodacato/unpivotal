@@ -8,7 +8,7 @@ module Agents
     MODEL = { model: { type: "string", description: "The exact model that you are running as, as in its id. Say unknown if you cannot tell. The history keeps it." } }.freeze
 
     ORDER = {
-      order: { type: "string", minLength: 1, maxLength: 500, description: "The words with which the owner asked you for this, copied as they wrote them. The history keeps them. If the owner did not ask, do not do it." }
+      order: { type: "string", minLength: 1, maxLength: 500, description: "The words with which the owner asked you for this, copied as they wrote them. The history of the story keeps them. If the owner did not ask, do not do it." }
     }.freeze
 
     class << self

@@ -20,6 +20,12 @@ RSpec.describe "owner tasks" do
     expect(Session.count).to eq(0)
   end
 
+  it "says that the agents can still enter when the sessions end" do
+    AgentToken.issue(Agent.create!(handle: "claude", name: "Claude", tool: "Claude Code"), computer: "Laptop")
+
+    expect { Rake::Task["owner:sign_out_everywhere"].tap(&:reenable).invoke }.to output(/abiertos 1 tokens .*agents:revoke_tokens/).to_stdout
+  end
+
   it "changes the password, and ends the sessions and the GitHub account of before" do
     owner.sessions.create!
     owner.identities.create!(provider: "github", uid: "1234567")

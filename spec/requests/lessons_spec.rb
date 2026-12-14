@@ -28,12 +28,29 @@ RSpec.describe "Lessons", type: :request do
     expect(lessons).to eq([ "##{story.id}El total lleva la propina.", "##{story.id}La pasarela cobra dos veces si se reintenta." ])
   end
 
+  it "keep the mark that another window gave them when an old page corrects the text" do
+    write("La pasarela cobra dos vezes.")
+    note = story.notes.first
+    get story_path(story)
+    old_page = page.at_css("#note-#{note.id} form")
+    run(:CorrectNote, note.id, body: note.body, was: note.body, lesson: true)
+    submit(old_page, { _method: "patch", body: "La pasarela cobra dos veces.", was: note.body, was_lesson: "" })
+
+    expect(note.reload).to have_attributes(body: "La pasarela cobra dos veces.", lesson: true)
+  end
+
+  it "keep their tick while the page refreshes" do
+    write("Una nota")
+
+    expect(page.css("input[type=checkbox][name=lesson]").map { |box| box["data-keeps-draft"] }).to eq(%w[true true])
+  end
+
   it "stop being one when the mark is taken off, and the text stays" do
     write("La pasarela cobra dos veces.", lesson: "1")
     note = story.notes.first
     get story_path(story)
     expect(page.at_css("#note-#{note.id} .label").text).to include("Aprendizaje")
-    submit(page.at_css("#note-#{note.id} form"), { _method: "patch", body: note.body, was: note.body })
+    submit(page.at_css("#note-#{note.id} form"), { _method: "patch", body: note.body, was: note.body, was_lesson: "1" })
 
     expect(note.reload).to have_attributes(body: "La pasarela cobra dos veces.", lesson: false)
     expect(lessons).to be_empty

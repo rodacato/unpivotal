@@ -1,15 +1,16 @@
 module Agents
   class Undo < WritingTool
-    description "Takes back the last change of a story, only when the owner asked for it. Texts and notes are corrected, not undone."
-    takes_order(required: %i[story], **STORY)
+    description "Takes back the last change of a story, only when the owner asked for it. Read the story first, to be sure that it is the change they mean. Texts and notes are corrected, not undone."
+    takes_order(required: %i[story change], **STORY, change: { type: "integer", description: "Number of the change, which comes in last_change of read_story." })
     decides
 
     private
 
-    def change(story:, **where)
+    # Somebody else may have changed the story meanwhile. The rules undo only the last change, so another one is refused.
+    def change(story:, change:, **where)
       story = find_story(story, **where)
-      last = story.events.where(kind: Stories::Domain::Rules::UNDOABLE).last || problem("Nothing in story ##{story.id} can be undone.")
-      outcome(UseCases::Undo.new.call(last.id, actor:), story:)
+      event = story.events.find_by(id: change) || problem("Story ##{story.id} has no change #{change}.")
+      outcome(UseCases::Undo.new.call(event.id, actor:), story:)
     end
   end
 end

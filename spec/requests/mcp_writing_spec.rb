@@ -5,7 +5,7 @@ RSpec.describe "What an agent writes", type: :request do
   let(:token) { token_of(claude) }
   let!(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
 
-  def write(tool, as: token, model: "modelo-inventado", project: cafe.name, **arguments) = use(tool, token: as, model:, project:, **arguments)
+  def write(tool, as: token, model: "modelo-inventado", project: cafe.name, **arguments) = use(tool, token: as, model:, **{ project: }.compact, **arguments)
   def everything = [ Story, Note, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
 
   it "takes a story from an idea to Delivered, and every event says who did it" do
@@ -71,7 +71,8 @@ RSpec.describe "What an agent writes", type: :request do
     version = Agents::Card.text_version(other)
     before = everything
 
-    { "read_story" => {}, "start" => {}, "finish" => {}, "deliver" => {}, **%w[accept archive restore undo].to_h { |tool| [ tool, { order: "x" } ] },
+    { "read_story" => {}, "start" => {}, "finish" => {}, "deliver" => {}, **%w[accept archive restore].to_h { |tool| [ tool, { order: "x" } ] },
+      "undo" => { change: other.events.last.id, order: "x" },
       "reject" => { reason: "x", order: "x" }, "move" => { list: "icebox", order: "x" }, "estimate" => { points: 3 }, "block" => { reason: "x" }, "unblock" => { blocker: },
       "add_note" => { text: "x", lesson: true }, "edit_story" => { text_version: version, title: "x" } }.each do |tool, rest|
       rest = rest.merge(model: "x") unless tool == "read_story"
@@ -133,6 +134,21 @@ RSpec.describe "What an agent writes", type: :request do
     end
   end
 
+  it "saves both texts of a story, or none" do
+    story = add_story(cafe, "Pagar con tarjeta", description: "Uno")
+    version = Agents::Card.text_version(story)
+    before = everything
+    edit = Stories::UseCases::EditText.instance_method(:call)
+    allow_any_instance_of(Stories::UseCases::EditText).to receive(:call) do |use_case, id, **change|
+      change[:was] = "Lo que había antes" if change[:field] == "description"
+      edit.bind_call(use_case, id, **change)
+    end
+
+    said = write("edit_story", story: story.id, text_version: version, title: "Otro", description: "Dos")
+    expect(said).to include(refused: "changed_elsewhere", now: include(title: "Pagar con tarjeta"))
+    expect(everything).to eq(before)
+  end
+
   it "blocks a story and lets it go" do
     story = add_story(cafe)
     blocker = write("block", story: story.id, reason: "Espera los precios")[:waits_for].first[:blocker]
@@ -145,11 +161,23 @@ RSpec.describe "What an agent writes", type: :request do
   describe "what the owner decides" do
     let(:delivered) { take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver") }
 
+    def last_change(story) = use("read_story", token:, project: cafe.name, story: story.id).dig(:last_change, :change)
+
+    it "undoes the change that the owner meant, and not one that came later" do
+      story = add_story(cafe)
+      run(:Estimate, story.id, points: 8)
+      meant = last_change(story)
+      run(:Start, story.id)
+
+      expect(write("undo", story: story.id, change: meant, order: "regresa los puntos")).to include(refused: "nothing_to_undo", now: include(state: "started", points: 8))
+      expect(write("undo", story: story.id, change: delivered.events.last.id, order: "x")[:problem]).to include("has no change")
+    end
+
     it "is refused without their words, and writes nothing" do
       delivered
       before = everything
 
-      { "accept" => {}, "reject" => { reason: "Falta" }, "undo" => {}, "archive" => {}, "restore" => {}, "move" => { list: "icebox" } }.each do |tool, rest|
+      { "accept" => {}, "reject" => { reason: "Falta" }, "undo" => { change: delivered.events.last.id }, "archive" => {}, "restore" => {}, "move" => { list: "icebox" } }.each do |tool, rest|
         [ {}, { order: "" }, { order: " \n" } ].each do |order|
           write(tool, story: delivered.id, **rest, **order)
           expect(said_an_error?).to be(true), "#{tool} was done with #{order}"
@@ -160,7 +188,7 @@ RSpec.describe "What an agent writes", type: :request do
 
     it "is done with them, and the history shows them to the owner" do
       expect(write("accept", story: delivered.id, order: "acepta la de pagos")).to include(state: "accepted")
-      expect(write("undo", story: delivered.id, order: "no, regrésala")).to include(state: "delivered")
+      expect(write("undo", story: delivered.id, change: last_change(delivered), order: "no, regrésala")).to include(state: "delivered")
       expect(write("reject", story: delivered.id, reason: "Falta el recibo", order: "recházala, falta el recibo")).to include(state: "started", rejected_because: "Falta el recibo")
       create_owner
       log_in
@@ -185,12 +213,12 @@ RSpec.describe "What an agent writes", type: :request do
   end
 
   it "creates a project in a space that exists, and no space" do
-    said = use("create_project", token:, name: "Huerto", space: "freelance", repository: "git@github.com:nube/huerto.git")
+    said = write("create_project", project: nil, order: "crea el proyecto", name: "Huerto", space: "freelance", repository: "git@github.com:nube/huerto.git")
     expect(said).to eq(project: "Huerto", space: "Freelance", repository: "github.com/nube/huerto")
     expect(Project.last).to have_attributes(starting_velocity: 5, began_on: Date.current)
 
-    expect(use("create_project", token:, name: "Otro", space: "Secreto")[:problem]).to include("There is no space")
-    expect(use("create_project", token:, name: "Huerto", space: "Freelance")[:problem]).to include("El nombre ya existe.")
+    expect(write("create_project", project: nil, order: "crea el proyecto", name: "Otro", space: "Secreto")[:problem]).to include("There is no space")
+    expect(write("create_project", project: nil, order: "crea el proyecto", name: "Huerto", space: "Freelance")[:problem]).to include("El nombre ya existe.")
     expect([ Space.count, Project.count ]).to eq([ 1, 2 ])
   end
 

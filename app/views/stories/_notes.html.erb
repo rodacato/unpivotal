@@ -5,7 +5,7 @@
   <%= form.text_area :body, id: "note-text-#{record.id}", class: "text", rows: 1, required: true, placeholder: "Escribe una nota",
         "aria-label": "Nueva nota", autocomplete: "off", data: { keeps_draft: true } %>
   <%= form.submit "Guardar nota", class: "button" %>
-  <label class="note-lesson"><%= form.check_box :lesson, { id: "note-lesson-#{record.id}" }, "1", nil %> Aprendizaje</label>
+  <label class="note-lesson"><%= form.check_box :lesson, { id: "note-lesson-#{record.id}", autocomplete: "off", data: { keeps_draft: true } }, "1", nil %> Aprendizaje</label>
 <% end %>
 <% shown = local_assigns[:only_latest] ? notes.first(1) : notes %>
 <ol class="notes">

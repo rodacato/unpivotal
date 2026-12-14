@@ -7,9 +7,10 @@
     <%= form_with url: note_path(note), method: :patch, class: "note-form", data: { turbo_action: "replace" } do |form| %>
       <%= hidden_field_tag :version, version, id: nil %>
       <%= hidden_field_tag :was, note.body, id: "note-was-#{version}", data: { keeps_draft: true }, autocomplete: "off" %>
+      <%= hidden_field_tag :was_lesson, ("1" if note.lesson), id: "note-was-lesson-#{version}", data: { keeps_draft: true }, autocomplete: "off" %>
       <%= form.text_area :body, value: note.body, id: "note-body-#{version}", class: "text", rows: 2, required: true, "aria-label": "Nota", autocomplete: "off", data: { keeps_draft: true } %>
       <%= form.submit "Guardar", class: "button" %>
-      <label class="note-lesson"><%= form.check_box :lesson, { id: "note-lesson-#{version}", checked: note.lesson }, "1", nil %> Aprendizaje</label>
+      <label class="note-lesson"><%= form.check_box :lesson, { id: "note-lesson-#{version}", checked: note.lesson, autocomplete: "off", data: { keeps_draft: true } }, "1", nil %> Aprendizaje</label>
     <% end %>
   </details>
 </li>
