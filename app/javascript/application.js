@@ -38,6 +38,15 @@ document.addEventListener("submit", (event) => {
   if (changesStory && stopForDraft(changesStory)) event.preventDefault()
 }, true)
 
+// What is too large never reaches a page that could explain it. What was written stays.
+document.addEventListener("turbo:before-fetch-response", (event) => {
+  const { response } = event.detail.fetchResponse
+  if (response.status !== 413) return
+
+  event.preventDefault()
+  sayProblem("No se guardó: es demasiado grande. El límite es 1 MB, y 10 MB para un tablero.")
+})
+
 // When the session ended, the answer to a form is the login page. Drawing it would lose what was written.
 document.addEventListener("turbo:before-fetch-response", (event) => {
   const { response } = event.detail.fetchResponse
