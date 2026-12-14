@@ -167,19 +167,19 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 
 - **Agents never touch production,** its logs, backups or exports. Development, screenshots and bug
   reports use invented seeds. Production access needs the owner present.
-- The server answers only on the owner's private network and asks for a login. Sessions last 14 days
-  and one command ends them all. The database publishes no port.
+- Nobody reaches the app without passing an identity check in front of it, and then it asks for its own login. Sessions
+  last 14 days and one command ends them all. The server opens no port for it, and the database publishes none.
 - It is opened only from the owner's own computers.
 - V1 makes no outbound request, from the server or from the page. Fonts and scripts are served by the
   app, and the content security policy allows nothing else. Importing reads a file that the owner
   exports with their own tools. It waits in a private folder, and is deleted on importing or on cancelling. After an
   hour it no longer works, and it is deleted the next time the import is used.
-- Content is filtered from logs, which stay on the server for 14 days. Page titles and addresses use
+- Content is filtered from logs, which each installation keeps for a short time. Page titles and addresses use
   the story number, not its text. What is searched for is in neither.
 - Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,
   WebP or GIF up to 10 MB, served only to a logged-in session.
-- Every night an encrypted backup is made, and the owner's computer pulls it. The key to open it is
-  not on the server. Copies last 30 days, and the app warns when the last pull is over 3 days old.
+- Every night the server makes an encrypted copy of the database and keeps it somewhere else. Each installation chooses
+  with what and for how long, and [the guide](deploy.md) says what that copy must fulfil.
 - One story or a whole space can be purged with a command on the server that asks for its name. It
   removes everything that belongs to it, history included, and leaves no trace. Inside that command the database lets go
   only of the history of what was named. Backups keep it until they expire.
@@ -197,7 +197,7 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 | N2 | Only the owner accepts | Every transition to Accepted by another actor is refused and writes nothing | 1 |
 | N3 | History is never rewritten | The database refuses to change, delete or truncate events outside a purge; also tested on a restored copy | 1 |
 | N4 | State and history agree | For every use case, a failure writing the event leaves the state untouched | 1 |
-| N5 | Last night's backup can be restored | A restore on the server reports only counts and checksums, and they match | 0, again in 2 and 5 |
+| N5 | A copy can be restored | `bin/backup-drill` compares every table of a restored copy; each installation restores one of its own | 0, again in 2 and 5 |
 | N6 | No job or client content in the repo | Seeds are invented; a local check before each push uses a list kept outside the repo | 0 |
 
 ## Phases
@@ -207,7 +207,7 @@ seeded and the clock is fixed in every check.
 
 | Phase | The owner can | Done when |
 |---|---|---|
-| **0 Foundation** | Open an empty app from their computers | Login works; nothing answers from outside the private network; N1, N5 and N6 pass |
+| **0 Foundation** | Open an empty app from their computers | Login works; nothing answers without passing the identity check; N1, N5 and N6 pass |
 | **1 The board** | Create spaces and projects and switch between them; open and close panels; add, edit, estimate, order and move stories through every state without leaving the panel; see the Backlog split into iterations by velocity | The project, its switcher, adding, editing in the panel, estimating, rejecting and the empty project work as drawn; the planner passes its reference cases; unpivotal is tracked in itself |
 | **2 Moving in** | Import the boards' open items; use My work, Where I left off, the summary, sentence blockers, purge, export and search | The import's dry run matches the boards' counts; `my-work`, `summary-day` and `summary-week` work. **Daily use starts here** |
 | **3 The plan** | Use releases, Done, weeks off, story blockers and projects side by side, and see what moved after a change | `project`, `project-reorder`, `project-done` and `side-by-side` show the same iterations and the same "1 semana tarde" |
