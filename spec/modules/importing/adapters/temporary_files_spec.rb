@@ -15,13 +15,16 @@ RSpec.describe Importing::Adapters::TemporaryFiles do
     expect(files.find(id)).to be_nil
   end
 
-  it "forgets the old ones when a new one arrives" do
-    old, recent = files.keep("old"), files.keep("recent")
-    FileUtils.touch("#{@folder}/#{old}.json", mtime: 61.minutes.ago.to_time)
-    files.keep("new")
+  it "forgets the old ones when a new one arrives, or when one is asked for" do
+    asking = { arrives: -> { files.keep("new") }, asked: ->(old) { expect(files.find(old)).to be_nil } }
+    asking.each_value do |use|
+      old, recent = files.keep("old"), files.keep("recent")
+      FileUtils.touch("#{@folder}/#{old}.json", mtime: 61.minutes.ago.to_time)
+      use.arity.zero? ? use.call : use.call(old)
 
-    expect(files.find(old)).to be_nil
-    expect(files.find(recent)).to eq("recent")
+      expect(File.exist?("#{@folder}/#{old}.json")).to be(false)
+      expect(files.find(recent)).to eq("recent")
+    end
   end
 
   it "never leaves its folder" do

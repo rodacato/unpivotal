@@ -17,7 +17,10 @@ module Importing
       LAST = 99
 
       def read(text)
-        export = JSON.parse(text.dup.force_encoding(Encoding::UTF_8).delete_prefix("\uFEFF"))
+        text = text.dup.force_encoding(Encoding::UTF_8)
+        return refused(:not_json) unless text.valid_encoding?
+
+        export = JSON.parse(text.delete_prefix("\uFEFF"))
         return refused(:not_a_board) unless export.is_a?(Hash)
 
         checked = GitHubBoardContract.new.call(export)
@@ -25,7 +28,7 @@ module Importing
 
         pull_requests, items = export["items"].partition { |item| item["content"]["type"] == "PullRequest" }
         Success(Domain::Board.new(items: items.map { |item| item_from(item) }, pull_requests: pull_requests.size, unknown: unknown_in(items)))
-      rescue JSON::ParserError, EncodingError
+      rescue JSON::ParserError
         refused(:not_json)
       end
 
@@ -46,9 +49,14 @@ module Importing
 
       def item_from(item)
         Domain::Item.new(
-          title: item["title"], description: description_of(item), type: TYPES.fetch((item["kind"] || item["type"]).to_s.downcase, "feature"),
+          title: storable(item["title"]), description: storable(description_of(item)), type: TYPES.fetch((item["kind"] || item["type"]).to_s.downcase, "feature"),
           stage: STAGES.fetch(item["status"].to_s.downcase, "idea"), rank: item["priority"].to_s[/\d+/]&.to_i || LAST
         )
+      end
+
+      # PostgreSQL keeps no null characters.
+      def storable(text)
+        text.delete("\u0000")
       end
 
       # The body, and under it what the board knew and unpivotal has no place for.

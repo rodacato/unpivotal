@@ -166,8 +166,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 - It is opened only from the owner's own computers.
 - V1 makes no outbound request, from the server or from the page. Fonts and scripts are served by the
   app, and the content security policy allows nothing else. Importing reads a file that the owner
-  exports with their own tools. It waits in a private folder, and is deleted on importing, on cancelling, or when a
-  new file arrives and it is over an hour old.
+  exports with their own tools. It waits in a private folder, and is deleted on importing or on cancelling. After an
+  hour it no longer works, and it is deleted the next time the import is used.
 - Content is filtered from logs, which stay on the server for 14 days. Page titles and addresses use
   the story number, not its text.
 - Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,

@@ -27,6 +27,13 @@ RSpec.describe Importing::Adapters::GitHubBoard do
     expect(board.items.map(&:stage)).to eq([ "idea" ])
   end
 
+  it "drops the null characters, which the database cannot keep" do
+    read = item("U\u0000no", content: { body: "a\u0000b" })
+
+    expect([ read.title, read.description ].join).not_to include("\u0000")
+    expect(read.title).to eq("Uno")
+  end
+
   it "refuses a file that gh cut at its limit" do
     expect(read(github_board(github_item("Uno"), total: 104))).to refused(:cut_short, count: 1, total: 104)
   end
@@ -40,6 +47,7 @@ RSpec.describe Importing::Adapters::GitHubBoard do
   it "refuses what is not a board" do
     expect(read("hola")).to refused(:not_json)
     expect(read("\xFF\xFE{")).to refused(:not_json)
+    expect(read(github_board(github_item("Menú")).encode("ISO-8859-1"))).to refused(:not_json)
     [ "[]", "3", "{}", '{"items":3}' ].each { |text| expect(read(text)).to refused(:not_a_board) }
     expect(read(github_board)).to refused(:empty_board)
   end

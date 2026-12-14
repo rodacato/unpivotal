@@ -1,7 +1,7 @@
 module Importing
   module Adapters
-    # Keeps the files in a folder that only the app reads. They hold private text, so the old ones go away whenever a new
-    # one arrives.
+    # Keeps the files in a folder that only the app reads. They hold private text, so an old one is as good as gone, and it
+    # is deleted when somebody asks for it or a new one arrives.
     class TemporaryFiles
       include Ports::Files
 
@@ -19,6 +19,7 @@ module Importing
       end
 
       def find(id)
+        forget_old_ones
         File.binread(path(id)) if id.to_s.match?(ID) && File.exist?(path(id))
       end
 
