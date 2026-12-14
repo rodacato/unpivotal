@@ -52,6 +52,9 @@ es:
     project_pauses: { one: "1 pausa", other: "%{count} pausas" }
     projects: { one: "1 proyecto", other: "%{count} proyectos" }
     spaces: { one: "1 espacio", other: "%{count} espacios" }
+  spaces:
+    created: "Listo: ya existe el espacio %{name}. Agrégale su primer proyecto."
+    renamed: "Listo: ahora se llama %{name}."
   exports:
     no_space: "Elige al menos un espacio."
   imports:

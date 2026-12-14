@@ -82,8 +82,9 @@ What is built differs from the images on purpose in this:
 - A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. In a panel it
   takes one line and is cut, so the list keeps its rhythm; the open story and My work have it whole. The
   **Bloqueadas** panel of a project comes with the other extra panels.
-- My work has its own **Ajustes** at the foot of its sidebar, for what is of the whole account: export and import. The
-  settings of a project lead there too, because a file holds whole spaces.
+- My work has its own **Ajustes** at the foot of its sidebar, for what is of the whole account: spaces, export and
+  import. The settings of a project lead there too, because a file holds whole spaces. **+ Nuevo espacio** closes the list of
+  spaces, which is shown also when there is only one.
 - A row of the summary has no arrow, because the summary is read only: its title opens the story. A week also lists what
   moved and was not accepted. The days of an earlier week appear when it is open.
 - **Corregir** is beside the time of each note. The images had no way to correct one.

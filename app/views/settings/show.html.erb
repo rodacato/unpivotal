@@ -2,9 +2,25 @@
 <% content_for :strip do %>
   <span><strong>Ajustes</strong> <span class="secondary">de todos los espacios</span></span>
 <% end %>
-<main class="page">
-  <section class="panel form-panel" aria-labelledby="export">
-    <div class="panel-head"><h1 class="panel-title" id="export">Exportar</h1></div>
+<main class="work settings">
+  <section class="panel" aria-labelledby="spaces">
+    <div class="panel-head"><h1 class="panel-title" id="spaces">Espacios</h1><span class="panel-fact">separan tipos de trabajo, como Personal, Empleo o Freelance</span></div>
+    <div class="panel-body">
+      <% @spaces.each do |space| %>
+        <%= render "settings/space", space: (@refused if @refused == space) || space %>
+      <% end %>
+      <%= form_with url: spaces_path, class: "space-form space-new" do |form| %>
+        <% refused = @refused if @refused&.new_record? %>
+        <%= form.label :name, "Nuevo espacio", for: "new-space", class: "step-name" %>
+        <%= form.text_field :name, id: "new-space", value: refused&.name, class: "field", required: true, maxlength: 60, autocomplete: "off", placeholder: "Su nombre" %>
+        <%= form.submit "Crear espacio", class: "button" %>
+        <% if refused %><p class="problem" role="alert"><%= refused.errors.full_messages.to_sentence %></p><% end %>
+      <% end %>
+    </div>
+  </section>
+  <div class="settings-side">
+  <section class="panel" aria-labelledby="export">
+    <div class="panel-head"><h2 class="panel-title" id="export">Exportar</h2></div>
     <% if @spaces.empty? %>
       <div class="stacked-form"><p>Todavía no hay nada que exportar.</p></div>
     <% else %>
@@ -21,11 +37,12 @@
       <% end %>
     <% end %>
   </section>
-  <section class="panel form-panel" aria-labelledby="import">
+  <section class="panel" aria-labelledby="import">
     <div class="panel-head"><h2 class="panel-title" id="import">Importar</h2></div>
     <div class="stacked-form">
       <p>Trae un tablero de GitHub como un proyecto nuevo. Antes de guardar verás qué entraría.</p>
       <div class="form-buttons"><%= link_to "Importar un tablero", new_import_path, class: "button button-outline" %></div>
     </div>
   </section>
+  </div>
 </main>

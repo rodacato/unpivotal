@@ -1,0 +1,49 @@
+require "rails_helper"
+
+RSpec.describe "Spaces", type: :request do
+  let!(:cafe) { create_project(name: "Cafetería Nube", space: "Freelance") }
+
+  before do
+    create_owner
+    log_in
+  end
+
+  def rows = page.css(".space-row").map { |row| row.css(".space-name, .secondary").map(&:text) }
+
+  it "are created in the settings, which My work leads to, and wait for a first project" do
+    get root_path
+    expect(page.css(".sidebar-space").to_h { |link| [ link.text, link["href"] ] }).to include("Freelance", "+ Nuevo espacio" => settings_path(anchor: "new-space"))
+
+    get settings_path
+    submit(page.at_css(".space-new"), { name: "  Empleo " })
+
+    expect(notice).to include("ya existe el espacio Empleo")
+    expect(rows).to eq([ [ "Freelance", "1 proyecto" ], [ "Empleo", "sin proyectos" ] ])
+    expect(page.css(".sidebar-space").map(&:text)).to include("Empleo")
+    get page.at_css("a[aria-label='Agregar proyecto en Empleo']")["href"]
+    expect(page.at_css("select option[selected]").text).to eq("Empleo")
+  end
+
+  it "change their name and keep their projects" do
+    get settings_path
+    submit(page.at_css(".space-rename form"), { _method: "patch", name: "Clientes" })
+
+    expect(notice).to include("ahora se llama Clientes")
+    expect(cafe.reload.space.name).to eq("Clientes")
+  end
+
+  it "say why a name is refused, and keep what was written" do
+    Space.create!(name: "Empleo")
+    get settings_path
+    submit(page.at_css(".space-new"), { name: "FREELANCE" })
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(page.at_css(".space-new [role=alert]").text).to be_present
+    expect(page.at_css("#new-space")["value"]).to eq("FREELANCE")
+    expect(page.at_css(".sidebar [aria-current]").text.squish).to eq("Ajustes")
+
+    submit(page.at_css(".space-rename form"), { _method: "patch", name: "Empleo" })
+    expect(page.at_css(".space-rename[open] input[type=text]")["value"]).to eq("Empleo")
+    expect(rows.first).to eq([ "Freelance", "1 proyecto" ])
+    expect(Space.pluck(:name)).to contain_exactly("Freelance", "Empleo")
+  end
+end

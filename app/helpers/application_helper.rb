@@ -10,7 +10,19 @@ module ApplicationHelper
   end
 
   def in_my_work?
-    %w[home summaries settings].include?(controller_name)
+    %w[home summaries settings spaces].include?(controller_name)
+  end
+
+  # A space that could not be saved is drawn from its own address.
+  def in_settings?
+    %w[settings spaces].include?(controller_name)
+  end
+
+  # The same view for another space. Where there is nothing to narrow, it goes to what needs the owner.
+  def in_space_path(space)
+    options = { espacio: space&.id }
+    options = options.merge(dia: params[:dia], semana: params[:semana]) if controller_name == "summaries"
+    (controller_name == "summaries" ? summary_path(options.compact) : root_path(options.compact))
   end
 
   def week_dates(iteration)

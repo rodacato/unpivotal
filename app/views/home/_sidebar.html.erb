@@ -7,16 +7,17 @@
       <% end %>
     <% end %>
   </nav>
-  <% if project_list.spaces.many? && !current_page?(settings_path) %>
+  <% if project_list.all_spaces.any? %>
     <nav aria-label="Espacio" class="sidebar-spaces">
       <p class="sidebar-label">Espacio</p>
-      <% [ nil, *project_list.spaces ].each do |space| %>
-        <%= link_to space&.name || "Todos", url_for({ espacio: space&.id, dia: params[:dia], semana: params[:semana], only_path: true }.compact), class: "sidebar-item sidebar-space", "aria-current": ("true" if space == @space) %>
+      <% [ nil, *project_list.all_spaces ].each do |space| %>
+        <%= link_to space&.name || "Todos", in_space_path(space), class: "sidebar-item sidebar-space", "aria-current": ("true" if space == @space && !in_settings?) %>
       <% end %>
+      <%= link_to "+ Nuevo espacio", settings_path(anchor: "new-space"), class: "sidebar-item sidebar-space" %>
     </nav>
   <% end %>
   <div class="sidebar-end">
-    <%= link_to settings_path, class: "sidebar-item", title: "Ajustes", "aria-label": "Ajustes", "aria-current": ("page" if current_page?(settings_path)) do %>
+    <%= link_to settings_path, class: "sidebar-item", title: "Ajustes", "aria-label": "Ajustes", "aria-current": ("page" if in_settings?) do %>
       <%= icon "settings" %><span class="sidebar-name">Ajustes</span>
     <% end %>
     <%= render "layouts/sign_out" %>

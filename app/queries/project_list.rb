@@ -1,7 +1,12 @@
 # Every project, grouped by space, with how it is going in a few words.
 class ProjectList
+  # Also those that have no project yet.
+  def all_spaces
+    @all_spaces ||= Space.includes(projects: :pauses).order(:id).to_a
+  end
+
   def spaces
-    @spaces ||= Space.includes(projects: :pauses).order(:id).select { |space| space.projects.any? }
+    @spaces ||= all_spaces.select { |space| space.projects.any? }
   end
 
   def projects_of(space)
