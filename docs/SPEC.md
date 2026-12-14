@@ -33,7 +33,9 @@ Status and panel names stay in English in the interface.
 | **Release** | A marker in the Backlog with a name and an optional date. The interface says "Entrega". |
 | **Blocker** | Why a story cannot move: another story, or a sentence. |
 | **Event** | A fact about a story that already happened. |
-| **Progress** | A state change, a finished task, a saved note, or a blocker added or removed. Creating, estimating, ordering, labelling and importing are not progress. |
+| **Agent** | A program that works for the owner and keeps the board: Claude, Codex, agy. Each one has its name, its tool and, if the owner wants, a role. |
+| **Lesson** | A note that keeps a mistake from happening again in its project. The interface says "Aprendizaje". |
+| **Progress** | A state change, a finished task, a saved note, or a blocker added or removed. The owner's and the agents' count alike. Creating, estimating, ordering, labelling and importing are not progress. |
 
 ## Rules
 
@@ -42,7 +44,7 @@ Status and panel names stay in English in the interface.
 2. A chore has no Deliver or Accept: Finish accepts it. A release goes straight to Accepted.
 3. Reject needs a reason and returns the story to Started. There is no Rejected state, but its row says
    "Rechazada" with the reason until the next Finish.
-4. Only the owner can move a story to Accepted, whatever its type, reject it, or undo either one.
+4. Only the owner can accept a story, reject it, or undo either one. An agent can finish a chore, which has no review.
 5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
    only during its own iteration.
 6. A feature needs an estimate (0, 1, 2, 3, 5, 8) to enter the Backlog or to start. Bugs and chores
@@ -85,17 +87,19 @@ Status and panel names stay in English in the interface.
 20. A blocked story offers no Start. If it had already started, the blocker only warns.
 
 ### What comes from history
-21. **Where I left off** is the Started or Finished story with the owner's latest progress: across all
+21. **Where I left off** is the Started or Finished story with the latest progress, the owner's or an agent's: across all
     spaces in My work, and within the project on its page. Its latest note is shown,
     if it has one. With nothing in progress, it is not shown.
 22. **The summary** lists, for a day or a week, what was accepted, what had progress, with the
     notes of that day, and what was still blocked, in one space or all. It opens on the last day with progress before today, so Monday shows
     Friday or the weekend. Any earlier day or week can be opened. A week leaves the notes to its days. What was undone
-    is not told, even when the undo came on another day.
+    is not told, even when the undo came on another day. The page names the agents that worked on each story, and the copy
+    does not.
 23. The summary is read-only and can be copied as text. A copy of one space holds nothing from another.
 
 ### Writing
-24. Notes are dated entries, newest first. They can be corrected but do not replace each other.
+24. Notes are dated entries, newest first. They can be corrected but do not replace each other. One can be marked as a
+    lesson, and the settings of its project list them all.
 25. A description saves on its own and says so; a note is saved with its button. A failed save keeps the text on the page and offers a retry. If
     that field changed in another window, it says so and overwrites nothing.
 
@@ -124,6 +128,14 @@ Status and panel names stay in English in the interface.
     What was done stays out. A feature that was ready or in progress waits for its points on top of the Icebox, and a
     chore enters at most as Started. The history says that the import did it, so it counts as no progress.
 
+### Agents
+35. An agent uses the same rules as the screen. On its own it reads, creates stories, edits their texts, writes notes,
+    blocks and unblocks, estimates, and takes a story as far as Delivered.
+36. What an agent does carries its name, its role and the model that it declares. It is kept as it was that day, so changing an agent
+    later changes nothing of what is told.
+37. An agent gets the context of one project: that of the repository where it works, or one that it names. A repository
+    belongs to one project at most.
+
 ## Data
 
 Current state lives in ordinary tables. Every action also writes its event in the same transaction.
@@ -134,11 +146,12 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | `spaces`, `projects`, `project_pauses` | Names, starting velocity, pauses | 1 |
 | `stories`, `notes` | Project, type, number (its id), title, description, estimate, state, list, position, release date, accepted on | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
+| `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer and its last use | 2 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
 
 - `accepted on` is the owner's local date, so changing the time zone later moves nothing.
-- A text event names the field that changed, not its contents. Saves of one field within 30 minutes
+- A text event names the field that changed, not its contents. Saves of one field by the same author within 30 minutes
   are one event. Other events keep the old and new value (state, estimate, list), so V2's charts can
   start from the first day.
 - Moving a story sends "after #142", not an index. An action locks its project and checks the state
@@ -156,7 +169,8 @@ One Rails application, divided by the parts of its domain. The reasons are in
 | `app/modules/*/use_cases` | One per thing the owner can do. Asks the domain, saves through a port, and answers `Success` or `Failure` | domain, ports |
 | `app/modules/*/queries` | Answers that only read, straight from the models | Models, domain |
 | `app/modules/*/ports`, `adapters` | What a use case needs from outside, and how that is done today | Only the adapters: models, files |
-| `app/domain` | Planning, until its code is next touched and it becomes a module | Ruby only |
+| `app/domain` | Planning, until its code is next touched and it becomes a module. Who acts, which every module asks | Ruby only |
+| `app/mcp` | What an agent can ask for. Like a controller, it calls use cases and queries and decides nothing | use cases, queries |
 | `app/queries` | One per screen. Loads rows, calls the domain, returns what the view shows | domain, models |
 | `app/models` | Tables, relations, constraints. No business rules or callbacks | database |
 
@@ -165,14 +179,18 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 
 ## Privacy and safety
 
-- **Agents never touch production,** its logs, backups or exports. Development, screenshots and bug
-  reports use invented seeds. Production access needs the owner present.
+- **Agents never touch production,** its server, logs, backups or exports. Development, screenshots and bug
+  reports use invented seeds. Production access needs the owner present. The only exception is `/mcp`, with a token that
+  the owner gave to that agent.
+- An agent enters only through `/mcp` and only with its token. There is one for each computer, it is shown once, the app
+  keeps its digest, and the owner can revoke it at any time. It opens every space, and what an agent reads reaches
+  whoever runs its model. [ADR 0005](adr/0005-agents.md) says why.
 - Nobody enters with only a password from the internet. Each installation puts an identity check in front of the app,
   turns on the login with GitHub, or both. With GitHub on, one account enters, and while it is let in the password
   opens nothing, even if GitHub is off. A new installation opens on a first setup, and whoever finishes it is the
   owner; it never opens again while there is one. [ADR 0004](adr/0004-login-with-github.md) says why. Sessions last 14
   days and one command ends them all. The server opens no port for it, and the database publishes none.
-- It is opened only from the owner's own computers.
+- It is opened only from computers that the owner uses.
 - V1 makes one outbound request, and only if the installation turns it on: asking GitHub who is logging in. It asks for no
   permission and sends nothing of what the app holds. The page makes none. Fonts and scripts are served by the
   app, and the content security policy allows nothing else, except the form of that login. Importing reads a file that the owner
@@ -198,7 +216,7 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 | | Property | Check | From |
 |---|---|---|---|
 | N1 | Nothing leaves the app on its own | Tests run with the network refused, and every page passes the security policy with no outside address but the form that goes to GitHub | 0 |
-| N2 | Only the owner accepts | Every Accept, every Reject and the undo of either by another actor is refused and writes nothing | 1 |
+| N2 | Only the owner accepts | Every Accept, every Reject and the undo of either by another actor is refused and writes nothing. Finishing a chore is the one exception, and only for an agent | 1 |
 | N3 | History is never rewritten | The database refuses to change, delete or truncate events outside a purge; also tested on a restored copy | 1 |
 | N4 | State and history agree | For every use case, a failure writing the event leaves the state untouched | 1 |
 | N5 | A copy can be restored | `bin/backup-drill` compares every table of a restored copy; each installation restores one of its own | 0, again in 2 and 5 |
@@ -213,7 +231,7 @@ seeded and the clock is fixed in every check.
 |---|---|---|
 | **0 Foundation** | Open an empty app from their computers | Login works; nothing but the login answers without passing it; N1, N5 and N6 pass |
 | **1 The board** | Create spaces and projects and switch between them; open and close panels; add, edit, estimate, order and move stories through every state without leaving the panel; see the Backlog split into iterations by velocity | The project, its switcher, adding, editing in the panel, estimating, rejecting and the empty project work as drawn; the planner passes its reference cases; unpivotal is tracked in itself |
-| **2 Moving in** | Import the boards' open items; use My work, Where I left off, the summary, sentence blockers, purge, export and search | The import's dry run matches the boards' counts; `my-work`, `summary-day` and `summary-week` work. **Daily use starts here** |
+| **2 Moving in** | Import the boards' open items; use My work, Where I left off, the summary, sentence blockers, purge, export and search; let agents keep the board | The import's dry run matches the boards' counts; `my-work`, `summary-day` and `summary-week` work; an agent takes a story to Delivered with its note, and the summary shows it. **Daily use starts here** |
 | **3 The plan** | Use releases, Done, weeks off, story blockers and projects side by side, and see what moved after a change | `project`, `project-reorder`, `project-done` and `side-by-side` show the same iterations and the same "1 semana tarde" |
 | **4 The story** | Use markdown, tasks, labels, the search of both and several stories at once, in a narrow window too | `story`, `story-finish-pending`, `search`, `project-select` and `story-save-error` work; losing the connection loses no text |
 | **5 The rest** | Use epics and images, and do everything from the keyboard | `epics` and `shortcuts` work, and the rest of `story`; the two-week trial is read |
@@ -222,7 +240,7 @@ If phase 2 is not in daily use by 2027-01-16, the scope is cut instead of the da
 
 A panel appears in the sidebar in the phase that makes it work, never as an empty promise.
 
-Outside V1: API and command line, GitHub connection beyond the login, login with Google, teams, assignees, charts, reminders, LLM, agents,
+Outside V1: REST API and command line, GitHub connection beyond the login, login with Google, teams of people, assignees, charts, reminders, calling an LLM,
 accounts for other people, phone app, public demo.
 
 The screens load their fonts from Google only as references; the app serves its own.

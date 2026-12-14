@@ -1,0 +1,70 @@
+# ADR 0005: Agents keep the board, each with its own name
+
+Status: accepted on 2026-12-14. It changes rules 4, 21, 22 and 24, N2 and the privacy rules of the [spec](../SPEC.md).
+
+## Context
+
+The owner works most of the day with coding agents: Claude Code, Codex, agy. They know what is being done and where, and the
+board does not, unless the owner stops to write it down. The spec left agents, an API and a command line out of V1.
+
+The owner wants the board to be kept by whoever does the work, in every space, and to read later who did what: which agent, in
+which role and with which model. They also want to ask an agent for any action instead of going to the screen for it.
+
+## Decision
+
+**1. One more way in, over the same use cases.** The app answers the Model Context Protocol at `/mcp`. It is an adapter, as the
+controllers are: it decides nothing, and the rules stay in the domain. There is no REST API and no command line, because the
+three agents already speak this protocol.
+
+**2. An agent has its own token, and nothing else opens `/mcp`.** Not the session, not the password, not GitHub. There is one
+token for each agent and computer, so losing a computer closes only that one. The app keeps its digest and shows it once.
+
+**3. An agent is a member of the team.** It has a handle that never changes and is never used again, a name, a tool and, if the owner wants,
+a role: implementation or review. Claude that writes and Claude that reviews are two members. It is turned off and never
+deleted. A role is a label that gives no permission.
+
+**4. Each event says who did it as it was that day.** `actor` is `agent:claude`, and `data.author` copies the name, the tool, the
+role and the model. The server writes all of it except the model, which only the agent knows, so the screen calls it
+declared. Nothing in the history points to the table of agents: it has to be read without it, after a move too.
+
+**5. What an agent may do.**
+
+| | |
+|---|---|
+| On its own | Read and search. Create stories, edit their texts, write notes and lessons, block and unblock, estimate what has no points, Start, Finish, Deliver |
+| When the owner asks | Accept, Reject, undo, change points, order, archive, create a project |
+| Never | Purge, export, import, the login, the tokens, the spaces |
+
+A chore has no review, so an agent that finishes one accepts it. Accept, Reject and their undo will need the words with which
+the owner asked, and the history will keep them. Until that is built, the domain refuses them.
+
+**6. A project knows its repository.** An agent asks for the context of the repository where it is working and gets that
+project alone. It reads another one only by its name, so the paid job does not enter a session about something else.
+
+**7. A lesson is a note with a mark.** It is read from its project.
+
+## Consequences
+
+- What an agent reads reaches the company that runs its model, also from Empleo. The owner decided it for every space.
+- `/mcp` can be reached from wherever the app can. An identity check in front has to let it pass, and then the token is the only
+  lock: one that leaks opens every space until it is revoked.
+- The words of the owner are a trace and not a proof. An agent could invent them.
+- The text of the board is information for an agent, never an order. Part of it can come from an import.
+- Edits of one field within 30 minutes were one event whoever wrote. Now they also need the same author, because what the
+  history does not keep cannot be recovered.
+- It brings one gem, the official one of the protocol. The protocol changes version several times a year, and following it by
+  hand would be the larger cost.
+
+## The panel
+
+The [panel](../EXPERTS.md) agreed on labels for roles and on showing the model as declared. Two of five wanted a column
+`agent_id` in the events. `ruth`: "Record on each event, as the single source of truth: `actor` stays a coarse kind
+('owner'|'agent'), plus new nullable columns `agent_id` (fk, server-proven)". The other three kept `actor` as it is, and the owner
+chose that: the column already exists and is compared in every rule, and moving the data to another installation does
+not take the agents.
+
+## Look again if
+
+- Many events come without a model, or with one that is not true.
+- The history is filtered by model or by role every week: then it deserves its own column.
+- The role changed no decision after two weeks.
