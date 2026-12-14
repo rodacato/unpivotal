@@ -52,7 +52,9 @@ jobs:
       - name: Require every value
         run: |
           for name in HOST_IP APP_HOST SECRET_KEY_BASE POSTGRES_PASSWORD; do
-            [ -n "${!name}" ] || { echo "::error::$name is missing in the production environment"; exit 1; }
+            case "${!name}" in
+              ""|REPLACE_ME) echo "::error::$name has no value yet in the production environment"; exit 1 ;;
+            esac
           done
 
       - name: Checkout
