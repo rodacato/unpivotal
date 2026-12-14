@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Moves an invented database to an empty one and compares what arrived. Prints only counts.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export PGHOST="$DATABASE_HOST" PGUSER="$DATABASE_USERNAME" PGPASSWORD="$DATABASE_PASSWORD"
+old=unpivotal_move_old
+new=unpivotal_move_new
+dir="$(mktemp -d)"
+
+drop_databases() { dropdb --if-exists --force "$old" 2>/dev/null; dropdb --if-exists --force "$new" 2>/dev/null; }
+trap 'drop_databases; rm -r "$dir"' EXIT
+fail() { echo "$1" >&2; exit 1; }
+
+fingerprint() {
+  local table
+  psql -d "$1" -Atc "select tablename from pg_tables where schemaname = 'public' and tablename not in ('owners', 'sessions', 'ar_internal_metadata') order by 1" | while IFS= read -r table; do
+    psql -d "$1" -Atc "select '$table', count(*), md5(coalesce(string_agg(t::text, '|' order by t::text), '')) from \"$table\" t"
+  done
+}
+must_refuse() {
+  if bin/move-data in "$new" <"$1" 2>/dev/null; then fail "$2"; fi
+  [ "$(psql -d "$new" -Atc "select count(*) from stories")" = "$3" ] || fail "$2, and saved part of it"
+}
+
+drop_databases
+createdb "$old"
+createdb "$new"
+DATABASE_URL="postgresql:///$old" RAILS_ENV=development bin/rails db:schema:load db:seed >/dev/null
+DATABASE_URL="postgresql:///$new" RAILS_ENV=development bin/rails db:schema:load >/dev/null
+
+bin/move-data out "$old" >"$dir/all" 2>/dev/null
+digest="$(psql -d "$old" -Atc "select password_digest from owners")"
+[ -n "$digest" ] || fail "The drill had no password to look for"
+if grep -qF "$digest" "$dir/all"; then fail "The password travels with the data"; fi
+
+head -n 60 "$dir/all" >"$dir/half"
+must_refuse "$dir/half" "It accepted half of the data" 0
+sed '1s/schema .*/schema 1/' "$dir/all" >"$dir/older"
+must_refuse "$dir/older" "It accepted another version" 0
+
+bin/move-data in "$new" <"$dir/all"
+[ "$(fingerprint "$old")" = "$(fingerprint "$new")" ] || fail "What arrived differs"
+stories="$(psql -d "$old" -Atc "select count(*) from stories")"
+[ "$stories" -gt 0 ] || fail "The drill had no stories to move"
+must_refuse "$dir/all" "It accepted data on top of data" "$stories"
+
+# The next story must take a number that nobody has.
+psql -d "$new" -Atc "select nextval('stories_id_seq') > max(id) from stories" | grep -qx t || fail "The numbers start over"
+
+echo "everything moved, without the password"

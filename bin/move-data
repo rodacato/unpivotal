@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Moves everything except the owner and their password from one installation to a new one, history included.
+#
+#   bin/move-data out [DATABASE] | bin/move-data in [DATABASE]
+#
+# The database is the one for production when it is not named. Nothing enters unless everything arrived.
+set -euo pipefail
+
+direction="${1:-}"
+database="${2:-unpivotal_production}"
+export PGHOST="${DATABASE_HOST:-}" PGUSER="${DATABASE_USERNAME:-}" PGPASSWORD="${DATABASE_PASSWORD:-}"
+
+tables=(spaces projects project_pauses stories notes blockers events)
+end_mark="-- unpivotal: everything is above this line"
+
+ask() { psql --no-psqlrc --dbname "$database" --tuples-only --no-align --command "$1"; }
+counts() { for table in "${tables[@]}"; do echo "$table: $(ask "select count(*) from $table")" >&2; done; }
+version() { ask "select max(version) from schema_migrations"; }
+
+case "$direction" in
+  out)
+    only=(); for table in "${tables[@]}"; do only+=(--table "public.$table"); done
+    echo "-- unpivotal: schema $(version)"
+    pg_dump --data-only "${only[@]}" "$database"
+    echo "$end_mark"
+    counts
+    ;;
+  in)
+    umask 077
+    copy="$(mktemp)"
+    trap 'rm -f "$copy"' EXIT
+    cat >"$copy"
+
+    [ "$(tail -n 1 "$copy")" = "$end_mark" ] || { echo "It did not arrive whole. Nothing was saved." >&2; exit 1; }
+    [ "$(head -n 1 "$copy")" = "-- unpivotal: schema $(version)" ] || { echo "The two installations are not on the same version. Nothing was saved." >&2; exit 1; }
+    [ "$(ask "select exists (select from spaces) or exists (select from events)")" = f ] || { echo "This installation already has data. Nothing was saved." >&2; exit 1; }
+
+    psql --no-psqlrc --quiet --output /dev/null --set ON_ERROR_STOP=1 --single-transaction --dbname "$database" --file "$copy"
+    counts
+    ;;
+  *)
+    echo "Say which way: bin/move-data out, or bin/move-data in" >&2
+    exit 1
+    ;;
+esac
