@@ -31,7 +31,7 @@ Rails.application.routes.draw do
   resources :imports, except: %i[index edit], path: "importar", path_names: { new: "archivo" }
 
   resource :settings, only: :show, path: "ajustes"
-  resource :export, only: :show, path: "exportar"
+  resource :export, only: :create, path: "exportar"
 
   resources :events, only: [], path: "eventos" do
     patch :undo, on: :member, path: "deshacer"

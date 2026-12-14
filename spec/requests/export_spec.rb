@@ -10,7 +10,7 @@ RSpec.describe "Exporting", type: :request do
   end
 
   def export(*spaces)
-    get export_path(espacios: spaces.map(&:id))
+    post export_path, params: { espacios: spaces.map(&:id) }
     JSON.parse(response.body)
   end
 
@@ -55,7 +55,7 @@ RSpec.describe "Exporting", type: :request do
     get settings_path
     expect(page.css("input[type=checkbox]").map { |box| [ box.parent.text.squish, box["checked"] ] }).to eq([ [ "Empleo", nil ] ])
 
-    get export_path
+    post export_path
     expect(response).to redirect_to(settings_path)
     follow_redirect!
     expect(notice).to include("Elige al menos un espacio.")
@@ -84,9 +84,15 @@ RSpec.describe "Exporting", type: :request do
     expect(response.body).not_to include("password", Owner.first.password_digest)
   end
 
+  it "answers to no link, so another page cannot make the browser save it" do
+    get "#{export_path}?espacios[]=#{cafe.space_id}"
+
+    expect(response).to have_http_status(:not_found)
+  end
+
   it "needs a login" do
     delete session_path
-    get export_path(espacios: [ cafe.space_id ])
+    post export_path, params: { espacios: [ cafe.space_id ] }
 
     expect(response).not_to have_http_status(:ok)
     expect(response.body).not_to include("Cafetería Nube")
