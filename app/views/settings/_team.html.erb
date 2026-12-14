@@ -1,0 +1,18 @@
+<% agents = Agent.in_order.to_a %>
+<section class="panel" aria-labelledby="team">
+  <div class="panel-head"><h2 class="panel-title" id="team">Equipo</h2><span class="panel-fact">los agentes que mantienen tu tablero</span></div>
+  <% agents.each do |agent| %>
+    <div class="space-row">
+      <%= link_to agent.name, agent, class: "space-name" %>
+      <span class="secondary"><%= [ agent.tool, (t("agents.roles.#{agent.role}") if agent.role), agent_access(agent) ].compact.join(" · ") %></span>
+    </div>
+  <% end %>
+  <% refused = @agent %>
+  <details class="team-new" id="new-agent" <%= "open" if refused || agents.empty? %>>
+    <summary>Agregar agente</summary>
+    <%= form_with model: refused || Agent.new, class: "stacked-form" do |form| %>
+      <%= render "agents/fields", form: %>
+      <div class="form-buttons"><%= form.submit "Agregar", class: "button" %></div>
+    <% end %>
+  </details>
+</section>

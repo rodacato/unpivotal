@@ -1,0 +1,21 @@
+<% if form.object.errors.any? %><p class="problem" role="alert"><%= form.object.errors.full_messages.join(" ") %></p><% end %>
+<% if form.object.new_record? %>
+  <div>
+    <%= form.label :handle, "Identificador" %>
+    <%= form.text_field :handle, required: true, maxlength: 40, autocomplete: "off", spellcheck: false, class: "field", placeholder: "claude-revisor", "aria-describedby": "handle-help" %>
+    <p class="help" id="handle-help">Minúsculas, números y guiones. Queda en el historial y ya no cambia.</p>
+  </div>
+<% end %>
+<div>
+  <%= form.label :name, "Nombre" %>
+  <%= form.text_field :name, required: true, maxlength: 40, autocomplete: "off", class: "field", placeholder: "Claude" %>
+</div>
+<div>
+  <%= form.label :tool, "Herramienta" %>
+  <%= form.text_field :tool, required: true, maxlength: 40, autocomplete: "off", class: "field", placeholder: "Claude Code, Codex, agy" %>
+</div>
+<div>
+  <%= form.label :role, "Rol" %>
+  <%= form.select :role, Agent::ROLES.map { |role| [ t("agents.roles.#{role}"), role ] }, { include_blank: "Sin rol" }, class: "field", "aria-describedby": "role-help" %>
+  <p class="help" id="role-help">Dice a qué se dedica. No cambia lo que puede hacer.</p>
+</div>

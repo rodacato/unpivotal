@@ -1,0 +1,98 @@
+require "rails_helper"
+
+RSpec.describe "The team of agents", type: :request do
+  before do
+    create_owner
+    log_in
+  end
+
+  let(:claude) { Agent.create!(handle: "claude", name: "Claude", tool: "Claude Code") }
+
+  def add(**fields)
+    get settings_path
+    submit(page.at_css(".team-new form"), { agent: { handle: "claude", name: "Claude", tool: "Claude Code", role: "" }.merge(fields) })
+  end
+
+  def create_token(agent, computer:)
+    get agent_path(agent)
+    submit(page.at_css(".space-new"), { computer: })
+    page.at_css("#token-text")&.[]("value")
+  end
+
+  def main = page.at_css("main").text.squish
+
+  it "adds an agent with its role, and says in the settings that it cannot enter yet" do
+    add(handle: " Claude-Revisor ", name: "Claude", role: "review")
+
+    expect(Agent.last).to have_attributes(handle: "claude-revisor", name: "Claude", tool: "Claude Code", role: "review")
+    expect(request.path).to eq(agent_path(Agent.last))
+    get settings_path
+    expect(main).to include("Claude Claude Code · Revisión · sin token")
+  end
+
+  it "refuses a handle that is taken or is not one, and keeps what was written" do
+    claude
+    add(name: "Otro")
+    expect(page.at_css(".team-new[open] [role=alert]").text).to include("El identificador ya existe.")
+    expect(page.at_css("#agent_name")["value"]).to eq("Otro")
+
+    add(handle: "claude de casa")
+    expect(main).to include("El identificador solo lleva minúsculas, números y guiones.")
+    expect(Agent.count).to eq(1)
+  end
+
+  it "changes its name and role, and never its handle" do
+    get agent_path(claude)
+    submit(page.at_css(".settings-side form"), { _method: "patch", agent: { name: "Claudio", role: "implementation", handle: "otro" } })
+
+    expect(claude.reload).to have_attributes(handle: "claude", name: "Claudio", role: "implementation")
+    expect { claude.update!(handle: "otro") }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+  end
+
+  it "shows a token once, and keeps only its digest" do
+    text = create_token(claude, computer: "Laptop")
+
+    expect(text).to match(/\Aunpivotal_\w{40}\z/)
+    expect(response.headers["Cache-Control"]).to eq("no-store")
+    expect(AgentToken.opened_by(text)).to eq(claude.tokens.first)
+    expect(claude.tokens.first.attributes.values.join(" ")).not_to include(text)
+    get agent_path(claude)
+    expect(response.body).not_to include(text)
+    expect(main).to include("Laptop sin usar")
+  end
+
+  it "gives one token to each computer, and revoking it leaves the others" do
+    laptop = create_token(claude, computer: "Laptop")
+    desktop = create_token(claude, computer: "Escritorio")
+    expect(create_token(claude, computer: "LAPTOP")).to be_nil
+    expect(main).to include("Esa computadora ya tiene un token. Revócalo primero.")
+
+    get agent_path(claude)
+    press("Revocar el token de Laptop")
+    expect(AgentToken.opened_by(laptop)).to be_nil
+    expect(AgentToken.opened_by(desktop)).to be_present
+    expect(create_token(claude, computer: "Laptop")).to be_present
+  end
+
+  it "keeps an agent that is off outside, and lets it back in" do
+    text = create_token(claude, computer: "Laptop")
+    get agent_path(claude)
+    press("Apagar agente")
+
+    expect(AgentToken.opened_by(text)).to be_nil
+    expect(main).to include("Apagado.")
+    expect(page.at_css("#new-token")).to be_nil
+    press("Encender agente")
+    expect(AgentToken.opened_by(text)).to be_present
+  end
+
+  it "is closed to whoever has not logged in" do
+    get agent_path(claude)
+    delete session_path
+    [ -> { get agent_path(claude) }, -> { post agent_tokens_path(claude), params: { computer: "Laptop" } } ].each do |attempt|
+      attempt.call
+      expect(response).to redirect_to(new_session_path)
+    end
+    expect(AgentToken.count).to eq(0)
+  end
+end

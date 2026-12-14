@@ -3,6 +3,7 @@
   <span><strong>Ajustes</strong> <span class="secondary">de todos los espacios</span></span>
 <% end %>
 <main class="work settings">
+  <div class="settings-side">
   <section class="panel" aria-labelledby="spaces">
     <div class="panel-head"><h1 class="panel-title" id="spaces">Espacios</h1><span class="panel-fact">separan tipos de trabajo, como Personal, Empleo o Freelance</span></div>
     <div class="panel-body">
@@ -18,6 +19,8 @@
       <% end %>
     </div>
   </section>
+  <%= render "settings/team" %>
+  </div>
   <div class="settings-side">
   <section class="panel" aria-labelledby="export">
     <div class="panel-head"><h2 class="panel-title" id="export">Exportar</h2></div>

@@ -48,6 +48,77 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
+-- Name: agent_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.agent_tokens (
+    id bigint NOT NULL,
+    agent_id bigint NOT NULL,
+    digest character varying NOT NULL,
+    computer character varying NOT NULL,
+    last_used_at timestamp(6) without time zone,
+    revoked_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: agent_tokens_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.agent_tokens_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: agent_tokens_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.agent_tokens_id_seq OWNED BY public.agent_tokens.id;
+
+
+--
+-- Name: agents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.agents (
+    id bigint NOT NULL,
+    handle character varying NOT NULL,
+    name character varying NOT NULL,
+    tool character varying NOT NULL,
+    role character varying,
+    turned_off_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT agents_role CHECK (((role)::text = ANY ((ARRAY['implementation'::character varying, 'review'::character varying])::text[])))
+);
+
+
+--
+-- Name: agents_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.agents_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: agents_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.agents_id_seq OWNED BY public.agents.id;
+
+
+--
 -- Name: ar_internal_metadata; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -422,6 +493,20 @@ ALTER SEQUENCE public.stories_id_seq OWNED BY public.stories.id;
 
 
 --
+-- Name: agent_tokens id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agent_tokens ALTER COLUMN id SET DEFAULT nextval('public.agent_tokens_id_seq'::regclass);
+
+
+--
+-- Name: agents id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agents ALTER COLUMN id SET DEFAULT nextval('public.agents_id_seq'::regclass);
+
+
+--
 -- Name: blockers id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -489,6 +574,22 @@ ALTER TABLE ONLY public.spaces ALTER COLUMN id SET DEFAULT nextval('public.space
 --
 
 ALTER TABLE ONLY public.stories ALTER COLUMN id SET DEFAULT nextval('public.stories_id_seq'::regclass);
+
+
+--
+-- Name: agent_tokens agent_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agent_tokens
+    ADD CONSTRAINT agent_tokens_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: agents agents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agents
+    ADD CONSTRAINT agents_pkey PRIMARY KEY (id);
 
 
 --
@@ -585,6 +686,27 @@ ALTER TABLE ONLY public.spaces
 
 ALTER TABLE ONLY public.stories
     ADD CONSTRAINT stories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: index_agent_tokens_on_digest; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_agent_tokens_on_digest ON public.agent_tokens USING btree (digest);
+
+
+--
+-- Name: index_agent_tokens_one_per_computer; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_agent_tokens_one_per_computer ON public.agent_tokens USING btree (agent_id, lower((computer)::text)) WHERE (revoked_at IS NULL);
+
+
+--
+-- Name: index_agents_on_handle; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_agents_on_handle ON public.agents USING btree (handle);
 
 
 --
@@ -738,6 +860,14 @@ ALTER TABLE ONLY public.notes
 
 
 --
+-- Name: agent_tokens fk_rails_6b68df8429; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agent_tokens
+    ADD CONSTRAINT fk_rails_6b68df8429 FOREIGN KEY (agent_id) REFERENCES public.agents(id);
+
+
+--
 -- Name: identities fk_rails_8b9a5e1f3d; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -800,6 +930,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261214200000'),
 ('20261214190000'),
 ('20261214180000'),
 ('20261213230000'),
