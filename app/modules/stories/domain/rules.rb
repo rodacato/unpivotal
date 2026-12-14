@@ -77,6 +77,7 @@ module Stories
         return Refusal.new(:accepted_is_frozen) if story.accepted?
         return Refusal.new(:only_features_have_points) unless story.feature?
         return Refusal.new(:unknown_estimate) unless Facts::ESTIMATES.include?(points)
+        return Refusal.new(:already_so) if story.estimate == points
 
         Change.new(story: story.with(estimate: points), event: "estimated")
       end
@@ -91,6 +92,7 @@ module Stories
         return Refusal.new(:too_late_for_that_type) if type == "release" && !story.unstarted?
 
         changed = story.with(type:, estimate: type == "feature" ? points || story.estimate : nil)
+        return Refusal.new(:already_so) if changed == story
         return Refusal.new(:needs_estimate) if changed.unestimated? && !changed.icebox?
 
         Change.new(story: changed, event: "type_changed")

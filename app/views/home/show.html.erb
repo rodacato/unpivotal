@@ -1,6 +1,6 @@
 <% content_for :title, "Mi trabajo" %>
 <% content_for :strip do %>
-  <% if (place = Journal::Queries::WhereILeftOff.call(**{ space_id: @my_work.space&.id }.compact)) %>
+  <% if (place = @my_work.left_off) %>
     <%= render "journal/left_off", place:, with_note: true %>
   <% end %>
 <% end %>

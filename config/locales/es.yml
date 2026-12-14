@@ -36,6 +36,7 @@ es:
     too_late_for_that_type: "Ya no puede ser de ese tipo en su estado actual."
     only_unstarted_moves: "Solo se mueve una historia sin empezar."
     already_there: "Ya está en ese lugar."
+    already_so: "Ya estaba así."
     place_is_gone: "El plan cambió en otra ventana. Vuelve a moverla."
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
     nothing_to_undo: "Ya no se puede deshacer: la historia cambió después."
@@ -67,6 +68,7 @@ es:
       one: "Estimada: 1 punto"
       other: "Estimada: %{count} puntos"
     type_changed: "Ahora es %{type}"
+    same: "Se eligió lo que ya tenía"
     moved:
       backlog: "Pasa del Icebox al Backlog"
       with_points:

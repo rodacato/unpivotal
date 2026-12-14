@@ -17,6 +17,10 @@ class MyWork
     @boards ||= projects.reject(&:paused?).map { |project| Board.new(project, today: @today) }
   end
 
+  def left_off
+    Journal::Queries::WhereILeftOff.call(project_id: boards.map { |board| board.project.id })
+  end
+
   def to_decide
     in_progress.select { |entry| entry.story.state == "delivered" }
   end

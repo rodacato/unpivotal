@@ -59,10 +59,7 @@ class StoriesController < ApplicationController
 
   def move
     place = { "top" => :top, "end" => :end }.fetch(params[:place]) { params[:place].to_i }
-    case UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: ACTOR)
-    in Failure(reason: :already_there) then redirect_to same_view, status: :see_other
-    in result then answer result
-    end
+    answer UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: ACTOR)
   end
 
   def archive

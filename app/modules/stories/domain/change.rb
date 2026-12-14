@@ -7,14 +7,16 @@ module Stories
         super
       end
 
-      # What the history keeps: each fact that changed, before and after, and where the story was in its list.
+      # What the history keeps: each fact that changed, before and after, and where the story was in its list
+      # when it moved or left it.
       def data(from:, lists:)
         before, after = from.to_h, story.to_h
         changed = after.keys.reject { |fact| before[fact] == after[fact] }
         told = { before: before.slice(*changed), after: after.slice(*changed) }
-        return told unless place
+        return told unless place || story.archived
 
-        told.merge(place: { before: lists.before(from).first(Change::NEIGHBOURS), after: lists.put(story, place).before(story).first })
+        after_which = lists.put(story, place).before(story).first if place
+        told.merge(place: { before: lists.before(from).first(Change::NEIGHBOURS), after: after_which })
       end
     end
 

@@ -214,6 +214,13 @@ RSpec.describe Stories::Domain::Rules do
     end
   end
 
+  it "has nothing to tell when the points or the type are the ones it had" do
+    expect(described_class.estimate(story, points: 3)).to refused(:already_so)
+    expect(described_class.change_type(bug(list: "backlog"), type: "bug")).to refused(:already_so)
+    expect(described_class.change_type(story, type: "feature")).to refused(:already_so)
+    expect(described_class.change_type(story, type: "feature", points: 5).story.estimate).to eq(5)
+  end
+
   describe "undoing" do
     let(:lists) { Stories::Domain::Lists.new(icebox: [ 150, 139, 151 ], backlog: [ 142, 160 ]) }
 
@@ -233,6 +240,7 @@ RSpec.describe Stories::Domain::Rules do
 
     it "goes to the top when no neighbour is left, and keeps its place when it had not moved" do
       expect(undo(story, event("moved", { "list" => "icebox" }, place: { "before" => [ 999 ] })).place).to eq(:top)
+      expect(undo(story(archived: true), event("archived", { "archived" => false }, place: { "before" => [ 160 ] })).place).to eq(160)
       expect(undo(story(estimate: 8), event("estimated", { "estimate" => 3 })).place).to be_nil
     end
 

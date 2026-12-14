@@ -200,6 +200,21 @@ RSpec.describe "The board", type: :request do
       expect(page.at_css("#open-#{story.id}")).to be_present
     end
 
+    it "says nothing when it already has those points" do
+      expect { press("#{story.estimate} puntos", inside: page.at_css("#open-#{story.id}")) }.not_to change(Event, :count)
+
+      expect(notice).to be_empty
+    end
+
+    it "goes back to being a bug without a new event" do
+      run(:ChangeType, story.id, type: "bug")
+      type = -> { page.at_css("#type-#{story.id}").ancestors("form").first }
+      submit(type.call, { _method: "patch", type: "feature" })
+      expect { submit(type.call, { _method: "patch", type: "bug" }) }.not_to change(Event, :count)
+
+      expect(page.at_css("#type-#{story.id} [selected]")["value"]).to eq("bug")
+    end
+
     it "asks for points when a bug of the plan becomes a feature" do
       type = -> { page.at_css("#type-#{story.id}").ancestors("form").first }
       submit(type.call, { _method: "patch", type: "bug" })

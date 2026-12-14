@@ -72,11 +72,13 @@ RSpec.describe "My work", type: :request do
   it "says how each project is going, and leaves out the paused ones" do
     add_story(cafe, points: 5)
     garden.pauses.create!(paused_on: Date.current)
+    take(add_story(garden, "Podar"), "start")
     add_story(garden, "Regar")
     get root_path
 
     expect(page.css(".project-band").map { |band| band.text.squish }).to eq([ "Cafetería Nube Freelance 5 de 8 planeados" ])
     expect(group("Sigue")).not_to include("Regar")
+    expect(page.at_css(".left-off")).to be_nil
   end
 
   it "starts by creating or importing a project" do

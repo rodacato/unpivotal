@@ -37,6 +37,9 @@ module StoriesHelper
 
   def event_text(event)
     after = event.data.fetch("after", {})
+    # Until December 2026, choosing the same points or type was told as a change.
+    return t("history.same") if after.empty? && %w[estimated type_changed].include?(event.kind)
+
     case event.kind
     when "created" then t("history.created.#{after["list"]}")
     when "moved" then after["estimate"] ? t("history.moved.with_points", count: after["estimate"]) : t("history.moved.#{after["list"] || "place"}")

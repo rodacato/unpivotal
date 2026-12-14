@@ -2,6 +2,8 @@ class ApplicationController < ActionController::Base
   include Authentication
 
   ACTOR = Stories::Domain::Rules::OWNER
+  # Asking for what a story already has is not a mistake to explain.
+  NOTHING_CHANGED = %i[already_so already_there].freeze
 
   allow_browser versions: :modern
   helper_method :project_list, :sidebar_folded?
@@ -18,6 +20,7 @@ class ApplicationController < ActionController::Base
 
   # Returns to the same view after a use case, with what happened or why it was refused.
   def answer(result, drop: [])
+    return redirect_to(same_view(drop:), status: :see_other) if result.failure? && NOTHING_CHANGED.include?(result.failure.reason)
     return refuse(result.failure) if result.failure?
 
     flash[:done] = result.value!&.id

@@ -34,13 +34,13 @@ RSpec.describe Journal::Queries::WhereILeftOff do
     expect(left_off).to be_nil
   end
 
-  it "can look in one project or one space only" do
+  it "can look in some projects only" do
     take(story, "start", now: thursday)
     garden = create_project(name: "Huerto", space: "Personal")
     watering = take(add_story(garden, "Regar"), "start", now: thursday + 1.hour)
 
     expect(left_off).to eq(watering)
     expect(left_off(project_id: project.id)).to eq(story)
-    expect(left_off(space_id: project.space_id)).to eq(story)
+    expect(left_off(project_id: [ project.id ])).to eq(story)
   end
 end
