@@ -14,7 +14,9 @@ users, teams and permissions some day. Nobody is waiting for an invitation today
 changes, and nobody needs an account anywhere to try the app.
 
 **2. One door at a time.** With GitHub on, the password opens nothing. A forgotten password would otherwise be the weakest way
-into an app that is now on the internet. The way back is on the server, not on the page.
+into an app that is now on the internet. The way back is on the server, not on the page. It holds
+while an account is let in, so a start that forgets the two values locks everybody out instead of bringing the password
+back.
 
 **3. The owner names the account on the server,** by its number. The first visitor never becomes the owner, an account with
 the same email does not enter, and a name that changes hands opens nothing.

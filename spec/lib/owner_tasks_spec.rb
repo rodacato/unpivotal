@@ -20,12 +20,13 @@ RSpec.describe "owner tasks" do
     expect(Session.count).to eq(0)
   end
 
-  it "changes the password and ends the sessions opened with the old one" do
+  it "changes the password, and ends the sessions and the GitHub account of before" do
     owner.sessions.create!
+    owner.identities.create!(provider: "github", uid: "1234567")
 
     expect { type_password("una-clave-nueva-1", "una-clave-nueva-1") }.to output(/guardada/).to_stdout
     expect(owner.reload.authenticate("una-clave-nueva-1")).to be_truthy
-    expect(Session.count).to eq(0)
+    expect([ Session.count, Identity.count ]).to eq([ 0, 0 ])
   end
 
   it "keeps the old password when the new one is not repeated the same" do
