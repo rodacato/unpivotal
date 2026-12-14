@@ -52,17 +52,17 @@ class MemoryStore
 
   def add_note(story_id, note, actor:, now:)
     id = @notes.size + 1
-    @notes[id] = { story_id:, body: note.text }
+    @notes[id] = { story_id:, body: note.text, lesson: note.lesson }
     tell(story_id, "note_added", { note_id: id }, actor:, now:)
   end
 
   def change_note(id, actor:, now:)
     note = @notes.fetch(id)
-    edit = yield note[:body]
+    edit = yield note[:body], note[:lesson]
     return edit if edit.is_a?(Stories::Domain::Refusal)
     return unless edit.told
 
-    note[:body] = edit.text
+    note.merge!(body: edit.text, lesson: edit.lesson)
     tell(note[:story_id], "note_corrected", { note_id: id }, actor:, now:)
   end
 

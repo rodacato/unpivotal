@@ -32,7 +32,14 @@ RSpec.describe Stories::Domain::Texts do
 
   it "refuses to replace a text that the writer did not see" do
     expect(edit("mío", was: "cero")).to refused(:changed_elsewhere)
-    expect(described_class.correct_note("uno", body: "mío", was: "cero")).to refused(:changed_elsewhere)
+    expect(described_class.correct_note("uno", false, body: "mío", was: "cero")).to refused(:changed_elsewhere)
+  end
+
+  it "tells a note that only began or stopped being a lesson, and keeps the mark when nobody says" do
+    correct = ->(**change) { described_class.correct_note("uno", true, body: "uno", was: "uno", **change) }
+
+    expect(correct.(lesson: false)).to have_attributes(text: "uno", lesson: false, told: true)
+    expect(correct.()).to have_attributes(lesson: true, told: false)
   end
 
   it "compares without minding the line breaks of a form" do

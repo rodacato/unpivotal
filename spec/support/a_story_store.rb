@@ -6,6 +6,8 @@ RSpec.shared_examples "a story store" do
 
   def edit_of(text, told: true) = Stories::Domain::Texts::Edit.new(text:, told:)
 
+  def note_of(text, lesson: false, told: true) = Stories::Domain::Texts::Entry.new(text:, lesson:, told:)
+
   def add(title, panel: "backlog")
     change = Stories::Domain::Rules.create(title:, type: "bug", panel:)
     store.add_story(project_id, change, title:, description: "", **by)
@@ -75,20 +77,20 @@ RSpec.shared_examples "a story store" do
 
   it "keeps who did it as they were that day, and adds nothing of the owner" do
     agent = Actor.agent("claude", name: "Claude", tool: "Claude Code", model: "modelo-inventado")
-    event = store.add_note(id, edit_of("uno"), actor: agent, now:)
+    event = store.add_note(id, note_of("uno"), actor: agent, now:)
 
     expect(event.actor).to eq("agent:claude")
     expect(event.data["author"]).to eq("name" => "Claude", "tool" => "Claude Code", "model" => "modelo-inventado")
     expect(Actor.of(event)).to eq(agent)
-    expect(store.add_note(id, edit_of("dos"), **by).data).not_to have_key("author")
+    expect(store.add_note(id, note_of("dos"), **by).data).not_to have_key("author")
   end
 
   it "saves a note and its correction" do
-    added = store.add_note(id, edit_of("uno"), **by)
+    added = store.add_note(id, note_of("uno"), **by)
     note_id = added.data.fetch("note_id")
 
-    expect(store.change_note(note_id, **by) { edit_of("dos") }.kind).to eq("note_corrected")
-    expect(store.change_note(note_id, **by) { |body| edit_of(body, told: false) }).to be_nil
-    expect(store.change_note(note_id, **by) { |body| Stories::Domain::Refusal.new(body) }).to eq(Stories::Domain::Refusal.new("dos"))
+    expect(store.change_note(note_id, **by) { note_of("dos", lesson: true) }.kind).to eq("note_corrected")
+    expect(store.change_note(note_id, **by) { |body| note_of(body, told: false) }).to be_nil
+    expect(store.change_note(note_id, **by) { |*saved| Stories::Domain::Refusal.new(saved) }).to eq(Stories::Domain::Refusal.new([ "dos", true ]))
   end
 end

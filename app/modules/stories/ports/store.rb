@@ -15,10 +15,10 @@ module Stories
       # Gives the block the text and the event that last told an edit of it, or nil, and saves the Texts::Edit. Returns it.
       def edit_text(id, field:, actor:, now:, &rule) = raise(NotImplementedError)
 
-      # Saves the Texts::Edit of a new note. Returns its event.
+      # Saves a new Texts::Entry. Returns its event.
       def add_note(story_id, note, actor:, now:) = raise(NotImplementedError)
 
-      # Gives the block the note, and saves the Texts::Edit. Returns its event, or nil when there was nothing to tell.
+      # Gives the block the text of the note and whether it is a lesson, and saves the Texts::Entry. Returns its event, or nil when there was nothing to tell.
       def change_note(id, actor:, now:, &rule) = raise(NotImplementedError)
 
       # Gives the block the Facts of the story, and saves the sentence that blocks it. Returns its event.
