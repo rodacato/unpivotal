@@ -17,7 +17,8 @@
     <%= yield :head %>
   </head>
 
-  <body data-login-path="<%= new_session_path %>">
+  <%# Where the answer to a form leads when the session ended. %>
+  <body data-entrances="<%= [ new_session_path, setup_path ].join(" ") if signed_in? %>">
     <%= render "layouts/icons" %>
     <% if signed_in? %>
       <%= render "layouts/top_bar" %>

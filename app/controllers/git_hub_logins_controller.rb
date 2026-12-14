@@ -19,7 +19,7 @@ class GitHubLoginsController < ApplicationController
 
   # The first account that connects stays, but only in the browser that gave the code.
   def owner_of(account)
-    return Owner.let_in_from_git_hub(account.uid) if session.delete(:setting_up) && Setup.pending?
+    return Setup.finish_with_git_hub(account.uid) if Setup.pending? && code_given?
 
     Identity.find_by(provider: Identity::GIT_HUB, uid: account.uid)&.owner
   end

@@ -1,8 +1,8 @@
 <% content_for :title, "Configurar" %>
-<% turbo_page_requires_reload if git_hub_login? && session[:setting_up] %>
+<% turbo_page_requires_reload if git_hub_login? && code_given? %>
 <main class="login">
   <h1 class="brand"><%= render "layouts/mark" %>unpivotal</h1>
-  <% if git_hub_login? && session[:setting_up] %>
+  <% if git_hub_login? && code_given? %>
     <div class="login-form">
       <%= render "sessions/problem" %>
       <p>Conecta tu cuenta de GitHub. Será la única que pueda entrar.</p>

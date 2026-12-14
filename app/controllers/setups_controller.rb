@@ -2,6 +2,7 @@
 class SetupsController < ApplicationController
   skip_before_action :require_session
   before_action { redirect_to new_session_path unless Setup.pending? }
+  helper_method :code_given?
   let_forms_go_to_git_hub only: :show
 
   def show
@@ -16,13 +17,14 @@ class SetupsController < ApplicationController
   private
 
   def wait_for_git_hub
-    session[:setting_up] = true
+    session[:setup_code] = params[:code]
     redirect_to setup_path
   end
 
   def create_owner
-    owner = Owner.new(password: params[:password].to_s, password_confirmation: params[:password_confirmation].to_s)
-    return reject(t("setups.wrong_password")) unless owner.save
+    owner = Setup.finish_with_password(password: params[:password].to_s, password_confirmation: params[:password_confirmation].to_s)
+    return redirect_to(new_session_path) unless owner
+    return reject(t("setups.wrong_password")) unless owner.persisted?
 
     start_session_for(owner)
     redirect_to root_path
