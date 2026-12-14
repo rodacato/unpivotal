@@ -92,6 +92,16 @@ RSpec.describe "First setup", type: :request do
       expect(response.body).to include("No se pudo entrar con GitHub", "Conectar mi cuenta de GitHub")
     end
 
+    it "ends a session that was opened with the password" do
+      Rails.configuration.x.git_hub_login = false
+      create_owner
+      log_in
+      Rails.configuration.x.git_hub_login = true
+
+      get root_path
+      expect(response).to redirect_to(new_session_path)
+    end
+
     it "gives nobody an installation that already has an owner" do
       owner = create_owner
 

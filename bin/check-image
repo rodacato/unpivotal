@@ -46,6 +46,7 @@ style="$(grep -oE '/assets/application-[^"]+\.css' "$work/page" | head -1)"
 [ "$(answer another.example.test /sesion/entrar)" = 403 ] || fail "It answers to a host that is not its own"
 docker exec "$name-app" ./bin/rails runner 'abort "not empty" unless Owner.none? && Story.none?' || fail "A new installation is not empty"
 if docker exec "$name-db" psql --quiet --username unpivotal unpivotal_production --command "truncate events" 2>/dev/null; then fail "The history is not protected"; fi
+docker exec "$name-app" ./bin/rails runner 'Owner.create_without_password!' || fail "The owner cannot be created"
 docker exec "$name-app" bin/move-data out 2>/dev/null | docker exec --interactive "$name-app" bin/move-data in 2>/dev/null || fail "Data cannot be moved to this image"
 
 echo "the image starts from nothing, answers only to its host and protects the history"
