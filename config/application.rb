@@ -1,5 +1,8 @@
 require_relative "boot"
 
+# A field of a form is read into memory, and a file goes to disk. Rack would let the fields of one form take 16 MB.
+ENV["RACK_MULTIPART_BUFFERED_UPLOAD_BYTESIZE_LIMIT"] ||= (1024 * 1024).to_s
+
 require "rails"
 # Pick the frameworks you want:
 require "active_model/railtie"

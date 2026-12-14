@@ -14,6 +14,7 @@ es:
   time:
     am: a. m.
     pm: p. m.
+  too_large: "No se guardó: es demasiado grande. El límite es 1 MB, y 10 MB para un tablero."
   sessions:
     create:
       wrong_password: "Esa no es la contraseña. Inténtalo de nuevo."
