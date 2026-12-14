@@ -320,6 +320,14 @@ RSpec.describe "The board", type: :request do
       expect(page.css("button").map(&:text)).to include("Start")
     end
 
+    it "says how many points are above the velocity" do
+      add_story(project, "Grande", panel: "current", points: 8)
+      add_story(project, "Otra", panel: "current", points: 3)
+      get project_path(project)
+
+      expect(panel_text("Current")).to include("11 de 8 planeados, 3 de más")
+    end
+
     it "only warns when a story in progress is blocked" do
       take(story, "start")
       run(:Block, story.id, reason: "Falta la contraseña")

@@ -21,8 +21,9 @@ module ApplicationHelper
 
   def week_points(week, velocity)
     waiting = week.in_progress_without_points
+    extra = week.planned_points - velocity
     [ ("#{waiting} en curso" if waiting.positive?), ("#{week.accepted_points} aceptados" if week.accepted_points.positive?),
-      "#{week.planned_points} de #{velocity} planeados" ].compact.join(" · ")
+      "#{week.planned_points} de #{velocity} planeados#{", #{extra} de más" if extra.positive?}" ].compact.join(" · ")
   end
 
   def moment(time)

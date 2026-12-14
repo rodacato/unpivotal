@@ -57,6 +57,10 @@ RSpec.describe "My work", type: :request do
     expect(group("Bloqueadas")).to match(/1 .*Primero Espera a Infraestructura Cafetería Nube\z/)
     expect(group("Sigue")).to include(free.title)
     expect(group("Sigue")).not_to include(waiting.title)
+
+    run(:Block, free.id, reason: "Espera lo mismo")
+    get root_path
+    expect(group("Sigue")).to include("Nada listo para empezar.")
   end
 
   it "opens a story of the plan in place, with its own neighbours" do
