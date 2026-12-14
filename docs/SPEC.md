@@ -44,7 +44,8 @@ Status and panel names stay in English in the interface.
 2. A chore has no Deliver or Accept: Finish accepts it. A release goes straight to Accepted.
 3. Reject needs a reason and returns the story to Started. There is no Rejected state, but its row says
    "Rechazada" with the reason until the next Finish.
-4. Only the owner can accept a story, reject it, or undo either one. An agent can finish a chore, which has no review.
+4. Only the owner decides to accept a story, to reject it, or to undo either one. An agent can do it for them only with the words
+   with which they asked, which stay in the history. An agent can finish a chore, which has no review.
 5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
    only during its own iteration.
 6. A feature needs an estimate (0, 1, 2, 3, 5, 8) to enter the Backlog or to start. Bugs and chores
@@ -131,6 +132,7 @@ Status and panel names stay in English in the interface.
 ### Agents
 35. An agent uses the same rules as the screen. On its own it reads, creates stories, edits their texts, writes notes,
     blocks and unblocks, gives the first points, and takes a story as far as Delivered.
+    When the owner asks, it also accepts, rejects, undoes, changes points, moves, archives, restores and creates a project.
 36. What an agent does carries its name, its role and the model that it declares. It is kept as it was that day, so changing an agent
     later changes nothing of what is told.
 37. An agent always says in which project it works: that of its repository, or one that it names. It reads and changes nothing of
@@ -216,7 +218,7 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 | | Property | Check | From |
 |---|---|---|---|
 | N1 | Nothing leaves the app on its own | Tests run with the network refused, and every page passes the security policy with no outside address but the form that goes to GitHub | 0 |
-| N2 | Only the owner accepts | Every Accept, every Reject and the undo of either by another actor is refused and writes nothing. Finishing a chore is the one exception, and only for an agent | 1 |
+| N2 | Only the owner accepts | Every Accept, every Reject and the undo of either by another actor is refused and writes nothing, unless it is an agent with the owner's words, which its event keeps. Finishing a chore needs no words, and only an agent can | 1 |
 | N3 | History is never rewritten | The database refuses to change, delete or truncate events outside a purge; also tested on a restored copy | 1 |
 | N4 | State and history agree | For every use case, a failure writing the event leaves the state untouched | 1 |
 | N5 | A copy can be restored | `bin/backup-drill` compares every table of a restored copy; each installation restores one of its own | 0, again in 2 and 5 |

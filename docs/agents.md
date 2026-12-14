@@ -35,11 +35,15 @@ The agent asks for your permission as its own settings say. To let it work witho
 
 ## What to expect
 
-| It does on its own | It leaves for you |
-|---|---|
-| Finds the story or creates it, estimates it, and takes it to Delivered with a note | Accept and Reject |
-| Finishes a chore | Order, archive, change the points that you gave |
-| Writes down what it learned, as a lesson of the project | Taking off the mark of a lesson that is not one |
+| It does on its own | Only when you ask | Never |
+|---|---|---|
+| Finds the story or creates it, estimates it, and takes it to Delivered with a note | Accept, Reject, undo | Delete for good, export, import |
+| Finishes a chore | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
+| Writes down what it learned, as a lesson of the project | Create a project | Take off the mark of a lesson |
+
+To ask is to say it: "acepta la 142", "manda eso al Icebox". The agent copies your words, and the history of the story shows them.
+They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `accept`,
+`reject`, `undo`, `move`, `archive`, `restore` and `create_project` out of those that your agent may use without permission.
 
 The board, the notes and the summary name the agent. The model is in the history of each story, as declared, because only the
 agent knows it and nobody can check it.
