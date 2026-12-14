@@ -366,18 +366,23 @@ p.panel-empty { display: block; }
 .row-state { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
 .row-rejected { flex-basis: 100%; color: var(--problem); font-size: 12px; }
 
+/* Only Accept is solid: it is the decision that nobody else can take. */
 .step {
   flex-shrink: 0;
   min-width: 60px;
   height: 26px;
   padding: 0 10px;
-  background: var(--frame);
-  color: #fff;
+  border: 1px solid var(--text-secondary);
+  background: #fff;
+  color: var(--text);
   font-size: 12px;
   font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+  text-decoration: none;
 }
-.step-accept { background: var(--accept); }
-.step-reject { border: 1px solid var(--text-secondary); background: #fff; color: var(--text); line-height: 24px; text-align: center; text-decoration: none; }
+.step:not(.step-accept):hover { background: var(--frame); color: #fff; }
+.step-accept { border-color: var(--accept); background: var(--accept); color: #fff; }
 
 /* Asks for the points of an idea where it was dropped */
 .landing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border: 2px solid var(--frame); background: #fff; font-size: 13px; }
@@ -449,8 +454,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .story-page-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
 .story-page-head > .icon, .story-page-head .number { color: var(--text-secondary); }
 .story-page-head .number { font-size: 14px; font-weight: 500; }
-.story-page-head .step { height: 32px; padding: 0 16px; font-size: 13px; }
-.story-page-head .step-reject { line-height: 30px; }
+.story-page-head .step { height: 32px; padding: 0 16px; font-size: 13px; line-height: 30px; }
 .story-page-head.row-planned { border-bottom: 1px solid var(--line); }
 .story-page-title { flex: 1; min-width: 0; }
 .story-page-title .text { min-height: 0; padding: 3px 6px; border-color: transparent; background: transparent; font-size: 20px; font-weight: 700; line-height: 26px; }
