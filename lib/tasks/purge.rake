@@ -26,6 +26,8 @@ namespace :purge do
     abort "El nombre no coincide. No se borró nada." unless console.gets.to_s.squish == name.squish
 
     purge.call
+    # A board that was uploaded and left halfway may hold the same text.
+    Importing::Adapters::TemporaryFiles.new.delete_all
     puts "Listo, se borró."
   end
 end

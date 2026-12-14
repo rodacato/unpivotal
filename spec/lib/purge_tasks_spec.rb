@@ -4,6 +4,15 @@ require "rake"
 RSpec.describe "purge tasks" do
   before(:all) { Rails.application.load_tasks if Rake::Task.tasks.empty? }
 
+  around do |example|
+    Dir.mktmpdir { |folder| @folder = folder and example.run }
+  end
+
+  before do
+    files = Importing::Adapters::TemporaryFiles.new(folder: @folder)
+    allow(Importing::Adapters::TemporaryFiles).to receive(:new).and_return(files)
+  end
+
   let(:cafe) { create_project(name: "Cafetería Nube", space: "Freelance") }
   let(:tasks) { create_project(name: "Mis pendientes", space: "Empleo") }
 
@@ -33,7 +42,10 @@ RSpec.describe "purge tasks" do
     story = full_story(cafe)
     type("Pagar con tarjeta guardada")
 
+    Importing::Adapters::TemporaryFiles.new.keep("Un tablero a medias")
+
     expect { purge(:story, STORY: story.id) }.to output(/1 historia\b.*Listo, se borró/m).to_stdout
+    expect(Dir.children(@folder)).to be_empty
     expect(everything).to eq(before)
     expect(kept.reload.notes.count).to eq(1)
   end

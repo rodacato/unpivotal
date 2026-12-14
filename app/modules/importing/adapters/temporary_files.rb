@@ -27,6 +27,10 @@ module Importing
         FileUtils.rm_f(path(id)) if id.to_s.match?(ID)
       end
 
+      def delete_all
+        FileUtils.rm_f(Dir.glob(path("*")))
+      end
+
       private
 
       def path(id)
@@ -34,7 +38,7 @@ module Importing
       end
 
       def forget_old_ones
-        Dir.glob(File.join(@folder, "*.json")).each { |file| FileUtils.rm_f(file) if File.mtime(file) < KEPT_FOR.ago }
+        Dir.glob(path("*")).each { |file| FileUtils.rm_f(file) if File.mtime(file) < KEPT_FOR.ago }
       end
     end
   end
