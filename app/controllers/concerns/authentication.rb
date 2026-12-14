@@ -6,6 +6,13 @@ module Authentication
     helper_method :signed_in?, :git_hub_login?
   end
 
+  class_methods do
+    # A browser checks this policy again when the form is sent on to GitHub.
+    def let_forms_go_to_git_hub(**on)
+      content_security_policy(**on) { |policy| policy.form_action :self, "https://github.com" if git_hub_login? }
+    end
+  end
+
   private
 
   def signed_in?
@@ -19,7 +26,11 @@ module Authentication
 
   def require_session
     Current.session = Session.active.find_by(id: cookies.signed[:session_id])
-    redirect_to new_session_path unless signed_in?
+    redirect_to entrance_path unless signed_in?
+  end
+
+  def entrance_path
+    Setup.pending? ? setup_path : new_session_path
   end
 
   def start_session_for(owner)

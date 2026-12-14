@@ -19,6 +19,9 @@ es:
       wrong_password: "Esa no es la contraseña. Inténtalo de nuevo."
       needs_git_hub: "Aquí se entra con GitHub, y ahora está apagado. Revisa la configuración del servidor."
       too_many_attempts: "Demasiados intentos. Espera tres minutos y vuelve a intentar."
+  setups:
+    wrong_code: "Ese no es el código. Cópialo completo."
+    wrong_password: "La contraseña debe tener 12 caracteres o más y ser la misma las dos veces."
   git_hub_logins:
     unknown_account: "Esa cuenta de GitHub no puede entrar aquí."
     failed: "No se pudo entrar con GitHub. Inténtalo de nuevo."

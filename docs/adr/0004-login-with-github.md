@@ -18,8 +18,11 @@ into an app that is now on the internet. The way back is on the server, not on t
 while an account is let in, so a start that forgets the two values locks everybody out instead of bringing the password
 back.
 
-**3. The owner names the account on the server,** by its number. The first visitor never becomes the owner, an account with
-the same email does not enter, and a name that changes hands opens nothing.
+**3. The server decides who the owner is.** A new installation opens on a first setup, which asks for a code that only a
+command on the server shows. After it, the first account that connects stays, or a password is chosen when GitHub is off.
+Without the code, the first visitor from the internet would keep the app. The code is not in the log, because Kamal prints
+the log of a start that fails and the log of a deploy can be public. The account is kept by its number: one with the same
+email does not enter, and a name that changes hands opens nothing.
 
 **4. Accounts live in `identities`,** apart from `owners`. Google, or a second account, is one more row.
 

@@ -1,6 +1,11 @@
 require "io/console"
 
 namespace :owner do
+  desc "Show the code that the first page asks for"
+  task setup_code: :environment do
+    puts Setup.pending? ? Setup.code : "Esta instalación ya está configurada."
+  end
+
   desc "Create the only owner, or change the password, which ends every session and lets no GitHub account in"
   task password: :environment do
     password = IO.console.getpass("Contraseña nueva (12 caracteres o más): ")
@@ -21,12 +26,7 @@ namespace :owner do
     uid = ENV["ID"].to_s
     abort "Falta el número de la cuenta. Ejemplo: bin/rails owner:github ID=1234567" unless uid.match?(/\A[1-9]\d*\z/)
 
-    Owner.transaction do
-      # Whoever only uses GitHub never needs to know a password.
-      owner = Owner.first || Owner.create!(password: SecureRandom.base58(32))
-      owner.identities.find_or_initialize_by(provider: Identity::GIT_HUB).update!(uid:)
-      owner.sessions.delete_all
-    end
+    Owner.let_in_from_git_hub(uid)
     puts "Listo: entra la cuenta #{uid} de GitHub, y ninguna otra."
   end
 
