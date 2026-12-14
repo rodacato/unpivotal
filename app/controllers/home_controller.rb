@@ -1,6 +1,7 @@
 class HomeController < ApplicationController
   def show
-    @my_work = MyWork.new(space: Space.find_by(id: params[:espacio]), today: Date.current)
+    @space = Space.find_by(id: params[:espacio])
+    @my_work = MyWork.new(space: @space, today: Date.current)
     @state = BoardState.from(params)
   end
 end

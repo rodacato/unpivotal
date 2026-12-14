@@ -90,7 +90,8 @@ Status and panel names stay in English in the interface.
     if it has one. With nothing in progress, it is not shown.
 22. **The summary** lists, for a day or a week, what was accepted, what had progress, with the
     notes of that day, and what was still blocked, in one space or all. It opens on the last day with progress before today, so Monday shows
-    Friday or the weekend. Any earlier day or week can be opened.
+    Friday or the weekend. Any earlier day or week can be opened. A week leaves the notes to its days. What was undone
+    is not told, even when the undo came on another day.
 23. The summary is read-only and can be copied as text. A copy of one space holds nothing from another.
 
 ### Writing

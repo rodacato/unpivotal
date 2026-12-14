@@ -14,7 +14,7 @@ module StoriesHelper
   # The same screen, project or My work, with that open. also has what a state does not keep.
   def here_path(state, also: {})
     open = state.to_params.merge(also)
-    @project ? project_path(@project, open) : root_path({ espacio: @my_work.space&.id }.compact.merge(open))
+    @project ? project_path(@project, open) : root_path({ espacio: @space&.id }.compact.merge(open))
   end
 
   # A button that changes a story and stays on the same screen, with what is written in other forms.

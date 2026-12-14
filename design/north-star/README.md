@@ -79,7 +79,8 @@ What is built differs from the images on purpose in this:
 - A place and a switch do not look alike. A bar marks where the owner is (**Mi trabajo**, a space, **Ajustes**); a check marks
   the panels in view, which the sidebar shows and hides. In the images both have the bar, and the owner took one for the other.
 - The top bar always shows the two places, **Mi trabajo** and the last project, so one click leaves either of them.
-- My work has no list of views until there is a second one.
+- A row of the summary has no arrow, because the summary is read only: its title opens the story. A week also lists what
+  moved and was not accepted. The days of an earlier week appear when it is open.
 - **Ajustes** lists the archived stories, to bring them back.
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images

@@ -1,0 +1,3 @@
+<%= link_to period_path(period), class: "period", "aria-current": ("page" if period == @page.period) do %>
+  <span><%= name %></span><span class="period-fact"><%= fact %></span>
+<% end %>

@@ -87,6 +87,14 @@ es:
     archived: "Archivada"
     restored: "Restaurada"
     undone: "Se deshizo lo anterior"
+  summary:
+    steps:
+      started: "Start"
+      finished: "Finish"
+      delivered: "Deliver"
+      accepted: "Accept"
+      rejected: "Reject"
+      note_added: "Nota"
   done:
     created:
       icebox: "quedó en el Icebox."

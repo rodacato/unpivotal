@@ -1,0 +1,7 @@
+<div class="row row-accepted">
+  <%= icon story.story_type, size: 14, label: story.story_type %>
+  <span class="row-points"><%= story.estimate || "–" %></span>
+  <div class="row-text"><%= link_to story, class: "row-title" do %><%= story_number(story.id) %><%= story.title %><% end %></div>
+  <%= link_to story.project.name, story.project, class: "row-project" if project_shown %>
+  <div class="row-end"><span class="row-done"><%= icon "check", size: 12 %> Accepted<%= " el #{l(story.accepted_on, format: "%A %-d")}" unless project_shown %></span></div>
+</div>

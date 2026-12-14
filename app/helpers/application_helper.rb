@@ -9,6 +9,10 @@ module ApplicationHelper
     controller_name == "projects" && action_name == "show"
   end
 
+  def in_my_work?
+    %w[home summaries].include?(controller_name)
+  end
+
   def week_dates(iteration)
     first, last = iteration.starts_on, iteration.ends_on
     first_day = first.month == last.month ? first.day.to_s : l(first, format: "%-d %b")

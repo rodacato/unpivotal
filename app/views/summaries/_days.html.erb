@@ -1,0 +1,3 @@
+<% @page.days_of(week).each do |day| %>
+  <%= render "summaries/period", period: day, name: day_name(day, @page.today), fact: day_count(@page.summary_of(day)) %>
+<% end %>

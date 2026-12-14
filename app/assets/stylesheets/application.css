@@ -47,6 +47,7 @@
   --band: #4d4d4d;
   --in-progress: #f6efc4;
   --accepted: #dcebcc;
+  --accepted-text: #2b5a1f;
   --icebox: #e2edf6;
   --problem: #b0262c;
   --accept: #2e6b28;
@@ -301,6 +302,20 @@ p.panel-empty { display: block; }
 .group-empty { padding: 9px 14px; border-bottom: 1px solid var(--line); color: var(--text-secondary); font-size: 13px; }
 .row-project { flex-shrink: 0; width: 128px; overflow: hidden; color: var(--text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .row-end { display: flex; flex-shrink: 0; align-items: center; justify-content: flex-end; gap: 7px; width: 200px; }
+/* Summary */
+
+.summary { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); align-items: start; }
+.summary .panel { max-height: 100%; }
+.summary-copy { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 12px; }
+.summary .row { padding-left: 14px; }
+.row-done { display: inline-flex; align-items: center; gap: 4px; color: var(--accepted-text); font-size: 12px; font-weight: 600; }
+.row-note { margin-top: 2px; white-space: pre-wrap; }
+.period { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 0 12px; border-bottom: 1px solid var(--line); color: var(--text); font-size: 13px; text-decoration: none; }
+.period:hover { background: var(--strip); color: var(--text); }
+.period[aria-current] { box-shadow: inset 4px 0 0 var(--frame); font-weight: 700; }
+.period-fact { color: var(--text-secondary); font-weight: 500; }
+.period-days .period { padding-left: 28px; }
+
 .project-band { border-bottom: 1px solid var(--page); }
 .project-band a { color: #fff; }
 
@@ -324,7 +339,7 @@ p.panel-empty { display: block; }
   padding: 0 12px 0 8px;
   border-bottom: 1px solid var(--line);
   background: var(--accepted);
-  color: #2b5a1f;
+  color: var(--accepted-text);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;

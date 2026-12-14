@@ -1,0 +1,80 @@
+# What the summary shows: a day or a week, with its stories, and the other days and weeks to choose from.
+class SummaryPage
+  Period = Journal::Domain::Period
+  Entry = Data.define(:story, :steps, :notes)
+
+  attr_reader :space, :period, :today
+
+  # Opens on the last day with something done before today. A date that is not one, or that has not come, is ignored.
+  def initialize(space:, day:, week:, today:)
+    @space = space
+    @today = today
+    @done = Journal::Queries::DoneIn.new(space:)
+    day, week = [ day, week ].map { |text| date_from(text) }
+    @period = if week then Period.week(week)
+    else Period.day(day || @done.last_day_before(today) || today)
+    end
+  end
+
+  def accepted
+    @accepted ||= summary.accepted.map { |id| stories.fetch(id) }
+  end
+
+  def accepted_by_project
+    accepted.group_by(&:project).sort_by { |project, _| project.name.downcase }
+  end
+
+  def progressed
+    @progressed ||= summary.progressed.map { |id, steps| Entry.new(story: stories.fetch(id), steps:, notes: notes_of(id)) }
+  end
+
+  def empty?
+    summary.empty?
+  end
+
+  # The days of a week that have come, the latest first.
+  def days_of(week)
+    week.days.select { |date| date <= today }.reverse.map { |date| Period.day(date) }
+  end
+
+  def this_week
+    Period.week(today)
+  end
+
+  def summary_of(period)
+    @done.summary(period)
+  end
+
+  def points_of(week)
+    Story.where(id: summary_of(week).accepted).sum(:estimate)
+  end
+
+  def earlier_weeks
+    @done.points_before(this_week)
+  end
+
+  private
+
+  def summary
+    @summary ||= summary_of(period)
+  end
+
+  def stories
+    @stories ||= Story.where(id: summary.accepted + summary.progressed.keys).includes(:project).index_by(&:id)
+  end
+
+  # The notes of that day, the first one first. A week tells only its steps.
+  def notes_of(id)
+    return [] unless period.day?
+
+    @notes ||= Note.where(story_id: summary.progressed.keys, created_at: period.starts_on.in_time_zone.all_day).order(:created_at, :id).group_by(&:story_id)
+    @notes.fetch(id, [])
+  end
+
+  def date_from(text)
+    date = Date.iso8601(text.to_s)
+    date if date <= today
+  rescue Date::Error
+    nil
+  end
+end

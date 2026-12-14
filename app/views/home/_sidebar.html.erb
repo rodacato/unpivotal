@@ -1,10 +1,17 @@
 <aside class="sidebar" <%= "data-folded" if sidebar_folded? %>>
   <%= render "layouts/sidebar_fold" %>
+  <nav aria-label="Mi trabajo">
+    <% { "Qué me toca" => [ "inbox", root_path({ espacio: @space&.id }.compact), @my_work ], "Resumen" => [ "summary", summary_path({ espacio: @space&.id }.compact), @page ] }.each do |name, (drawing, path, here)| %>
+      <%= link_to path, class: "sidebar-item", title: name, "aria-label": name, "aria-current": ("page" if here) do %>
+        <%= icon drawing %><span class="sidebar-name"><%= name %></span>
+      <% end %>
+    <% end %>
+  </nav>
   <% if project_list.spaces.many? %>
     <nav aria-label="Espacio" class="sidebar-spaces">
       <p class="sidebar-label">Espacio</p>
       <% [ nil, *project_list.spaces ].each do |space| %>
-        <%= link_to space&.name || "Todos", root_path({ espacio: space&.id }.compact), class: "sidebar-item", "aria-current": ("true" if space == @my_work.space) %>
+        <%= link_to space&.name || "Todos", url_for({ espacio: space&.id, dia: params[:dia], semana: params[:semana], only_path: true }.compact), class: "sidebar-item sidebar-space", "aria-current": ("true" if space == @space) %>
       <% end %>
     </nav>
   <% end %>

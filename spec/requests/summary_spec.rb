@@ -1,0 +1,99 @@
+require "rails_helper"
+
+RSpec.describe "The summary", type: :request do
+  let(:thursday) { BoardHelper::THURSDAY }
+  let(:wednesday) { thursday - 1.day }
+  let(:tasks) { create_project(name: "Mis pendientes", space: "Empleo", began_on: Date.new(2026, 11, 2)) }
+  let(:garden) { create_project(name: "Huerto", space: "Personal") }
+
+  before do
+    create_owner
+    travel_to thursday
+    log_in
+  end
+
+  def main = page.at_css("section.panel").text.squish
+  def copied = page.at_css("textarea").text
+  def periods = page.css(".period").to_h { |link| [ link.at_css("span").text, link.at_css(".period-fact").text ] }
+
+  it "opens on the last day with something done before today" do
+    take(add_story(tasks, "Documentar el flujo de altas"), "start", "finish", "deliver", "accept", now: wednesday)
+    api = take(add_story(tasks, "Revisar el contrato del API", points: 2), "start", now: wednesday)
+    run(:WriteNote, api.id, body: "Falta confirmar los códigos de error.", now: wednesday + 3.hours)
+    take(api, "finish", now: thursday)
+    get summary_path
+
+    expect(main).to include("Ayer miércoles 9 dic", "Accepted 1 · 3 puntos", "Documentar el flujo de altas Mis pendientes")
+    expect(main).to match(/Con avance 1 .*Revisar el contrato del API Nota de las 13:00: Falta confirmar los códigos de error\. Mis pendientes Start · Nota/)
+    expect(main).not_to include("Finish")
+    expect(periods).to include("Hoy, jueves 10" => "1 con avance", "Ayer, miércoles 9" => "1 aceptada · 1 con avance", "Martes 8" => "sin cambios", "Toda la semana" => "3 puntos")
+  end
+
+  it "shows Friday on a Monday, or the weekend if there was something" do
+    story = take(add_story(tasks), "start", now: Time.zone.local(2026, 12, 4, 18))
+    travel_to Time.zone.local(2026, 12, 7, 9)
+    get summary_path
+    expect(main).to start_with("Viernes 4 dic")
+
+    take(story, "finish", now: Time.zone.local(2026, 12, 6, 23, 50))
+    get summary_path
+    expect(main).to start_with("Ayer domingo 6 dic")
+  end
+
+  it "leaves out what was undone, also on another day" do
+    story = take(add_story(tasks), "start", now: thursday - 2.days)
+    finished = run(:Finish, story.id, now: wednesday).value!
+    run(:Undo, finished.id, now: thursday)
+    get summary_path
+
+    expect(main).to start_with("Martes 8 dic")
+    expect(periods).to include("Ayer, miércoles 9" => "sin cambios")
+  end
+
+  it "groups a week by project, with what is still moving below" do
+    last_week = Time.zone.local(2026, 12, 1, 12)
+    take(add_story(tasks, "Actualizar el manual"), "start", "finish", "deliver", "accept", now: last_week)
+    take(add_story(garden, "Regar", points: 2), "start", "finish", "deliver", "accept", now: last_week + 5.days)
+    take(add_story(tasks, "Ordenar los permisos"), "start", now: last_week)
+    get summary_path(semana: "2026-12-02")
+
+    expect(main).to start_with("Semana pasada 30 nov–6 dic · 2 aceptadas · 5 puntos")
+    expect(main).to match(/Huerto 1 aceptada · 2 puntos .*Regar Accepted el domingo 6 Mis pendientes 1 aceptada · 3 puntos .*Accepted el martes 1 Con avance 1 .*Ordenar los permisos/)
+    expect(periods).to include("30 nov–6 dic" => "5 puntos", "Martes 1" => "1 aceptada · 1 con avance")
+  end
+
+  it "keeps the spaces apart, on the page and in the copy" do
+    take(add_story(tasks, "Documentar el flujo de altas"), "start", "finish", "deliver", "accept", now: wednesday)
+    watering = take(add_story(garden, "Regar"), "start", now: wednesday)
+    run(:WriteNote, watering.id, body: "Falta la manguera.\nY la llave.", now: wednesday)
+    get summary_path(espacio: garden.space_id, dia: "2026-12-09")
+
+    expect(response.body).not_to include("Documentar el flujo de altas")
+    expect(periods).to include("Toda la semana" => "0 puntos")
+    expect(copied).to eq(<<~TEXT.chomp)
+      Ayer · miércoles 9 dic · Personal
+
+      Con avance: 1
+      - ##{watering.id} Regar (Huerto): Start · Nota
+        10:00 Falta la manguera.
+        Y la llave.
+    TEXT
+    expect(page.at_css("a.sidebar-space:contains('Empleo')")["href"]).to include("dia=2026-12-09", "espacio=#{tasks.space_id}")
+  end
+
+  it "counts no progress for what an import did" do
+    run(:Start, add_story(tasks).id, actor: "import", now: wednesday)
+    get summary_path
+
+    expect(main).to include("Hoy jueves 10 dic", "Sin cambios este día.")
+  end
+
+  it "ignores a date that is not one or has not come" do
+    [ { dia: "ayer" }, { dia: "2026-12-11" }, { semana: "2027-01-01" }, { semana: "2026-99-99" } ].each do |dates|
+      get summary_path(dates)
+
+      expect(response).to have_http_status(:ok)
+      expect(main).to start_with("Hoy jueves 10 dic")
+    end
+  end
+end
