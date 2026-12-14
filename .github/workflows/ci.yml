@@ -20,7 +20,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:17
+        image: postgres:19
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -44,11 +44,11 @@ jobs:
           persist-credentials: false
 
       # The backup drill needs a client as new as the server.
-      - name: Install the PostgreSQL 17 client, age and shellcheck
+      - name: Install the PostgreSQL 19 client, age and shellcheck
         run: |
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y --no-install-recommends postgresql-client-17 age shellcheck
-          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          sudo apt-get install -y --no-install-recommends postgresql-client-19 age shellcheck
+          echo /usr/lib/postgresql/19/bin >> "$GITHUB_PATH"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0

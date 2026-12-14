@@ -25,7 +25,7 @@ if docker run --rm --entrypoint ls "$name" -A | grep -vxE '\.ruby-version|app|bi
 fi
 
 docker network create "$name" >/dev/null
-docker run --detach --name "$name-db" --network "$name" --env POSTGRES_USER=unpivotal --env POSTGRES_PASSWORD=invented postgres:17 >/dev/null
+docker run --detach --name "$name-db" --network "$name" --env POSTGRES_USER=unpivotal --env POSTGRES_PASSWORD=invented postgres:19 >/dev/null
 for _ in $(seq 60); do docker exec "$name-db" pg_isready --host localhost --username unpivotal >/dev/null 2>&1 && break; sleep 1; done
 
 environment=(--env "SECRET_KEY_BASE=$(printf 'invented%.0s' $(seq 16))" --env "DATABASE_HOST=$name-db" --env DATABASE_USERNAME=unpivotal --env DATABASE_PASSWORD=invented)

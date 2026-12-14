@@ -48,6 +48,22 @@ keeps the old values; **Dev Containers: Rebuild Container** picks up new ones.
    env | grep ^GITHUB_     # the three derived values
    ```
 
+## Keep your data after a new major version of PostgreSQL
+
+The rebuilt container starts on a new volume with invented data. What you had stays in the old volume, so do this before
+deleting it or using `bin/move-data`. On the host, after the rebuild, from version 17 to 19:
+
+```bash
+docker run -d --name unpivotal-old-db -v unpivotal_devcontainer_postgres_data:/var/lib/postgresql/data postgres:17
+until docker exec unpivotal-old-db pg_isready -h localhost -U postgres; do sleep 1; done
+docker exec unpivotal-old-db pg_dump -U postgres --format=custom unpivotal_development \
+  | docker exec -i unpivotal_devcontainer-db-1 pg_restore -U postgres --clean --if-exists --exit-on-error \
+      --single-transaction -d unpivotal_development
+docker rm -f unpivotal-old-db
+```
+
+It replaces what the new database has. Then run `bin/rails db:prepare` in the container.
+
 ## Deploy tooling from the container
 
 This repo has no deploy tooling yet.

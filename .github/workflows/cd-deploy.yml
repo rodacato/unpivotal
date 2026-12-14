@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "setup only the first time on a server; redeploy restarts without building"
+        description: "setup only the first time on a server; redeploy restarts without building; database: read docs/deploy.md first"
         type: choice
-        options: [deploy, setup, redeploy]
+        options: [deploy, setup, redeploy, database]
         default: deploy
 
 concurrency:
@@ -85,4 +85,8 @@ jobs:
         run: mkdir -p ~/.ssh && ssh-keyscan "$HOST_IP" >> ~/.ssh/known_hosts
 
       - name: Run Kamal
-        run: bin/kamal "$ACTION"
+        run: |
+          case "$ACTION" in
+            database) bin/kamal accessory reboot postgres ;;
+            *) bin/kamal "$ACTION" ;;
+          esac

@@ -31,6 +31,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # It sees only this file. A major version also changes the client, CI and production, and moves the data.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: devcontainers
     directory: "/"
