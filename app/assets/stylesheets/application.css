@@ -347,12 +347,15 @@ p.panel-empty { display: block; }
 .row-accepted { background: var(--accepted); }
 .row-icebox { background: var(--icebox); }
 .row-planned { background: #fff; }
-.row[draggable="true"] { cursor: grab; }
-.row[data-dragged] { opacity: .5; }
-.row[data-drop]::before { position: absolute; right: 0; left: 0; z-index: 1; height: 3px; background: var(--frame); content: ""; }
-.row[data-drop="before"]::before { top: -2px; }
-.row[data-drop="after"]::before { bottom: -2px; }
-
+.row[data-story] { cursor: grab; user-select: none; }
+.row { outline: 2px solid transparent; outline-offset: -2px; }
+/* The row being dragged is the gap where it would land. Its copy follows the pointer. */
+.row[data-gap] { background: var(--page); box-shadow: inset 0 0 0 2px var(--frame); }
+.row[data-gap] > * { visibility: hidden; }
+.row-copy { position: fixed; z-index: 3; border: 1px solid var(--frame); box-shadow: 0 6px 18px rgb(0 0 0 / 25%); pointer-events: none; rotate: 1deg; }
+:root[data-dragging] * { cursor: grabbing !important; }
+:root[data-dragging] .row-tools { display: none; }
+.week-fill { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; }
 .row-arrow { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; color: inherit; }
 .row-points { flex-shrink: 0; width: 16px; font: 600 12px var(--mono); text-align: center; }
 .row-text { flex: 1; min-width: 0; padding: 6px 0; line-height: 1.35; overflow-wrap: anywhere; }

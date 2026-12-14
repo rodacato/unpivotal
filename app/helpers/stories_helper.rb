@@ -47,7 +47,7 @@ module StoriesHelper
 
     case event.kind
     when "created" then t("history.created.#{after["list"]}")
-    when "moved" then after["estimate"] ? t("history.moved.with_points", count: after["estimate"]) : t("history.moved.#{after["list"] || "place"}")
+    when "moved" then move_text(after)
     when "estimated" then t("history.estimated", count: after["estimate"])
     when "type_changed" then t("history.type_changed", type: TYPE_NAMES.fetch(after["type"], after["type"]))
     when "rejected" then t("history.rejected", reason: after["rejection_reason"])
@@ -56,12 +56,18 @@ module StoriesHelper
     end
   end
 
+  def move_text(after)
+    move = t("history.moved.#{after["list"] || "place"}")
+    return t("history.moved.stopped", move:) if after["state"]
+
+    after["estimate"] ? t("history.moved.with_points", move:, count: after["estimate"]) : move
+  end
+
   # What just happened, with the number first as everywhere else.
   def done_text(event)
     after = event.data.fetch("after", {})
-    key = event.kind == "moved" ? "moved.#{after["list"] || "place"}" : event.kind
+    key = event.kind == "moved" ? [ "moved", ("stopped" if after["state"]), after["list"] || "place" ].compact.join(".") : event.kind
     key = "created.#{after["list"]}" if event.kind == "created"
-    key = "moved.current" if key == "moved.backlog" && @board&.current&.stories&.any? { |story| story.id == event.story_id }
     text = t("done.#{key}", count: after["estimate"].to_i, type: TYPE_NAMES[after["type"]])
     safe_join([ story_number(event.story_id), " ", text ])
   end

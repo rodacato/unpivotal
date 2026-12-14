@@ -4,6 +4,7 @@ Rails.application.routes.draw do
 
   resources :projects, except: %i[index destroy], path: "proyectos", path_names: { new: "nuevo", edit: "ajustes" } do
     resources :panels, only: :update, path: "paneles"
+    resource :week, only: :update, path: "semana"
     resource :pause, only: %i[create destroy], path: "pausa"
     resources :stories, only: :create, path: "historias"
   end

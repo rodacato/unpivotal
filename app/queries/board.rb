@@ -33,7 +33,7 @@ class Board
 
   # The first story of the plan that nobody has started.
   def next_up
-    facts.find(&:unstarted?)
+    (current.stories + backlog).find(&:unstarted?)
   end
 
   def later_weeks
@@ -41,11 +41,16 @@ class Board
   end
 
   def unplanned
-    forecast? ? [] : facts.select(&:unstarted?)
+    forecast? ? [] : backlog
   end
 
   def icebox
-    @icebox ||= kept.select { |story| story.list == "icebox" }.map(&:facts)
+    facts_in("icebox")
+  end
+
+  # What the owner can bring to this week with one button.
+  def fitting
+    forecast? ? Plan.fitting(backlog, room: velocity.points - current.planned_points) : []
   end
 
   def week_of(story)
@@ -56,14 +61,9 @@ class Board
     by_id.fetch(facts.id)
   end
 
-  # The story a newcomer to the top of the Backlog panel would go after.
-  def last_unstarted_in_current
-    current.stories.select(&:unstarted?).last&.id
-  end
-
-  # Where an unstarted story lands one place up and one place down. Nil at either end.
+  # Where a story lands one place up and one place down. Nil at either end.
   def places_around(story)
-    ids = (story.icebox? ? icebox : facts.select(&:unstarted?)).map(&:id)
+    ids = facts_in(story.list).reject(&:accepted?).map(&:id)
     index = ids.index(story.id) or return {}
 
     { up: (index > 1 ? ids[index - 2] : :top if index.positive?), down: ids[index + 1] }.compact
@@ -76,11 +76,16 @@ class Board
   private
 
   def plan
-    @plan ||= Plan.build(forecast? ? facts : facts.reject(&:unstarted?), velocity: velocity.points)
+    @plan ||= Plan.build(current: facts_in("current"), backlog: forecast? ? backlog : [], velocity: velocity.points)
   end
 
-  def facts
-    @facts ||= kept.select { |story| story.list == "backlog" }.map(&:facts)
+  def backlog
+    facts_in("backlog")
+  end
+
+  def facts_in(list)
+    @facts ||= kept.group_by(&:list).transform_values { |stories| stories.map(&:facts) }
+    @facts.fetch(list, [])
   end
 
   def by_id

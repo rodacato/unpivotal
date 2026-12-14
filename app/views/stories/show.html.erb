@@ -45,7 +45,7 @@
         <% if story.archived %>
           <div class="fact"><span class="label">Lugar</span><div>Fuera de los paneles hasta restaurarla.</div></div>
         <% else %>
-          <%= render "stories/place", story:, record: @story, board: @board if story.unstarted? %>
+          <%= render "stories/place", story:, record: @story, board: @board unless story.accepted? %>
           <div class="fact"><span class="label">Archivar</span><div><%= story_button "Quitar de los paneles", archive_story_path(@story), story: story.id, class: "link" %></div></div>
         <% end %>
       </div>

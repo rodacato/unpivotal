@@ -13,13 +13,11 @@
 <% end %>
 
 <% panels = Project::PANELS & [ *@project.open_panels, @state.adding ] %>
-<main class="board" data-controller="plan">
+<main class="board" data-controller="plan" data-action="dragstart->plan#refuseNative">
   <h1 class="only-read"><%= @project.name %></h1>
   <% panels.each do |panel| %>
     <section class="panel" aria-label="<%= panel.capitalize %>" id="panel-<%= panel %>"
-             data-action="dragover->plan#over dragleave->plan#leave drop->plan#drop"
-             data-list="<%= panel == "icebox" ? "icebox" : "backlog" %>"
-             data-first-place="<%= panel == "backlog" && @board.last_unstarted_in_current || "top" %>">
+             data-list="<%= panel %>">
       <div class="panel-head">
         <h2 class="panel-title"><%= panel.capitalize %></h2>
         <% if panel == "backlog" && @board.forecast? %>
@@ -39,7 +37,7 @@
   <% if panels.empty? %>
     <p class="board-empty">Abre un panel en la barra lateral.</p>
   <% end %>
-  <%= form_with url: "#", method: :patch, html: { hidden: true }, data: { plan_target: "form", turbo_action: "replace" } do |form| %>
+  <%= form_with url: "#", method: :patch, html: { hidden: true }, data: { plan_target: "form", turbo_action: "replace", action: "turbo:submit-end->plan#answered" } do |form| %>
     <%= form.hidden_field :list, id: nil %>
     <%= form.hidden_field :place, id: nil %>
     <%= form.hidden_field :points, id: nil %>

@@ -33,14 +33,14 @@ RSpec.shared_examples "a story store" do
       expect(look.first.state).to eq("delivered")
     end
 
-    it "keeps the order of both lists" do
+    it "keeps the order of the three lists" do
       first, last = add("Uno").story_id, add("Dos").story_id
       idea = add("Idea", panel: "icebox").story_id
-      expect(look.last).to have_attributes(icebox: [ idea ], backlog: [ id, first, last ])
+      expect(look.last).to have_attributes(icebox: [ idea ], current: [ id ], backlog: [ first, last ])
 
-      event = store.change_story(last, **by) { |story, lists| Stories::Domain::Rules.move(story, to: "backlog", place: id, lists:) }
-      expect(look.last.backlog).to eq([ id, last, first ])
-      expect(event.data).to include("place" => { "before" => [ first, id ], "after" => id })
+      event = store.change_story(last, **by) { |story, lists| Stories::Domain::Rules.move(story, to: "backlog", place: :top, lists:) }
+      expect(look.last.backlog).to eq([ last, first ])
+      expect(event.data).to include("place" => { "before" => [ first ], "after" => nil })
     end
   end
 

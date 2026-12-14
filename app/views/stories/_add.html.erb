@@ -27,7 +27,7 @@
   </div>
   <div class="add-end">
     <span class="label" id="add-help-<%= panel %>">
-      <%= { "icebox" => "Solo el título es obligatorio.", "current" => "Entra al principio del plan. Una feature necesita puntos.",
+      <%= { "icebox" => "Solo el título es obligatorio.", "current" => "Entra hasta arriba de Current. Una feature necesita puntos.",
             "backlog" => "Entra al final del Backlog. Una feature necesita puntos." }.fetch(panel) %>
     </span>
     <%= link_to "Cancelar", board_path(@state, adding: nil), class: "button button-outline", data: { turbo_action: "replace", add_target: "cancel" } %>

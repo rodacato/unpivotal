@@ -70,7 +70,7 @@ RSpec.describe "My work", type: :request do
   end
 
   it "says how each project is going, and leaves out the paused ones" do
-    add_story(cafe, points: 5)
+    add_story(cafe, points: 5, panel: "current")
     garden.pauses.create!(paused_on: Date.current)
     take(add_story(garden, "Podar"), "start")
     add_story(garden, "Regar")

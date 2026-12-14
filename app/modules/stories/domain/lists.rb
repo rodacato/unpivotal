@@ -1,13 +1,13 @@
 module Stories
   module Domain
-    # The order of the Icebox and the Backlog of one project: the numbers of their stories, without the archived ones.
-    Lists = Data.define(:icebox, :backlog) do
-      def initialize(icebox: [], backlog: [])
+    # The order of the three lists of one project: the numbers of their stories, without the archived ones.
+    Lists = Data.define(:icebox, :current, :backlog) do
+      def initialize(icebox: [], current: [], backlog: [])
         super
       end
 
       def in(list)
-        { "icebox" => icebox, "backlog" => backlog }.fetch(list)
+        to_h.fetch(list.to_sym)
       end
 
       # The stories before this one, the closest first.
@@ -26,7 +26,7 @@ module Stories
       private
 
       def without(story)
-        with(icebox: icebox - [ story.id ], backlog: backlog - [ story.id ])
+        with(**to_h.transform_values { |ids| ids - [ story.id ] })
       end
     end
   end

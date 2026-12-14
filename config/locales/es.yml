@@ -34,7 +34,7 @@ es:
     unknown_step: "Ese paso no existe."
     unknown_field: "Ese campo no se edita aquí."
     too_late_for_that_type: "Ya no puede ser de ese tipo en su estado actual."
-    only_unstarted_moves: "Solo se mueve una historia sin empezar."
+    accepted_stays: "Ya está aceptada: se queda en su semana."
     already_there: "Ya está en ese lugar."
     already_so: "Ya estaba así."
     place_is_gone: "El plan cambió en otra ventana. Vuelve a moverla."
@@ -58,6 +58,7 @@ es:
   history:
     created:
       icebox: "Creada en el Icebox"
+      current: "Creada en Current"
       backlog: "Creada en el Backlog"
     started: "Start"
     finished: "Finish"
@@ -70,12 +71,14 @@ es:
     type_changed: "Ahora es %{type}"
     same: "Se eligió lo que ya tenía"
     moved:
-      backlog: "Pasa del Icebox al Backlog"
-      with_points:
-        one: "Pasa del Icebox al Backlog con 1 punto"
-        other: "Pasa del Icebox al Backlog con %{count} puntos"
+      current: "Pasa a Current"
+      backlog: "Pasa al Backlog"
       icebox: "Regresa al Icebox"
       place: "Cambia de lugar"
+      stopped: "%{move}, sin empezar"
+      with_points:
+        one: "%{move}, con 1 punto"
+        other: "%{move}, con %{count} puntos"
     edited:
       title: "Título editado"
       description: "Descripción editada"
@@ -87,7 +90,8 @@ es:
   done:
     created:
       icebox: "quedó en el Icebox."
-      backlog: "entró al plan."
+      current: "quedó en Current."
+      backlog: "quedó en el Backlog."
     started: "está en Started."
     finished: "está en Finished."
     delivered: "está en Delivered."
@@ -98,10 +102,16 @@ es:
       other: "quedó en %{count} puntos."
     type_changed: "ahora es %{type}."
     moved:
-      backlog: "entró al Backlog."
-      current: "entró al plan y cabe esta semana: está en Current."
+      backlog: "pasó al Backlog."
+      current: "pasó a Current."
       icebox: "regresó al Icebox."
+      stopped:
+        backlog: "regresó al Backlog, sin empezar."
+        icebox: "regresó al Icebox, sin empezar."
       place: "cambió de lugar."
+    fitted:
+      one: "Entró 1 historia a Current."
+      other: "Entraron %{count} historias a Current."
     note_added: "tiene una nota nueva."
     note_corrected: "tiene su nota corregida."
     archived: "se archivó."

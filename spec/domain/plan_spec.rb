@@ -10,86 +10,89 @@ RSpec.describe Plan do
   def release(id) = story(id, nil, type: "release")
   def chore(id, state = "unstarted") = story(id, nil, state, type: "chore")
 
-  def weeks(stories, velocity)
-    described_class.build(stories, velocity:).weeks.to_h { |week| [ week.offset, week.stories.map(&:id) ] }
+  def weeks(current, backlog, velocity)
+    described_class.build(current:, backlog:, velocity:).weeks.to_h { |week| [ week.offset, week.stories.map(&:id) ] }
   end
 
-  let(:cafeteria) do
-    [ accepted(139, 3), story(142, 3, "delivered"), chore(145, "finished"), started(147, 2), story(150, 5), story(151, 3),
-      story(153, 3), release(200), chore(154), story(156, 2), story(157, 3) ]
-  end
+  let(:current) { [ accepted(139, 3), story(142, 3, "delivered"), chore(145, "finished"), started(147, 2) ] }
+  let(:backlog) { [ story(150, 5), story(151, 3), story(153, 3), release(200), chore(154), story(156, 2), story(157, 3) ] }
 
   it "cuts the Backlog of the reference screen where its velocity says" do
-    expect(weeks(cafeteria, 8)).to eq(0 => [ 142, 145, 147 ], 1 => [ 150, 151 ], 2 => [ 153, 154, 156, 157 ])
+    expect(weeks(current, backlog, 8)).to eq(0 => [ 142, 145, 147 ], 1 => [ 150, 151 ], 2 => [ 153, 154, 156, 157 ])
   end
 
   it "brings a release with the last open story above it" do
-    expect(described_class.build(cafeteria, velocity: 8).arrivals).to eq(200 => 2)
+    expect(described_class.build(current:, backlog:, velocity: 8).arrivals).to eq(200 => 2)
   end
 
   it "says a release is ready when nothing above it is open" do
-    expect(described_class.build([ accepted(1, 3), release(2), story(3, 2) ], velocity: 8).arrivals).to eq(2 => nil)
+    expect(described_class.build(current: [ accepted(1, 3) ], backlog: [ release(2), story(3, 2) ], velocity: 8).arrivals).to eq(2 => nil)
   end
 
   it "pushes only the last story when another enters above it" do
-    expect(weeks(cafeteria.insert(10, story(160, 3)), 8)).to include(2 => [ 153, 154, 156, 160 ], 3 => [ 157 ])
+    expect(weeks(current, backlog.insert(6, story(160, 3)), 8)).to include(2 => [ 153, 154, 156, 160 ], 3 => [ 157 ])
+  end
+
+  it "starts the Backlog next week, also with room in this one and for stories without points" do
+    expect(weeks([], [ chore(1), story(2, 5), chore(3) ], 8)).to eq(0 => [], 1 => [ 1, 2, 3 ])
   end
 
   it "uses the points left over in one week to finish the next story" do
-    expect(weeks((1..5).map { |id| story(id, 5) }, 8)).to eq(0 => [ 1 ], 1 => [ 2, 3 ], 2 => [ 4 ], 3 => [ 5 ])
+    expect(weeks([], (1..5).map { |id| story(id, 5) }, 8)).to eq(0 => [], 1 => [ 1 ], 2 => [ 2, 3 ], 3 => [ 4 ], 4 => [ 5 ])
   end
 
   it "gives a large story the weeks it needs and hides those where nothing ends" do
-    expect(weeks([ story(1, 8), story(2, 1) ], 3)).to eq(0 => [], 2 => [ 1, 2 ])
+    expect(weeks([], [ story(1, 8), story(2, 1) ], 3)).to eq(0 => [], 3 => [ 1, 2 ])
   end
 
-  it "keeps work in progress in Current even when its points fall later" do
-    expect(weeks([ started(1, 8), started(2, 5), story(3, 3) ], 8)).to eq(0 => [ 1, 2 ], 1 => [ 3 ])
+  it "keeps in Current all that was chosen, in its order, and pushes the Backlog by what does not fit" do
+    expect(weeks([ story(1, 8), started(2, 5) ], [ story(3, 3), story(4, 1) ], 8)).to eq(0 => [ 1, 2 ], 1 => [ 3 ], 2 => [ 4 ])
   end
 
   it "does not charge the next week for accepting more than the velocity" do
-    expect(weeks([ accepted(1, 10), story(2, 5) ], 8)).to eq(0 => [], 1 => [ 2 ])
-  end
-
-  it "takes what is in progress before the Backlog, whatever its place" do
-    expect(weeks([ story(1, 5), started(2, 3) ], 5)).to eq(0 => [ 2 ], 1 => [ 1 ])
-  end
-
-  it "matches the two other reference projects" do
-    pendientes = [ accepted(19, 3), started(24, 2), chore(26), chore(27), story(28, 3), story(29, 3), release(300), story(30, 2) ]
-    recetario = [ accepted(60, 2), started(61, 1), story(63, 2), story(64, 1), story(65, 3) ]
-
-    expect(weeks(pendientes, 6)).to eq(0 => [ 24, 26, 27 ], 1 => [ 28, 29 ], 2 => [ 30 ])
-    expect(described_class.build(pendientes, velocity: 6).arrivals).to eq(300 => 1)
-    expect(weeks(recetario, 3)).to eq(0 => [ 61 ], 1 => [ 63, 64 ], 2 => [ 65 ])
+    expect(weeks([ accepted(1, 10) ], [ story(2, 8) ], 8)).to eq(0 => [], 1 => [ 2 ])
   end
 
   it "is an empty Current for an empty project" do
-    expect(weeks([], 5)).to eq(0 => [])
+    expect(weeks([], [], 5)).to eq(0 => [])
+  end
+
+  describe "what fits" do
+    def fitting(backlog, room) = described_class.fitting(backlog, room:).map(&:id)
+
+    it "is the top of the Backlog until a story is too large, and jumps over nothing" do
+      expect(fitting([ story(1, 3), chore(2), story(3, 2), story(4, 5), story(5, 0) ], 6)).to eq([ 1, 2, 3 ])
+    end
+
+    it "ends in a story with points, because any number of the others would fit" do
+      expect(fitting([ chore(1), story(2, 3), chore(3), chore(4) ], 8)).to eq([ 1, 2 ])
+      expect(fitting([ chore(1), chore(2) ], 8)).to be_empty
+      expect(fitting([ story(1, 1) ], -2)).to be_empty
+    end
   end
 
   describe "the pace bar" do
-    def bars(stories, velocity, offset)
-      week = described_class.build(stories, velocity:).weeks.find { |candidate| candidate.offset == offset }
+    def bars(current, backlog, velocity, offset)
+      week = described_class.build(current:, backlog:, velocity:).weeks.find { |candidate| candidate.offset == offset }
       week.bars.map { |bar| [ bar.state, bar.points ] }
     end
 
     it "groups points by story and tells accepted, in progress and planned apart" do
-      expect(bars(cafeteria, 8, 0)).to eq([ [ :accepted, 3 ], [ :in_progress, 3 ], [ :in_progress, 2 ] ])
-      expect(bars(cafeteria, 8, 1)).to eq([ [ :planned, 5 ], [ :planned, 3 ] ])
+      expect(bars(current, backlog, 8, 0)).to eq([ [ :accepted, 3 ], [ :in_progress, 3 ], [ :in_progress, 2 ] ])
+      expect(bars(current, backlog, 8, 1)).to eq([ [ :planned, 5 ], [ :planned, 3 ] ])
     end
 
-    it "splits a story between the weeks that its points take" do
+    it "splits a story of the Backlog between the weeks that its points take" do
       stories = [ story(1, 5), story(2, 5) ]
 
-      expect(bars(stories, 8, 0)).to eq([ [ :planned, 5 ], [ :planned, 3 ] ])
-      expect(bars(stories, 8, 1)).to eq([ [ :planned, 2 ] ])
+      expect(bars([], stories, 8, 1)).to eq([ [ :planned, 5 ], [ :planned, 3 ] ])
+      expect(bars([], stories, 8, 2)).to eq([ [ :planned, 2 ] ])
     end
 
-    it "shows every accepted point, even above the velocity" do
-      current = described_class.build([ accepted(1, 10), story(2, 5) ], velocity: 8).current
+    it "shows every point of Current, even above the velocity" do
+      week = described_class.build(current: [ accepted(1, 10), story(2, 5) ], backlog: [], velocity: 8).current
 
-      expect(current).to have_attributes(accepted_points: 10, planned_points: 10)
+      expect(week).to have_attributes(accepted_points: 10, planned_points: 15)
     end
   end
 end

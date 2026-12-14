@@ -29,7 +29,7 @@ RSpec.describe Importing::UseCases do
     it "says what would enter, and changes nothing" do
       plan = described_class.new(**outside).call("good").value!.plan
 
-      expect(plan).to have_attributes(size: 3, in_progress: 1, waiting_for_points: 1, done: 1)
+      expect(plan).to have_attributes(size: 3, waiting_for_points: 1, done: 1)
       expect(tracker.projects).to be_empty
     end
 
@@ -43,7 +43,7 @@ RSpec.describe Importing::UseCases do
       expect(described_class.new(**outside).call("good", project:)).to eq(Success(1))
 
       expect(tracker.projects).to eq([ project ])
-      expect(tracker.lists).to eq("backlog" => %w[Dos], "icebox" => %w[Tres Uno])
+      expect(tracker.lists).to eq("current" => %w[Dos], "backlog" => [], "icebox" => %w[Tres Uno])
       expect(tracker.steps["Dos"]).to eq(%w[start])
       expect(files.find("good")).to be_nil
     end

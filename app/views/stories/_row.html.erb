@@ -3,7 +3,7 @@
 <%# In the Icebox the row rests as a number and a title. What can be done with it appears over its right side. %>
 <% idea = story.icebox? && !open %>
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>"
-     <% if story.unstarted? %>draggable="true" data-story="<%= story.id %>" data-action="dragstart->plan#pick dragend->plan#let"
+     <% unless story.accepted? %>data-story="<%= story.id %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
   <%= link_to board_path(@state.toggle(story)), class: "row-arrow", data: { turbo_action: "replace" }, draggable: false,
         "aria-expanded": open, "aria-label": open ? "Cerrar ##{story.id}" : "Abrir ##{story.id} aquí" do %>

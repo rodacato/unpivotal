@@ -36,12 +36,13 @@ RSpec.describe "The board", type: :request do
       expect(page.at_css("[data-notice-emptied-value]")["data-notice-emptied-value"]).to be_empty
     end
 
-    it "puts a story of Current first in the plan and one of the Backlog last" do
+    it "puts a story where it was added, last in the Backlog" do
       fill_story(panel: "backlog", title: "Primera", points: 8)
       fill_story(panel: "backlog", title: "Segunda", points: 8)
       fill_story(panel: "current", title: "Urgente", points: 3)
 
-      expect(titles(project, "backlog")).to eq(%w[Urgente Primera Segunda])
+      expect(titles(project, "current")).to eq(%w[Urgente])
+      expect(titles(project, "backlog")).to eq(%w[Primera Segunda])
       expect(panel_text("Current")).to include("Urgente")
     end
 
@@ -68,21 +69,62 @@ RSpec.describe "The board", type: :request do
       { "Uno" => 5, "Dos" => 5, "Tres" => 5 }.each { |title, points| add_story(project, title, points:) }
       get project_path(project)
 
-      expect(panel_text("Current")).to match(/Iteración 1 7–13 dic 8 de 8 planeados.*Uno/)
-      expect(panel_text("Current")).not_to include("Dos")
-      expect(panel_text("Backlog")).to match(/Velocidad 8.*Iteración 2 14–20 dic 7 de 8 planeados.*Dos.*Tres/)
+      expect(panel_text("Current")).to match(/Iteración 1 7–13 dic 0 de 8 planeados/)
+      expect(panel_text("Backlog")).to match(/Velocidad 8.*Iteración 2 14–20 dic 8 de 8 planeados.*Uno.*Iteración 3 21–27 dic 7 de 8 planeados.*Dos.*Tres/)
+    end
+
+    it "brings what fits only when the owner asks" do
+      { "Uno" => 5, "Dos" => 3, "Tres" => 1 }.each { |title, points| add_story(project, title, points:) }
+      get project_path(project)
+      expect(panel_text("Current")).to include("Traer lo que cabe 2 historias del Backlog · 8 puntos")
+      press("Traer lo que cabe")
+
+      expect(notice).to include("Entraron 2 historias a Current.")
+      expect(titles(project, "current")).to eq(%w[Uno Dos])
+      expect(panel_text("Current")).not_to include("Traer lo que cabe")
+    end
+
+    it "keeps a story in the panel where it was dropped, with or without points" do
+      bug = add_story(project, "Se cae al pagar", type: "bug", points: nil, panel: "icebox")
+      %w[backlog current backlog].each do |list|
+        get project_path(project)
+        patch move_story_path(bug), params: { list:, place: "top" }, headers: { "Referer" => project_url(project) }
+        follow_redirect!
+        expect(panel(list.capitalize).at_css("#story-#{bug.id}")).to be_present
+      end
+    end
+
+    it "reorders what is in progress, and says it" do
+      first, second = %w[Uno Dos].map { |title| take(add_story(project, title), "start") }
+      get project_path(project, abiertas: first.id)
+      press("Subir ##{first.id}")
+
+      expect(titles(project, "current")).to eq([ first.title, second.title ])
+      expect(notice).to include("cambió de lugar.")
+    end
+
+    it "sends work in progress back to the Backlog without starting, and one undo returns it" do
+      story = take(add_story(project), "start", "finish")
+      get project_path(project)
+      patch move_story_path(story), params: { list: "backlog", place: "top" }, headers: { "Referer" => project_url(project) }
+      follow_redirect!
+      expect(notice).to include("regresó al Backlog, sin empezar.")
+      expect(story.reload.state).to eq("unstarted")
+
+      press("Deshacer")
+      expect(story.reload).to have_attributes(state: "finished", list: "current")
     end
 
     it "draws one segment per point and the room that is left" do
-      add_story(project, points: 5)
+      add_story(project, points: 5, panel: "current")
       get project_path(project)
 
       expect(panel("Current").css(".pace-planned").size).to eq(5)
       expect(panel("Current").css(".pace-room").size).to eq(3)
     end
 
-    it "offers Start on the next story of the Backlog, and quietly on the others" do
-      stories = %w[Uno Dos Tres].map { |title| add_story(project, title, points: 8) }
+    it "offers Start in Current and on the next story of the Backlog, and quietly on the others" do
+      stories = [ add_story(project, "Uno", panel: "current"), add_story(project, "Dos"), add_story(project, "Tres") ]
       get project_path(project)
       quiet = stories.map { |story| row(story).at_css("button[aria-label='Start ##{story.id}']")["class"].include?("step-quiet") }
 
@@ -107,7 +149,7 @@ RSpec.describe "The board", type: :request do
       expect(notice).to include("##{story.id} quedó en 3 puntos.", "Deshacer")
 
       press("Mandar al Backlog ##{story.id}")
-      expect(notice).to include("está en Current.")
+      expect(notice).to include("pasó al Backlog.")
       expect(panel_text("Icebox")).not_to include(story.title)
 
       %w[Start Finish Deliver].each { |step| press("#{step} ##{story.id}") }

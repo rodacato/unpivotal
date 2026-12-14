@@ -2,6 +2,7 @@ import "@hotwired/turbo-rails"
 import "controllers"
 import { saveEverything } from "saving"
 import { sayProblem } from "notice"
+import { stopForNote } from "drafts"
 
 // A refresh changes the page in place. It never replaces a text that someone may be writing.
 document.addEventListener("turbo:before-morph-element", (event) => {
@@ -31,15 +32,9 @@ document.addEventListener("turbo:before-fetch-request", async (event) => {
   if (await saving) event.detail.resume()
 })
 
-// A change of state or place can take the story off the page, and its unsaved note with it.
 document.addEventListener("submit", (event) => {
   const { changesStory } = event.target.dataset
-  const note = changesStory && document.getElementById(`note-text-${changesStory}`)
-  if (!note?.value.trim()) return
-
-  event.preventDefault()
-  sayProblem(`Tienes una nota sin guardar en #${changesStory}. Guárdala o bórrala, y sigue.`)
-  note.focus()
+  if (changesStory && stopForNote(changesStory)) event.preventDefault()
 }, true)
 
 // When the session ended, the answer to a form is the login page. Drawing it would lose what was written.

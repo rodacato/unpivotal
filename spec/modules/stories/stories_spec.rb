@@ -21,12 +21,13 @@ RSpec.describe "The use cases of Stories, with the database" do
       expect(titles(project, "backlog")).to eq(%w[C B A])
     end
 
-    it "adds from Current at the top, from the Backlog at the end and from the Icebox on top" do
+    it "adds to Current at the top, to the Backlog at the end and to the Icebox on top" do
       add_story(project, "D", panel: "current")
       add_story(project, "E", panel: "backlog")
       %w[F G].each { |title| add_story(project, title, panel: "icebox") }
 
-      expect(titles(project, "backlog")).to eq(%w[D A B C E])
+      expect(titles(project, "backlog")).to eq(%w[A B C E])
+      expect(titles(project, "current")).to eq(%w[D])
       expect(titles(project, "icebox")).to eq(%w[G F])
     end
 
@@ -71,7 +72,7 @@ RSpec.describe "The use cases of Stories, with the database" do
     it "returns to the Icebox, in its place, when a Start from there is undone" do
       %w[F G H].each { |title| add_story(project, title, panel: "icebox") }
       take(story("G"), "start")
-      expect(titles(project, "backlog").first).to eq("G")
+      expect(titles(project, "current")).to eq(%w[G])
 
       undo(story("G"))
       expect(titles(project, "icebox")).to eq(%w[H G F])

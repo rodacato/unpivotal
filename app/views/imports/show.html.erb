@@ -6,8 +6,14 @@
       <span class="panel-fact">todavía no se guarda nada</span>
     </div>
     <div class="import-plan">
+      <% if @plan.current.any? %>
+        <div class="fact"><span class="label">Current</span><div>
+          <strong><%= @plan.current.size %></strong> en curso
+          <%= render "items", items: @plan.current %>
+        </div></div>
+      <% end %>
       <div class="fact"><span class="label">Backlog</span><div>
-        <strong><%= @plan.backlog.size %></strong><% if @plan.in_progress.positive? %>, de ellas <%= @plan.in_progress %> en curso<% end %>
+        <strong><%= @plan.backlog.size %></strong>
         <%= render "items", items: @plan.backlog %>
       </div></div>
       <div class="fact"><span class="label">Icebox</span><div>

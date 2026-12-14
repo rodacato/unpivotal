@@ -1,35 +1,44 @@
-# Lays the points of a project end to end, as many per week as its velocity. A story belongs to the
-# week where its last point falls. Weeks count from 0, which is Current.
+# Lays the points of a project end to end, as many per week as its velocity. A story of the Backlog belongs to the week
+# where its last point falls. Weeks count from 0, which is Current.
 Plan = Data.define(:weeks, :arrivals) do
-  # stories come in Backlog order, without those accepted in an earlier iteration.
-  def self.build(stories, velocity:)
-    accepted, open = stories.partition(&:accepted?)
-    in_progress, unstarted = open.reject(&:release?).partition(&:in_progress?)
-    laid = lay(in_progress + unstarted, velocity:, already_used: [ accepted.sum(&:points), velocity ].min)
+  # current holds what the owner chose for this week, with what was accepted in it. backlog comes after. Both in order.
+  def self.build(current:, backlog:, velocity:)
+    accepted, chosen = current.partition(&:accepted?)
+    used = [ accepted.sum(&:points), velocity ].min
+    laid = lay(chosen, velocity:, from: used)
+    used += chosen.sum(&:points)
+    laid.merge!(lay(backlog, velocity:, from: [ used, velocity ].max, first_week: 1))
 
     new(
-      weeks: weeks_from(accepted:, in_progress:, unstarted:, laid:),
-      arrivals: arrivals_of(stories, laid)
+      weeks: [ this_week(accepted, chosen), *later_weeks_from(backlog, laid) ],
+      arrivals: arrivals_of(current + backlog, laid)
     )
   end
 
-  def self.lay(stories, velocity:, already_used:)
-    cursor = already_used
-    stories.to_h do |story|
+  # The top of the Backlog that fits in the room left, up to the last story with points: those without any always fit.
+  def self.fitting(backlog, room:)
+    fits = backlog.take_while { |story| !story.release? && (room -= story.points) >= 0 }
+    fits.reverse.drop_while { |story| story.points.zero? }.reverse
+  end
+
+  def self.lay(stories, velocity:, from:, first_week: 0)
+    cursor = from
+    stories.reject(&:release?).to_h do |story|
       first = cursor
       cursor += story.points
-      [ story.id, Plan::Laid.new(story:, week: [ (cursor - 1) / velocity, 0 ].max, point_weeks: (first...cursor).map { |point| point / velocity }) ]
+      [ story.id, Plan::Laid.new(story:, week: [ (cursor - 1) / velocity, first_week ].max, point_weeks: (first...cursor).map { |point| point / velocity }) ]
     end
   end
 
-  def self.weeks_from(accepted:, in_progress:, unstarted:, laid:)
-    planned = unstarted.group_by { |story| laid.fetch(story.id).week }
-    planned[0] = in_progress + planned.fetch(0, [])
+  def self.this_week(accepted, chosen)
+    bars = chosen.reject { |story| story.points.zero? }
+                 .map { |story| Plan::Bar.new(state: story.in_progress? ? :in_progress : :planned, points: story.points) }
+    Plan::Week.new(offset: 0, accepted:, stories: chosen, bars: accepted_bars(accepted) + bars)
+  end
 
-    planned.sort.map do |offset, stories|
-      bars = laid.values.filter_map { |item| item.bar_in(offset) }
-      bars = accepted_bars(accepted) + bars if offset.zero?
-      Plan::Week.new(offset:, accepted: offset.zero? ? accepted : [], stories:, bars:)
+  def self.later_weeks_from(backlog, laid)
+    backlog.reject(&:release?).group_by { |story| laid.fetch(story.id).week }.sort.map do |offset, stories|
+      Plan::Week.new(offset:, accepted: [], stories:, bars: laid.values.filter_map { |item| item.bar_in(offset) })
     end
   end
 
@@ -44,7 +53,7 @@ Plan = Data.define(:weeks, :arrivals) do
     end
   end
 
-  private_class_method :lay, :weeks_from, :accepted_bars, :arrivals_of
+  private_class_method :lay, :this_week, :later_weeks_from, :accepted_bars, :arrivals_of
 
   def current
     weeks.first

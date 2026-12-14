@@ -26,7 +26,7 @@ class MemoryTracker
   def initialize(refuses: nil)
     @refuses = refuses
     @projects = []
-    @lists = { "backlog" => [], "icebox" => [] }
+    @lists = { "current" => [], "backlog" => [], "icebox" => [] }
     @steps = {}
   end
 
@@ -36,7 +36,7 @@ class MemoryTracker
   def add_story(_project_id, item, panel:, steps: [])
     return Failure(Importing::Domain::Refusal.new(reason: :story_refused)) if item.title == @refuses
 
-    panel == "icebox" ? @lists[panel].unshift(item.title) : @lists[panel].push(item.title)
+    panel == "backlog" ? @lists[panel].push(item.title) : @lists[panel].unshift(item.title)
     @steps[item.title] = steps
     Success(item.title)
   end

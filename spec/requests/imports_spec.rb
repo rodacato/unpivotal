@@ -33,7 +33,7 @@ RSpec.describe "Importing a board", type: :request do
   it "shows what would enter, and then brings exactly that" do
     get new_import_path
     choose(board)
-    expect(main).to include("Backlog 1, de ellas 1 en curso", "Icebox 2 1 estaba lista o en curso y espera sus puntos hasta arriba.", "No entra 1 ya hechas", "Importar 3 historias")
+    expect(main).to include("Current 1 en curso", "Backlog 0", "Icebox 2 1 estaba lista o en curso y espera sus puntos hasta arriba.", "No entra 1 ya hechas", "Importar 3 historias")
     expect(Project.count).to eq(0)
 
     import

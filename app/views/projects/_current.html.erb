@@ -9,6 +9,12 @@
   <%= render partial: "stories/row", collection: week.accepted, as: :story, locals: { start_shown: true } if @state.accepted_shown %>
 <% end %>
 <%= render partial: "stories/row", collection: week.stories, as: :story, locals: { start_shown: true } %>
-<% if week.accepted.empty? && week.stories.empty? %>
-  <p class="panel-empty">Aquí verás lo que estás haciendo esta semana. <%= @board.forecast? ? "Se llena solo con lo primero del Backlog." : "Empieza una historia del Backlog." %></p>
+<% if week.stories.empty? %>
+  <p class="panel-empty">Aquí va lo que decidiste hacer esta semana. Arrastra una historia, o empiézala desde donde está.</p>
+<% end %>
+<% if (fitting = @board.fitting).any? %>
+  <div class="week-fill">
+    <%= button_to "Traer lo que cabe", project_week_path(@project), method: :patch, form: { data: { turbo_action: "replace" } }, class: "button button-outline" %>
+    <span class="label"><%= pluralize(fitting.size, "historia", plural: "historias") %> del Backlog · <%= pluralize(fitting.sum(&:points), "punto", plural: "puntos") %></span>
+  </div>
 <% end %>

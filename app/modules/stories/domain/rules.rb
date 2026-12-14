@@ -4,21 +4,20 @@ module Stories
     module Rules
       OWNER = "owner"
 
-      # Where a story goes when it is added from each panel. Current is the start of the plan.
-      ENTRANCES = { "icebox" => [ "icebox", :top ], "current" => [ "backlog", :top ], "backlog" => [ "backlog", :end ] }.freeze
+      # Where a story goes in each list when it is added there.
+      ENTRANCES = { "icebox" => :top, "current" => :top, "backlog" => :end }.freeze
 
       UNDOABLE = %w[started finished delivered accepted rejected estimated type_changed moved archived restored].freeze
 
       module_function
 
       def create(title:, type:, panel:, points: nil)
-        list, place = ENTRANCES[panel]
-        return Refusal.new(:unknown_list) unless list
+        place = ENTRANCES[panel] or return Refusal.new(:unknown_list)
         return Refusal.new(:title_missing) if Texts.blank?(title)
         return Refusal.new(:unknown_type) unless Facts::TYPES.include?(type)
         return Refusal.new(:unknown_estimate) unless points.nil? || Facts::ESTIMATES.include?(points)
 
-        story = Facts.new(id: nil, type:, list:, estimate: (points if type == "feature"))
+        story = Facts.new(id: nil, type:, list: panel, estimate: (points if type == "feature"))
         return Refusal.new(:needs_estimate) if story.unestimated? && !story.icebox?
 
         Change.new(story:, event: "created", place:)
@@ -38,7 +37,7 @@ module Stories
         return Refusal.new(:wrong_state) unless story.unstarted? && !story.release?
         return Refusal.new(:needs_estimate) if story.unestimated?
 
-        Change.new(story: story.with(state: "started", list: "backlog"), event: "started", place: (:top if story.icebox?))
+        Change.new(story: story.with(state: "started", list: "current"), event: "started", place: (:top unless story.list == "current"))
       end
 
       def finish(story, actor:, today:)
@@ -98,16 +97,17 @@ module Stories
         Change.new(story: changed, event: "type_changed")
       end
 
-      # An idea can get its points in the same move that takes it to the plan.
+      # An idea can get its points in the same move that takes it to the plan. Work in progress lives in Current, so it
+      # starts again if it leaves.
       def move(story, to:, place:, lists:, points: nil)
         return Refusal.new(:archived) if story.archived
-        return Refusal.new(:only_unstarted_moves) unless story.unstarted?
+        return Refusal.new(:accepted_stays) if story.accepted?
         return Refusal.new(:unknown_list) unless Facts::LISTS.include?(to)
         return Refusal.new(:only_features_have_points) unless points.nil? || story.feature?
         return Refusal.new(:unknown_estimate) unless points.nil? || Facts::ESTIMATES.include?(points)
 
-        moved = story.with(list: to, estimate: points || story.estimate)
-        return Refusal.new(:needs_estimate) if to == "backlog" && moved.unestimated?
+        moved = story.with(list: to, estimate: points || story.estimate, state: to == "current" ? story.state : "unstarted")
+        return Refusal.new(:needs_estimate) if moved.unestimated? && !moved.icebox?
         return Refusal.new(:place_is_gone) unless %i[top end].include?(place) || (lists.in(to) - [ story.id ]).include?(place)
         return Refusal.new(:already_there) if story.list == to && lists.put(moved, place) == lists
 
@@ -152,7 +152,8 @@ module Stories
       def accepted(story, actor:, today:)
         return Refusal.new(:only_the_owner_accepts) unless actor == OWNER
 
-        Change.new(story: story.with(state: "accepted", accepted_on: today, rejection_reason: nil), event: "accepted")
+        Change.new(story: story.with(state: "accepted", accepted_on: today, rejection_reason: nil, list: "current"),
+                   event: "accepted", place: (:top unless story.list == "current"))
       end
       private_class_method :accepted, :facts_before, :place_before
     end

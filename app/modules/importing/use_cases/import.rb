@@ -8,8 +8,9 @@ module Importing
 
         project_id = tracker.all_or_nothing do
           number = yield tracker.add_project(**project)
-          plan.backlog.each { |item| yield tracker.add_story(number, item, panel: "backlog", steps: Domain::Plan.steps_to(item)) }
-          # Each one goes on top, so the first of the list is the last to enter.
+          plan.backlog.each { |item| yield tracker.add_story(number, item, panel: "backlog") }
+          # In the other two each one goes on top, so the first of the list is the last to enter.
+          plan.current.reverse_each { |item| yield tracker.add_story(number, item, panel: "current", steps: Domain::Plan.steps_to(item)) }
           plan.icebox.reverse_each { |item| yield tracker.add_story(number, item, panel: "icebox") }
           number
         end

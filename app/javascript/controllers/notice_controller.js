@@ -1,16 +1,28 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { event: Number, emptied: String }
+  static values = { event: Number, emptied: String, landed: String }
 
   close() {
     this.element.remove()
   }
 
-  // A refresh keeps what is written in every form. Only the one that was just saved starts again.
   eventValueChanged() {
+    this.empty()
+    this.showLanding()
+  }
+
+  // A refresh keeps what is written in every form. Only the one that was just saved starts again.
+  empty() {
     const form = document.getElementById(this.emptiedValue)
     form?.reset()
     form?.querySelector("[data-controller~=focus]")?.focus()
+  }
+
+  // A story that changed place is marked for a moment where it is now.
+  showLanding() {
+    const row = document.getElementById(this.landedValue)
+    row?.scrollIntoView({ block: "nearest" })
+    row?.animate([{ outlineColor: "#24292e" }, { outlineColor: "transparent" }], { duration: 1600, easing: "ease-in" })
   }
 }

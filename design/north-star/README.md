@@ -82,6 +82,8 @@ What is built differs from the images on purpose in this:
 - My work has no list of views until there is a second one.
 - **Ajustes** lists the archived stories, to bring them back.
 - My work is the first page. The menu of projects also leads to a new project and to the import.
+- A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
+  ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
 - An open story has a **Lugar** line to move it up, down, to the Backlog or to the Icebox, because dragging
   cannot be the only way. It also has **Archivar**.
 - Start shows on the stories of Current and on the first of the Backlog. On the others it appears on hover or

@@ -77,7 +77,7 @@ RSpec.describe Stories::Domain::Rules do
 
     it "needs an estimate for a feature of the plan" do
       %w[current backlog].each { |panel| expect(create(panel:)).to refused(:needs_estimate) }
-      expect(create(panel: "current", points: 2)).to have_attributes(place: :top, story: have_attributes(list: "backlog", estimate: 2))
+      expect(create(panel: "current", points: 2)).to have_attributes(place: :top, story: have_attributes(list: "current", estimate: 2))
       expect(create(panel: "backlog", points: 2).place).to eq(:end)
       expect(create(panel: "backlog", type: "bug").story.list).to eq("backlog")
     end
@@ -88,12 +88,14 @@ RSpec.describe Stories::Domain::Rules do
   end
 
   describe "starting" do
-    it "puts a story from the Icebox at the top of the Backlog" do
-      expect(described_class.start(story(list: "icebox"))).to have_attributes(place: :top, story: have_attributes(list: "backlog"))
+    it "puts a story from another list at the top of Current" do
+      %w[icebox backlog].each do |list|
+        expect(described_class.start(story(list:))).to have_attributes(place: :top, story: have_attributes(list: "current"))
+      end
     end
 
-    it "leaves a Backlog story where it is" do
-      expect(described_class.start(story).place).to be_nil
+    it "leaves a story of Current where it is" do
+      expect(described_class.start(story(list: "current")).place).to be_nil
     end
 
     it "needs an estimate for a feature, and none for a bug or a chore" do
@@ -178,11 +180,17 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.move(story(type: "bug", estimate: nil, list: "icebox"), to: "backlog", place: :end, points: 3, lists:)).to refused(:only_features_have_points)
     end
 
-    it "returns only an unstarted story to the Icebox" do
-      expect(described_class.move(story, to: "icebox", place: :top, lists:).story.list).to eq("icebox")
-      (Stories::Domain::Facts::STATES - [ "unstarted" ]).each do |state|
-        expect(described_class.move(story(state:), to: "icebox", place: :top, lists:)).to refused(:only_unstarted_moves)
+    it "keeps what is in progress inside Current, and leaves it Unstarted outside" do
+      %w[started finished delivered].each do |state|
+        moving = story(state:, list: "current")
+
+        expect(described_class.move(moving, to: "current", place: :top, lists:).story.state).to eq(state)
+        %w[icebox backlog].each { |to| expect(described_class.move(moving, to:, place: :top, lists:).story).to have_attributes(list: to, state: "unstarted") }
       end
+    end
+
+    it "moves nothing that was accepted" do
+      expect(described_class.move(story(state: "accepted", list: "current"), to: "current", place: :top, lists:)).to refused(:accepted_stays)
     end
   end
 

@@ -14,7 +14,7 @@ class MemoryStore
     @notes = {}
     @events = []
     ids = ->(list) { stories.select { |story| story.list == list && !story.archived }.map(&:id) }
-    @lists = Stories::Domain::Lists.new(icebox: ids.("icebox"), backlog: ids.("backlog"))
+    @lists = Stories::Domain::Lists.new(**%w[icebox current backlog].to_h { |list| [ list.to_sym, ids.(list) ] })
   end
 
   attr_reader :lists

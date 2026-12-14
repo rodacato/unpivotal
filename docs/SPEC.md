@@ -25,9 +25,9 @@ Status and panel names stay in English in the interface.
 | **Project** | One ordered list of stories with its own velocity. |
 | **Story** | One unit of work: a *feature*, *bug*, *chore* or *release*. Its number is unique across the app and never reused. |
 | **Icebox** | Stories with no place in the plan. |
-| **Backlog** | The ordered plan. Position is the only priority. |
+| **Backlog** | What comes after this week, in order. Position is the only priority. |
 | **Iteration** | A week from Monday to Sunday in the owner's time zone. Calculated, never stored. |
-| **Current** | This week's slice of the plan. |
+| **Current** | What the owner chose to do this week. With the Backlog after it, it is the plan. |
 | **Done** | Accepted in an earlier iteration. |
 | **Velocity** | Points a project gets accepted per iteration. |
 | **Release** | A marker in the Backlog with a name and an optional date. The interface says "Entrega". |
@@ -46,10 +46,11 @@ Status and panel names stay in English in the interface.
 5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
    only during its own iteration.
 6. A feature needs an estimate (0, 1, 2, 3, 5, 8) to enter the Backlog or to start. Bugs and chores
-   carry no points. Starting a story from the Icebox puts it at the top of the Backlog.
-7. An Icebox story goes to the end of the Backlog with one action, or to any place by dragging. A feature
-   dropped there without points asks for them in that place, and undoing the move returns both. An unstarted
-   story can go back to the Icebox. Type and estimate are frozen once accepted.
+   carry no points. Starting a story from another list puts it at the top of Current.
+7. A story stays in the list and the place where the owner drops it. An Icebox story also goes to the end of the Backlog
+   with one action. A feature dropped in the plan without points asks for them in that place, and undoing the move returns
+   both. Any story that is not accepted can move. One in progress that leaves Current is Unstarted again, and undoing
+   returns its state. Type and estimate are frozen once accepted.
 8. Finish with open tasks asks once, and can go on.
 9. Stories are archived and can be restored. Purging is separate (see Privacy).
 10. A story can move to another project of the same space. Nothing ever changes space.
@@ -62,13 +63,15 @@ Status and panel names stay in English in the interface.
     afterwards, and it is skipped in every project. After three zeros the project says "Sin ritmo
     reciente" and shows no dates.
 13. A paused project shows no dates and leaves My work. Weeks touched by the pause do not count.
-14. Points are laid end to end, as many per iteration as the velocity: first what was accepted this
-    week, then what is in progress, then the Backlog in order. A story belongs to the iteration where
-    its last point falls. So points left over in one week help finish the next story, a large story
-    takes the weeks it needs, and nothing jumps ahead.
-15. Work in progress is always shown in Current, even when its points fall later. Accepted points above
-    the velocity do not count against the next iteration.
-16. Iterations where no story ends are not shown. Any Backlog story can be started early. The bar of an
+14. Current holds what the owner put there, and nothing enters or leaves by itself: on Monday what was not accepted stays.
+    The Backlog starts in the next iteration. Points are laid end to end, as many per iteration as the velocity: first what
+    was accepted this week, then Current, then the Backlog in order. A Backlog story belongs to the iteration where its
+    last point falls. So points left over in one week help finish the next story, a large story takes the weeks it needs,
+    and nothing jumps ahead.
+15. Current shows all its points out of the velocity, also when they are more. Those above it push the Backlog later.
+    Accepted points above the velocity do not. With room left, one button brings the top of the Backlog that fits, up to
+    the last story with points.
+16. Iterations where no story ends are not shown. Any Backlog story can be started early. The bar of a later
     iteration shows the points laid in it, so a story split between two weeks paints part in each. Without
     dates (a paused project, or no recent rhythm) the Backlog is one list.
 17. A release arrives with the last open story above it, at the end of that iteration. It is late when
@@ -103,7 +106,7 @@ Status and panel names stay in English in the interface.
     of the last one, which comes back on closing. Nothing pushes Current out of view by itself.
 29. Every panel of the plan can add a story. Only the title is required in the Icebox; a feature added to Current
     or the Backlog also needs its estimate. Enter in the title saves and leaves a new one ready; Esc cancels.
-    From Current it enters first in the plan, from the Backlog last, and in the Icebox on top.
+    It enters Current and the Icebox on top, and the Backlog at the end.
 
 ### Finding and grouping
 30. Search covers titles, descriptions, notes, tasks and labels, in one project, one space or all, in plan
