@@ -26,7 +26,13 @@ module Authentication
 
   def require_session
     Current.session = Session.active.find_by(id: cookies.signed[:session_id])
-    redirect_to entrance_path unless signed_in?
+    # A session from before GitHub was turned on is of no use until an account is let in.
+    redirect_to entrance_path if Setup.pending? || !signed_in?
+  end
+
+  # Checked again each time, because a code stops being good.
+  def code_given?
+    Setup.code?(session[:setup_code].to_s)
   end
 
   def entrance_path

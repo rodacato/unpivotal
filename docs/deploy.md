@@ -49,7 +49,7 @@ Create the environment `production` in **Settings → Environments** and allow o
    knows. Get it from your computer:
    `bin/kamal setup-code`
 4. With that code, connect your GitHub account, or choose a password if the [login with GitHub](#log-in-with-github) is
-   off. The page closes for good once somebody can enter.
+   off. The page closes once somebody can enter.
 
 `bin/kamal` reads its values from your shell. For these commands, `GITHUB_REPOSITORY`, `HOST_IP` and `APP_HOST` are
 enough.
@@ -61,7 +61,8 @@ It takes the place of the password: while it is on, or while an account is let i
 1. Create an OAuth app in **GitHub → Settings → Developer settings → OAuth Apps**. Its callback address is
    `https://APP_HOST/auth/github/callback`.
 2. Save its two values in the environment `production`, and deploy. Set only one and the deploy stops.
-3. Open the app. It asks for the code of `bin/kamal setup-code` and then for your account, also if you had a password.
+3. Open the app. It asks for the code of `bin/kamal setup-code` and then for your account, also if you had a password or were
+   already in.
 
 One account enters, and no other. To change it, name another on the server by its number, which is the `id` in
 `https://api.github.com/users/YOUR_NAME`, because a name can change hands. It ends every session:
@@ -70,7 +71,8 @@ One account enters, and no other. To change it, name another on the server by it
 The app asks GitHub only who you are: it gets no permission over your repositories, and keeps nothing but that number.
 
 If you lose that account, let another one in with the same command. To go back to the password, delete the two values,
-deploy, and then run `bin/kamal password`, which also forgets the account.
+deploy, and then run `bin/kamal password`, which also forgets the account. Run it with GitHub still on and the first setup
+opens again, with a new code.
 
 ## Every time after that
 
