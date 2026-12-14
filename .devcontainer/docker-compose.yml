@@ -33,7 +33,8 @@ services:
     image: postgres:19
     restart: unless-stopped
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # A major version cannot open the files of another, so each one gets its own volume.
+      - postgres_19:/var/lib/postgresql
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -44,5 +45,5 @@ services:
       retries: 30
 
 volumes:
-  postgres_data:
+  postgres_19:
   commandhistory:

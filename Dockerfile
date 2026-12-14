@@ -7,9 +7,11 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 WORKDIR /rails
 
-# The database is created from db/structure.sql, which needs psql. It has to be as new as the server.
+# The database is created from db/structure.sql, which needs psql. It has to be as new as the server, and Debian's is older.
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y libjemalloc2 postgresql-client && \
+    apt-get install --no-install-recommends -y ca-certificates libjemalloc2 postgresql-common && \
+    /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y && \
+    apt-get install --no-install-recommends -y postgresql-client-19 && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 

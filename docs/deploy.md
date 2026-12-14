@@ -91,6 +91,40 @@ old one stays.
 A rollback starts the app with the values of your shell, so it also needs the secrets and, if you use it, the two of the
 login with GitHub. A version from before that login knows only the password: put an identity check in front first.
 
+## Move to a new major version of PostgreSQL
+
+A deploy never touches the database container. When `config/deploy.yml` names a new major version, move the data by hand.
+The app is down meanwhile, and must stay down until the data is back: with an empty database, whoever opens it first keeps it.
+
+1. Deploy the commit that names the new version. The app works with both.
+2. On the server, stop the app and save a copy. The last line prints how much there is:
+   ```bash
+   umask 077
+   docker stop $(docker ps -q --filter label=service=unpivotal --filter label=role=web)
+   docker exec unpivotal-postgres pg_dump -U unpivotal --format=custom unpivotal_production > move.dump
+   docker exec unpivotal-postgres psql -U unpivotal unpivotal_production -Atc "select (select count(*) from stories), (select count(*) from events), (select count(*) from owners)"
+   ```
+3. **Actions → CD · Deploy → Run workflow**, on the branch `production`, with the action `database`. It creates the new
+   container on a new, empty folder. The old folder stays as it was.
+4. On the server, bring the data in, and compare the numbers:
+   ```bash
+   docker exec -i unpivotal-postgres pg_restore -U unpivotal --exit-on-error --single-transaction -d unpivotal_production < move.dump
+   docker exec unpivotal-postgres vacuumdb -U unpivotal --analyze-only unpivotal_production
+   docker exec unpivotal-postgres psql -U unpivotal unpivotal_production -Atc "select (select count(*) from stories), (select count(*) from events), (select count(*) from owners)"
+   ```
+5. If they match, start the app:
+   `docker start $(docker ps -aq --filter label=service=unpivotal --filter label=role=web | head -1)`
+6. `move.dump` is not encrypted: delete it. Delete the old folder, inside `unpivotal-postgres`, after a nightly copy of the
+   new database has been restored somewhere.
+
+Do not deploy between steps 2 and 5: a deploy starts the app.
+
+To go back before step 6, keep the app from ever starting on an empty database:
+
+1. On the server, stop the app as in step 2, and then the database: `docker stop unpivotal-postgres`.
+2. Revert the commit that names the new version and push it to `production`. This deploy fails, because there is no database.
+3. Run the action `database`, and then `deploy`. It opens the old folder, without what you wrote since.
+
 ## Bring your data from another installation
 
 It moves the spaces, projects and stories with their history and numbers. The owner, the password and the GitHub account stay behind. Both
