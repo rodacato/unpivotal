@@ -31,6 +31,10 @@ looks is in [design/north-star](design/north-star/README.md).
 
 [docs/deploy.md](docs/deploy.md) has what the server must provide, the values to fill in and the first deploy.
 
+## Let your agents keep the board
+
+[docs/agents.md](docs/agents.md) has how to connect Claude Code, Codex or agy, and what each one may do.
+
 ## Before the first push
 
 Write in `.git/private-words` the names that must never be published, one per line: employer, clients,

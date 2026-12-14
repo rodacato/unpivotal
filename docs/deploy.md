@@ -71,6 +71,12 @@ The app asks GitHub only who you are: it gets no permission over your repositori
 If you lose that account, let another one in with the same command. To go back to the password, delete the two values,
 deploy, and then run `bin/kamal password`, which also forgets the account.
 
+## Let your agents in
+
+They enter by `https://APP_HOST/mcp`, each one with its own token, as [the guide for agents](agents.md) says. An identity check in
+front of the app stops them, because they cannot answer it: let that one address pass, and no other. From then on the token
+is its only lock.
+
 ## Every time after that
 
 ```bash
@@ -85,6 +91,7 @@ old one stays.
 | `bin/kamal app logs -f` | Follow the log |
 | `bin/kamal password` | Change the password, which ends every session and forgets the GitHub account. Refused while the login with GitHub is on |
 | `bin/kamal sign-out` | End every session |
+| `bin/kamal app exec --reuse 'bin/rails agents:revoke_tokens'` | Close the app to every agent |
 | `bin/kamal app exec --reuse --interactive 'bin/rails purge:story STORY=142'` | Delete a story for good |
 | `bin/kamal app versions`, `bin/kamal rollback VERSION` | Go back to an earlier version. It does not undo migrations |
 
@@ -127,7 +134,8 @@ To go back before step 6, keep the app from ever starting on an empty database:
 
 ## Bring your data from another installation
 
-It moves the spaces, projects and stories with their history and numbers. The owner, the password and the GitHub account stay behind. Both
+It moves the spaces, projects and stories with their history and numbers. The owner, the password, the GitHub account and the agents with
+their tokens stay behind. Add each agent again with the same handle. Both
 installations must be on the same version, and the new one must be empty and already have its owner. It goes straight from one to the other,
 without leaving a file:
 
