@@ -165,18 +165,10 @@ form.button_to { display: contents; }
 a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .top-bar-place[aria-current] { box-shadow: inset 0 -3px 0 #fff; }
 
-.switcher-button {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  height: 32px;
-  padding: 0 12px;
-  background: rgb(255 255 255 / 12%);
-  font-size: 15px;
-  font-weight: 600;
-}
-.switcher-button:hover { background: rgb(255 255 255 / 20%); }
+.switcher-tab { display: flex; align-items: stretch; min-width: 0; height: 48px; }
+.switcher-tab[data-here] { box-shadow: inset 0 -3px 0 #fff; }
+:is(.switcher-button, .switcher-back) { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0 12px; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
+:is(.switcher-button, .switcher-back):hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .switcher-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .switcher-space { color: #d5d8db; font-size: 12px; font-weight: 500; }
 

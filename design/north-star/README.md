@@ -78,6 +78,7 @@ What is built differs from the images on purpose in this:
 - **Cerrar sesión** is at the foot of the sidebar; the images did not place it.
 - A place and a switch do not look alike. A bar marks where the owner is (**Mi trabajo**, a space, **Ajustes**); a check marks
   the panels in view, which the sidebar shows and hides. In the images both have the bar, and the owner took one for the other.
+- The top bar always shows the two places, **Mi trabajo** and the last project, so one click leaves either of them.
 - My work has no list of views until there is a second one.
 - **Ajustes** lists the archived stories, to bring them back.
 - My work is the first page. The menu of projects also leads to a new project and to the import.

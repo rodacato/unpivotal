@@ -92,6 +92,16 @@ RSpec.describe "My work", type: :request do
     end
   end
 
+  it "keeps the last project in view, so there is always a way back to it" do
+    cafe
+    get root_path
+    expect(page.at_css(".switcher-back")).to be_nil
+
+    get story_path(add_story(garden, "Regar"))
+    get root_path
+    expect(page.at_css(".switcher-back")["href"]).to eq(project_path(garden))
+  end
+
   it "starts by creating or importing a project" do
     get root_path
 

@@ -2,6 +2,7 @@ class ProjectsController < ApplicationController
   before_action :set_project, only: %i[show edit update]
 
   def show
+    session[:project_id] = @project.id
     @board = Board.new(@project, today: Date.current)
     @state = BoardState.from(params)
   end

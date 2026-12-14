@@ -6,12 +6,17 @@ class ApplicationController < ActionController::Base
   NOTHING_CHANGED = %i[already_so already_there].freeze
 
   allow_browser versions: :modern
-  helper_method :project_list, :sidebar_folded?
+  helper_method :project_list, :sidebar_folded?, :last_project
 
   private
 
   def project_list
     @project_list ||= ProjectList.new
+  end
+
+  # The project that the owner was in, so My work always has a way back to it.
+  def last_project
+    @last_project ||= Project.find_by(id: session[:project_id])
   end
 
   def sidebar_folded?

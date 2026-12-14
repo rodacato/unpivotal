@@ -7,6 +7,7 @@ class StoriesController < ApplicationController
 
   def show
     @project = @story.project
+    session[:project_id] = @project.id
     @board = Board.new(@project, today: Date.current)
     @state = BoardState.from(params)
   end
