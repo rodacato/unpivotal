@@ -5,13 +5,25 @@ RSpec.describe Stories::Domain::Texts do
 
   def refused(reason) = eq(Stories::Domain::Refusal.new(reason))
 
-  def edit(text, saved: "uno", was: saved, field: "description", last_told_at: nil)
-    described_class.edit(saved, field:, text:, was:, last_told_at:, now:)
+  def edit(text, saved: "uno", was: saved, field: "description", last_told: nil, actor: Actor::OWNER)
+    described_class.edit(saved, field:, text:, was:, last_told:, actor:, now:)
   end
 
+  def told_by(actor, at: now) = MemoryStore::Event.new(id: 1, story_id: 1, kind: "edited", data: JSON.parse(JSON.generate(actor.author)), actor: actor.id, created_at: at)
+
   it "tells the edits of 30 minutes once" do
-    expect(edit("dos", last_told_at: now - 30 * 60).told).to be(false)
-    expect(edit("dos", last_told_at: now - 30 * 60 - 1).told).to be(true)
+    expect(edit("dos", last_told: told_by(Actor::OWNER, at: now - 30 * 60)).told).to be(false)
+    expect(edit("dos", last_told: told_by(Actor::OWNER, at: now - 30 * 60 - 1)).told).to be(true)
+  end
+
+  it "tells again an edit of another author, or of an agent that changed its role or its model" do
+    claude = Actor.agent("claude", name: "Claude", role: "review", model: "uno")
+    last_told = told_by(claude)
+
+    expect(edit("dos", last_told:, actor: claude).told).to be(false)
+    [ Actor::OWNER, Actor.agent("codex", name: "Codex"), claude.with(model: "dos"), claude.with(role: nil) ].each do |actor|
+      expect(edit("dos", last_told:, actor:).told).to be(true)
+    end
   end
 
   it "has nothing to tell when the text is the same, even if the writer began from another" do

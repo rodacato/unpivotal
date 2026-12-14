@@ -138,7 +138,7 @@ RSpec.describe "The use cases of Stories, with the database" do
   describe "the date of an Accept" do
     it "is the owner's local day, not the one in UTC" do
       story = take(add_story(project), "start", "finish", "deliver")
-      travel_to(Time.utc(2026, 12, 14, 3)) { Stories::UseCases::Accept.new.call(story.id, actor: "owner").value! }
+      travel_to(Time.utc(2026, 12, 14, 3)) { Stories::UseCases::Accept.new.call(story.id, actor: Actor::OWNER).value! }
 
       expect(story.reload.accepted_on).to eq(Date.new(2026, 12, 13))
     end

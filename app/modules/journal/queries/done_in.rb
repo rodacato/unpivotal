@@ -50,7 +50,7 @@ module Journal
       end
 
       def progress
-        events = Event.where(kind: Domain::Progress::KINDS, actor: Domain::Progress::BY)
+        events = Event.where(kind: Domain::Progress::KINDS).where.not(actor: Actor::UNCOUNTED)
         @space ? events.where(space_id: @space.id) : events
       end
 

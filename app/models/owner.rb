@@ -19,6 +19,5 @@ class Owner < ApplicationRecord
     self
   end
 
-  # How the history names them. Events are never rewritten, so this value stays.
-  def actor = Stories::Domain::Rules::OWNER
+  def actor = Actor::OWNER
 end

@@ -142,7 +142,7 @@ RSpec.describe "The summary", type: :request do
   end
 
   it "counts no progress for what an import did" do
-    run(:Start, add_story(tasks).id, actor: "import", now: wednesday)
+    run(:Start, add_story(tasks).id, actor: Actor::IMPORT, now: wednesday)
     get summary_path
 
     expect(main).to include("Hoy jueves 10 dic", "Sin cambios este día.")

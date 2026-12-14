@@ -12,7 +12,7 @@ module BoardHelper
   end
 
   # Runs a use case of Stories with the database and a fixed time.
-  def run(use_case, id, now: THURSDAY, actor: "owner", **inputs)
+  def run(use_case, id, now: THURSDAY, actor: Actor::OWNER, **inputs)
     Stories::UseCases.const_get(use_case).new(clock: FixedClock.new(now: now.in_time_zone)).call(id, actor:, **inputs)
   end
 

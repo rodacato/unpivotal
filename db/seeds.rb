@@ -12,8 +12,8 @@ end
 clock_at = Data.define(:now)
 add = lambda do |owner, title, panel, points: nil, type: "feature", steps: [], at: Time.current, description: ""|
   clock = clock_at.new(now: at)
-  id = Stories::UseCases::Create.new(clock:).call(owner.id, title:, panel:, points:, type:, description:, actor: "owner").value!.story_id
-  steps.each { |step| step.new(clock:).call(id, actor: "owner").value! }
+  id = Stories::UseCases::Create.new(clock:).call(owner.id, title:, panel:, points:, type:, description:, actor: Actor::OWNER).value!.story_id
+  steps.each { |step| step.new(clock:).call(id, actor: Actor::OWNER).value! }
   id
 end
 started = [ Stories::UseCases::Start ]
@@ -47,8 +47,8 @@ add.call(cafe, "Pagar con tarjeta guardada", "backlog", points: 3, steps: delive
 add.call(cafe, "El total no suma la propina", "backlog", type: "bug", steps: finished)
 repeat = add.call(cafe, "Repetir el último pedido", "backlog", points: 2, steps: started,
                   description: "Quien ya compró puede volver a pedir lo mismo con un toque, sin armar el pedido otra vez.")
-Stories::UseCases::WriteNote.new(clock: clock_at.new(now: 1.hour.ago)).call(repeat, body: "El total se calcula en el servidor, no en el teléfono.", actor: "owner")
-Stories::UseCases::WriteNote.new.call(repeat, body: "Falta el caso de un producto agotado.", actor: "owner")
+Stories::UseCases::WriteNote.new(clock: clock_at.new(now: 1.hour.ago)).call(repeat, body: "El total se calcula en el servidor, no en el teléfono.", actor: Actor::OWNER)
+Stories::UseCases::WriteNote.new.call(repeat, body: "Falta el caso de un producto agotado.", actor: Actor::OWNER)
 add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5)
 add.call(cafe, "Cancelar un pedido antes de prepararlo", "backlog", points: 3)
 add.call(cafe, "Historial de pedidos", "backlog", points: 3)

@@ -4,7 +4,7 @@ module Stories
     #
     # A method with a block gives it what is saved now, and nothing else can change it until the block answers. The block
     # returns what to save, or a Refusal, which saves nothing and comes back as it is. What is saved and its event are
-    # saved together or not at all.
+    # saved together or not at all. actor is an Actor, and its event keeps what it says of itself.
     module Store
       # Saves a Change that creates a story. Returns its event.
       def add_story(project_id, change, title:, description:, actor:, now:) = raise(NotImplementedError)
@@ -12,7 +12,7 @@ module Stories
       # Gives the block the Facts of the story and the Lists of its project, and saves the Change. Returns its event.
       def change_story(id, actor:, now:, &rule) = raise(NotImplementedError)
 
-      # Gives the block the text and when the history last told an edit of it, and saves the Texts::Edit. Returns it.
+      # Gives the block the text and the event that last told an edit of it, or nil, and saves the Texts::Edit. Returns it.
       def edit_text(id, field:, actor:, now:, &rule) = raise(NotImplementedError)
 
       # Saves the Texts::Edit of a new note. Returns its event.
@@ -27,7 +27,7 @@ module Stories
       # Ends a blocker. Returns its event, or a Refusal when it had already ended.
       def unblock_story(blocker_id, actor:, now:) = raise(NotImplementedError)
 
-      # An event has id, story_id, kind, actor, created_at and data, with the names of data as text.
+      # An event has id, story_id, kind, the id of its actor, created_at and data, with the names of data as text.
       def event(id) = raise(NotImplementedError)
 
       def last_event(story_id, kinds:) = raise(NotImplementedError)

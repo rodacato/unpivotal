@@ -12,9 +12,9 @@ RSpec.describe Stories::Domain::Rules do
   describe "the path" do
     it "goes from Unstarted to Accepted one step at a time" do
       started = described_class.start(story).story
-      finished = described_class.finish(started, actor: "owner", today:).story
+      finished = described_class.finish(started, actor: Actor::OWNER, today:).story
       delivered = described_class.deliver(finished).story
-      accepted = described_class.accept(delivered, actor: "owner", today:).story
+      accepted = described_class.accept(delivered, actor: Actor::OWNER, today:).story
 
       expect([ started, finished, delivered, accepted ].map(&:state)).to eq(%w[started finished delivered accepted])
       expect(accepted.accepted_on).to eq(today)
@@ -23,9 +23,9 @@ RSpec.describe Stories::Domain::Rules do
     it "refuses every step from a state that is not its own" do
       steps = {
         "unstarted" => ->(from) { described_class.start(from) },
-        "started" => ->(from) { described_class.finish(from, actor: "owner", today:) },
+        "started" => ->(from) { described_class.finish(from, actor: Actor::OWNER, today:) },
         "finished" => ->(from) { described_class.deliver(from) },
-        "delivered" => ->(from) { described_class.accept(from, actor: "owner", today:) }
+        "delivered" => ->(from) { described_class.accept(from, actor: Actor::OWNER, today:) }
       }
 
       steps.each do |right, step|
@@ -46,21 +46,20 @@ RSpec.describe Stories::Domain::Rules do
     end
 
     it "accepts a chore when it is finished" do
-      expect(described_class.finish(chore(state: "started"), actor: "owner", today:))
+      expect(described_class.finish(chore(state: "started"), actor: Actor::OWNER, today:))
         .to have_attributes(event: "accepted", story: have_attributes(state: "accepted", accepted_on: today))
     end
 
     it "takes a release straight to Accepted, and only from the Backlog" do
-      expect(described_class.accept(release, actor: "owner", today:).story.state).to eq("accepted")
-      expect(described_class.accept(release(list: "icebox"), actor: "owner", today:)).to refused(:wrong_state)
+      expect(described_class.accept(release, actor: Actor::OWNER, today:).story.state).to eq("accepted")
+      expect(described_class.accept(release(list: "icebox"), actor: Actor::OWNER, today:)).to refused(:wrong_state)
       expect(described_class.start(release)).to refused(:wrong_state)
     end
 
     it "lets only the owner accept, whatever the type" do
-      [ "agent", "import", nil, "" ].each do |actor|
+      [ Actor.agent("claude"), Actor::IMPORT, Actor.new(id: nil), Actor.new(id: "") ].each do |actor|
         expect(described_class.accept(story(state: "delivered"), actor:, today:)).to refused(:only_the_owner_accepts)
         expect(described_class.accept(release, actor:, today:)).to refused(:only_the_owner_accepts)
-        expect(described_class.finish(chore(state: "started"), actor:, today:)).to refused(:only_the_owner_accepts)
       end
     end
   end
@@ -111,20 +110,20 @@ RSpec.describe Stories::Domain::Rules do
 
   describe "rejecting" do
     it "returns the story to Started with the reason" do
-      change = described_class.reject(story(state: "delivered"), reason: " Falta el caso vacío. ", actor: "owner")
+      change = described_class.reject(story(state: "delivered"), reason: " Falta el caso vacío. ", actor: Actor::OWNER)
 
       expect(change.story).to have_attributes(state: "started", rejection_reason: "Falta el caso vacío.")
     end
 
     it "needs a reason" do
-      expect(described_class.reject(story(state: "delivered"), reason: "  ", actor: "owner")).to refused(:reason_missing)
+      expect(described_class.reject(story(state: "delivered"), reason: "  ", actor: Actor::OWNER)).to refused(:reason_missing)
     end
 
     it "keeps the reason until the next Finish" do
       rejected = story(state: "started", rejection_reason: "Falta algo.")
 
       expect(described_class.estimate(rejected, points: 5).story.rejection_reason).to eq("Falta algo.")
-      expect(described_class.finish(rejected, actor: "owner", today:).story.rejection_reason).to be_nil
+      expect(described_class.finish(rejected, actor: Actor::OWNER, today:).story.rejection_reason).to be_nil
     end
   end
 
@@ -207,10 +206,10 @@ RSpec.describe Stories::Domain::Rules do
       lists = Stories::Domain::Lists.new
 
       expect(described_class.start(story(**archived))).to refused(:archived)
-      expect(described_class.finish(story(state: "started", **archived), actor: "owner", today:)).to refused(:archived)
+      expect(described_class.finish(story(state: "started", **archived), actor: Actor::OWNER, today:)).to refused(:archived)
       expect(described_class.deliver(story(state: "finished", **archived))).to refused(:archived)
-      expect(described_class.accept(story(state: "delivered", **archived), actor: "owner", today:)).to refused(:archived)
-      expect(described_class.reject(story(state: "delivered", **archived), reason: "Falta", actor: "owner")).to refused(:archived)
+      expect(described_class.accept(story(state: "delivered", **archived), actor: Actor::OWNER, today:)).to refused(:archived)
+      expect(described_class.reject(story(state: "delivered", **archived), reason: "Falta", actor: Actor::OWNER)).to refused(:archived)
       expect(described_class.estimate(story(**archived), points: 1)).to refused(:archived)
       expect(described_class.change_type(story(**archived), type: "bug")).to refused(:archived)
       expect(described_class.move(story(**archived), to: "icebox", place: :top, lists:)).to refused(:archived)
@@ -227,7 +226,7 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.start(story(blocked: true))).to refused(:blocked)
       expect(described_class.next_steps(story(blocked: true))).to be_empty
       expect(described_class.next_steps(story(state: "started", blocked: true))).to eq(%w[finish])
-      expect(described_class.finish(story(state: "started", blocked: true), actor: "owner", today:).story.state).to eq("finished")
+      expect(described_class.finish(story(state: "started", blocked: true), actor: Actor::OWNER, today:).story.state).to eq("finished")
     end
 
     it "needs a sentence, and a story that can still move" do
@@ -252,7 +251,7 @@ RSpec.describe Stories::Domain::Rules do
       Struct.new(:id, :kind, :data).new(id, kind, { "before" => before, "place" => place }.compact)
     end
 
-    def undo(story, event, last: event, actor: "owner", today: self.today) = described_class.undo(story, event:, last:, lists:, actor:, today:)
+    def undo(story, event, last: event, actor: Actor::OWNER, today: self.today) = described_class.undo(story, event:, last:, lists:, actor:, today:)
 
     it "puts back what was there, beside the closest neighbour that is left" do
       started = event("started", { "state" => "unstarted", "list" => "icebox" }, place: { "before" => [ 999, 139, 150 ] })

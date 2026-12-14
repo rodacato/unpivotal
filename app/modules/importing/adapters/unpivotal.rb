@@ -5,7 +5,6 @@ module Importing
       include Ports::Tracker
       include Dry::Monads[:result]
 
-      ACTOR = "import"
       STEPS = { "start" => Stories::UseCases::Start, "finish" => Stories::UseCases::Finish, "deliver" => Stories::UseCases::Deliver }.freeze
 
       def all_or_nothing(&block)
@@ -21,8 +20,8 @@ module Importing
       end
 
       def add_story(project_id, item, panel:, steps: [])
-        created = Stories::UseCases::Create.new.call(project_id, title: item.title, description: item.description, type: item.type, panel:, actor: ACTOR)
-        steps.reduce(created) { |result, step| result.bind { |event| STEPS.fetch(step).new.call(event.story_id, actor: ACTOR) } }
+        created = Stories::UseCases::Create.new.call(project_id, title: item.title, description: item.description, type: item.type, panel:, actor: Actor::IMPORT)
+        steps.reduce(created) { |result, step| result.bind { |event| STEPS.fetch(step).new.call(event.story_id, actor: Actor::IMPORT) } }
              .or { |refusal| refused(:story_is_wrong, title: item.title, why: refusal.reason) }
       end
 
