@@ -116,6 +116,22 @@ RSpec.describe "The summary", type: :request do
     expect(main).not_to include("Sin cambios")
   end
 
+  it "asks the database the same for one blocked story as for many" do
+    blocked = ->(title) { run(:Block, add_story(tasks, title).id, reason: "Espera a #{title}", now: wednesday) }
+    queries = lambda do
+      count = 0
+      ActiveSupport::Notifications.subscribed(->(*) { count += 1 }, "sql.active_record") { get summary_path }
+      count
+    end
+    blocked.("Uno")
+    get summary_path
+    one = queries.call
+    %w[Dos Tres Cuatro].each(&blocked)
+
+    expect(queries.call).to eq(one)
+    expect(main).to include("Espera a Uno", "Espera a Cuatro")
+  end
+
   it "does not show every space when the one it names is gone" do
     take(add_story(tasks), "start", now: wednesday)
 

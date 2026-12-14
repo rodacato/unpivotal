@@ -44,8 +44,11 @@ class SummaryPage
 
   # What a story was waiting for at the end of the period, also if it no longer does.
   def reasons_of(story)
-    ends = (period.ends_on + 1).in_time_zone
-    Blocker.where(story:, created_at: ...ends).where("ended_at IS NULL OR ended_at >= ?", ends).order(:id).pluck(:reason).join(" · ")
+    @reasons ||= begin
+      ends = (period.ends_on + 1).in_time_zone
+      Blocker.where(story_id: summary.blocked.keys, created_at: ...ends).where("ended_at IS NULL OR ended_at >= ?", ends).order(:id).group_by(&:story_id)
+    end
+    @reasons.fetch(story.id, []).map(&:reason).join(" · ")
   end
 
   def empty?
