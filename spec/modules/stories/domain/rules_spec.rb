@@ -111,13 +111,13 @@ RSpec.describe Stories::Domain::Rules do
 
   describe "rejecting" do
     it "returns the story to Started with the reason" do
-      change = described_class.reject(story(state: "delivered"), reason: " Falta el caso vacío. ")
+      change = described_class.reject(story(state: "delivered"), reason: " Falta el caso vacío. ", actor: "owner")
 
       expect(change.story).to have_attributes(state: "started", rejection_reason: "Falta el caso vacío.")
     end
 
     it "needs a reason" do
-      expect(described_class.reject(story(state: "delivered"), reason: "  ")).to refused(:reason_missing)
+      expect(described_class.reject(story(state: "delivered"), reason: "  ", actor: "owner")).to refused(:reason_missing)
     end
 
     it "keeps the reason until the next Finish" do
@@ -210,7 +210,7 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.finish(story(state: "started", **archived), actor: "owner", today:)).to refused(:archived)
       expect(described_class.deliver(story(state: "finished", **archived))).to refused(:archived)
       expect(described_class.accept(story(state: "delivered", **archived), actor: "owner", today:)).to refused(:archived)
-      expect(described_class.reject(story(state: "delivered", **archived), reason: "Falta")).to refused(:archived)
+      expect(described_class.reject(story(state: "delivered", **archived), reason: "Falta", actor: "owner")).to refused(:archived)
       expect(described_class.estimate(story(**archived), points: 1)).to refused(:archived)
       expect(described_class.change_type(story(**archived), type: "bug")).to refused(:archived)
       expect(described_class.move(story(**archived), to: "icebox", place: :top, lists:)).to refused(:archived)
@@ -252,7 +252,7 @@ RSpec.describe Stories::Domain::Rules do
       Struct.new(:id, :kind, :data).new(id, kind, { "before" => before, "place" => place }.compact)
     end
 
-    def undo(story, event, last: event, today: self.today) = described_class.undo(story, event:, last:, lists:, today:)
+    def undo(story, event, last: event, actor: "owner", today: self.today) = described_class.undo(story, event:, last:, lists:, actor:, today:)
 
     it "puts back what was there, beside the closest neighbour that is left" do
       started = event("started", { "state" => "unstarted", "list" => "icebox" }, place: { "before" => [ 999, 139, 150 ] })

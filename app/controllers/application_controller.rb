@@ -1,7 +1,6 @@
 class ApplicationController < ActionController::Base
   include Authentication
 
-  ACTOR = Stories::Domain::Rules::OWNER
   # Asking for what a story already has is not a mistake to explain.
   NOTHING_CHANGED = %i[already_so already_there].freeze
 
