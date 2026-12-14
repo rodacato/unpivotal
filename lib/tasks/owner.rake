@@ -15,6 +15,20 @@ namespace :owner do
     end
   end
 
+  desc "Let one GitHub account in, named by its number, which ends every session"
+  task github: :environment do
+    uid = ENV["ID"].to_s
+    abort "Falta el número de la cuenta. Ejemplo: bin/rails owner:github ID=1234567" unless uid.match?(/\A[1-9]\d*\z/)
+
+    Owner.transaction do
+      # Whoever only uses GitHub never needs to know a password.
+      owner = Owner.first || Owner.create!(password: SecureRandom.base58(32))
+      owner.identities.find_or_initialize_by(provider: Identity::GIT_HUB).update!(uid:)
+      owner.sessions.delete_all
+    end
+    puts "Listo: entra la cuenta #{uid} de GitHub, y ninguna otra."
+  end
+
   desc "End every open session"
   task sign_out_everywhere: :environment do
     puts "Sesiones cerradas: #{Session.delete_all}"

@@ -12,6 +12,7 @@ RSpec.describe "Login", type: :request do
     expect(pages).to include(root_path)
     pages.each do |page|
       get page
+      follow_redirect! if response.location.to_s.include?(auth_failure_path)
       expect(response).to redirect_to(new_session_path), "#{page} answered without a session"
     end
   end

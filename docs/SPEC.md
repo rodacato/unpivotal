@@ -167,11 +167,13 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 
 - **Agents never touch production,** its logs, backups or exports. Development, screenshots and bug
   reports use invented seeds. Production access needs the owner present.
-- Nobody reaches the app without passing an identity check in front of it, and then it asks for its own login. Sessions
-  last 14 days and one command ends them all. The server opens no port for it, and the database publishes none.
+- Nobody enters with only a password from the internet. Each installation puts an identity check in front of the app, turns
+  on the login with GitHub, or both. With GitHub on, one account enters, the owner names it on the server, and the password
+  opens nothing. [ADR 0004](adr/0004-login-with-github.md) says why. Sessions last 14 days and one command ends them all. The server opens no port for it, and the database publishes none.
 - It is opened only from the owner's own computers.
-- V1 makes no outbound request, from the server or from the page. Fonts and scripts are served by the
-  app, and the content security policy allows nothing else. Importing reads a file that the owner
+- V1 makes one outbound request, and only if the installation turns it on: asking GitHub who is logging in. It asks for no
+  permission and sends nothing of what the app holds. The page makes none. Fonts and scripts are served by the
+  app, and the content security policy allows nothing else, except the form of that login. Importing reads a file that the owner
   exports with their own tools. It waits in a private folder, and is deleted on importing or on cancelling. After an
   hour it no longer works, and it is deleted the next time the import is used.
 - Content is filtered from logs, which each installation keeps for a short time. Page titles and addresses use
@@ -193,7 +195,7 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 
 | | Property | Check | From |
 |---|---|---|---|
-| N1 | Nothing leaves the app on its own | Tests run with the network refused, and every page passes the security policy with no outside address | 0 |
+| N1 | Nothing leaves the app on its own | Tests run with the network refused, and every page passes the security policy with no outside address but the form that goes to GitHub | 0 |
 | N2 | Only the owner accepts | Every Accept, every Reject and the undo of either by another actor is refused and writes nothing | 1 |
 | N3 | History is never rewritten | The database refuses to change, delete or truncate events outside a purge; also tested on a restored copy | 1 |
 | N4 | State and history agree | For every use case, a failure writing the event leaves the state untouched | 1 |
@@ -207,7 +209,7 @@ seeded and the clock is fixed in every check.
 
 | Phase | The owner can | Done when |
 |---|---|---|
-| **0 Foundation** | Open an empty app from their computers | Login works; nothing answers without passing the identity check; N1, N5 and N6 pass |
+| **0 Foundation** | Open an empty app from their computers | Login works; nothing but the login answers without passing it; N1, N5 and N6 pass |
 | **1 The board** | Create spaces and projects and switch between them; open and close panels; add, edit, estimate, order and move stories through every state without leaving the panel; see the Backlog split into iterations by velocity | The project, its switcher, adding, editing in the panel, estimating, rejecting and the empty project work as drawn; the planner passes its reference cases; unpivotal is tracked in itself |
 | **2 Moving in** | Import the boards' open items; use My work, Where I left off, the summary, sentence blockers, purge, export and search | The import's dry run matches the boards' counts; `my-work`, `summary-day` and `summary-week` work. **Daily use starts here** |
 | **3 The plan** | Use releases, Done, weeks off, story blockers and projects side by side, and see what moved after a change | `project`, `project-reorder`, `project-done` and `side-by-side` show the same iterations and the same "1 semana tarde" |
@@ -218,7 +220,7 @@ If phase 2 is not in daily use by 2027-01-16, the scope is cut instead of the da
 
 A panel appears in the sidebar in the phase that makes it work, never as an empty promise.
 
-Outside V1: API and command line, GitHub connection, assignees, charts, reminders, LLM, agents,
+Outside V1: API and command line, GitHub connection beyond the login, login with Google, teams, assignees, charts, reminders, LLM, agents,
 accounts for other people, phone app, public demo.
 
 The screens load their fonts from Google only as references; the app serves its own.

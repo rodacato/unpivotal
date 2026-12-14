@@ -35,6 +35,18 @@ RSpec.describe "N1: nothing leaves the app on its own", type: :request do
     end
   end
 
+  it "lets a form go to GitHub only from the login, and only when that login is on", :git_hub_login do
+    create_owner
+    get new_session_path
+    policy = response.headers["content-security-policy"]
+
+    expect(policy.scan(OUTSIDE_ADDRESS)).to eq([ "https://github.com" ])
+    expect(policy).to match(%r{form-action 'self' https://github\.com(;|$)})
+    expect(response.body).not_to match(OUTSIDE_ADDRESS)
+    get auth_failure_path
+    expect(response.headers["content-security-policy"]).not_to match(OUTSIDE_ADDRESS)
+  end
+
   it "names no outside address in its styles, scripts or static pages" do
     files = Rails.root.glob("{app/assets/stylesheets,app/javascript,public}/**/*.{css,js,html,svg}")
 

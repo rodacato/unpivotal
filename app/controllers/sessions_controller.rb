@@ -3,10 +3,17 @@ class SessionsController < ApplicationController
   # Counted for everyone together: behind a proxy, a client can invent its own address.
   rate_limit to: 10, within: 3.minutes, by: -> { "owner" }, only: :create, with: :too_many_attempts
 
+  # A browser checks this policy again when the form is sent on to GitHub.
+  content_security_policy only: :new do |policy|
+    policy.form_action :self, "https://github.com" if git_hub_login?
+  end
+
   def new
   end
 
   def create
+    return redirect_to(new_session_path) if git_hub_login?
+
     owner = Owner.first&.authenticate(params[:password].to_s)
     return reject(:wrong_password, :unprocessable_content) unless owner
 

@@ -48,3 +48,10 @@ end
 gem "dry-monads", "~> 1.11"
 # Checks what comes from outside, with its problems by name
 gem "dry-validation", "~> 1.11"
+
+# Logs in with GitHub. It owns the exchange with the provider, where a mistake opens the app, and Google fits in it later
+gem "omniauth-github", "~> 2.0"
+# OmniAuth does not read the token that Rails puts in its forms
+gem "omniauth-rails_csrf_protection", "~> 2.0"
+# Below this version it can send its token to another server (CVE-2026-54603), and Bundler chose one
+gem "oauth2", ">= 2.0.22", require: false
