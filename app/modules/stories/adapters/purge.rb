@@ -1,0 +1,48 @@
+module Stories
+  module Adapters
+    # Deletes a story or a whole space for good, with its history. It is not a use case: it leaves no event, cannot be
+    # undone, and only a command on the server runs it.
+    class Purge
+      OF_A_STORY = [ Event, Blocker, Note ].freeze
+
+      def initialize(story_or_space)
+        @target = story_or_space
+      end
+
+      # How many rows of each table would go.
+      def counts
+        rows.to_h { |relation| [ relation.klass.table_name.to_sym, relation.count ] }
+      end
+
+      def call
+        ActiveRecord::Base.transaction do
+          locked_projects.order(:id).lock.load
+          allow_deleting_its_history
+          rows.each(&:delete_all)
+        end
+      end
+
+      private
+
+      # In the order that the database lets them go: first what points to others.
+      def rows
+        of_stories = OF_A_STORY.map { |table| table.where(story_id: stories.select(:id)) }
+        return [ *of_stories, stories ] unless space?
+
+        [ *of_stories, stories, ProjectPause.where(project_id: projects.select(:id)), projects, Space.where(id: @target.id) ]
+      end
+
+      def stories = space? ? Story.where(project_id: projects.select(:id)) : Story.where(id: @target.id)
+      def projects = Project.where(space_id: @target.id)
+      def locked_projects = space? ? projects : Project.where(id: @target.project_id)
+      def space? = @target.is_a?(Space)
+
+      # The setting lasts until the transaction ends. The database reads it before it lets an event go.
+      def allow_deleting_its_history
+        setting = space? ? "unpivotal.purged_space" : "unpivotal.purged_story"
+        connection = ActiveRecord::Base.connection
+        connection.execute("SELECT set_config(#{connection.quote(setting)}, #{connection.quote(@target.id.to_s)}, true)")
+      end
+    end
+  end
+end

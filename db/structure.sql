@@ -18,6 +18,12 @@ CREATE FUNCTION public.refuse_to_rewrite_history() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
 BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF OLD.story_id::text = current_setting('unpivotal.purged_story', true)
+      OR OLD.space_id::text = current_setting('unpivotal.purged_space', true) THEN
+      RETURN OLD;
+    END IF;
+  END IF;
   RAISE EXCEPTION 'events are history: % is refused', TG_OP;
 END
 $$;
@@ -702,6 +708,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213220000'),
 ('20261213210000'),
 ('20261213200000'),
 ('20261213180000'),

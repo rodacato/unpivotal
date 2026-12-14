@@ -19,6 +19,7 @@ looks is in [design/north-star](design/north-star/README.md).
 | `bin/check-domain` | Proves that the rules and the use cases need no Rails and no database |
 | `bin/check-private-words` | Refuses a push that holds a word from your private list |
 | `bin/backup`, `bin/backup-drill` | Write an encrypted copy; prove that one can be restored |
+| `bin/rails purge:story STORY=142`, `bin/rails purge:space SPACE=Personal` | Delete one for good, with its history, after asking for its name |
 | `bin/rails owner:password` | Create the owner or change the password |
 | `bin/rails owner:sign_out_everywhere` | End every session |
 

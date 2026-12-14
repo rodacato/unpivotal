@@ -44,6 +44,14 @@ es:
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
     nothing_to_undo: "Ya no se puede deshacer: la historia cambió después."
     changed_elsewhere: "Este texto cambió en otra ventana. Copia el tuyo y recarga."
+  purge:
+    events: { one: "1 cambio del historial", other: "%{count} cambios del historial" }
+    blockers: { one: "1 bloqueo", other: "%{count} bloqueos" }
+    notes: { one: "1 nota", other: "%{count} notas" }
+    stories: { one: "1 historia", other: "%{count} historias" }
+    project_pauses: { one: "1 pausa", other: "%{count} pausas" }
+    projects: { one: "1 proyecto", other: "%{count} proyectos" }
+    spaces: { one: "1 espacio", other: "%{count} espacios" }
   exports:
     no_space: "Elige al menos un espacio."
   imports:
