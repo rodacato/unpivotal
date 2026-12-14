@@ -36,7 +36,7 @@ RSpec.describe "N1: nothing leaves the app on its own", type: :request do
   end
 
   it "lets a form go to GitHub only from the login, and only when that login is on", :git_hub_login do
-    create_owner
+    create_owner.identities.create!(provider: "github", uid: "1234567")
     get new_session_path
     policy = response.headers["content-security-policy"]
 

@@ -1,0 +1,28 @@
+<% content_for :title, "Configurar" %>
+<% turbo_page_requires_reload if git_hub_login? && session[:setting_up] %>
+<main class="login">
+  <h1 class="brand"><%= render "layouts/mark" %>unpivotal</h1>
+  <% if git_hub_login? && session[:setting_up] %>
+    <div class="login-form">
+      <%= render "sessions/problem" %>
+      <p>Conecta tu cuenta de GitHub. Será la única que pueda entrar.</p>
+      <%= button_to "Conectar mi cuenta de GitHub", "/auth/github", class: "button", form: { data: { turbo: false } } %>
+    </div>
+  <% else %>
+    <%= form_with url: setup_path, class: "login-form" do |form| %>
+      <%= render "sessions/problem" %>
+      <p>Todavía nadie puede entrar a esta instalación. Para comprobar que es tuya, pide el código desde tu computadora:</p>
+      <code class="command">bin/kamal setup-code</code>
+      <p class="secondary">Sin Kamal, corre <code>bin/rails owner:setup_code</code> en el servidor.</p>
+      <%= form.label :code, "Código" %>
+      <%= form.text_field :code, value: params[:code], required: true, autofocus: true, autocomplete: "off", spellcheck: false, class: "field" %>
+      <% unless git_hub_login? %>
+        <%= form.label :password, "Contraseña nueva (12 caracteres o más)" %>
+        <%= form.password_field :password, required: true, minlength: 12, autocomplete: "new-password", class: "field" %>
+        <%= form.label :password_confirmation, "Otra vez" %>
+        <%= form.password_field :password_confirmation, required: true, minlength: 12, autocomplete: "new-password", class: "field" %>
+      <% end %>
+      <%= form.submit git_hub_login? ? "Seguir" : "Crear y entrar", class: "button" %>
+    <% end %>
+  <% end %>
+</main>

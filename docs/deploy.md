@@ -45,9 +45,11 @@ Create the environment `production` in **Settings → Environments** and allow o
    `git push origin main:production`
 2. **Actions → CD · Deploy → Run workflow**, on the branch `production`, with the action `setup`. It installs Kamal's
    proxy, the database and the app, which starts empty.
-3. Create the owner from your computer. `bin/kamal password` asks for the password twice and shows nothing. With the
-   login with GitHub, let your account in instead, as the next section says.
-4. Open the address. You should meet the identity check first, if you have one, and the login after it.
+3. Open the address. After the identity check, if you have one, a new installation asks for a code that only its server
+   knows. Get it from your computer:
+   `bin/kamal setup-code`
+4. With that code, connect your GitHub account, or choose a password if the [login with GitHub](#log-in-with-github) is
+   off. The page closes for good once somebody can enter.
 
 `bin/kamal` reads its values from your shell. For these commands, `GITHUB_REPOSITORY`, `HOST_IP` and `APP_HOST` are
 enough.
@@ -59,12 +61,13 @@ It takes the place of the password: while it is on, or while an account is let i
 1. Create an OAuth app in **GitHub → Settings → Developer settings → OAuth Apps**. Its callback address is
    `https://APP_HOST/auth/github/callback`.
 2. Save its two values in the environment `production`, and deploy. Set only one and the deploy stops.
-3. Let your account in by its number, which is the `id` in `https://api.github.com/users/YOUR_NAME`. A name can change
-   hands and a number cannot:
-   `bin/kamal app exec --reuse 'bin/rails owner:github ID=1234567'`
+3. Open the app. It asks for the code of `bin/kamal setup-code` and then for your account, also if you had a password.
 
-One account enters, and no other. The same command with another number replaces it and ends every session. The app asks
-GitHub only who you are: it gets no permission over your repositories, and keeps nothing but that number.
+One account enters, and no other. To change it, name another on the server by its number, which is the `id` in
+`https://api.github.com/users/YOUR_NAME`, because a name can change hands. It ends every session:
+`bin/kamal app exec --reuse 'bin/rails owner:github ID=1234567'`
+
+The app asks GitHub only who you are: it gets no permission over your repositories, and keeps nothing but that number.
 
 If you lose that account, let another one in with the same command. To go back to the password, delete the two values,
 deploy, and then run `bin/kamal password`, which also forgets the account.
@@ -81,6 +84,7 @@ old one stays.
 | Command | Does |
 |---|---|
 | `bin/kamal app logs -f` | Follow the log |
+| `bin/kamal setup-code` | Show the code that a new installation asks for |
 | `bin/kamal password` | Change the password, which ends every session and forgets the GitHub account |
 | `bin/kamal sign-out` | End every session |
 | `bin/kamal app exec --reuse --interactive 'bin/rails purge:story STORY=142'` | Delete a story for good |
