@@ -7,6 +7,8 @@ module Stories
 
       # The text as it should be now, and whether the history has to tell it.
       Edit = Data.define(:text, :told)
+      # A note as it should be now.
+      Entry = Data.define(:text, :lesson, :told)
 
       module_function
 
@@ -39,16 +41,18 @@ module Stories
       end
       private_class_method :same_edit?
 
-      def note(body)
+      # A lesson is a note that its project keeps at hand.
+      def note(body, lesson: false)
         return Refusal.new(:note_missing) if blank?(body)
 
-        Edit.new(text: plain(body).strip, told: true)
+        Entry.new(text: plain(body).strip, lesson:, told: true)
       end
 
-      def correct_note(saved, body:, was:)
-        corrected = note(body)
+      # marked says whether the saved note is a lesson, and a correction that does not say leaves it so.
+      def correct_note(saved, marked, body:, was:, lesson: nil)
+        corrected = note(body, lesson: lesson.nil? ? marked : lesson)
         return corrected if corrected.is_a?(Refusal)
-        return corrected.with(told: false) if corrected.text == saved
+        return corrected.with(told: corrected.lesson != marked) if corrected.text == saved
         return Refusal.new(:changed_elsewhere) if saved != plain(was)
 
         corrected

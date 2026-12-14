@@ -477,6 +477,10 @@ p.panel-empty { display: block; }
 
 .note-form, .blocker-form { display: flex; align-items: flex-start; gap: 8px; }
 :is(.note-form, .blocker-form) .button { height: 36px; padding: 0 10px; font-size: 12px; }
+.note-form { flex-wrap: wrap; }
+.note-form .text { flex: 1; min-width: 60%; }
+.note-lesson { display: flex; flex-basis: 100%; align-items: center; gap: 6px; width: fit-content; font-size: 12px; cursor: pointer; }
+.note-lesson input { margin: 0; accent-color: var(--frame); }
 .notes { display: flex; flex-direction: column; gap: 6px; }
 .note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding-left: 10px; border-left: 3px solid var(--line); font-size: 13px; }
 .note[data-resumes-here] { border-left-color: var(--frame); }
@@ -529,6 +533,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .form-buttons { display: flex; justify-content: flex-end; gap: 10px; }
 .archived { margin: 0; padding: 0; list-style: none; }
 .archived li { display: flex; align-items: center; gap: 10px; padding: 8px 18px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.archived a .number { margin-right: 7px; }
 .archived a { flex: 1; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .form-panel + .form-panel { margin-top: 12px; }
 .form-apart { align-items: flex-start; border-top: 1px solid var(--line); font-size: 13px; }

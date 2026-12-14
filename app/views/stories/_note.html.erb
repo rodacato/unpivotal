@@ -1,5 +1,5 @@
 <li class="note" id="note-<%= note.id %>" <%= "data-resumes-here" if note == resumes_at %>>
-  <span class="label"><% if note == resumes_at %><strong>Dónde me quedé</strong> <% end %><%= [ moment(note.created_at), signature(signed[note.id]) ].compact.join(" · ") %></span>
+  <span class="label"><% if note.lesson %><strong>Aprendizaje</strong> <% end %><% if note == resumes_at %><strong>Dónde me quedé</strong> <% end %><%= [ moment(note.created_at), signature(signed[note.id]) ].compact.join(" · ") %></span>
   <div class="note-body"><%= note.body %></div>
   <% version = @state.version_of(note) %>
   <details class="note-correct" id="correct-<%= version %>" <%= "open" if @state.correcting == version %>>
@@ -9,6 +9,7 @@
       <%= hidden_field_tag :was, note.body, id: "note-was-#{version}", data: { keeps_draft: true }, autocomplete: "off" %>
       <%= form.text_area :body, value: note.body, id: "note-body-#{version}", class: "text", rows: 2, required: true, "aria-label": "Nota", autocomplete: "off", data: { keeps_draft: true } %>
       <%= form.submit "Guardar", class: "button" %>
+      <label class="note-lesson"><%= form.check_box :lesson, { id: "note-lesson-#{version}", checked: note.lesson }, "1", nil %> Aprendizaje</label>
     <% end %>
   </details>
 </li>

@@ -44,7 +44,7 @@ module Stories
       def add_note(story_id, note, actor:, now:)
         story = Story.find(story_id)
         story.project.with_lock do
-          saved = story.notes.create!(body: note.text, created_at: now)
+          saved = story.notes.create!(body: note.text, lesson: note.lesson, created_at: now)
           tell(story, "note_added", { note_id: saved.id }, actor:, now:)
         end
       end
@@ -52,11 +52,11 @@ module Stories
       def change_note(id, actor:, now:)
         note = Note.find(id)
         note.story.project.with_lock do
-          edit = yield note.reload.body
+          edit = yield note.reload.body, note.lesson
           next edit if edit.is_a?(Domain::Refusal)
           next unless edit.told
 
-          note.update!(body: edit.text)
+          note.update!(body: edit.text, lesson: edit.lesson)
           tell(note.story, "note_corrected", { note_id: note.id }, actor:, now:)
         end
       end

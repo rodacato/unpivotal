@@ -3,6 +3,7 @@ class Project < ApplicationRecord
 
   belongs_to :space
   has_many :stories, dependent: :restrict_with_error
+  has_many :notes, through: :stories
   has_many :pauses, class_name: "ProjectPause", dependent: :delete_all
 
   normalizes :name, with: ->(name) { name.squish }

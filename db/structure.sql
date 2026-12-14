@@ -95,7 +95,7 @@ CREATE TABLE public.agents (
     turned_off_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    CONSTRAINT agents_role CHECK (((role)::text = ANY ((ARRAY['implementation'::character varying, 'review'::character varying])::text[])))
+    CONSTRAINT agents_role CHECK (((role)::text = ANY (ARRAY[('implementation'::character varying)::text, ('review'::character varying)::text])))
 );
 
 
@@ -243,6 +243,7 @@ CREATE TABLE public.notes (
     body text NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    lesson boolean DEFAULT false NOT NULL,
     CONSTRAINT notes_have_a_body CHECK ((body ~ '[^[:space:]]'::text))
 );
 
@@ -930,6 +931,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261214210000'),
 ('20261214200000'),
 ('20261214190000'),
 ('20261214180000'),

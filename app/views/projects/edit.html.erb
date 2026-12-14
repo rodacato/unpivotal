@@ -43,6 +43,18 @@
       <div class="form-buttons"><%= link_to "Ir a exportar", settings_path, class: "button button-outline" %></div>
     </div>
   </section>
+  <section class="panel form-panel" aria-labelledby="lessons">
+    <div class="panel-head"><h2 class="panel-title" id="lessons">Aprendizajes</h2><span class="panel-fact">los agentes los leen al empezar</span></div>
+    <% lessons = @project.notes.reorder(nil).lessons.includes(:story).to_a %>
+    <ul class="archived">
+      <% lessons.each do |note| %>
+        <li>
+          <%= link_to story_path(note.story, anchor: "note-#{note.id}") do %><%= story_number(note.story_id) %><%= note.body %><% end %>
+        </li>
+      <% end %>
+    </ul>
+    <% if lessons.empty? %><p class="group-empty">Marca una nota como aprendizaje para no repetir un error en este proyecto.</p><% end %>
+  </section>
   <section class="panel form-panel" aria-labelledby="archived">
     <div class="panel-head"><h2 class="panel-title" id="archived">Archivadas</h2></div>
     <% archived = @project.stories.archived.to_a %>
