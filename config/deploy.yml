@@ -1,0 +1,80 @@
+<%
+  # A bare ENV read renders nothing, and Kamal then names a line of this file instead of the variable.
+  required = ->(name) { ENV[name].to_s.empty? ? raise("#{name} is not set. See docs/deploy.md") : ENV[name] }
+  image = required.("GITHUB_REPOSITORY").downcase
+  host_ip = required.("HOST_IP")
+  app_host = required.("APP_HOST")
+%>
+service: unpivotal
+
+# Without the registry: Kamal adds it.
+image: <%= image %>
+
+registry:
+  server: ghcr.io
+  username: <%= ENV.fetch("GITHUB_ACTOR", image.split("/").first) %>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+servers:
+  web:
+    hosts:
+      - <%= host_ip %>
+
+ssh:
+  user: deploy
+
+# HTTPS ends before this proxy. What stands in front of it, and who may pass, is in docs/deploy.md.
+proxy:
+  ssl: false
+  host: <%= app_host %>
+  app_port: 3000
+  healthcheck:
+    path: /up
+    interval: 10
+    timeout: 5
+
+env:
+  clear:
+    APP_HOST: <%= app_host %>
+    OWNER_TIME_ZONE: <%= ENV["OWNER_TIME_ZONE"].to_s.empty? ? "America/Mexico_City" : ENV["OWNER_TIME_ZONE"] %>
+    DATABASE_HOST: unpivotal-postgres
+    DATABASE_USERNAME: unpivotal
+  secret:
+    - SECRET_KEY_BASE
+    - DATABASE_PASSWORD
+
+builder:
+  arch: amd64
+  cache:
+    type: registry
+    options: mode=max
+    image: ghcr.io/<%= image %>:build-cache
+
+logging:
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+# It publishes no port: only the app reaches it, through the network that Kamal creates.
+accessories:
+  postgres:
+    image: postgres:17
+    host: <%= host_ip %>
+    env:
+      clear:
+        POSTGRES_USER: unpivotal
+        POSTGRES_DB: unpivotal_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+
+# They reuse the running container. A new one would need a login to the registry.
+aliases:
+  password: app exec --reuse --interactive 'bin/rails owner:password'
+  sign-out: app exec --reuse 'bin/rails owner:sign_out_everywhere'
+  console: app exec --reuse --interactive 'bin/rails console'
+  shell: app exec --reuse --interactive bash
+  db: accessory exec postgres --reuse --interactive 'psql -U unpivotal unpivotal_production'

@@ -1,0 +1,84 @@
+name: CD · Deploy
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "setup only the first time on a server; redeploy restarts without building"
+        type: choice
+        options: [deploy, setup, redeploy]
+        default: deploy
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy (${{ inputs.action || 'deploy' }})
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      ACTION: ${{ inputs.action || 'deploy' }}
+      KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      HOST_IP: ${{ secrets.HOST_IP }}
+      SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      APP_HOST: ${{ vars.APP_HOST }}
+      OWNER_TIME_ZONE: ${{ vars.OWNER_TIME_ZONE }}
+
+    steps:
+      # Only a pull request whose checks passed reaches main, so a commit on main is a tested one.
+      - name: Require a commit that is on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)
+          case "$status" in
+            identical|behind) ;;
+            *) echo "::error::$GITHUB_SHA is not on main ($status); only merged commits deploy"; exit 1 ;;
+          esac
+
+      - name: Require every value
+        run: |
+          for name in HOST_IP APP_HOST SECRET_KEY_BASE POSTGRES_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::$name is missing in the production environment"; exit 1; }
+          done
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          # A cache that another workflow wrote must not reach a job that holds the server's key.
+          bundler-cache: false
+
+      - name: Install Kamal
+        run: bundle install
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Load the server's key
+        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Know the server
+        run: mkdir -p ~/.ssh && ssh-keyscan "$HOST_IP" >> ~/.ssh/known_hosts
+
+      - name: Run Kamal
+        run: bin/kamal "$ACTION"

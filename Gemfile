@@ -37,6 +37,9 @@ group :development, :test do
 end
 
 group :development do
+  # Deploys the app. Here so that a deploy uses the version that this repository was tested with.
+  gem "kamal", require: false
+
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
