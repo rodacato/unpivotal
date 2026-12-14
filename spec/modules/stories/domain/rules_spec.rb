@@ -122,20 +122,20 @@ RSpec.describe Stories::Domain::Rules do
     it "keeps the reason until the next Finish" do
       rejected = story(state: "started", rejection_reason: "Falta algo.")
 
-      expect(described_class.estimate(rejected, points: 5).story.rejection_reason).to eq("Falta algo.")
+      expect(described_class.estimate(rejected, points: 5, actor: Actor::OWNER).story.rejection_reason).to eq("Falta algo.")
       expect(described_class.finish(rejected, actor: Actor::OWNER, today:).story.rejection_reason).to be_nil
     end
   end
 
   describe "estimating" do
     it "takes only the points of the scale" do
-      expect(described_class.estimate(story, points: 8).story.estimate).to eq(8)
-      [ 4, 13, -1, nil ].each { |points| expect(described_class.estimate(story, points:)).to refused(:unknown_estimate) }
+      expect(described_class.estimate(story, points: 8, actor: Actor::OWNER).story.estimate).to eq(8)
+      [ 4, 13, -1, nil ].each { |points| expect(described_class.estimate(story, points:, actor: Actor::OWNER)).to refused(:unknown_estimate) }
     end
 
     it "is only for features, and never after Accept" do
-      expect(described_class.estimate(bug, points: 1)).to refused(:only_features_have_points)
-      expect(described_class.estimate(story(state: "accepted"), points: 1)).to refused(:accepted_is_frozen)
+      expect(described_class.estimate(bug, points: 1, actor: Actor::OWNER)).to refused(:only_features_have_points)
+      expect(described_class.estimate(story(state: "accepted"), points: 1, actor: Actor::OWNER)).to refused(:accepted_is_frozen)
     end
   end
 
@@ -193,6 +193,14 @@ RSpec.describe Stories::Domain::Rules do
     end
   end
 
+  it "lets an agent give the first points and not change them" do
+    claude = Actor.agent("claude")
+    unestimated = story(list: "icebox", estimate: nil)
+
+    expect(described_class.estimate(unestimated, points: 3, actor: claude).story.estimate).to eq(3)
+    expect(described_class.estimate(story, points: 8, actor: claude)).to refused(:only_the_owner_changes_points)
+  end
+
   describe "archiving" do
     it "can be reversed" do
       archived = described_class.archive(story).story
@@ -210,7 +218,7 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.deliver(story(state: "finished", **archived))).to refused(:archived)
       expect(described_class.accept(story(state: "delivered", **archived), actor: Actor::OWNER, today:)).to refused(:archived)
       expect(described_class.reject(story(state: "delivered", **archived), reason: "Falta", actor: Actor::OWNER)).to refused(:archived)
-      expect(described_class.estimate(story(**archived), points: 1)).to refused(:archived)
+      expect(described_class.estimate(story(**archived), points: 1, actor: Actor::OWNER)).to refused(:archived)
       expect(described_class.change_type(story(**archived), type: "bug")).to refused(:archived)
       expect(described_class.move(story(**archived), to: "icebox", place: :top, lists:)).to refused(:archived)
     end
@@ -238,7 +246,7 @@ RSpec.describe Stories::Domain::Rules do
   end
 
   it "has nothing to tell when the points or the type are the ones it had" do
-    expect(described_class.estimate(story, points: 3)).to refused(:already_so)
+    expect(described_class.estimate(story, points: 3, actor: Actor::OWNER)).to refused(:already_so)
     expect(described_class.change_type(bug(list: "backlog"), type: "bug")).to refused(:already_so)
     expect(described_class.change_type(story, type: "feature")).to refused(:already_so)
     expect(described_class.change_type(story, type: "feature", points: 5).story.estimate).to eq(5)

@@ -75,12 +75,14 @@ module Stories
         Change.new(story: story.with(state: "started", rejection_reason: reason.strip), event: "rejected")
       end
 
-      def estimate(story, points:)
+      # An agent gives the first points, and the owner changes them.
+      def estimate(story, points:, actor:)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:accepted_is_frozen) if story.accepted?
         return Refusal.new(:only_features_have_points) unless story.feature?
         return Refusal.new(:unknown_estimate) unless Facts::ESTIMATES.include?(points)
         return Refusal.new(:already_so) if story.estimate == points
+        return Refusal.new(:only_the_owner_changes_points) if actor.agent? && story.estimate
 
         Change.new(story: story.with(estimate: points), event: "estimated")
       end

@@ -37,6 +37,7 @@ es:
     reason_missing: "Escribe qué falta para aceptarla."
     only_the_owner_accepts: "Solo tú puedes aceptar."
     only_the_owner_rejects: "Solo tú puedes rechazar."
+    only_the_owner_changes_points: "Ya tiene puntos, y solo tú puedes cambiarlos."
     only_the_owner_undoes: "Solo tú puedes deshacer lo que aceptaste o rechazaste."
     accepted_is_frozen: "Ya está aceptada: su tipo y sus puntos no cambian."
     only_features_have_points: "Solo una feature lleva puntos."

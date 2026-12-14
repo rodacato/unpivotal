@@ -5,11 +5,11 @@ RSpec.describe "What an agent writes", type: :request do
   let(:token) { token_of(claude) }
   let!(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
 
-  def write(tool, as: token, model: "modelo-inventado", **arguments) = use(tool, token: as, model:, **arguments)
+  def write(tool, as: token, model: "modelo-inventado", project: cafe.name, **arguments) = use(tool, token: as, model:, project:, **arguments)
   def everything = [ Story, Note, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
 
   it "takes a story from an idea to Delivered, and every event says who did it" do
-    created = write("create_story", repository: "https://github.com/nube/cafeteria", title: "Pagar con tarjeta", type: "feature", list: "icebox")
+    created = write("create_story", project: nil.to_s, repository: "https://github.com/nube/cafeteria", title: "Pagar con tarjeta", type: "feature", list: "icebox")
     number = created[:story]
     write("estimate", story: number, points: 3)
     write("start", story: number)
@@ -59,9 +59,33 @@ RSpec.describe "What an agent writes", type: :request do
       write("add_note", story: delivered.id, text: "Hola", **claim)
       expect(said_an_error?).to be(true)
     end
-    use("add_note", token:, story: delivered.id, text: "Sin modelo")
+    use("add_note", token:, project: cafe.name, story: delivered.id, text: "Sin modelo")
     expect(said_an_error?).to be(true)
     expect(everything).to eq(before)
+  end
+
+  it "touches nothing of another project, even with the number of a story or of what blocks it" do
+    other = add_story(create_project(name: "Mis pendientes", space: "Empleo"), "Documentar las altas")
+    blocker = run(:Block, other.id, reason: "Espera accesos").value!.data["blocker_id"]
+    mine = add_story(cafe)
+    version = Agents::Card.text_version(other)
+    before = everything
+
+    { "read_story" => {}, "start" => {}, "finish" => {}, "deliver" => {}, "estimate" => { points: 3 }, "block" => { reason: "x" }, "unblock" => { blocker: },
+      "add_note" => { text: "x", lesson: true }, "edit_story" => { text_version: version, title: "x" } }.each do |tool, rest|
+      rest = rest.merge(model: "x") unless tool == "read_story"
+      said = use(tool, token:, project: cafe.name, story: other.id, **rest)
+      expect(said).to eq(problem: "There is no story ##{other.id} in Cafetería Nube.")
+      expect(use(tool, token:, story: other.id, **rest)[:problem]).to include("Say which project")
+    end
+    expect(write("unblock", story: mine.id, blocker:)[:problem]).to include("has no blocker")
+    expect(everything).to eq(before)
+  end
+
+  it "does not change the points that a story already has" do
+    story = add_story(cafe, points: 3)
+
+    expect(write("estimate", story: story.id, points: 8)).to include(refused: "only_the_owner_changes_points", now: include(points: 3))
   end
 
   it "finishes a chore, which has no review" do
@@ -79,7 +103,7 @@ RSpec.describe "What an agent writes", type: :request do
   describe "a text" do
     let(:story) { add_story(cafe, "Pagar con tarjeta", description: "Uno") }
 
-    def version = use("read_story", token:, story: story.id)[:text_version]
+    def version = use("read_story", token:, project: cafe.name, story: story.id)[:text_version]
 
     it "is replaced when nobody changed it since it was read" do
       read = version
@@ -113,8 +137,8 @@ RSpec.describe "What an agent writes", type: :request do
     blocker = write("block", story: story.id, reason: "Espera los precios")[:waits_for].first[:blocker]
 
     expect(write("start", story: story.id)).to include(refused: "blocked")
-    expect(write("unblock", blocker:)).not_to have_key(:waits_for)
-    expect(write("unblock", blocker:)).to include(refused: "already_so")
+    expect(write("unblock", story: story.id, blocker:)).not_to have_key(:waits_for)
+    expect(write("unblock", story: story.id, blocker:)).to include(refused: "already_so")
   end
 
   it "leaves a lesson for whoever comes next" do

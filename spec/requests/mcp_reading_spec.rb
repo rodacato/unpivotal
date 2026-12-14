@@ -74,11 +74,11 @@ RSpec.describe "What an agent reads", type: :request do
     story = add_story(cafe, "Pagar con tarjeta", description: "Sin volver a escribirla.")
     run(:WriteNote, story.id, body: "Mía")
     run(:WriteNote, story.id, body: "Del agente", actor: codex, lesson: true, now: BoardHelper::THURSDAY + 1.hour)
-    said = use("read_story", token:, story: story.id)
+    said = use("read_story", token:, project: cafe.name, story: story.id)
 
     expect(said).to include(title: "Pagar con tarjeta", description: "Sin volver a escribirla.", project: "Cafetería Nube", points: 3, text_version: be_present)
     expect(said[:notes]).to match([ include(by: "codex", text: "Del agente", lesson: true), include(by: "owner", text: "Mía") ])
-    expect(use("read_story", token:, story: 99_999_999)[:problem]).to eq("There is no story #99999999.")
+    expect(use("read_story", token:, project: cafe.name, story: 99_999_999)[:problem]).to include("There is no story #99999999")
   end
 
   it "refuses what a tool does not take" do

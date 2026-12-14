@@ -5,8 +5,8 @@ module Agents
     takes(required: %i[story], **STORY)
     only_reads
 
-    def answer(story:)
-      Card.whole(find_story(story))
+    def answer(story:, **where)
+      Card.whole(find_story(story, **where))
     end
   end
 end
