@@ -4,6 +4,23 @@ module Journal
     module Progress
       KINDS = %w[started finished delivered accepted rejected note_added].freeze
       BY = "owner"
+
+      # An undo takes back the last change of its story. Texts and notes are corrected instead.
+      NEVER_UNDONE = %w[created edited note_added note_corrected].freeze
+
+      module_function
+
+      # The progress that is left in some events, in order, without what was undone later.
+      def standing(events)
+        taken_back = events.group_by(&:story_id).values.flat_map { |story_events| undone_in(story_events) }
+        (events - taken_back).select { |event| KINDS.include?(event.kind) && event.actor == BY }
+      end
+
+      def undone_in(events)
+        events.reject { |event| NEVER_UNDONE.include?(event.kind) }
+              .each_cons(2).filter_map { |event, following| event if following.kind == "undone" }
+      end
+      private_class_method :undone_in
     end
   end
 end
