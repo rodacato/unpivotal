@@ -166,6 +166,7 @@ RSpec.describe "The board", type: :request do
 
     it "offers points and nothing else to an idea without them" do
       get project_path(project)
+      expect(row(story).at_css(".row-actions > .step").text).to eq("Estimar")
 
       expect(row(story).css("button").map { |button| button["aria-label"] }).to eq([ "0 puntos", "1 punto", "2 puntos", "3 puntos", "5 puntos", "8 puntos" ])
       expect(row(story)["data-needs-points"]).not_to be_nil
