@@ -34,7 +34,7 @@ RSpec.describe Journal::Domain::Summary do
   it "says which agents worked on a story, also when it ended accepted, and names each one once" do
     claude = Actor.agent("claude", name: "Claude", model: "uno")
     codex = Actor.agent("codex", name: "Codex", role: "review")
-    facts = [ fact(1, "started", actor: claude), fact(2, "note_added", actor: codex), fact(3, "finished", actor: claude.with(model: "dos")),
+    facts = [ fact(1, "started", actor: claude), fact(2, "note_added", actor: codex), fact(3, "finished", actor: claude.with(model: "dos", order: "ciérrala")),
               fact(4, "started", story_id: 25), fact(5, "started", story_id: 26, actor: claude, on: wednesday - 1) ]
 
     expect(summary(day, facts:, accepted_on: { 24 => wednesday }).agents).to eq(24 => [ claude.with(model: nil), codex ])

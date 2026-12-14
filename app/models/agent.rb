@@ -20,8 +20,8 @@ class Agent < ApplicationRecord
 
   def on? = turned_off_at.nil?
 
-  # model is what the agent says of itself. Nothing here can prove it.
-  def actor(model: nil)
-    Actor.agent(handle, name:, tool:, role:, model: model.to_s.squish.first(80).presence)
+  # model is what the agent says of itself, and order what it says that the owner asked. Nothing here can prove them.
+  def actor(model: nil, order: nil)
+    Actor.agent(handle, name:, tool:, role:, model: model.to_s.squish.first(80).presence, order: order.to_s.squish.first(500).presence)
   end
 end

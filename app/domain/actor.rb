@@ -1,7 +1,8 @@
 # Who does something, as the history names them. The owner and the import have only an id. An agent also says what it was
-# that day: its name, its tool, its role and the model that it declares.
-Actor = Data.define(:id, :name, :tool, :role, :model) do
-  def initialize(id:, name: nil, tool: nil, role: nil, model: nil)
+# that day: its name, its tool, its role and the model that it declares. order is the words with which the owner asked it for
+# what it does, when only the owner decides that.
+Actor = Data.define(:id, :name, :tool, :role, :model, :order) do
+  def initialize(id:, name: nil, tool: nil, role: nil, model: nil, order: nil)
     super
   end
 
@@ -9,11 +10,17 @@ Actor = Data.define(:id, :name, :tool, :role, :model) do
 
   # Who did what an event tells.
   def self.of(event)
-    new(id: event.actor, **event.data.fetch("author", {}).slice("name", "tool", "role", "model").transform_keys(&:to_sym))
+    new(id: event.actor, **event.data.fetch("author", {}).slice("name", "tool", "role", "model", "order").transform_keys(&:to_sym))
   end
 
   def owner? = id == Actor::OWNER.id
   def agent? = id.to_s.start_with?(Actor::AGENT)
+
+  # Whether they can do what only the owner decides: the owner, or an agent that brings their words.
+  def decides? = owner? || (agent? && !order.nil?)
+
+  # The same one, whatever the model or the order.
+  def member = with(model: nil, order: nil)
 
   # Whether what they do counts as progress.
   def counts? = !Actor::UNCOUNTED.include?(id)

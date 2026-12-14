@@ -56,6 +56,22 @@ RSpec.describe "N2: only the owner accepts" do
     expect(everything).to eq(before)
   end
 
+  it "lets an agent decide for the owner with their words, which the history keeps" do
+    ordered = agent.with(order: "acepta las tres")
+    ways(actor: ordered).each_value { |way| way.call.value! }
+    rejected = take(add_story(project, "Otra"), "start", "finish", "deliver")
+    run(:Reject, rejected.id, reason: "Falta", actor: ordered).value!
+    undone = run(:Undo, rejected.events.last.id, actor: ordered).value!
+
+    expect([ delivered, release, chore ].map { |story| story.reload.state }).to all(eq("accepted"))
+    expect(Event.where(kind: %w[accepted rejected]).map { |event| event.data.dig("author", "order") }.uniq).to eq([ "acepta las tres" ])
+    expect(undone.data.dig("author", "order")).to eq("acepta las tres")
+  end
+
+  it "does not let the import decide, whatever it brings" do
+    expect(run(:Accept, delivered.id, actor: Actor::IMPORT.with(order: "acepta"))).to refused(:only_the_owner_accepts)
+  end
+
   it "lets the owner accept all of them" do
     ways(actor: Actor::OWNER).each do |story, way|
       way.call

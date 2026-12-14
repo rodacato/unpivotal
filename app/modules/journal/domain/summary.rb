@@ -18,7 +18,7 @@ module Journal
       # The same agent with another model is still the same one.
       def self.agents_in(facts)
         facts.select { |fact| fact.actor.agent? }.group_by(&:story_id)
-             .transform_values { |story_facts| story_facts.map { |fact| fact.actor.with(model: nil) }.uniq }
+             .transform_values { |story_facts| story_facts.map { |fact| fact.actor.member }.uniq }
       end
       private_class_method :agents_in
 

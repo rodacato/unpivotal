@@ -199,6 +199,7 @@ RSpec.describe Stories::Domain::Rules do
 
     expect(described_class.estimate(unestimated, points: 3, actor: claude).story.estimate).to eq(3)
     expect(described_class.estimate(story, points: 8, actor: claude)).to refused(:only_the_owner_changes_points)
+    expect(described_class.estimate(story, points: 8, actor: claude.with(order: "que sea de 8")).story.estimate).to eq(8)
   end
 
   describe "archiving" do

@@ -7,7 +7,7 @@ module Stories
 
       UNDOABLE = %w[started finished delivered accepted rejected estimated type_changed moved archived restored].freeze
 
-      # What only the owner says, so only the owner takes it back.
+      # What only the owner says, so only the owner takes it back. An agent says it for them when it brings their words.
       DECISIONS = %w[accepted rejected].freeze
 
       module_function
@@ -61,7 +61,7 @@ module Stories
         return Refusal.new(:archived) if story.archived
         ready = story.release? ? story.unstarted? && !story.icebox? : story.state == "delivered"
         return Refusal.new(:wrong_state) unless ready
-        return Refusal.new(:only_the_owner_accepts) unless actor.owner?
+        return Refusal.new(:only_the_owner_accepts) unless actor.decides?
 
         accepted(story, today:)
       end
@@ -69,20 +69,20 @@ module Stories
       def reject(story, reason:, actor:)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:wrong_state) unless story.state == "delivered"
-        return Refusal.new(:only_the_owner_rejects) unless actor.owner?
+        return Refusal.new(:only_the_owner_rejects) unless actor.decides?
         return Refusal.new(:reason_missing) if Texts.blank?(reason)
 
         Change.new(story: story.with(state: "started", rejection_reason: reason.strip), event: "rejected")
       end
 
-      # An agent gives the first points, and the owner changes them.
+      # An agent gives the first points on its own. Changing them is a decision of the owner.
       def estimate(story, points:, actor:)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:accepted_is_frozen) if story.accepted?
         return Refusal.new(:only_features_have_points) unless story.feature?
         return Refusal.new(:unknown_estimate) unless Facts::ESTIMATES.include?(points)
         return Refusal.new(:already_so) if story.estimate == points
-        return Refusal.new(:only_the_owner_changes_points) if actor.agent? && story.estimate
+        return Refusal.new(:only_the_owner_changes_points) if story.estimate && !actor.decides?
 
         Change.new(story: story.with(estimate: points), event: "estimated")
       end
@@ -144,7 +144,7 @@ module Stories
       # Undoes the last change of a story, and only the last. Texts and notes are corrected, not undone.
       def undo(story, event:, last:, lists:, actor:, today:)
         return Refusal.new(:nothing_to_undo) unless last && last.id == event.id && UNDOABLE.include?(event.kind)
-        return Refusal.new(:only_the_owner_undoes) if DECISIONS.include?(event.kind) && !actor.owner?
+        return Refusal.new(:only_the_owner_undoes) if DECISIONS.include?(event.kind) && !actor.decides?
         if event.kind == "accepted" && Iteration.monday_of(story.accepted_on) != Iteration.monday_of(today)
           return Refusal.new(:iteration_closed)
         end

@@ -48,11 +48,11 @@ RSpec.describe "What an agent writes", type: :request do
     expect(everything).to eq(before)
   end
 
-  it "has no way to accept, to reject or to say that it is somebody else" do
+  it "has no way to purge, to export or to say that it is somebody else" do
     delivered = take(add_story(cafe), "start", "finish", "deliver")
     before = everything
 
-    %w[accept reject undo purge export].each do |tool|
+    %w[purge export import].each do |tool|
       expect(ask_mcp("tools/call", token:, name: tool, arguments: { story: delivered.id, model: "x" })).to have_key("error")
     end
     [ { actor: "owner" }, { role: "review" }, { author: { name: "Adrian" } } ].each do |claim|
@@ -71,7 +71,8 @@ RSpec.describe "What an agent writes", type: :request do
     version = Agents::Card.text_version(other)
     before = everything
 
-    { "read_story" => {}, "start" => {}, "finish" => {}, "deliver" => {}, "estimate" => { points: 3 }, "block" => { reason: "x" }, "unblock" => { blocker: },
+    { "read_story" => {}, "start" => {}, "finish" => {}, "deliver" => {}, **%w[accept archive restore undo].to_h { |tool| [ tool, { order: "x" } ] },
+      "reject" => { reason: "x", order: "x" }, "move" => { list: "icebox", order: "x" }, "estimate" => { points: 3 }, "block" => { reason: "x" }, "unblock" => { blocker: },
       "add_note" => { text: "x", lesson: true }, "edit_story" => { text_version: version, title: "x" } }.each do |tool, rest|
       rest = rest.merge(model: "x") unless tool == "read_story"
       said = use(tool, token:, project: cafe.name, story: other.id, **rest)
@@ -139,6 +140,58 @@ RSpec.describe "What an agent writes", type: :request do
     expect(write("start", story: story.id)).to include(refused: "blocked")
     expect(write("unblock", story: story.id, blocker:)).not_to have_key(:waits_for)
     expect(write("unblock", story: story.id, blocker:)).to include(refused: "already_so")
+  end
+
+  describe "what the owner decides" do
+    let(:delivered) { take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver") }
+
+    it "is refused without their words, and writes nothing" do
+      delivered
+      before = everything
+
+      { "accept" => {}, "reject" => { reason: "Falta" }, "undo" => {}, "archive" => {}, "restore" => {}, "move" => { list: "icebox" } }.each do |tool, rest|
+        [ {}, { order: "" }, { order: " \n" } ].each do |order|
+          write(tool, story: delivered.id, **rest, **order)
+          expect(said_an_error?).to be(true), "#{tool} was done with #{order}"
+        end
+      end
+      expect(everything).to eq(before)
+    end
+
+    it "is done with them, and the history shows them to the owner" do
+      expect(write("accept", story: delivered.id, order: "acepta la de pagos")).to include(state: "accepted")
+      expect(write("undo", story: delivered.id, order: "no, regrésala")).to include(state: "delivered")
+      expect(write("reject", story: delivered.id, reason: "Falta el recibo", order: "recházala, falta el recibo")).to include(state: "started", rejected_because: "Falta el recibo")
+      create_owner
+      log_in
+      get story_path(delivered)
+
+      expect(page.css(".history li").first.text.squish).to end_with("Por tu orden, según el agente: «recházala, falta el recibo»")
+    end
+
+    it "includes the order of the plan, the archive and the points of a story that has them" do
+      first, second, third = %w[Uno Dos Tres].map { |title| add_story(cafe, title) }
+      order = { order: "pon Tres después de Uno" }
+      write("move", story: third.id, list: "backlog", after: first.id, **order)
+      expect(titles(cafe, "backlog")).to eq(%w[Uno Tres Dos])
+      write("move", story: second.id, list: "backlog", place: "top", **order)
+      expect(titles(cafe, "backlog")).to eq(%w[Dos Uno Tres])
+
+      expect(write("archive", story: first.id, **order)).to include(archived: true)
+      expect(write("restore", story: first.id, **order)).not_to have_key(:archived)
+      expect(write("estimate", story: first.id, points: 8, **order)).to include(points: 8)
+      expect(write("move", story: first.id, list: "backlog", after: 99_999_999, **order)).to include(refused: "place_is_gone")
+    end
+  end
+
+  it "creates a project in a space that exists, and no space" do
+    said = use("create_project", token:, name: "Huerto", space: "freelance", repository: "git@github.com:nube/huerto.git")
+    expect(said).to eq(project: "Huerto", space: "Freelance", repository: "github.com/nube/huerto")
+    expect(Project.last).to have_attributes(starting_velocity: 5, began_on: Date.current)
+
+    expect(use("create_project", token:, name: "Otro", space: "Secreto")[:problem]).to include("There is no space")
+    expect(use("create_project", token:, name: "Huerto", space: "Freelance")[:problem]).to include("El nombre ya existe.")
+    expect([ Space.count, Project.count ]).to eq([ 1, 2 ])
   end
 
   it "leaves a lesson for whoever comes next" do

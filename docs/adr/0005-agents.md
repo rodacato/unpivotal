@@ -24,8 +24,8 @@ a role: implementation or review. Claude that writes and Claude that reviews are
 deleted. A role is a label that gives no permission.
 
 **4. Each event says who did it as it was that day.** `actor` is `agent:claude`, and `data.author` copies the name, the tool, the
-role and the model. The server writes all of it except the model, which only the agent knows, so the screen calls it
-declared. Nothing in the history points to the table of agents: it has to be read without it, after a move too.
+role, the model and, when the owner asked for it, their words. The server writes all of it except the model and those words, which only the agent knows, so the screen says that
+it was the agent who declared them. Nothing in the history points to the table of agents: it has to be read without it, after a move too.
 
 **5. What an agent may do.**
 
@@ -35,8 +35,9 @@ declared. Nothing in the history points to the table of agents: it has to be rea
 | When the owner asks | Accept, Reject, undo, change points, order, archive, create a project |
 | Never | Purge, export, import, the login, the tokens, the spaces |
 
-A chore has no review, so an agent that finishes one accepts it. Accept, Reject and their undo will need the words with which
-the owner asked, and the history will keep them. Until that is built, the domain refuses them.
+A chore has no review, so an agent that finishes one accepts it. Everything under "when the owner asks" needs the words with which
+the owner asked, and the history keeps them, except to create a project, because the history is of stories. For Accept, Reject,
+their undo and the points that a story already has, it is the domain that refuses without them.
 
 **6. A project knows its repository.** An agent asks for the context of the repository where it is working and gets that
 project alone. Every later request names its project too, and the number of a story of another one opens nothing. It reads
