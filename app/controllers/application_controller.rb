@@ -10,6 +10,11 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # The space that the address names, or nil for all. One that is gone is not all of them.
+  def chosen_space
+    Space.find(params[:espacio].to_s) if params[:espacio].present?
+  end
+
   def project_list
     @project_list ||= ProjectList.new
   end

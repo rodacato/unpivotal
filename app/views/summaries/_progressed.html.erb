@@ -4,9 +4,7 @@
   <span class="row-points"><%= story.estimate || "–" %></span>
   <div class="row-text">
     <%= link_to story, class: "row-title" do %><%= story_number(story.id) %><%= story.title %><% end %>
-    <% entry.notes.each do |note| %>
-      <div class="row-note"><strong>Nota de las <%= note.created_at.strftime("%H:%M") %>:</strong> <%= note.body %></div>
-    <% end %>
+    <%= render "summaries/notes", story: %>
   </div>
   <%= link_to story.project.name, story.project, class: "row-project" %>
   <div class="row-end"><span class="row-state"><%= steps_text(entry.steps) %></span></div>

@@ -36,7 +36,7 @@ module Journal
         @weeks[period] ||= begin
           time = period.starts_on.in_time_zone...(period.ends_on + 1).in_time_zone
           events = Event.where(story_id: progress.where(created_at: time).select(:story_id), created_at: time.begin..).order(:id)
-          facts = events.map { |event| Domain::Fact.new(id: event.id, story_id: event.story_id, kind: event.kind, actor: event.actor, on: event.created_at.to_date) }
+          facts = events.map { |event| Domain::Fact.of(event) }
           [ stories.where(state: "accepted", accepted_on: period.days).pluck(:id, :accepted_on).to_h, Domain::Progress.standing(facts) ]
         end
       end

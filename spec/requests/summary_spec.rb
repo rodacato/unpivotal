@@ -96,6 +96,35 @@ RSpec.describe "The summary", type: :request do
     expect(page.at_css("a.sidebar-space:contains('Empleo')")["href"]).to include("dia=2026-12-09", "espacio=#{tasks.space_id}")
   end
 
+  it "keeps the notes of a story on the day it was accepted" do
+    story = take(add_story(tasks), "start", "finish", "deliver", now: wednesday)
+    run(:WriteNote, story.id, body: "Quedó con el límite en 50.", now: wednesday)
+    take(story, "accept", now: wednesday)
+    get summary_path
+
+    expect(main).to match(/Accepted 1 · 3 puntos .*Nota de las 10:00: Quedó con el límite en 50\./)
+    expect(copied).to include("(Mis pendientes)\n  10:00 Quedó con el límite en 50.")
+  end
+
+  it "tells another blocker of a story that was already blocked" do
+    story = add_story(tasks)
+    run(:Block, story.id, reason: "Uno", now: thursday - 3.days)
+    run(:Block, story.id, reason: "Dos", now: wednesday)
+    get summary_path
+
+    expect(main).to match(/\AAyer miércoles 9 dic .*Con avance 1 .*Bloqueada Sigue bloqueada 1 .*Uno · Dos/)
+    expect(main).not_to include("Sin cambios")
+  end
+
+  it "does not show every space when the one it names is gone" do
+    take(add_story(tasks), "start", now: wednesday)
+
+    [ summary_path(espacio: 0), root_path(espacio: 0) ].each do |path|
+      get path
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   it "counts no progress for what an import did" do
     run(:Start, add_story(tasks).id, actor: "import", now: wednesday)
     get summary_path
@@ -104,7 +133,7 @@ RSpec.describe "The summary", type: :request do
   end
 
   it "ignores a date that is not one or has not come" do
-    [ { dia: "ayer" }, { dia: "2026-12-11" }, { semana: "2027-01-01" }, { semana: "2026-99-99" } ].each do |dates|
+    [ { dia: "ayer" }, { dia: "2026-12-11" }, { semana: "2027-01-01" }, { semana: "2026-99-99" }, { dia: "9" * 200 }, { dia: "-9999-01-01" } ].each do |dates|
       get summary_path(dates)
 
       expect(response).to have_http_status(:ok)

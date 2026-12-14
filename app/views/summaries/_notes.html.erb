@@ -1,0 +1,3 @@
+<% @page.notes_of(story).each do |note| %>
+  <div class="row-note"><strong>Nota de las <%= note.created_at.strftime("%H:%M") %>:</strong> <%= note.body %></div>
+<% end %>

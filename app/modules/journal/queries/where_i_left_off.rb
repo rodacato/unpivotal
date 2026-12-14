@@ -6,10 +6,12 @@ module Journal
 
       # where narrows the events, as in project_id: 4 or project_id: [4, 7].
       def self.call(**where)
-        event = Event.joins(:story).merge(Story.kept.where(state: %w[started finished]))
-                     .where(kind: Domain::Progress::KINDS, actor: Domain::Progress::BY, **where)
-                     .order(:created_at, :id).last
-        Place.new(story: event.story, at: event.created_at, note: event.story.notes.first) if event
+        in_progress = Story.kept.where(state: %w[started finished])
+        facts = Event.where(story: in_progress, **where).order(:created_at, :id).map { |event| Domain::Fact.of(event) }
+        latest = Domain::Progress.standing(facts).last or return
+
+        event = Event.find(latest.id)
+        Place.new(story: event.story, at: event.created_at, note: event.story.notes.first)
       end
     end
   end

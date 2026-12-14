@@ -1,7 +1,8 @@
 # What the summary shows: a day or a week, with its stories, and the other days and weeks to choose from.
 class SummaryPage
   Period = Journal::Domain::Period
-  Entry = Data.define(:story, :steps, :notes)
+  Entry = Data.define(:story, :steps)
+  FIRST_DAY = Date.new(2000)
 
   attr_reader :space, :period, :today
 
@@ -25,7 +26,15 @@ class SummaryPage
   end
 
   def progressed
-    @progressed ||= summary.progressed.map { |id, steps| Entry.new(story: stories.fetch(id), steps:, notes: notes_of(id)) }
+    @progressed ||= summary.progressed.map { |id, steps| Entry.new(story: stories.fetch(id), steps:) }
+  end
+
+  # The notes of that day, the first one first. A week leaves them to its days.
+  def notes_of(story)
+    return [] unless period.day?
+
+    @notes ||= Note.where(story_id: stories.keys, created_at: period.starts_on.in_time_zone.all_day).order(:created_at, :id).group_by(&:story_id)
+    @notes.fetch(story.id, [])
   end
 
   # Each story with the day since when it waits.
@@ -74,18 +83,10 @@ class SummaryPage
     @stories ||= Story.where(id: summary.accepted + summary.progressed.keys + summary.blocked.keys).includes(:project).index_by(&:id)
   end
 
-  # The notes of that day, the first one first. A week tells only its steps.
-  def notes_of(id)
-    return [] unless period.day?
-
-    @notes ||= Note.where(story_id: summary.progressed.keys, created_at: period.starts_on.in_time_zone.all_day).order(:created_at, :id).group_by(&:story_id)
-    @notes.fetch(id, [])
-  end
-
   def date_from(text)
     date = Date.iso8601(text.to_s)
-    date if date <= today
-  rescue Date::Error
+    date if date.between?(FIRST_DAY, today)
+  rescue ArgumentError
     nil
   end
 end

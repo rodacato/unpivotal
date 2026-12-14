@@ -47,15 +47,18 @@ module SummariesHelper
     steps.map { |step| t("summary.steps.#{step}") }.join(" · ")
   end
 
+  def notes_text(page, story)
+    page.notes_of(story).map { |note| "  #{note.created_at.strftime("%H:%M")} #{note.body.gsub("\n", "\n  ")}" }
+  end
+
   # The same summary as plain text, to paste it anywhere.
   def summary_text(page)
     lines = [ "#{period_title(page.period, page.today)} · #{period_dates(page.period, page.today)} · #{page.space&.name || "Todos los espacios"}" ]
     lines << "" << "Accepted: #{accepted_count(page.accepted)}" if page.accepted.any?
-    lines += page.accepted.map { |story| "- ##{story.id} #{story.title} (#{story.project.name})" }
+    page.accepted.each { |story| lines.push("- ##{story.id} #{story.title} (#{story.project.name})", *notes_text(page, story)) }
     lines << "" << "Con avance: #{page.progressed.size}" if page.progressed.any?
     page.progressed.each do |entry|
-      lines << "- ##{entry.story.id} #{entry.story.title} (#{entry.story.project.name}): #{steps_text(entry.steps)}"
-      lines += entry.notes.map { |note| "  #{note.created_at.strftime("%H:%M")} #{note.body.gsub("\n", "\n  ")}" }
+      lines.push("- ##{entry.story.id} #{entry.story.title} (#{entry.story.project.name}): #{steps_text(entry.steps)}", *notes_text(page, entry.story))
     end
     lines << "" << "Sigue bloqueado: #{page.blocked.size}" if page.blocked.any?
     lines += page.blocked.map { |story, from| "- ##{story.id} #{story.title} (#{story.project.name}): #{page.reasons_of(story)}, #{since(from, page.today)}" }

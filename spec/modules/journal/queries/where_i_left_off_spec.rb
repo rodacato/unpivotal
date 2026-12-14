@@ -26,6 +26,15 @@ RSpec.describe Journal::Queries::WhereILeftOff do
     expect(left_off).to eq(story)
   end
 
+  it "does not count a step that was undone" do
+    take(story, "start", now: thursday)
+    take(other, "start", now: thursday + 1.hour)
+    finished = run(:Finish, story.id, now: thursday + 2.hours).value!
+    run(:Undo, finished.id, now: thursday + 3.hours)
+
+    expect(left_off).to eq(other)
+  end
+
   it "leaves out what is delivered, archived or was brought by an import" do
     take(story, "start", "finish", "deliver")
     run(:Archive, take(other, "start").id)
