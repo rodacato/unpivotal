@@ -1,7 +1,7 @@
 # What every adapter of Stories::Ports::Store does. Needs store, project_id, and id: the number of a delivered story.
 RSpec.shared_examples "a story store" do
   let(:now) { Time.new(2026, 12, 10, 10) }
-  let(:by) { { actor: "owner", now: } }
+  let(:by) { { actor: Actor::OWNER, now: } }
   let(:refusal) { Stories::Domain::Refusal.new(:wrong_state) }
 
   def edit_of(text, told: true) = Stories::Domain::Texts::Edit.new(text:, told:)
@@ -20,7 +20,7 @@ RSpec.shared_examples "a story store" do
 
   describe "a change" do
     it "starts from the story as it is, and is saved with its event" do
-      event = store.change_story(id, **by) { |story| Stories::Domain::Rules.reject(story, reason: "Falta", actor: "owner") }
+      event = store.change_story(id, **by) { |story| Stories::Domain::Rules.reject(story, reason: "Falta", actor: Actor::OWNER) }
 
       expect(event).to have_attributes(story_id: id, kind: "rejected", actor: "owner", created_at: now)
       expect(event.data).to include("before" => { "state" => "delivered", "rejection_reason" => nil })
@@ -52,13 +52,13 @@ RSpec.shared_examples "a story store" do
     expect(store.last_event(started.story_id, kinds: %w[finished])).to be_nil
   end
 
-  it "saves a text, and remembers when it was told" do
+  it "saves a text, and remembers the event that told it" do
     expect(store.edit_text(id, field: "description", **by) { edit_of("uno") }).to eq(edit_of("uno"))
     store.edit_text(id, field: "description", **by, now: now + 60) { edit_of("dos", told: false) }
 
     seen = nil
     store.edit_text(id, field: "description", **by) { |*saved| (seen = saved) && refusal }
-    expect(seen).to eq([ "dos", now ])
+    expect(seen).to match([ "dos", have_attributes(kind: "edited", actor: "owner", created_at: now) ])
   end
 
   it "blocks a story until its last blocker ends" do
@@ -71,6 +71,16 @@ RSpec.shared_examples "a story store" do
     expect(look.first.blocked).to be(false)
     expect(store.unblock_story(second, **by)).to eq(Stories::Domain::Refusal.new(:already_so))
     expect(store.block_story(id, **by) { refusal }).to eq(refusal)
+  end
+
+  it "keeps who did it as they were that day, and adds nothing of the owner" do
+    agent = Actor.agent("claude", name: "Claude", tool: "Claude Code", model: "modelo-inventado")
+    event = store.add_note(id, edit_of("uno"), actor: agent, now:)
+
+    expect(event.actor).to eq("agent:claude")
+    expect(event.data["author"]).to eq("name" => "Claude", "tool" => "Claude Code", "model" => "modelo-inventado")
+    expect(Actor.of(event)).to eq(agent)
+    expect(store.add_note(id, edit_of("dos"), **by).data).not_to have_key("author")
   end
 
   it "saves a note and its correction" do

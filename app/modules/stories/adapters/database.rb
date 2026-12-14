@@ -32,7 +32,7 @@ module Stories
         story = Story.find(id)
         story.project.with_lock do
           told = story.events.where(kind: "edited").where("data->>'field' = ?", field)
-          edit = yield story.reload[field], told.maximum(:created_at)
+          edit = yield story.reload[field], told.order(:id).last
           next edit if edit.is_a?(Domain::Refusal)
 
           story.update!(field => edit.text)
@@ -120,7 +120,7 @@ module Stories
       end
 
       def tell(story, kind, data, actor:, now:)
-        Event.create!(story:, project: story.project, space_id: story.project.space_id, kind:, data:, actor:, created_at: now)
+        Event.create!(story:, project: story.project, space_id: story.project.space_id, kind:, data: data.merge(actor.author), actor: actor.id, created_at: now)
       end
     end
   end

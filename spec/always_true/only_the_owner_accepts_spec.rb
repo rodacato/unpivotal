@@ -6,6 +6,8 @@ RSpec.describe "N2: only the owner accepts" do
   let(:chore) { take(add_story(project, type: "chore"), "start") }
   let(:release) { add_story(project, "Abrir a clientes", type: "release") }
 
+  let(:agent) { Actor.agent("claude", name: "Claude") }
+
   # Every way to reach Accepted. Finish accepts a chore.
   def ways(actor:)
     {
@@ -17,14 +19,27 @@ RSpec.describe "N2: only the owner accepts" do
 
   def everything = [ Story.order(:id).map(&:attributes), Event.count ]
 
-  [ "agent", "import", "", nil ].each do |actor|
-    it "refuses #{actor.inspect} for every type, and writes nothing" do
+  # None of them is an agent: an id has to say whose it is.
+  [ "agent", "import", "", nil ].each do |id|
+    it "refuses #{id.inspect} for every type, and writes nothing" do
+      actor = Actor.new(id:)
       attempts = ways(actor:)
       before = everything
 
       attempts.each_value { |attempt| expect(attempt.call).to refused(:only_the_owner_accepts) }
       expect(everything).to eq(before)
     end
+  end
+
+  it "refuses an agent everything but finishing a chore, which has no review" do
+    attempts = ways(actor: agent)
+    finish_the_chore = attempts.delete(chore)
+    before = everything
+
+    attempts.each_value { |attempt| expect(attempt.call).to refused(:only_the_owner_accepts) }
+    expect(everything).to eq(before)
+    expect(finish_the_chore.call.value!).to have_attributes(kind: "accepted", actor: "agent:claude")
+    expect(run(:Undo, chore.events.last.id, actor: agent)).to refused(:only_the_owner_undoes)
   end
 
   it "refuses a Reject, and the undo of a decision, from anybody else" do
@@ -34,15 +49,15 @@ RSpec.describe "N2: only the owner accepts" do
     delivered
     before = everything
 
-    expect(run(:Reject, delivered.id, reason: "Falta", actor: "agent")).to refused(:only_the_owner_rejects)
+    expect(run(:Reject, delivered.id, reason: "Falta", actor: agent)).to refused(:only_the_owner_rejects)
     [ accepted, rejected ].each do |story|
-      expect(run(:Undo, story.events.last.id, actor: "agent")).to refused(:only_the_owner_undoes)
+      expect(run(:Undo, story.events.last.id, actor: agent)).to refused(:only_the_owner_undoes)
     end
     expect(everything).to eq(before)
   end
 
   it "lets the owner accept all of them" do
-    ways(actor: "owner").each do |story, way|
+    ways(actor: Actor::OWNER).each do |story, way|
       way.call
       expect(story.reload.state).to eq("accepted")
       expect(story.events.last).to have_attributes(kind: "accepted", actor: "owner")
@@ -53,7 +68,7 @@ RSpec.describe "N2: only the owner accepts" do
     accepted = take(delivered, "accept")
     undone = run(:Undo, accepted.events.last.id).value!
 
-    expect(run(:Undo, undone.id, actor: "agent")).to refused(:nothing_to_undo)
+    expect(run(:Undo, undone.id, actor: agent)).to refused(:nothing_to_undo)
     expect(accepted.reload.state).to eq("delivered")
   end
 end

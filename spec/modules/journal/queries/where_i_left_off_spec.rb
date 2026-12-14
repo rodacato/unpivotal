@@ -38,7 +38,7 @@ RSpec.describe Journal::Queries::WhereILeftOff do
   it "leaves out what is delivered, archived or was brought by an import" do
     take(story, "start", "finish", "deliver")
     run(:Archive, take(other, "start").id)
-    run(:Start, add_story(project, "Importada").id, actor: "import")
+    run(:Start, add_story(project, "Importada").id, actor: Actor::IMPORT)
 
     expect(left_off).to be_nil
   end

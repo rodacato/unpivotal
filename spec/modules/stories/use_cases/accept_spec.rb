@@ -8,19 +8,19 @@ RSpec.describe Stories::UseCases::Accept do
   let(:accept) { described_class.new(store:, clock:) }
 
   it "accepts a delivered story today, and succeeds with its event" do
-    expect(accept.call(142, actor: "owner")).to eq(Success(store.events.last))
+    expect(accept.call(142, actor: Actor::OWNER)).to eq(Success(store.events.last))
     expect(store.events.map(&:kind)).to eq([ "accepted" ])
     expect(store.find(142)).to have_attributes(state: "accepted", accepted_on: Date.new(2026, 12, 10))
   end
 
   it "fails with the reason when the rules say no" do
-    expect(accept.call(142, actor: "agent")).to eq(Failure(Stories::Domain::Refusal.new(:only_the_owner_accepts)))
+    expect(accept.call(142, actor: Actor.agent("claude"))).to eq(Failure(Stories::Domain::Refusal.new(:only_the_owner_accepts)))
     expect(store.events).to be_empty
   end
 
   it "fails the second time" do
-    accept.call(142, actor: "owner")
+    accept.call(142, actor: Actor::OWNER)
 
-    expect(accept.call(142, actor: "owner")).to eq(Failure(Stories::Domain::Refusal.new(:wrong_state)))
+    expect(accept.call(142, actor: Actor::OWNER)).to eq(Failure(Stories::Domain::Refusal.new(:wrong_state)))
   end
 end

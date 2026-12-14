@@ -23,15 +23,21 @@ module Stories
         text.gsub(/[[:space:]]+/, " ").strip
       end
 
-      # last_told_at is when the history last told an edit of this field.
-      def edit(saved, field:, text:, was:, last_told_at:, now:)
+      # last_told is the event that last told an edit of this field, or nil.
+      def edit(saved, field:, text:, was:, last_told:, actor:, now:)
         text = field == "title" ? one_line(text) : plain(text)
         return Refusal.new(:title_missing) if field == "title" && blank?(text)
         return Edit.new(text:, told: false) if text == saved
         return Refusal.new(:changed_elsewhere) if plain(saved) != plain(was)
 
-        Edit.new(text:, told: last_told_at.nil? || last_told_at < now - ONE_EVENT_EVERY)
+        Edit.new(text:, told: !same_edit?(last_told, actor:, now:))
       end
+
+      # The saves of one author in a short time are one edit. An agent that changes its model is another author.
+      def same_edit?(last_told, actor:, now:)
+        !last_told.nil? && last_told.created_at >= now - ONE_EVENT_EVERY && Actor.of(last_told) == actor
+      end
+      private_class_method :same_edit?
 
       def note(body)
         return Refusal.new(:note_missing) if blank?(body)

@@ -42,7 +42,7 @@ class MemoryStore
 
   def edit_text(id, field:, actor:, now:)
     told = @events.select { |event| event.story_id == id && event.kind == "edited" && event.data["field"] == field }
-    edit = yield @texts[id][field], told.map(&:created_at).max
+    edit = yield @texts[id][field], told.last
     return edit if edit.is_a?(Stories::Domain::Refusal)
 
     @texts[id][field] = edit.text
@@ -91,6 +91,6 @@ class MemoryStore
 
   # The data goes through JSON, as it does in the database.
   def tell(story_id, kind, data, actor:, now:)
-    Event.new(id: @events.size + 1, story_id:, kind:, data: JSON.parse(JSON.generate(data)), actor:, created_at: now).tap { |event| @events << event }
+    Event.new(id: @events.size + 1, story_id:, kind:, data: JSON.parse(JSON.generate(data.merge(actor.author))), actor: actor.id, created_at: now).tap { |event| @events << event }
   end
 end

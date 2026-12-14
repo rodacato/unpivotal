@@ -5,7 +5,7 @@ RSpec.describe Journal::Domain::Summary do
   let(:day) { Journal::Domain::Period.day(wednesday) }
   let(:week) { day.week }
 
-  def fact(id, kind, on: wednesday, story_id: 24, actor: "owner") = Journal::Domain::Fact.new(id:, story_id:, kind:, on:, actor:)
+  def fact(id, kind, on: wednesday, story_id: 24, actor: Actor::OWNER) = Journal::Domain::Fact.new(id:, story_id:, kind:, on:, actor:)
   def standing(*facts) = Journal::Domain::Progress.standing(facts)
   def summary(period, facts: [], accepted_on: {}) = described_class.of(period, accepted_on:, facts:)
 
@@ -68,7 +68,7 @@ RSpec.describe Journal::Domain::Summary do
     end
 
     it "leaves out what another did, and what is not progress" do
-      expect(standing(fact(1, "started", actor: "import"), fact(2, "moved"), fact(3, "created"), fact(4, "edited"))).to be_empty
+      expect(standing(fact(1, "started", actor: Actor::IMPORT), fact(2, "moved"), fact(3, "created"), fact(4, "edited"))).to be_empty
     end
   end
 end

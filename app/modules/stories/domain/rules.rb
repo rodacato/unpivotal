@@ -2,8 +2,6 @@ module Stories
   module Domain
     # What can happen to a story. Each rule returns a Change or a Refusal, and changes nothing itself.
     module Rules
-      OWNER = "owner"
-
       # Where a story goes in each list when it is added there.
       ENTRANCES = { "icebox" => :top, "current" => :top, "backlog" => :end }.freeze
 
@@ -47,7 +45,7 @@ module Stories
       def finish(story, actor:, today:)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:wrong_state) unless story.state == "started"
-        return accepted(story, actor:, today:) if story.chore?
+        return finished_chore(story, actor:, today:) if story.chore?
 
         Change.new(story: story.with(state: "finished", rejection_reason: nil), event: "finished")
       end
@@ -63,14 +61,15 @@ module Stories
         return Refusal.new(:archived) if story.archived
         ready = story.release? ? story.unstarted? && !story.icebox? : story.state == "delivered"
         return Refusal.new(:wrong_state) unless ready
+        return Refusal.new(:only_the_owner_accepts) unless actor.owner?
 
-        accepted(story, actor:, today:)
+        accepted(story, today:)
       end
 
       def reject(story, reason:, actor:)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:wrong_state) unless story.state == "delivered"
-        return Refusal.new(:only_the_owner_rejects) unless actor == OWNER
+        return Refusal.new(:only_the_owner_rejects) unless actor.owner?
         return Refusal.new(:reason_missing) if Texts.blank?(reason)
 
         Change.new(story: story.with(state: "started", rejection_reason: reason.strip), event: "rejected")
@@ -143,7 +142,7 @@ module Stories
       # Undoes the last change of a story, and only the last. Texts and notes are corrected, not undone.
       def undo(story, event:, last:, lists:, actor:, today:)
         return Refusal.new(:nothing_to_undo) unless last && last.id == event.id && UNDOABLE.include?(event.kind)
-        return Refusal.new(:only_the_owner_undoes) if DECISIONS.include?(event.kind) && actor != OWNER
+        return Refusal.new(:only_the_owner_undoes) if DECISIONS.include?(event.kind) && !actor.owner?
         if event.kind == "accepted" && Iteration.monday_of(story.accepted_on) != Iteration.monday_of(today)
           return Refusal.new(:iteration_closed)
         end
@@ -164,13 +163,18 @@ module Stories
         (event.data.dig("place", "before") & (lists.in(story.list) - [ story.id ])).first || :top
       end
 
-      def accepted(story, actor:, today:)
-        return Refusal.new(:only_the_owner_accepts) unless actor == OWNER
+      # A chore has no review, so an agent that finishes one also accepts it.
+      def finished_chore(story, actor:, today:)
+        return Refusal.new(:only_the_owner_accepts) unless actor.owner? || actor.agent?
 
+        accepted(story, today:)
+      end
+
+      def accepted(story, today:)
         Change.new(story: story.with(state: "accepted", accepted_on: today, rejection_reason: nil, list: "current"),
                    event: "accepted", place: (:top unless story.list == "current"))
       end
-      private_class_method :accepted, :facts_before, :place_before
+      private_class_method :finished_chore, :accepted, :facts_before, :place_before
     end
   end
 end
