@@ -2,7 +2,7 @@
 class WeeksController < ApplicationController
   def update
     board = Board.new(Project.find(params[:project_id]), today: Date.current)
-    moves = board.fitting.map { |story| Stories::UseCases::Move.new.call(story.id, to: "current", place: :end, actor: ACTOR) }
+    moves = board.fitting.map { |story| Stories::UseCases::Move.new.call(story.id, to: "current", place: :end, actor: Current.actor) }
     refused = moves.find(&:failure?)
     return refuse(refused.failure) if refused
 

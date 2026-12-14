@@ -27,6 +27,20 @@ RSpec.describe "N2: only the owner accepts" do
     end
   end
 
+  it "refuses a Reject, and the undo of a decision, from anybody else" do
+    accepted = take(add_story(project, "Aceptada"), "start", "finish", "deliver", "accept")
+    rejected = take(add_story(project, "Rechazada"), "start", "finish", "deliver")
+    run(:Reject, rejected.id, reason: "Falta")
+    delivered
+    before = everything
+
+    expect(run(:Reject, delivered.id, reason: "Falta", actor: "agent")).to refused(:only_the_owner_rejects)
+    [ accepted, rejected ].each do |story|
+      expect(run(:Undo, story.events.last.id, actor: "agent")).to refused(:only_the_owner_undoes)
+    end
+    expect(everything).to eq(before)
+  end
+
   it "lets the owner accept all of them" do
     ways(actor: "owner").each do |story, way|
       way.call

@@ -20,7 +20,7 @@ RSpec.shared_examples "a story store" do
 
   describe "a change" do
     it "starts from the story as it is, and is saved with its event" do
-      event = store.change_story(id, **by) { |story| Stories::Domain::Rules.reject(story, reason: "Falta") }
+      event = store.change_story(id, **by) { |story| Stories::Domain::Rules.reject(story, reason: "Falta", actor: "owner") }
 
       expect(event).to have_attributes(story_id: id, kind: "rejected", actor: "owner", created_at: now)
       expect(event.data).to include("before" => { "state" => "delivered", "rejection_reason" => nil })

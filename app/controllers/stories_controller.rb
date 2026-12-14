@@ -15,44 +15,44 @@ class StoriesController < ApplicationController
   def create
     answer UseCases::Create.new.call(
       params[:project_id], title: params[:title].to_s, type: params[:type].to_s, panel: params[:panel].to_s, points:,
-      description: params[:description].to_s, actor: ACTOR
+      description: params[:description].to_s, actor: Current.actor
     ), emptied: "add-#{params[:panel]}"
   end
 
   # Saves one text while the owner writes. The page stays as it is.
   def update
-    case UseCases::EditText.new.call(id, field: params[:field].to_s, text: params[:text].to_s, was: params[:was].to_s, actor: ACTOR)
+    case UseCases::EditText.new.call(id, field: params[:field].to_s, text: params[:text].to_s, was: params[:was].to_s, actor: Current.actor)
     in Success(edit) then render json: { text: edit.text }
     in Failure(refusal) then render json: { message: t("refusals.#{refusal.reason}") }, status: :unprocessable_content
     end
   end
 
   def start
-    answer UseCases::Start.new.call(id, actor: ACTOR)
+    answer UseCases::Start.new.call(id, actor: Current.actor)
   end
 
   def finish
-    answer UseCases::Finish.new.call(id, actor: ACTOR)
+    answer UseCases::Finish.new.call(id, actor: Current.actor)
   end
 
   def deliver
-    answer UseCases::Deliver.new.call(id, actor: ACTOR)
+    answer UseCases::Deliver.new.call(id, actor: Current.actor)
   end
 
   def accept
-    answer UseCases::Accept.new.call(id, actor: ACTOR)
+    answer UseCases::Accept.new.call(id, actor: Current.actor)
   end
 
   def reject
-    answer UseCases::Reject.new.call(id, reason: params[:reason].to_s, actor: ACTOR), drop: [ "rechazar" ]
+    answer UseCases::Reject.new.call(id, reason: params[:reason].to_s, actor: Current.actor), drop: [ "rechazar" ]
   end
 
   def estimate
-    answer UseCases::Estimate.new.call(id, points:, actor: ACTOR)
+    answer UseCases::Estimate.new.call(id, points:, actor: Current.actor)
   end
 
   def type
-    case UseCases::ChangeType.new.call(id, type: params[:type].to_s, points:, actor: ACTOR)
+    case UseCases::ChangeType.new.call(id, type: params[:type].to_s, points:, actor: Current.actor)
     in Failure(reason: :needs_estimate) => failure then refuse failure.failure, add: { puntos: id }
     in result then answer result, drop: [ "puntos" ]
     end
@@ -60,15 +60,15 @@ class StoriesController < ApplicationController
 
   def move
     place = { "top" => :top, "end" => :end }.fetch(params[:place]) { params[:place].to_i }
-    answer UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: ACTOR)
+    answer UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: Current.actor)
   end
 
   def archive
-    answer UseCases::Archive.new.call(id, actor: ACTOR)
+    answer UseCases::Archive.new.call(id, actor: Current.actor)
   end
 
   def restore
-    answer UseCases::Restore.new.call(id, actor: ACTOR)
+    answer UseCases::Restore.new.call(id, actor: Current.actor)
   end
 
   private

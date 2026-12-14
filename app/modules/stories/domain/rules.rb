@@ -9,6 +9,9 @@ module Stories
 
       UNDOABLE = %w[started finished delivered accepted rejected estimated type_changed moved archived restored].freeze
 
+      # What only the owner says, so only the owner takes it back.
+      DECISIONS = %w[accepted rejected].freeze
+
       module_function
 
       def create(title:, type:, panel:, points: nil)
@@ -64,9 +67,10 @@ module Stories
         accepted(story, actor:, today:)
       end
 
-      def reject(story, reason:)
+      def reject(story, reason:, actor:)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:wrong_state) unless story.state == "delivered"
+        return Refusal.new(:only_the_owner_rejects) unless actor == OWNER
         return Refusal.new(:reason_missing) if Texts.blank?(reason)
 
         Change.new(story: story.with(state: "started", rejection_reason: reason.strip), event: "rejected")
@@ -137,8 +141,9 @@ module Stories
       end
 
       # Undoes the last change of a story, and only the last. Texts and notes are corrected, not undone.
-      def undo(story, event:, last:, lists:, today:)
+      def undo(story, event:, last:, lists:, actor:, today:)
         return Refusal.new(:nothing_to_undo) unless last && last.id == event.id && UNDOABLE.include?(event.kind)
+        return Refusal.new(:only_the_owner_undoes) if DECISIONS.include?(event.kind) && actor != OWNER
         if event.kind == "accepted" && Iteration.monday_of(story.accepted_on) != Iteration.monday_of(today)
           return Refusal.new(:iteration_closed)
         end

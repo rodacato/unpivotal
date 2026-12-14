@@ -42,7 +42,7 @@ Status and panel names stay in English in the interface.
 2. A chore has no Deliver or Accept: Finish accepts it. A release goes straight to Accepted.
 3. Reject needs a reason and returns the story to Started. There is no Rejected state, but its row says
    "Rechazada" with the reason until the next Finish.
-4. Only the owner can move a story to Accepted, whatever its type.
+4. Only the owner can move a story to Accepted, whatever its type, reject it, or undo either one.
 5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
    only during its own iteration.
 6. A feature needs an estimate (0, 1, 2, 3, 5, 8) to enter the Backlog or to start. Bugs and chores
@@ -194,7 +194,7 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 | | Property | Check | From |
 |---|---|---|---|
 | N1 | Nothing leaves the app on its own | Tests run with the network refused, and every page passes the security policy with no outside address | 0 |
-| N2 | Only the owner accepts | Every transition to Accepted by another actor is refused and writes nothing | 1 |
+| N2 | Only the owner accepts | Every Accept, every Reject and the undo of either by another actor is refused and writes nothing | 1 |
 | N3 | History is never rewritten | The database refuses to change, delete or truncate events outside a purge; also tested on a restored copy | 1 |
 | N4 | State and history agree | For every use case, a failure writing the event leaves the state untouched | 1 |
 | N5 | A copy can be restored | `bin/backup-drill` compares every table of a restored copy; each installation restores one of its own | 0, again in 2 and 5 |
