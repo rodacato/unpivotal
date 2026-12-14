@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { stopForNote } from "drafts"
+import { stopForDraft } from "drafts"
 
 const LIFT = 5 // pixels that tell a drag from a click
 const EDGE = 48 // pixels from the edge of a panel where it starts to scroll
@@ -50,7 +50,7 @@ export default class extends Controller {
 
   lift() {
     const { left, top, width } = this.row.getBoundingClientRect()
-    this.home = { parent: this.row.parentElement, next: this.row.nextSibling }
+    this.home = { parent: this.row.parentElement, next: this.row.nextSibling, ...this.placeOf(this.row) }
     this.copy = this.row.cloneNode(true)
     this.copy.removeAttribute("id")
     this.copy.removeAttribute("data-story")
@@ -94,20 +94,18 @@ export default class extends Controller {
     if (!this.copy) return this.letGo()
 
     const { row, home } = this
-    const moved = row.parentElement !== home.parent || row.nextSibling !== home.next
+    const { panel, after } = this.placeOf(row)
     this.letGo()
     this.skipClick()
-    if (!moved) return
-    if (stopForNote(row.dataset.story)) return this.putBack()
+    if (panel === home.panel && after === home.after) return this.putBack()
+    if (stopForDraft(row.dataset.story)) return this.putBack()
 
-    const panel = row.closest("[data-list]")
     const form = this.formTarget
     form.action = row.dataset.url
     form.dataset.changesStory = row.dataset.story
     form.elements.list.value = panel.dataset.list
     form.elements.points.value = ""
-    const rows = this.rowsOf(panel)
-    form.elements.place.value = rows[rows.indexOf(row) - 1]?.dataset.story ?? "top"
+    form.elements.place.value = after ?? "top"
     if (row.dataset.needsPoints !== undefined && panel.dataset.list !== "icebox") this.ask(row)
     else form.requestSubmit()
   }
@@ -176,6 +174,13 @@ export default class extends Controller {
     const skip = (event) => { event.preventDefault(); event.stopPropagation() }
     window.addEventListener("click", skip, { capture: true, once: true })
     setTimeout(() => window.removeEventListener("click", skip, true))
+  }
+
+  // The panel of a row and the story above it, which is what the server is told.
+  placeOf(row) {
+    const panel = row.closest("[data-list]")
+    const rows = this.rowsOf(panel)
+    return { panel, after: rows[rows.indexOf(row) - 1]?.dataset.story }
   }
 
   rowsOf(panel) {

@@ -2,7 +2,7 @@ import "@hotwired/turbo-rails"
 import "controllers"
 import { saveEverything } from "saving"
 import { sayProblem } from "notice"
-import { stopForNote } from "drafts"
+import { stopForDraft } from "drafts"
 
 // A refresh changes the page in place. It never replaces a text that someone may be writing.
 document.addEventListener("turbo:before-morph-element", (event) => {
@@ -23,18 +23,19 @@ document.addEventListener("click", (event) => {
   if (event.detail > 1 && event.target.closest(".step")) event.preventDefault()
 }, true)
 
-// A text saves before the page asks for anything else. If it cannot be saved, the page stays.
+// A text saves before the page asks for anything else. If it cannot be saved, the page stays, and who asked is told.
 document.addEventListener("turbo:before-fetch-request", async (event) => {
   const saving = saveEverything()
   if (!saving) return
 
   event.preventDefault()
   if (await saving) event.detail.resume()
+  else event.target.dispatchEvent(new CustomEvent("unpivotal:stopped"))
 })
 
 document.addEventListener("submit", (event) => {
   const { changesStory } = event.target.dataset
-  if (changesStory && stopForNote(changesStory)) event.preventDefault()
+  if (changesStory && stopForDraft(changesStory)) event.preventDefault()
 }, true)
 
 // When the session ended, the answer to a form is the login page. Drawing it would lose what was written.
