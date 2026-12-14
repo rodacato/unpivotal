@@ -1,0 +1,125 @@
+require "rails_helper"
+
+RSpec.describe "What an agent writes", type: :request do
+  let(:claude) { create_agent(role: "implementation") }
+  let(:token) { token_of(claude) }
+  let!(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
+
+  def write(tool, as: token, model: "modelo-inventado", **arguments) = use(tool, token: as, model:, **arguments)
+  def everything = [ Story, Note, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+
+  it "takes a story from an idea to Delivered, and every event says who did it" do
+    created = write("create_story", repository: "https://github.com/nube/cafeteria", title: "Pagar con tarjeta", type: "feature", list: "icebox")
+    number = created[:story]
+    write("estimate", story: number, points: 3)
+    write("start", story: number)
+    write("add_note", story: number, text: "Se probó con una tarjeta vencida.")
+    write("finish", story: number)
+    expect(write("deliver", story: number)).to include(state: "delivered", list: "current", points: 3)
+
+    events = Event.where(story_id: number).order(:id)
+    expect(events.map(&:kind)).to eq(%w[created estimated started note_added finished delivered])
+    expect(events.map(&:actor).uniq).to eq([ "agent:claude" ])
+    expect(events.map { |event| event.data["author"] }.uniq)
+      .to eq([ { "name" => "Claude", "tool" => "Claude Code", "role" => "implementation", "model" => "modelo-inventado" } ])
+  end
+
+  it "is in the summary of that day" do
+    story = add_story(cafe, "Repetir el último pedido")
+    travel_to(BoardHelper::THURSDAY) do
+      write("start", story: story.id)
+      write("add_note", story: story.id, text: "Falta un producto agotado.")
+      create_owner
+      log_in
+      get summary_path(dia: "2026-12-10")
+    end
+
+    expect(page.at_css("main").text.squish).to include("Repetir el último pedido Claude · Implementación Nota de Claude a las 10:00: Falta un producto agotado.")
+  end
+
+  it "says why something was refused, and how the story is, and writes nothing" do
+    story = add_story(cafe, "Sin puntos", panel: "icebox", points: nil)
+    before = everything
+
+    expect(write("start", story: story.id)).to match(refused: "needs_estimate", why: /necesita puntos/, now: include(state: "unstarted", list: "icebox"))
+    expect(said_an_error?).to be(true)
+    expect(write("create_story", project: cafe.name, title: "Otra", type: "feature", list: "backlog")).to include(refused: "needs_estimate")
+    expect(write("deliver", story: story.id)).to include(refused: "wrong_state")
+    expect(everything).to eq(before)
+  end
+
+  it "has no way to accept, to reject or to say that it is somebody else" do
+    delivered = take(add_story(cafe), "start", "finish", "deliver")
+    before = everything
+
+    %w[accept reject undo purge export].each do |tool|
+      expect(ask_mcp("tools/call", token:, name: tool, arguments: { story: delivered.id, model: "x" })).to have_key("error")
+    end
+    [ { actor: "owner" }, { role: "review" }, { author: { name: "Adrian" } } ].each do |claim|
+      write("add_note", story: delivered.id, text: "Hola", **claim)
+      expect(said_an_error?).to be(true)
+    end
+    use("add_note", token:, story: delivered.id, text: "Sin modelo")
+    expect(said_an_error?).to be(true)
+    expect(everything).to eq(before)
+  end
+
+  it "finishes a chore, which has no review" do
+    chore = take(add_story(cafe, "Actualizar la pasarela", type: "chore", points: nil), "start")
+
+    expect(write("finish", story: chore.id)).to include(state: "accepted")
+  end
+
+  it "does not invent a model that the agent cannot tell" do
+    write("add_note", story: add_story(cafe).id, text: "Hola", model: "Unknown")
+
+    expect(Event.last.data["author"]).not_to have_key("model")
+  end
+
+  describe "a text" do
+    let(:story) { add_story(cafe, "Pagar con tarjeta", description: "Uno") }
+
+    def version = use("read_story", token:, story: story.id)[:text_version]
+
+    it "is replaced when nobody changed it since it was read" do
+      read = version
+      edited = write("edit_story", story: story.id, text_version: read, title: "Pagar con tarjeta guardada", description: "Dos")
+
+      expect(story.reload).to have_attributes(title: "Pagar con tarjeta guardada", description: "Dos")
+      expect(edited[:text_version]).to eq(version)
+      run(:EditText, story.id, field: "description", text: "Del dueño", was: "Dos")
+      expect(write("edit_story", story: story.id, text_version: edited[:text_version], description: "Tres")).to include(refused: "changed_elsewhere")
+      expect(story.reload.description).to eq("Del dueño")
+    end
+
+    it "keeps one edit for each author, also within half an hour" do
+      codex = token_of(create_agent(handle: "codex", name: "Codex", tool: "Codex"))
+      edit = ->(text, **by) { write("edit_story", story: story.id, text_version: version, description: text, **by) }
+      travel_to BoardHelper::THURSDAY
+      edit.("Claude")
+      edit.("Codex", as: codex)
+      edit.("Claude otra vez")
+      edit.("Claude sigue")
+      edit.("Claude con otro modelo", model: "otro-modelo")
+
+      told = story.events.where(kind: "edited").map { |event| [ event.actor, event.data.dig("author", "model") ] }
+      expect(told).to eq([ [ "agent:claude", "modelo-inventado" ], [ "agent:codex", "modelo-inventado" ],
+                           [ "agent:claude", "modelo-inventado" ], [ "agent:claude", "otro-modelo" ] ])
+    end
+  end
+
+  it "blocks a story and lets it go" do
+    story = add_story(cafe)
+    blocker = write("block", story: story.id, reason: "Espera los precios")[:waits_for].first[:blocker]
+
+    expect(write("start", story: story.id)).to include(refused: "blocked")
+    expect(write("unblock", blocker:)).not_to have_key(:waits_for)
+    expect(write("unblock", blocker:)).to include(refused: "already_so")
+  end
+
+  it "leaves a lesson for whoever comes next" do
+    write("add_note", story: add_story(cafe).id, text: "La pasarela cobra dos veces si se reintenta.", lesson: true)
+
+    expect(use("context", token:, project: cafe.name)[:lessons].first[:text]).to include("cobra dos veces")
+  end
+end

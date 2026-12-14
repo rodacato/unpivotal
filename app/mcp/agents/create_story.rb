@@ -1,0 +1,26 @@
+module Agents
+  class CreateStory < WritingTool
+    description "Adds a story to a project. Search first, so there is no other like it. " \
+                "A feature needs points to enter Current or the Backlog. A bug and a chore have none."
+    takes(
+      required: %i[title type list],
+      **PROJECT,
+      title: { type: "string", description: "What will be true when it is done, in one line and in the language of the board." },
+      type: { type: "string", enum: %w[feature bug chore], description: "feature: value for who uses it. bug: something that fails. chore: necessary work that nobody sees, with no review." },
+      list: { type: "string", enum: %w[icebox current backlog], description: "icebox: an idea with no place in the plan. backlog: after what is already planned. current: this week, only if the owner asked for it now." },
+      points: { type: "integer", enum: Stories::Domain::Facts::ESTIMATES, description: "How large a feature is." },
+      description: { type: "string", description: "What it does and how to know that it is ready." }
+    )
+    only_adds
+
+    private
+
+    def change(title:, type:, list:, points: nil, description: "", **where)
+      project = find_project(**where)
+      case UseCases::Create.new.call(project.id, title:, type:, panel: list, points:, description:, actor:)
+      in Success(event) then Card.brief(event.story)
+      in Failure(refusal) then raise Problem.new(refused(refusal))
+      end
+    end
+  end
+end
