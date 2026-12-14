@@ -1,5 +1,8 @@
 <% content_for :title, @project.name %>
 <% content_for :strip do %>
+  <% if (place = Journal::Queries::WhereILeftOff.call(project_id: @project.id)) %>
+    <%= render "journal/left_off", place: %>
+  <% end %>
   <% if @project.paused? %>
     <span class="secondary">En pausa: sin fechas hasta reanudarlo en <%= link_to "Ajustes", edit_project_path(@project) %>.</span>
   <% elsif @board.velocity.idle %>

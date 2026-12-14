@@ -79,6 +79,14 @@ RSpec.describe "The board", type: :request do
     end
   end
 
+  it "says where the owner left off in this project" do
+    story = take(add_story(project, "Repetir el último pedido"), "start")
+    get project_path(project)
+
+    expect(page.at_css(".left-off").text.squish).to eq("Dónde me quedé: ##{story.id} · hoy 10:00")
+    expect(page.at_css(".left-off")["href"]).to eq(story_path(story))
+  end
+
   describe "the states" do
     let!(:story) { add_story(project, "Pagar con tarjeta guardada", panel: "icebox", points: nil) }
 

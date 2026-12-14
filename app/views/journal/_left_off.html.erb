@@ -1,0 +1,4 @@
+<%= link_to place.story, class: "left-off" do %>
+  <%= icon "clock", size: 13 %>
+  <span><strong>Dónde me quedé:</strong> <span class="number">#<%= place.story.id %></span> · <%= moment(place.at) %><% if local_assigns[:with_note] && place.note %> · «<%= truncate(place.note.body.squish, length: 120) %>»<% end %></span>
+<% end %>

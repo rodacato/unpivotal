@@ -253,6 +253,10 @@ form.button_to { display: contents; }
 }
 .strip > :first-child { overflow: hidden; text-overflow: ellipsis; }
 .today { flex-shrink: 0; margin-left: auto; }
+.left-off { color: var(--text); text-decoration: none; }
+.left-off:hover { text-decoration: underline; }
+.left-off .icon { margin-right: 4px; vertical-align: -2px; }
+.left-off .number { font-size: 12px; }
 .path { display: flex; gap: 8px; }
 .path [aria-current] { font-weight: 600; }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 # Proves that the rules, the ports and the use cases work without Rails or a database, and that this check can fail.
-# Only the adapters of a module may use them.
+# Only the adapters and the queries of a module may use them.
 require "fileutils"
 require "tmpdir"
 
@@ -15,7 +15,7 @@ LOADER = <<~RUBY
   require "dry/monads"
   loader = Zeitwerk::Loader.new
   ARGV.each { |directory| loader.push_dir(directory) }
-  ARGV.each { |directory| loader.ignore("\#{directory}/*/adapters") }
+  ARGV.each { |directory| loader.ignore("\#{directory}/*/{adapters,queries}") }
   loader.setup
   loader.eager_load
   rails = $LOADED_FEATURES.grep(%r{/(rails|railties|active\\w+|action\\w+)-\\d})
@@ -37,7 +37,7 @@ def reaches_inside(directory)
 end
 
 def problems_in(*directories)
-  named = directories.flat_map { |directory| Dir["#{directory}/**/*.rb"] }.grep_v(%r{/adapters/}).flat_map do |file|
+  named = directories.flat_map { |directory| Dir["#{directory}/**/*.rb"] }.grep_v(%r{/(adapters|queries)/}).flat_map do |file|
     File.readlines(file).each_with_index.filter_map do |line, i|
       "#{file}:#{i + 1}: #{line.strip}" if line.match?(Regexp.union(FORBIDDEN, A_MODEL)) && !line.strip.start_with?("#")
     end
