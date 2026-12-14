@@ -88,6 +88,9 @@ What is built differs from the images on purpose in this:
 - Rejecting from a panel asks for the reason inside that panel, not on the full page.
 - The project menu says how many stories are in progress until releases give it a date to show.
 
+The import has no image. Its two pages use the form panel of a new project: one to choose the file, and one that says
+what would enter before saving it.
+
 ## Directions set aside
 
 | Direction | What it tested | Why it lost | What would bring it back |

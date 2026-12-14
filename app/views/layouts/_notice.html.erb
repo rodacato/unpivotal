@@ -4,6 +4,12 @@
       <span><%= flash[:alert] %></span>
       <button type="button" data-action="notice#close" aria-label="Cerrar aviso">×</button>
     </div>
+  <% elsif flash[:said] %>
+    <div class="notice" role="status" data-controller="notice">
+      <%= icon "check", size: 12 %>
+      <span><%= flash[:said] %></span>
+      <button type="button" data-action="notice#close" aria-label="Cerrar aviso">×</button>
+    </div>
   <% elsif (event = Event.find_by(id: flash[:done])) %>
     <div class="notice" role="status" data-controller="notice">
       <%= icon "check", size: 12 %>

@@ -2,13 +2,19 @@
   <section class="panel home" aria-labelledby="projects">
     <div class="panel-head">
       <h1 class="panel-title" id="projects">Proyectos</h1>
-      <%= link_to "+ Nuevo proyecto", new_project_path, class: "panel-button" if project_list.spaces.any? %>
+      <% if project_list.spaces.any? %>
+        <span class="panel-buttons">
+          <%= link_to "Importar", new_import_path, class: "panel-button" %>
+          <%= link_to "+ Nuevo proyecto", new_project_path, class: "panel-button" %>
+        </span>
+      <% end %>
     </div>
     <% if project_list.spaces.empty? %>
       <div class="panel-empty">
         <strong>Empieza aquí.</strong>
         <p>Crea tu primer proyecto y dile a qué espacio pertenece: Personal, Empleo, Freelance o el que quieras.</p>
         <%= link_to "Crear proyecto", new_project_path, class: "button" %>
+        <%= link_to "Importar un tablero de GitHub", new_import_path, class: "link" %>
       </div>
     <% else %>
       <nav aria-label="Proyectos por espacio" class="home-list">

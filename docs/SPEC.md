@@ -1,6 +1,6 @@
 # unpivotal V1 — specification
 
-Status: approved by the owner on 2026-12-12. Phase in progress: 1. How it looks is in the
+Status: approved by the owner on 2026-12-12. Phase in progress: 2. How it looks is in the
 [visual north star](../design/north-star/README.md); why this stack is in
 [ADR 0001](adr/0001-stack.md). Behaviour starts from Pivotal Tracker's, as its
 [help center](https://litetracker.com/help/) describes it, without what only a team or a configurable tool
@@ -114,6 +114,11 @@ Status and panel names stay in English in the interface.
 32. Several stories can be selected to label, put in an epic, send to the Backlog or the Icebox, move to another project or archive.
 33. Pasting a list into tasks makes one task per line.
 
+### Moving in
+34. A board of GitHub enters as a new project, all of it or nothing, after showing what would enter and what would not.
+    What was done stays out. A feature that was ready or in progress waits for its points on top of the Icebox, and a
+    chore enters at most as Started. The history says that the import did it, so it counts as no progress.
+
 ## Data
 
 Current state lives in ordinary tables. Every action also writes its event in the same transaction.
@@ -161,7 +166,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 - It is opened only from the owner's own computers.
 - V1 makes no outbound request, from the server or from the page. Fonts and scripts are served by the
   app, and the content security policy allows nothing else. Importing reads a file that the owner
-  exports with their own tools and that is deleted after use.
+  exports with their own tools. It waits in a private folder, and is deleted on importing, on cancelling, or when a
+  new file arrives and it is over an hour old.
 - Content is filtered from logs, which stay on the server for 14 days. Page titles and addresses use
   the story number, not its text.
 - Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,

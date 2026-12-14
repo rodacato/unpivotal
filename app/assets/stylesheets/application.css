@@ -278,7 +278,6 @@ form.button_to { display: contents; }
   white-space: nowrap;
 }
 .panel-button:hover { background: rgb(255 255 255 / 16%); }
-.home .panel-button { margin-left: auto; }
 .panel-close { font-size: 15px; }
 .panel-body { flex: 1; overflow: auto; }
 .panel-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px 18px; }
@@ -468,6 +467,16 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .help { margin-top: 4px; color: var(--text-secondary); font-size: 12px; }
 .form-buttons { display: flex; justify-content: flex-end; gap: 10px; }
 .form-apart { align-items: flex-start; border-top: 1px solid var(--line); font-size: 13px; }
+
+/* An import, before it is saved */
+
+.step-name { font-size: 13px; font-weight: 700; }
+.command { display: block; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); background: var(--strip); font: 500 12px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; }
+.import-plan { padding: 6px 18px 0; }
+.import-plan .fact { align-items: start; padding: 8px 0; }
+.import-items ol { max-height: 220px; margin: 6px 0 0; padding: 0; overflow: auto; list-style: none; }
+.import-items li { padding: 4px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.import-buttons { padding: 0 18px 18px; }
 
 .notice {
   position: fixed;

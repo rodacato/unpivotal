@@ -40,6 +40,20 @@ es:
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
     nothing_to_undo: "Ya no se puede deshacer: la historia cambió después."
     changed_elsewhere: "Este texto cambió en otra ventana. Copia el tuyo y recarga."
+  imports:
+    done:
+      one: "Listo: entró 1 historia."
+      other: "Listo: entraron %{count} historias."
+    refusals:
+      no_file: "Elige el archivo del tablero."
+      too_big: "El archivo pasa de 10 MB."
+      not_json: "Ese archivo no es JSON. Sácalo con el comando de abajo."
+      not_a_board: "Ese archivo no es un tablero de GitHub. Sácalo con el comando de abajo."
+      empty_board: "Ese tablero no tiene nada."
+      cut_short: "El archivo trae %{count} de %{total}. Vuelve a sacarlo con --limit %{total}."
+      item_is_wrong: "El elemento %{number} del archivo no tiene título o le falta su contenido."
+      file_is_gone: "El archivo ya no está: se guarda una hora. Elígelo otra vez."
+      story_is_wrong: "No entró nada. «%{title}» fue rechazada: %{why}"
   history:
     created:
       icebox: "Creada en el Icebox"

@@ -24,6 +24,8 @@ Rails.application.routes.draw do
     resources :notes, only: %i[create update], path: "notas", shallow: true
   end
 
+  resources :imports, except: %i[index edit], path: "importar", path_names: { new: "archivo" }
+
   resources :events, only: [], path: "eventos" do
     patch :undo, on: :member, path: "deshacer"
   end

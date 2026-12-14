@@ -1,0 +1,5 @@
+<% if @problems.present? %>
+  <div role="alert">
+    <% @problems.each do |problem| %><p class="problem"><%= problem %></p><% end %>
+  </div>
+<% end %>
