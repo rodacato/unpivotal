@@ -9,6 +9,7 @@
   <div class="facts">
     <%= render "stories/facts", story:, record: %>
     <%= render("stories/place", story:, record:, board:) unless story.accepted? %>
+    <%= render "stories/blockers", story:, record: %>
   </div>
   <div class="story-part">
     <h4 class="story-heading">Notas</h4>

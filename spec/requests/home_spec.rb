@@ -47,6 +47,18 @@ RSpec.describe "My work", type: :request do
     expect(group("Started y Finished")).to include("Rechazada: No deja elegir otra tarjeta.")
   end
 
+  it "sets apart what is blocked, and goes on with the next one that can start" do
+    waiting, free = %w[Primero Segundo].map { |title| add_story(cafe, title) }
+    get root_path
+    expect(page.at_css("section[aria-label='Bloqueadas']")).to be_nil
+
+    run(:Block, waiting.id, reason: "Espera a Infraestructura")
+    get root_path
+    expect(group("Bloqueadas")).to match(/1 .*Primero Espera a Infraestructura Cafetería Nube\z/)
+    expect(group("Sigue")).to include(free.title)
+    expect(group("Sigue")).not_to include(waiting.title)
+  end
+
   it "opens a story of the plan in place, with its own neighbours" do
     first, second = %w[Primero Segundo].map { |title| add_story(cafe, title) }
     get root_path(abiertas: first.id)

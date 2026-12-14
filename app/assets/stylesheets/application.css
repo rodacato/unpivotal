@@ -313,7 +313,8 @@ p.panel-empty { display: block; }
 .period { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 0 12px; border-bottom: 1px solid var(--line); color: var(--text); font-size: 13px; text-decoration: none; }
 .period:hover { background: var(--strip); color: var(--text); }
 .period[aria-current] { box-shadow: inset 4px 0 0 var(--frame); font-weight: 700; }
-.period-fact { color: var(--text-secondary); font-weight: 500; }
+.period > :first-child { flex-shrink: 0; }
+.period-fact { text-align: right; color: var(--text-secondary); font-weight: 500; }
 .period-days .period { padding-left: 28px; }
 
 .project-band { border-bottom: 1px solid var(--page); }
@@ -379,6 +380,13 @@ p.panel-empty { display: block; }
 .row-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .row-facts .link { font-size: 12px; }
 .row-state { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.blocked { color: var(--problem); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.work .blocked { display: block; }
+.blocked .icon { vertical-align: -1px; }
+.blockers { flex: 1; min-width: 0; }
+.blocker { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.blocker-add summary { width: fit-content; cursor: pointer; font-size: 13px; text-decoration: underline; }
+.blocker-form { margin: 6px 0; }
 .row-rejected { flex-basis: 100%; color: var(--problem); font-size: 12px; }
 
 /* Only Accept is solid: it is the decision that nobody else can take. */
@@ -439,8 +447,8 @@ p.panel-empty { display: block; }
 .facts-page { padding: 2px 14px 12px; border-top: 0; }
 .facts-page .fact { grid-template-columns: 104px minmax(0, 1fr); min-height: 38px; }
 
-.note-form { display: flex; align-items: flex-start; gap: 8px; }
-.note-form .button { height: 36px; padding: 0 10px; font-size: 12px; }
+.note-form, .blocker-form { display: flex; align-items: flex-start; gap: 8px; }
+:is(.note-form, .blocker-form) .button { height: 36px; padding: 0 10px; font-size: 12px; }
 .notes { display: flex; flex-direction: column; gap: 6px; }
 .note { padding-left: 10px; border-left: 3px solid var(--line); font-size: 13px; }
 .note:first-child { border-left-color: var(--frame); }

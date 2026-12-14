@@ -26,7 +26,8 @@ module SummariesHelper
 
   def day_count(summary)
     counts = [ (pluralize(summary.accepted.size, "aceptada", plural: "aceptadas") if summary.accepted.any?),
-               ("#{summary.progressed.size} con avance" if summary.progressed.any?) ].compact
+               ("#{summary.progressed.size} con avance" if summary.progressed.any?),
+               (pluralize(summary.newly_blocked.size, "bloqueada", plural: "bloqueadas") if summary.newly_blocked.any?) ].compact
     counts.any? ? counts.join(" · ") : "sin cambios"
   end
 
@@ -36,6 +37,10 @@ module SummariesHelper
 
   def accepted_count(stories)
     "#{pluralize(stories.size, "aceptada", plural: "aceptadas")} · #{points_count(stories.sum { |story| story.estimate.to_i })}"
+  end
+
+  def since(date, today)
+    "desde el #{l(date, format: today - date < 7 ? "%A" : "%-d %b")}"
   end
 
   def steps_text(steps)
@@ -52,6 +57,8 @@ module SummariesHelper
       lines << "- ##{entry.story.id} #{entry.story.title} (#{entry.story.project.name}): #{steps_text(entry.steps)}"
       lines += entry.notes.map { |note| "  #{note.created_at.strftime("%H:%M")} #{note.body.gsub("\n", "\n  ")}" }
     end
+    lines << "" << "Sigue bloqueado: #{page.blocked.size}" if page.blocked.any?
+    lines += page.blocked.map { |story, from| "- ##{story.id} #{story.title} (#{story.project.name}): #{page.reasons_of(story)}, #{since(from, page.today)}" }
     lines << "" << "Sin cambios." if page.empty?
     lines.join("\n")
   end

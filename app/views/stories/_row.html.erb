@@ -16,6 +16,7 @@
       <%= link_to record, class: "row-title", draggable: false do %><%= story_number(story.id) %><%= record.title %><% end %>
       <div class="row-facts">
         <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
+        <%= render "stories/blocked", story:, record: %>
         <% if story.rejection_reason %><span class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></span><% end %>
       </div>
     <% end %>

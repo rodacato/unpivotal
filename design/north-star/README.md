@@ -79,6 +79,8 @@ What is built differs from the images on purpose in this:
 - A place and a switch do not look alike. A bar marks where the owner is (**Mi trabajo**, a space, **Ajustes**); a check marks
   the panels in view, which the sidebar shows and hides. In the images both have the bar, and the owner took one for the other.
 - The top bar always shows the two places, **Mi trabajo** and the last project, so one click leaves either of them.
+- A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. The
+  **Bloqueadas** panel of a project comes with the other extra panels.
 - A row of the summary has no arrow, because the summary is read only: its title opens the story. A week also lists what
   moved and was not accepted. The days of an earlier week appear when it is open.
 - **Ajustes** lists the archived stories, to bring them back.

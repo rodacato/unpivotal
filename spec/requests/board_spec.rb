@@ -305,6 +305,31 @@ RSpec.describe "The board", type: :request do
       expect(page.at_css(".note-correct[open]")["id"]).to eq(id)
     end
 
+    it "waits for what a sentence says, without Start, until it is removed" do
+      submit(page.at_css("#block-#{story.id}"), { reason: "Espera a Infraestructura" })
+      expect(notice).to include("quedó bloqueada.")
+      expect(page.at_css("[data-notice-emptied-value]")["data-notice-emptied-value"]).to eq("block-#{story.id}")
+
+      get project_path(project)
+      expect(row(story).at_css(".blocked").text.squish).to eq("Espera a Infraestructura")
+      expect(row(story).css("button")).to be_empty
+
+      get story_path(story)
+      press("Quitar el bloqueo: Espera a Infraestructura")
+      expect(page.at_css(".history").text.squish).to include("Ya no espera: Espera a Infraestructura", "Bloqueada: Espera a Infraestructura")
+      expect(page.css("button").map(&:text)).to include("Start")
+    end
+
+    it "only warns when a story in progress is blocked" do
+      take(story, "start")
+      run(:Block, story.id, reason: "Falta la contraseña")
+      get project_path(project)
+
+      expect(row(story).at_css(".blocked").text).to include("Falta la contraseña")
+      press("Finish ##{story.id}")
+      expect(story.reload.state).to eq("finished")
+    end
+
     it "goes to the top in one step, which is offered only when it is more than one place away" do
       second, third = %w[Segunda Tercera].map { |title| add_story(project, title) }
       get project_path(project, abiertas: [ second.id, third.id ].join(","))

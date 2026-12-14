@@ -30,6 +30,10 @@
         <%= render "summaries/band", title: "Con avance", fact: @page.progressed.size %>
         <%= render partial: "summaries/progressed", collection: @page.progressed, as: :entry %>
       <% end %>
+      <% if @page.blocked.any? %>
+        <%= render "summaries/band", title: @page.blocked.many? ? "Siguen bloqueadas" : "Sigue bloqueada", fact: @page.blocked.size %>
+        <%= render partial: "summaries/blocked", collection: @page.blocked, as: :waiting %>
+      <% end %>
       <% if @page.empty? %>
         <p class="panel-empty"><%= period.day? ? "Sin cambios este día." : "Sin cambios esta semana." %> Aquí sale lo que aceptas, lo que avanza y tus notas.</p>
       <% end %>

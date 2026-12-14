@@ -1,0 +1,23 @@
+<div class="fact">
+  <span class="label">Bloqueos</span>
+  <div class="blockers">
+    <% record.blockers.each do |blocker| %>
+      <div class="blocker">
+        <span class="blocked"><%= icon "lock", size: 11 %> <%= blocker.reason %></span>
+        <%= button_to "Quitar", blocker_path(blocker), method: :delete, form: { data: { turbo_action: "replace" } }, class: "link", "aria-label": "Quitar el bloqueo: #{blocker.reason}" %>
+      </div>
+    <% end %>
+    <% if !story.accepted? && !story.archived %>
+      <details class="blocker-add" id="blocker-add-<%= story.id %>">
+        <summary><%= record.blockers.any? ? "Agregar otro" : "Agregar" %></summary>
+        <%= form_with url: story_blockers_path(record), id: "block-#{story.id}", class: "blocker-form", data: { turbo_action: "replace" } do |form| %>
+          <%= form.text_field :reason, id: "block-reason-#{story.id}", class: "field", required: true, maxlength: 250, placeholder: "Qué espera, en una frase",
+                "aria-label": "Qué espera ##{story.id}", autocomplete: "off", data: { keeps_draft: true } %>
+          <%= form.submit "Bloquear", class: "button" %>
+        <% end %>
+      </details>
+    <% elsif record.blockers.empty? %>
+      Ninguno
+    <% end %>
+  </div>
+</div>

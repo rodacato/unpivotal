@@ -31,9 +31,14 @@ class Board
     current.stories.select(&:in_progress?)
   end
 
-  # The first story of the plan that nobody has started.
+  # The first story of the plan that can start.
   def next_up
-    (current.stories + backlog).find(&:unstarted?)
+    (current.stories + backlog).find { |story| story.unstarted? && !story.blocked }
+  end
+
+  # What cannot start. A story in progress is not here: its blocker only warns.
+  def blocked
+    (current.stories + backlog).select { |story| story.unstarted? && story.blocked }
   end
 
   def later_weeks
@@ -93,7 +98,7 @@ class Board
   end
 
   def kept
-    @kept ||= project.stories.kept.where("accepted_on IS NULL OR accepted_on >= ?", Iteration.monday_of(today)).in_order.to_a
+    @kept ||= project.stories.kept.where("accepted_on IS NULL OR accepted_on >= ?", Iteration.monday_of(today)).includes(:blockers).in_order.to_a
   end
 
   # Archived stories count too: their points were accepted.

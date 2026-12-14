@@ -27,6 +27,9 @@
       <div class="panel-body">
         <%= render "home/group", title: "Te toca decidir", entries: @my_work.to_decide, empty: "Nada espera tu decisión." %>
         <%= render "home/group", title: "Started y Finished", entries: @my_work.to_finish, empty: "Nada en curso." %>
+        <% if @my_work.blocked.any? %>
+          <%= render "home/group", title: "Bloqueadas", entries: @my_work.blocked, empty: "" %>
+        <% end %>
         <%= render "home/group", title: "Sigue", fact: "lo primero de cada proyecto", entries: @my_work.next_up,
               empty: "Ningún Backlog tiene historias. Abre un proyecto y manda algo del Icebox." %>
       </div>

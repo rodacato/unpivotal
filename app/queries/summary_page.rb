@@ -28,6 +28,17 @@ class SummaryPage
     @progressed ||= summary.progressed.map { |id, steps| Entry.new(story: stories.fetch(id), steps:, notes: notes_of(id)) }
   end
 
+  # Each story with the day since when it waits.
+  def blocked
+    summary.blocked.sort_by { |id, from| [ from, id ] }.map { |id, from| [ stories.fetch(id), from ] }
+  end
+
+  # What a story was waiting for at the end of the period, also if it no longer does.
+  def reasons_of(story)
+    ends = (period.ends_on + 1).in_time_zone
+    Blocker.where(story:, created_at: ...ends).where("ended_at IS NULL OR ended_at >= ?", ends).order(:id).pluck(:reason).join(" · ")
+  end
+
   def empty?
     summary.empty?
   end
@@ -60,7 +71,7 @@ class SummaryPage
   end
 
   def stories
-    @stories ||= Story.where(id: summary.accepted + summary.progressed.keys).includes(:project).index_by(&:id)
+    @stories ||= Story.where(id: summary.accepted + summary.progressed.keys + summary.blocked.keys).includes(:project).index_by(&:id)
   end
 
   # The notes of that day, the first one first. A week tells only its steps.

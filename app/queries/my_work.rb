@@ -29,6 +29,10 @@ class MyWork
     in_progress - to_decide
   end
 
+  def blocked
+    boards.flat_map { |board| board.blocked.map { |story| Entry.new(story:, board:) } }
+  end
+
   def next_up
     boards.filter_map { |board| Entry.new(story: board.next_up, board:) if board.next_up }
   end

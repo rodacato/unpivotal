@@ -62,6 +62,21 @@ RSpec.describe "The summary", type: :request do
     expect(periods).to include("30 nov–6 dic" => "5 puntos", "Martes 1" => "1 aceptada · 1 con avance")
   end
 
+  it "says what was still blocked when the day ended, and since when" do
+    story = add_story(tasks, "Pedir accesos al ambiente de pruebas", type: "chore", points: nil)
+    blocker = run(:Block, story.id, reason: "Espera a Infraestructura", now: thursday - 2.days).value!.data["blocker_id"]
+    run(:Unblock, blocker, now: thursday)
+
+    get summary_path(dia: "2026-12-09")
+    expect(main).to match(/Sigue bloqueada 1 .*Pedir accesos al ambiente de pruebas Espera a Infraestructura · desde el martes Mis pendientes Sin cambios este día/)
+    expect(copied).to include("- ##{story.id} Pedir accesos al ambiente de pruebas (Mis pendientes): Espera a Infraestructura, desde el martes")
+    expect(periods).to include("Martes 8" => "1 bloqueada", "Ayer, miércoles 9" => "sin cambios", "Hoy, jueves 10" => "1 con avance")
+
+    get summary_path(dia: "2026-12-10")
+    expect(main).to include("Desbloqueada")
+    expect(main).not_to include("Sigue bloqueada")
+  end
+
   it "keeps the spaces apart, on the page and in the copy" do
     take(add_story(tasks, "Documentar el flujo de altas"), "start", "finish", "deliver", "accept", now: wednesday)
     watering = take(add_story(garden, "Regar"), "start", now: wednesday)

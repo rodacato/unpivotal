@@ -25,6 +25,7 @@ Rails.application.routes.draw do
       patch :restore, path: "restaurar"
     end
     resources :notes, only: %i[create update], path: "notas", shallow: true
+    resources :blockers, only: %i[create destroy], path: "bloqueos", shallow: true
   end
 
   resources :imports, except: %i[index edit], path: "importar", path_names: { new: "archivo" }
