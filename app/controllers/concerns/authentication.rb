@@ -26,6 +26,8 @@ module Authentication
 
   def require_session
     Current.session = Session.active.find_by(id: cookies.signed[:session_id])
+    # The ones that were opened with the password end when GitHub is turned on.
+    Current.session = nil if git_hub_login? && Identity.none?
     redirect_to entrance_path unless signed_in?
   end
 

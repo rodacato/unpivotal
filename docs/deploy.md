@@ -83,7 +83,7 @@ old one stays.
 | Command | Does |
 |---|---|
 | `bin/kamal app logs -f` | Follow the log |
-| `bin/kamal password` | Change the password, which ends every session and forgets the GitHub account |
+| `bin/kamal password` | Change the password, which ends every session and forgets the GitHub account. Refused while the login with GitHub is on |
 | `bin/kamal sign-out` | End every session |
 | `bin/kamal app exec --reuse --interactive 'bin/rails purge:story STORY=142'` | Delete a story for good |
 | `bin/kamal app versions`, `bin/kamal rollback VERSION` | Go back to an earlier version. It does not undo migrations |
@@ -94,7 +94,7 @@ login with GitHub. A version from before that login knows only the password: put
 ## Bring your data from another installation
 
 It moves the spaces, projects and stories with their history and numbers. The owner, the password and the GitHub account stay behind. Both
-installations must be on the same version, and the new one must be empty. It goes straight from one to the other,
+installations must be on the same version, and the new one must be empty and already have its owner. It goes straight from one to the other,
 without leaving a file:
 
 ```bash

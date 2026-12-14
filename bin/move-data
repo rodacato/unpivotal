@@ -33,6 +33,8 @@ case "$direction" in
 
     [ "$(tail -n 1 "$copy")" = "$end_mark" ] || { echo "It did not arrive whole. Nothing was saved." >&2; exit 1; }
     [ "$(head -n 1 "$copy")" = "-- unpivotal: schema $(version)" ] || { echo "The two installations are not on the same version. Nothing was saved." >&2; exit 1; }
+    # Without an owner, the first visitor would keep what arrives.
+    [ "$(ask "select exists (select from owners)")" = t ] || { echo "This installation has no owner yet. Open it and finish its setup first. Nothing was saved." >&2; exit 1; }
     [ "$(ask "select exists (select from spaces) or exists (select from events)")" = f ] || { echo "This installation already has data. Nothing was saved." >&2; exit 1; }
 
     psql --no-psqlrc --quiet --output /dev/null --set ON_ERROR_STOP=1 --single-transaction --dbname "$database" --file "$copy"

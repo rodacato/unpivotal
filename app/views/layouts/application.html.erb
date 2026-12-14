@@ -17,7 +17,7 @@
     <%= yield :head %>
   </head>
 
-  <body data-login-path="<%= new_session_path %>">
+  <%= tag.body data: { login_path: (new_session_path if signed_in?) } do %>
     <%= render "layouts/icons" %>
     <% if signed_in? %>
       <%= render "layouts/top_bar" %>
@@ -36,5 +36,5 @@
     <% else %>
       <%= yield %>
     <% end %>
-  </body>
+  <% end %>
 </html>

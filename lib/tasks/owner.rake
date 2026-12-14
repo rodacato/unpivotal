@@ -3,6 +3,8 @@ require "io/console"
 namespace :owner do
   desc "Create the only owner, or change the password, which ends every session and lets no GitHub account in"
   task password: :environment do
+    abort "Aquí se entra con GitHub, así que la contraseña no abriría nada. Para cambiar de cuenta: bin/rails owner:github ID=1234567" if Rails.configuration.x.git_hub_login
+
     password = IO.console.getpass("Contraseña nueva (12 caracteres o más): ")
     confirmation = IO.console.getpass("Otra vez: ")
 

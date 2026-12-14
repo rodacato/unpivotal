@@ -37,6 +37,14 @@ RSpec.describe "owner tasks" do
     expect(owner.reload.authenticate("una-clave-inventada")).to be_truthy
   end
 
+  it "changes nothing while GitHub is on, when a password would lock everybody out", :git_hub_login do
+    owner.identities.create!(provider: "github", uid: "1234567")
+
+    expect { type_password("una-clave-nueva-1", "una-clave-nueva-1") }
+      .to raise_error(SystemExit).and output(/owner:github/).to_stderr
+    expect(Identity.count).to eq(1)
+  end
+
   describe "the account of GitHub" do
     def let_in(id)
       stub_const("ENV", ENV.to_h.merge("ID" => id))

@@ -34,6 +34,9 @@ digest="$(psql -d "$old" -Atc "select password_digest from owners")"
 [ -n "$digest" ] || fail "The drill had no password to look for"
 if grep -qF "$digest" "$dir/all"; then fail "The password travels with the data"; fi
 
+must_refuse "$dir/all" "It accepted data without an owner" 0
+psql -d "$new" -qc "insert into owners (password_digest, created_at, updated_at) values ('invented', now(), now())"
+
 head -n 60 "$dir/all" >"$dir/half"
 must_refuse "$dir/half" "It accepted half of the data" 0
 sed '1s/schema .*/schema 1/' "$dir/all" >"$dir/older"
