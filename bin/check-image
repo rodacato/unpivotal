@@ -41,9 +41,6 @@ for _ in $(seq 60); do [ "$(answer anything /up)" = 200 ] && break; sleep 1; don
 [ "$(answer "$host" /sesion/entrar)" = 302 ] || fail "A new installation does not lead to its first setup"
 [ "$(answer "$host" /configurar)" = 200 ] || fail "The first setup does not open"
 grep -q 'rel="stylesheet"' "$work/page" || fail "The first setup has no styles"
-code="$(docker exec "$name-app" ./bin/rails owner:setup_code)"
-[ -n "$code" ] || fail "The server does not give the code of the first setup"
-if docker logs "$name-app" 2>&1 | grep -qF "$code" || grep -qF "$code" "$work/page"; then fail "The code of the first setup is in sight"; fi
 style="$(grep -oE '/assets/application-[^"]+\.css' "$work/page" | head -1)"
 [ "$(answer "$host" "$style")" = 200 ] || fail "The styles are not served"
 [ "$(answer another.example.test /sesion/entrar)" = 403 ] || fail "It answers to a host that is not its own"

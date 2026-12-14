@@ -38,11 +38,11 @@ document.addEventListener("submit", (event) => {
   if (changesStory && stopForDraft(changesStory)) event.preventDefault()
 }, true)
 
-// When the session ended, the answer to a form is the login page, or the first setup. Drawing it would lose what was written.
+// When the session ended, the answer to a form is the login page. Drawing it would lose what was written.
 document.addEventListener("turbo:before-fetch-response", (event) => {
   const { response } = event.detail.fetchResponse
   const form = event.target.closest("form:not([data-ends-session])")
-  if (!form || !response.redirected || !document.body.dataset.entrances.split(" ").includes(new URL(response.url).pathname)) return
+  if (!form || !response.redirected || new URL(response.url).pathname !== document.body.dataset.loginPath) return
 
   event.preventDefault()
   sayProblem("No se guardó: tu sesión terminó. Copia tu texto y vuelve a entrar.")

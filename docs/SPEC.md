@@ -169,9 +169,9 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   reports use invented seeds. Production access needs the owner present.
 - Nobody enters with only a password from the internet. Each installation puts an identity check in front of the app,
   turns on the login with GitHub, or both. With GitHub on, one account enters, and while it is let in the password
-  opens nothing, even if GitHub is off. A new installation opens on a first setup, which asks for a code that only its
-  server shows. [ADR 0004](adr/0004-login-with-github.md) says why. Sessions last 14 days and one command ends them
-  all. The server opens no port for it, and the database publishes none.
+  opens nothing, even if GitHub is off. A new installation opens on a first setup, and whoever finishes it is the
+  owner; it never opens again while there is one. [ADR 0004](adr/0004-login-with-github.md) says why. Sessions last 14
+  days and one command ends them all. The server opens no port for it, and the database publishes none.
 - It is opened only from the owner's own computers.
 - V1 makes one outbound request, and only if the installation turns it on: asking GitHub who is logging in. It asks for no
   permission and sends nothing of what the app holds. The page makes none. Fonts and scripts are served by the

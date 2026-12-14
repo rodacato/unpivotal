@@ -17,9 +17,8 @@ class GitHubLoginsController < ApplicationController
 
   private
 
-  # The first account that connects stays, but only in the browser that gave the code.
   def owner_of(account)
-    return Setup.finish_with_git_hub(account.uid) if Setup.pending? && code_given?
+    return Setup.finish_with_git_hub(account.uid) if Setup.pending?
 
     Identity.find_by(provider: Identity::GIT_HUB, uid: account.uid)&.owner
   end
