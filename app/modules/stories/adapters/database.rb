@@ -22,7 +22,7 @@ module Stories
           change = yield facts, lists
           next change if change.is_a?(Domain::Refusal)
 
-          story.update!(columns_of(change.story, archived_at: story.archived_at || now))
+          story.update!(columns_of(change.story, archived_at: archiving_date(story, change, now)))
           save_place(story, lists.put(change.story, change.place).in(change.story.list)) if change.place
           tell(story, change.event, change.data(from: facts, lists:), actor:, now:)
         end
@@ -109,6 +109,14 @@ module Stories
 
       def columns_of(facts, archived_at:)
         facts.to_h.except(:id, :type, :archived, :blocked).merge(story_type: facts.type, archived_at: (archived_at if facts.archived))
+      end
+
+      # Undoing a restore archives the story since the day it was archived, not since today.
+      def archiving_date(story, change, now)
+        return story.archived_at if story.archived_at
+        return now unless change.event == "undone"
+
+        last_event(story.id, kinds: "archived")&.created_at || now
       end
 
       def tell(story, kind, data, actor:, now:)

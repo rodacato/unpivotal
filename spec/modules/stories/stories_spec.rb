@@ -81,6 +81,15 @@ RSpec.describe "The use cases of Stories, with the database" do
   end
 
   describe "undo" do
+    it "archives again since the first day when a Restore is undone" do
+      story = add_story(project, "Vieja")
+      run(:Archive, story.id, now: now - 3.days)
+      restored = run(:Restore, story.id, now:).value!
+      run(:Undo, restored.id, now:)
+
+      expect(story.reload.archived_at).to eq(now - 3.days)
+    end
+
     let(:story) { add_story(project) }
 
     it "puts back each kind of change" do
