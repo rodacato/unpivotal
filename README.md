@@ -22,7 +22,6 @@ looks is in [design/north-star](design/north-star/README.md).
 | `bin/check-image` | Builds the image for production and starts it from nothing. It needs Docker, so run it outside the container |
 | `bin/move-data`, `bin/move-data-drill` | Move everything but the password to a new installation; prove that it arrives |
 | `bin/rails purge:story STORY=142`, `bin/rails purge:space SPACE=Personal` | Delete one for good, with its history, after asking for its name |
-| `bin/rails owner:setup_code` | Show the code that a new installation asks for |
 | `bin/rails owner:password` | Create the owner or change the password |
 | `bin/rails owner:github ID=1234567` | Let one GitHub account in, when the [login with GitHub](docs/deploy.md#log-in-with-github) is on |
 | `bin/rails owner:sign_out_everywhere` | End every session |

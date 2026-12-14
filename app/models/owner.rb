@@ -5,17 +5,18 @@ class Owner < ApplicationRecord
 
   validates :password, length: { minimum: 12 }, allow_nil: true
 
-  # For whoever only uses GitHub.
-  def self.password_nobody_knows = SecureRandom.base58(32)
+  # For whoever only uses GitHub, and never needs to know a password.
+  def self.create_without_password!
+    create!(password: SecureRandom.base58(32))
+  end
 
   # Lets one GitHub account in, in place of any other.
-  def self.let_in_from_git_hub(uid)
+  def let_in_from_git_hub(uid)
     transaction do
-      owner = first || create!(password: password_nobody_knows)
-      owner.identities.find_or_initialize_by(provider: Identity::GIT_HUB).update!(uid:)
-      owner.sessions.delete_all
-      owner
+      identities.find_or_initialize_by(provider: Identity::GIT_HUB).update!(uid:)
+      sessions.delete_all
     end
+    self
   end
 
   # How the history names them. Events are never rewritten, so this value stays.

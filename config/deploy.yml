@@ -79,7 +79,6 @@ accessories:
 
 # They reuse the running container. A new one would need a login to the registry.
 aliases:
-  setup-code: app exec --reuse 'bin/rails owner:setup_code'
   password: app exec --reuse --interactive 'bin/rails owner:password'
   sign-out: app exec --reuse 'bin/rails owner:sign_out_everywhere'
   console: app exec --reuse --interactive 'bin/rails console'

@@ -132,7 +132,7 @@ export default class extends Controller {
 
   // When the server did not answer, or the session ended, the story did not move.
   answered({ detail: { success, fetchResponse } }) {
-    if (!success || document.body.dataset.entrances.split(" ").includes(new URL(fetchResponse.response.url).pathname)) this.undoDrop()
+    if (!success || new URL(fetchResponse.response.url).pathname === document.body.dataset.loginPath) this.undoDrop()
   }
 
   undoDrop() {
