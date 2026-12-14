@@ -162,6 +162,7 @@ es:
         name: "El nombre"
         space: "El espacio"
         starting_velocity: "La velocidad inicial"
+        repository: "El repositorio"
       space:
         name: "El nombre del espacio"
       owner:
@@ -169,6 +170,7 @@ es:
     errors:
       messages:
         blank: "no puede quedar vacío"
+        invalid: "no tiene una dirección válida"
         required: "hace falta"
         too_short: "debe tener al menos %{count} caracteres"
         too_long: "es demasiado largo"

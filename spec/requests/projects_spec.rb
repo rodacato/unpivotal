@@ -136,4 +136,34 @@ RSpec.describe "Spaces and projects", type: :request do
     expect(page.at_css("h1").text).to eq("Nube")
     expect(panel_text("Backlog")).to include("Velocidad 9")
   end
+
+  describe "the repository" do
+    def save_repository(project, repository)
+      get edit_project_path(project)
+      submit(page.at_css("main form"), { _method: "patch", project: { repository: } })
+    end
+
+    it "is the same one however its address is written" do
+      project = create_project
+      [ "https://github.com/Nube/cafeteria.git", "git@github.com:nube/cafeteria.git", "ssh://git@github.com:22/nube/cafeteria",
+        "https://persona@github.com/nube/cafeteria/", " github.com/nube/cafeteria " ].each do |address|
+        project.update!(repository: nil)
+        save_repository(project, address)
+
+        expect(project.reload.repository).to eq("github.com/nube/cafeteria")
+      end
+    end
+
+    it "can be left out, and belongs to one project" do
+      create_project(name: "Huerto", repository: "github.com/nube/huerto")
+      project = create_project
+      save_repository(project, " ")
+      expect(project.reload.repository).to be_nil
+
+      save_repository(project, "https://github.com/nube/huerto")
+      expect(page.at_css("[role=alert]").text).to include("El repositorio ya existe.")
+      save_repository(project, "cafetería")
+      expect(page.at_css("[role=alert]").text).to include("El repositorio no tiene una dirección válida.")
+    end
+  end
 end

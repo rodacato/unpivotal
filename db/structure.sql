@@ -276,6 +276,7 @@ CREATE TABLE public.projects (
     open_panels character varying[] DEFAULT '{current,backlog,icebox}'::character varying[] NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    repository character varying,
     CONSTRAINT projects_starting_velocity CHECK (((starting_velocity >= 1) AND (starting_velocity <= 100)))
 );
 
@@ -650,6 +651,13 @@ CREATE INDEX index_project_pauses_on_project_id ON public.project_pauses USING b
 
 
 --
+-- Name: index_projects_on_repository; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_projects_on_repository ON public.projects USING btree (repository);
+
+
+--
 -- Name: index_projects_on_space_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -792,6 +800,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261214190000'),
 ('20261214180000'),
 ('20261213230000'),
 ('20261213220000'),

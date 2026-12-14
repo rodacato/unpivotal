@@ -16,6 +16,11 @@
         <%= form.number_field :starting_velocity, min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help" %>
         <p class="help" id="velocity-help">Puntos por semana. Se usa hasta cerrar tres iteraciones.</p>
       </div>
+      <div>
+        <%= form.label :repository, "Repositorio" %>
+        <%= form.text_field :repository, autocomplete: "off", spellcheck: false, maxlength: 200, class: "field", placeholder: "github.com/usuario/repositorio", "aria-describedby": "repository-help" %>
+        <p class="help" id="repository-help">Opcional. Así un agente que trabaja en ese repositorio encuentra este proyecto. unpivotal no lo consulta.</p>
+      </div>
       <div class="form-buttons">
         <%= link_to "Cancelar", @project, class: "button button-outline" %>
         <%= form.submit "Guardar", class: "button" %>
