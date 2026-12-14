@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Creates the database, or brings it up to date, before the server starts.
+set -euo pipefail
+
+if [ "${*: -2}" = "./bin/rails server" ]; then ./bin/rails db:prepare; fi
+
+exec "$@"

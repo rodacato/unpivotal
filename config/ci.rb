@@ -4,7 +4,7 @@ CI.run do
   step "Setup", "bin/setup --skip-server"
 
   step "Style: Ruby", "bin/rubocop"
-  step "Style: Shell", "shellcheck bin/backup bin/backup-drill bin/check-private-words .devcontainer/*.sh"
+  step "Style: Shell", "shellcheck bin/backup bin/backup-drill bin/check-private-words bin/check-image bin/docker-entrypoint .devcontainer/*.sh"
 
   step "Security: Gem audit", "bin/bundler-audit"
   step "Security: Importmap audit", "bin/importmap audit"

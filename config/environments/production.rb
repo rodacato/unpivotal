@@ -1,6 +1,10 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
+  # Building the assets of the image needs no address. Running the app does.
+  app_host = ENV["APP_HOST"].presence
+  raise "APP_HOST must be the address of this installation, as in unpivotal.example.com" unless app_host || ENV["SECRET_KEY_BASE_DUMMY"]
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Code is not reloaded between requests.
@@ -56,12 +60,7 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Answers only to its own address. The health check comes from the proxy, without it.
+  config.hosts = [ app_host ].compact
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

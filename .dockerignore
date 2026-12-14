@@ -1,0 +1,19 @@
+# Only what the app needs to run enters the image. A private or forgotten file stays out without being named here.
+*
+!/.ruby-version
+!/app
+!/bin
+!/config
+!/config.ru
+!/db
+!/Gemfile
+!/Gemfile.lock
+!/lib
+!/public
+!/Rakefile
+!/vendor
+
+/config/*.key
+/config/credentials
+/config/deploy.yml
+/public/assets

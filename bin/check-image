@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Builds the image for production, starts it with an empty database and proves what docs/deploy.md promises.
+# It needs Docker, so it runs outside the dev container.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+name="unpivotal-check-$$"
+host=unpivotal.example.test
+work="$(mktemp -d)"
+cleanup() {
+  docker rm --force --volumes "$name-app" "$name-db" "$name-nohost" >/dev/null 2>&1 || true
+  docker network rm "$name" >/dev/null 2>&1 || true
+  docker image rm "$name" >/dev/null 2>&1 || true
+  rm -r "$work"
+}
+trap cleanup EXIT
+
+fail() { echo "$1" >&2; docker logs --tail 30 "$name-app" >&2 2>/dev/null || true; exit 1; }
+answer() { curl --silent --output "$work/page" --write-out '%{http_code}' --max-time 10 --header "Host: $1" "http://$address$2" || true; }
+
+docker build --quiet --tag "$name" . >/dev/null
+[ "$(docker run --rm --entrypoint id "$name" -u)" = 1000 ] || fail "The image runs as root"
+if docker run --rm --entrypoint ls "$name" -A | grep -vxE '\.ruby-version|app|bin|config|config\.ru|db|Gemfile|Gemfile\.lock|lib|public|Rakefile|vendor|log|tmp'; then
+  fail "The image holds files that the app does not need"
+fi
+
+docker network create "$name" >/dev/null
+docker run --detach --name "$name-db" --network "$name" --env POSTGRES_USER=unpivotal --env POSTGRES_PASSWORD=invented postgres:17 >/dev/null
+for _ in $(seq 60); do docker exec "$name-db" pg_isready --host localhost --username unpivotal >/dev/null 2>&1 && break; sleep 1; done
+
+environment=(--env "SECRET_KEY_BASE=$(printf 'invented%.0s' $(seq 16))" --env "DATABASE_HOST=$name-db" --env DATABASE_USERNAME=unpivotal --env DATABASE_PASSWORD=invented)
+
+if docker run --name "$name-nohost" --network "$name" "${environment[@]}" "$name" >"$work/nohost" 2>&1; then fail "It started without APP_HOST"; fi
+grep -q "APP_HOST" "$work/nohost" || fail "It did not say that APP_HOST is missing"
+
+docker run --detach --name "$name-app" --network "$name" --publish 127.0.0.1::3000 "${environment[@]}" --env "APP_HOST=$host" "$name" >/dev/null
+address="$(docker port "$name-app" 3000/tcp)"
+for _ in $(seq 60); do [ "$(answer anything /up)" = 200 ] && break; sleep 1; done
+
+[ "$(answer anything /up)" = 200 ] || fail "/up does not answer"
+[ "$(answer "$host" /sesion/entrar)" = 200 ] || fail "The login page does not open"
+grep -q 'rel="stylesheet"' "$work/page" || fail "The login page has no styles"
+style="$(grep -oE '/assets/application-[^"]+\.css' "$work/page" | head -1)"
+[ "$(answer "$host" "$style")" = 200 ] || fail "The styles are not served"
+[ "$(answer another.example.test /sesion/entrar)" = 403 ] || fail "It answers to a host that is not its own"
+docker exec "$name-app" ./bin/rails runner 'abort "not empty" unless Owner.none? && Story.none?' || fail "A new installation is not empty"
+if docker exec "$name-db" psql --quiet --username unpivotal unpivotal_production --command "truncate events" 2>/dev/null; then fail "The history is not protected"; fi
+
+echo "the image starts from nothing, answers only to its host and protects the history"
