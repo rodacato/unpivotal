@@ -13,6 +13,8 @@ class SessionsController < ApplicationController
 
   def create
     return redirect_to(new_session_path) if git_hub_login?
+    # A start without the values of GitHub, as in a rollback by hand, must not bring the password back.
+    return reject(:needs_git_hub, :unprocessable_content) if Identity.exists?
 
     owner = Owner.first&.authenticate(params[:password].to_s)
     return reject(:wrong_password, :unprocessable_content) unless owner

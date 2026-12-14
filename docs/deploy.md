@@ -54,7 +54,7 @@ enough.
 
 ## Log in with GitHub
 
-It takes the place of the password: while it is on, the password opens nothing.
+It takes the place of the password: while it is on, or while an account is let in, the password opens nothing.
 
 1. Create an OAuth app in **GitHub → Settings → Developer settings → OAuth Apps**. Its callback address is
    `https://APP_HOST/auth/github/callback`.
@@ -66,8 +66,8 @@ It takes the place of the password: while it is on, the password opens nothing.
 One account enters, and no other. The same command with another number replaces it and ends every session. The app asks
 GitHub only who you are: it gets no permission over your repositories, and keeps nothing but that number.
 
-If you lose that account, let another one in with the same command. To go back to the password, delete the two values, run
-`bin/kamal password` and deploy.
+If you lose that account, let another one in with the same command. To go back to the password, delete the two values,
+deploy, and then run `bin/kamal password`, which also forgets the account.
 
 ## Every time after that
 
@@ -81,10 +81,13 @@ old one stays.
 | Command | Does |
 |---|---|
 | `bin/kamal app logs -f` | Follow the log |
-| `bin/kamal password` | Change the password, which ends every session |
+| `bin/kamal password` | Change the password, which ends every session and forgets the GitHub account |
 | `bin/kamal sign-out` | End every session |
 | `bin/kamal app exec --reuse --interactive 'bin/rails purge:story STORY=142'` | Delete a story for good |
 | `bin/kamal app versions`, `bin/kamal rollback VERSION` | Go back to an earlier version. It does not undo migrations |
+
+A rollback starts the app with the values of your shell, so it also needs the secrets and, if you use it, the two of the
+login with GitHub. A version from before that login knows only the password: put an identity check in front first.
 
 ## Bring your data from another installation
 

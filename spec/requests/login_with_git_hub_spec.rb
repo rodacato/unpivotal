@@ -86,6 +86,14 @@ RSpec.describe "Login with GitHub", :git_hub_login, type: :request do
     expect(Session.count).to eq(0)
   end
 
+  it "keeps that door closed when the app starts without the values of GitHub", git_hub_login: false do
+    log_in
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Aquí se entra con GitHub")
+    expect(Session.count).to eq(0)
+  end
+
   it "offers only the password when it is off", git_hub_login: false do
     get new_session_path
 
