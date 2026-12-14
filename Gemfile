@@ -55,3 +55,6 @@ gem "omniauth-github", "~> 2.0"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
 # Below this version it can send its token to another server (CVE-2026-54603), and Bundler chose one
 gem "oauth2", ">= 2.0.22", require: false
+
+# Speaks the Model Context Protocol, which is how agents use the app. It changes version several times a year [docs/adr/0005]
+gem "mcp", "~> 1.13"

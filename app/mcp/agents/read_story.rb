@@ -1,0 +1,12 @@
+module Agents
+  class ReadStory < Tool
+    description "One story whole: its description, all its notes with who wrote them, and what it waits for. " \
+                "Its text_version is needed to edit it."
+    takes(required: %i[story], **STORY)
+    only_reads
+
+    def answer(story:)
+      Card.whole(find_story(story))
+    end
+  end
+end
