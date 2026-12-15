@@ -154,6 +154,14 @@ RSpec.describe "Spaces and projects", type: :request do
       end
     end
 
+    it "gives the same address when it is written again" do
+      [ "git@github.com:nube/tienda.git.git", "https://github.com/nube/tienda.git/", ".git.git", "ssh://git@gitlab.com:22/grupo/tienda" ].each do |written|
+        once = Repository.address(written)
+        expect(once && Repository.address(once)).to eq(once)
+      end
+      expect(Repository.address(".git.git")).to be_nil
+    end
+
     it "keeps an owner that is a number, which is not a port" do
       { "git@github.com:12345/tienda.git" => "github.com/12345/tienda", "https://gitlab.com:8443/123/grupo/tienda" => "gitlab.com/123/grupo/tienda",
         "git@gitlab.com:123/grupo/tienda.git" => "gitlab.com/123/grupo/tienda" }.each do |written, address|

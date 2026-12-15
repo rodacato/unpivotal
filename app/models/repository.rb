@@ -10,11 +10,12 @@ module Repository
   module_function
 
   # "git@github.com:Owner/repo.git" and "https://github.com/owner/repo/" are both "github.com/owner/repo".
+  # Writing it again gives the same address, because the model normalizes what a tool already did.
   def address(text)
     without_scheme = text.strip.downcase.sub(%r{\A[a-z+]+://}, "")
     has_scheme = without_scheme != text.strip.downcase
     without_scheme.sub(%r{\A[^/@]+@}, "")
                   .sub(*(has_scheme ? PORT : START_OF_PATH))
-                  .sub(%r{/+\z}, "").delete_suffix(".git").presence
+                  .sub(%r{(?:/|\.git)+\z}, "").presence
   end
 end

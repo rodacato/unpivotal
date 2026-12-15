@@ -12,7 +12,7 @@ module Agents
     end
 
     PROJECT = {
-      repository: { type: "string", description: "URL of the git remote where you are working. It names the project." },
+      repository: { type: "string", description: "URL of the git remote where you are working, without any user or token in it. It names the project." },
       project: { type: "string", description: "Name of the project, when the owner named it. Use Space/Name if two share the name." }
     }.freeze
     STORY = { story: { type: "integer", description: "Number of the story, as in #142. It has to be of the project that you name." }, **PROJECT }.freeze

@@ -24,8 +24,9 @@ computer need two variables, one for each token. agy takes the same address with
 `agy mcp add --header "Authorization: Bearer TOKEN" unpivotal https://APP_HOST/mcp`, which does write the token in its
 settings.
 
-Then add this to the instructions that the agent reads in every session, such as `~/.claude/CLAUDE.md` or
-`~/.codex/AGENTS.md`. Without it, Codex connects but does not think of the board by itself:
+Then add this to the instructions that the agent reads in the repositories whose work you plan here, and not in those of an
+employer that has not allowed it: there the agent would send the address of the repository to your server. Without it, Codex
+connects but does not think of the board by itself:
 
 ```
 Before you start a task in a repository, call `context` of the unpivotal MCP server and follow its instructions.

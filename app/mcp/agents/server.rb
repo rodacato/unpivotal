@@ -10,7 +10,7 @@ module Agents
     INSTRUCTIONS = <<~TEXT.freeze
       unpivotal is the board where the owner plans and follows all their work. Keep it true while you work, so the owner does not have to.
 
-      1. At the start of a task, call context with the URL of the git remote of the repository. If no project has it, its answer says what to offer. Never guess the project by the name.
+      1. At the start of a task, call context with the URL of the git remote of the repository, without any user or token in it. If no project has it, its answer says what to offer. Never guess the project by the name.
       2. Read the lessons of the project before you change anything.
       3. Work on one story at a time, the one that the owner asked for. Search before you create one, so there are no duplicates.
       4. Use start when you begin. If it is a feature without points, estimate it first.
