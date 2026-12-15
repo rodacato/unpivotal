@@ -32,6 +32,7 @@ RSpec.describe "N4: state and history agree" do
       EditText: -> { run(:EditText, story.id, field: "title", text: "Otro", was: "Primera", now:) },
       WriteNote: -> { run(:WriteNote, story.id, body: "Otra nota", now:) },
       Block: -> { run(:Block, started.id, reason: "Espera respuesta", now:) },
+      BlockBy: -> { run(:BlockBy, started.id, blocking_id: story.id, now:) },
       Unblock: -> { run(:Unblock, blocker.id, now:) },
       CorrectNote: -> { run(:CorrectNote, note.id, body: "Corregida", was: "Primera nota", now:) }
     }

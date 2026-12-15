@@ -1,5 +1,9 @@
 class Project < ApplicationRecord
-  PANELS = %w[current backlog icebox].freeze
+  PANELS = %w[current backlog icebox blocked].freeze
+  # Status and panel names stay in English, except those that the spec names in Spanish.
+  PANEL_NAMES = { "blocked" => "Bloqueadas" }.freeze
+
+  def self.panel_name(panel) = PANEL_NAMES.fetch(panel) { panel.capitalize }
 
   belongs_to :space
   has_many :stories, dependent: :restrict_with_error

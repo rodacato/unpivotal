@@ -98,7 +98,7 @@ CREATE TABLE public.agents (
     turned_off_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    CONSTRAINT agents_role CHECK (((role)::text = ANY (ARRAY[('implementation'::character varying)::text, ('review'::character varying)::text])))
+    CONSTRAINT agents_role CHECK (((role)::text = ANY ((ARRAY['implementation'::character varying, 'review'::character varying])::text[])))
 );
 
 
@@ -140,10 +140,13 @@ CREATE TABLE public.ar_internal_metadata (
 CREATE TABLE public.blockers (
     id bigint NOT NULL,
     story_id bigint NOT NULL,
-    reason character varying NOT NULL,
+    reason character varying,
     ended_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    blocking_story_id bigint,
+    CONSTRAINT blockers_are_a_sentence_or_a_story CHECK (((blocking_story_id IS NULL) <> (reason IS NULL))),
+    CONSTRAINT blockers_are_another_story CHECK ((blocking_story_id <> story_id)),
     CONSTRAINT blockers_have_a_reason CHECK (((reason)::text ~ '[^[:space:]]'::text)),
     CONSTRAINT blockers_in_order CHECK ((ended_at >= created_at))
 );
@@ -471,7 +474,7 @@ CREATE TABLE public.stories (
     CONSTRAINT stories_estimate CHECK ((estimate = ANY (ARRAY[0, 1, 2, 3, 5, 8]))),
     CONSTRAINT stories_have_a_title CHECK (((title)::text ~ '[^[:space:]]'::text)),
     CONSTRAINT stories_in_progress_are_in_current CHECK ((((list)::text = 'current'::text) OR ((state)::text = 'unstarted'::text))),
-    CONSTRAINT stories_list CHECK (((list)::text = ANY (ARRAY[('icebox'::character varying)::text, ('current'::character varying)::text, ('backlog'::character varying)::text]))),
+    CONSTRAINT stories_list CHECK (((list)::text = ANY ((ARRAY['icebox'::character varying, 'current'::character varying, 'backlog'::character varying])::text[]))),
     CONSTRAINT stories_only_features_have_points CHECK ((((story_type)::text = 'feature'::text) OR (estimate IS NULL))),
     CONSTRAINT stories_plan_is_estimated CHECK ((((list)::text = 'icebox'::text) OR ((story_type)::text <> 'feature'::text) OR (estimate IS NOT NULL))),
     CONSTRAINT stories_state CHECK (((state)::text = ANY (ARRAY[('unstarted'::character varying)::text, ('started'::character varying)::text, ('finished'::character varying)::text, ('delivered'::character varying)::text, ('accepted'::character varying)::text]))),
@@ -777,6 +780,13 @@ CREATE UNIQUE INDEX index_agents_on_handle ON public.agents USING btree (handle)
 
 
 --
+-- Name: index_blockers_on_blocking_story_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_blockers_on_blocking_story_id ON public.blockers USING btree (blocking_story_id);
+
+
+--
 -- Name: index_blockers_on_story_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -997,6 +1007,14 @@ ALTER TABLE ONLY public.project_pauses
 
 
 --
+-- Name: blockers fk_rails_cc6dc7ff27; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.blockers
+    ADD CONSTRAINT fk_rails_cc6dc7ff27 FOREIGN KEY (blocking_story_id) REFERENCES public.stories(id);
+
+
+--
 -- Name: agent_tokens fk_rails_d2d37bd8c9; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1027,6 +1045,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215160000'),
 ('20261215140000'),
 ('20261215120000'),
 ('20261215000000'),

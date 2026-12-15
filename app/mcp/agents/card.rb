@@ -6,7 +6,7 @@ module Agents
     def brief(story)
       {
         story: story.number, title: story.title, type: story.story_type, state: story.state, list: story.list, points: story.estimate,
-        waits_for: story.blockers.map { |blocker| { blocker: blocker.id, reason: blocker.reason } }.presence,
+        waits_for: story.blockers.map { |blocker| waits_for(blocker, story) }.presence,
         rejected_because: story.rejection_reason, archived: (true if story.archived_at)
       }.compact
     end
@@ -16,6 +16,13 @@ module Agents
         project: story.project.name, space: story.project.space.name, description: story.description,
         text_version: text_version(story), last_change: last_change(story), notes: notes(story.notes, of: story)
       ).compact
+    end
+
+    def waits_for(blocker, story)
+      blocking = blocker.blocking_story
+      return { blocker: blocker.id, reason: blocker.reason } unless blocking
+
+      { blocker: blocker.id, story: blocking.number, project: (blocking.project.name if blocking.project_id != story.project_id) }.compact
     end
 
     # What an undo would take back. There is nothing after another undo.

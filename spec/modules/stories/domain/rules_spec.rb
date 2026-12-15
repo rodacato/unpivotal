@@ -246,6 +246,46 @@ RSpec.describe Stories::Domain::Rules do
     end
   end
 
+  describe "blocked by a story" do
+    def block_by(blocking_id, waits: [], **facts) = described_class.block_by(story(**facts), blocking_id:, waits:)
+    def reference(project, number) = Stories::Domain::Rules::Reference.new(project:, number:)
+
+    it "gives the story that it waits for" do
+      expect(block_by(150)).to eq(150)
+    end
+
+    it "refuses a story that waits for itself" do
+      expect(block_by(142)).to refused(:blocks_itself)
+    end
+
+    it "refuses a story that already waits for it, also through others" do
+      expect(block_by(150, waits: [ [ 150, 142 ] ])).to refused(:cycle)
+      expect(block_by(150, waits: [ [ 150, 151 ], [ 151, 152 ], [ 152, 142 ] ])).to refused(:cycle)
+    end
+
+    it "lets two stories wait for the same one, which is no cycle" do
+      expect(block_by(150, waits: [ [ 151, 150 ], [ 151, 142 ], [ 142, 152 ] ])).to eq(150)
+    end
+
+    it "has nothing to tell when it already waits for that story" do
+      expect(block_by(150, waits: [ [ 142, 150 ] ])).to refused(:already_so)
+    end
+
+    it "needs a story that can still move" do
+      expect(block_by(150, state: "accepted")).to refused(:accepted_is_done)
+      expect(block_by(150, archived: true)).to refused(:archived)
+    end
+
+    it "reads a story only from the whole text" do
+      expect(described_class.reference(" #14 ")).to eq(reference(nil, 14))
+      expect(described_class.reference("knotty #3")).to eq(reference("knotty", 3))
+      expect(described_class.reference("Sitio  nuevo\n#3")).to eq(reference("Sitio nuevo", 3))
+      expect(described_class.reference("#14 del cliente")).to be_nil
+      expect(described_class.reference("Espera a #")).to be_nil
+      expect(described_class.reference("#1234567890")).to be_nil
+    end
+  end
+
   it "has nothing to tell when the points or the type are the ones it had" do
     expect(described_class.estimate(story, points: 3, actor: Actor::OWNER)).to refused(:already_so)
     expect(described_class.change_type(bug(list: "backlog"), type: "bug")).to refused(:already_so)

@@ -84,8 +84,9 @@ Status and panel names stay in English in the interface.
     cause, which names any blocked story above it. With nothing open above, it is ready to accept.
 
 ### Blockers
-18. A story blocker belongs to the same space. It ends when the blocking story is accepted or archived
-    and returns if that is undone. A cycle is refused.
+18. A story blocker belongs to the same space, and is written where a sentence goes: the whole text "#14", or
+    "Proyecto #14" for another project. It pauses while the blocking story is accepted or archived and returns if that
+    is undone. A cycle is refused, paused blockers included. Purging the blocking story ends it as "Una historia purgada".
 19. A sentence blocker ends when the owner removes it. It stays in the history, and one story can have several.
 20. A blocked story offers no Start. If it had already started, the blocker only warns.
 
@@ -162,8 +163,8 @@ Events are the history, not the source of the state: nothing is rebuilt from the
   are one event. Other events keep the old and new value (state, estimate, list), so V2's charts can
   start from the first day.
 - Moving a story sends "after #142", not an index, read in that story's own project and never through an old number. An
-  action locks its project, or both projects in the order of their ids when it moves a story between them, and checks the
-  state again before writing.
+  action locks its project, or both projects in the order of their ids when it moves a story between them, or every
+  project of the space in that order when one story blocks another, and checks the state again before writing.
 - Days of use are counted from events.
 
 ## Shape of the code

@@ -1,5 +1,7 @@
 <%# In words and not by colour alone. Accepted stories have nothing left to wait for. %>
 <% if story.blocked && !story.accepted? %>
-  <% reasons = record.blockers.map(&:reason).join(" · ") %>
-  <span class="blocked" title="<%= reasons %>"><%= icon "lock", size: 11, label: "Bloqueada:" %> <%= reasons %></span>
+  <% by_story, sentences = record.blockers.partition(&:blocking_story_id) %>
+  <% waits = by_story.map { |blocker| blocker.words(record.project_id) } %>
+  <% text = [ ("Bloqueada por #{waits.join(", ")}" if waits.any?), *sentences.map(&:reason) ].compact.join(" · ") %>
+  <span class="blocked" title="<%= text %>"><%= icon "lock", size: 11, label: ("Bloqueada:" if waits.empty?) %> <%= text %></span>
 <% end %>

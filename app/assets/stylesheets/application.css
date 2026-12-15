@@ -413,6 +413,7 @@ p.panel-empty { display: block; }
 .blocked .icon { vertical-align: -1px; }
 .blockers { flex: 1; min-width: 0; }
 .blocker { display: flex; align-items: baseline; gap: 12px; padding: 2px 0; }
+.blocker-paused { color: var(--text-secondary); font-size: 12px; }
 .blocker-add summary { width: fit-content; cursor: pointer; font-size: 13px; text-decoration: underline; }
 .blocker-form { margin: 6px 0; }
 .row-rejected { flex-basis: 100%; color: var(--problem); font-size: 12px; }

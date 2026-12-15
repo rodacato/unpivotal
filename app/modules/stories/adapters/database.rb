@@ -72,6 +72,21 @@ module Stories
         end
       end
 
+      # Every project of the space is locked, in the order of their ids, so two of them cannot close a cycle at once.
+      def block_by_story(id, blocking_id:, actor:, now:)
+        story = Story.find(id)
+        space_id = story.project.space_id
+        ActiveRecord::Base.transaction do
+          Project.where(space_id:).order(:id).lock.load
+          Story.joins(:project).where(projects: { space_id: }).find(blocking_id)
+          blocking = yield story.reload.facts, Blocker.waits_in(space_id)
+          next blocking if blocking.is_a?(Domain::Refusal)
+
+          blocker = Blocker.create!(story:, blocking_story_id: blocking, created_at: now)
+          tell(story, "blocked", { blocker_id: blocker.id }, actor:, now:)
+        end
+      end
+
       def unblock_story(blocker_id, actor:, now:)
         blocker = Blocker.find(blocker_id)
         blocker.story.project.with_lock do

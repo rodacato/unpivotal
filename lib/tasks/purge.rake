@@ -25,6 +25,8 @@ namespace :purge do
 
     puts "#{label}: #{name}", "", "Se borraría para siempre:"
     purge.counts.each { |table, count| puts "  #{I18n.t("purge.#{table}", count:)}" if count.positive? }
+    waiting = purge.waiting_outside.count
+    puts "", I18n.t("purge.waiting_outside", count: waiting, words: Stories::Adapters::Purge::PURGED_STORY) if waiting.positive?
     puts "", "No se puede deshacer. Los respaldos anteriores lo conservan hasta que caducan.", ""
     console.print "Escribe su nombre completo para borrarlo: "
     abort "El nombre no coincide. No se borró nada." unless console.gets.to_s.squish == name.squish

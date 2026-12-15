@@ -51,6 +51,26 @@ RSpec.describe "purge tasks" do
     expect(kept.reload.notes.count).to eq(1)
   end
 
+  it "leaves a story that blocks another readable there, ended and without the purged one" do
+    waiting, paused = Array.new(2) { |number| add_story(cafe, "Espera #{number}") }
+    story = add_story(cafe)
+    run(:BlockBy, waiting.id, blocking_id: story.id)
+    run(:Unblock, run(:BlockBy, paused.id, blocking_id: story.id).value!.data["blocker_id"])
+    run(:BlockBy, paused.id, blocking_id: story.id)
+    run(:Archive, story.id)
+    type("Pagar con tarjeta guardada")
+
+    expect { purge(:story, PROJECT: "Freelance/Cafetería Nube", STORY: story.number) }.to output(/3 bloqueos de otras historias.*Listo/m).to_stdout
+    expect(Blocker.where(story: paused).pluck(:ended_at).uniq.size).to eq(2)
+    [ waiting, paused ].each do |left|
+      expect(Blocker.where(story: left)).to all(have_attributes(blocking_story_id: nil, reason: "Una historia purgada", ended_at: be_present))
+      expect(left.reload.facts.blocked).to be(false)
+      history = left.events.map { |event| ApplicationController.helpers.event_text(event) }
+      expect(history).to include("Bloqueada: Una historia purgada")
+    end
+    expect(Blocker.where("reason LIKE ?", "%tarjeta%")).to be_empty
+  end
+
   it "deletes a space with its projects, and leaves the others as they were" do
     full_story(cafe)
     before = everything

@@ -55,13 +55,19 @@ module StoriesHelper
     case event.kind
     when "created" then t("history.created.#{after["list"]}")
     when "moved" then move_text(after)
-    when "blocked", "unblocked" then t("history.#{event.kind}", reason: Blocker.find(event.data["blocker_id"]).reason)
+    when "blocked", "unblocked" then blocker_text(event)
     when "estimated" then t("history.estimated", count: after["estimate"])
     when "type_changed" then t("history.type_changed", type: TYPE_NAMES.fetch(after["type"], after["type"]))
     when "rejected" then t("history.rejected", reason: after["rejection_reason"])
     when "edited" then t("history.edited.#{event.data["field"]}")
     else t("history.#{event.kind}")
     end
+  end
+
+  def blocker_text(event)
+    blocker = Blocker.find(event.data["blocker_id"])
+    words = blocker.words(event.project_id)
+    blocker.blocking_story ? t("history.#{event.kind}_by", story: words) : t("history.#{event.kind}", reason: words)
   end
 
   def move_text(after)

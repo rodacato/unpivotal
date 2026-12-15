@@ -41,11 +41,15 @@ module Journal
         end
       end
 
-      # A story stops being blocked when it is accepted or archived, whatever its blockers say.
+      # A story stops being blocked when it is accepted or archived, whatever its blockers say, and so does a story blocker
+      # when the story it waits for is. Each is read as it is today.
       def blockers
-        @blockers ||= Blocker.joins(:story).merge(stories).pluck(:story_id, :created_at, :ended_at, "stories.archived_at", "stories.accepted_on")
-                             .map do |story_id, from, *ends, accepted_on|
-          Domain::Blocked.new(story_id:, from: from.to_date, until: [ *ends.compact.map(&:to_date), accepted_on ].compact.min)
+        @blockers ||= Blocker.joins(:story).merge(stories).left_joins(:blocking_story)
+                             .pluck(:story_id, :created_at, :ended_at, "stories.archived_at", "blocking_stories_blockers.archived_at",
+                                    "stories.accepted_on", "blocking_stories_blockers.accepted_on")
+                             .map do |story_id, from, *ends, accepted_on, blocking_accepted_on|
+          days = [ *ends.compact.map(&:to_date), accepted_on, blocking_accepted_on ].compact
+          Domain::Blocked.new(story_id:, from: from.to_date, until: days.min)
         end
       end
 

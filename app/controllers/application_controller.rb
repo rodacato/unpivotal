@@ -28,18 +28,18 @@ class ApplicationController < ActionController::Base
   end
 
   # Returns to the same view after a use case, with what happened or why it was refused. emptied is the form that starts
-  # again when its text was saved.
-  def answer(result, drop: [], emptied: nil)
+  # again when its text was saved. words fill the sentence of a refusal.
+  def answer(result, drop: [], emptied: nil, words: {})
     return redirect_to(same_view(drop:), status: :see_other) if result.failure? && NOTHING_CHANGED.include?(result.failure.reason)
-    return refuse(result.failure) if result.failure?
+    return refuse(result.failure, words:) if result.failure?
 
     flash[:done] = result.value!&.id
     flash[:emptied] = emptied
     redirect_to same_view(drop:), status: :see_other
   end
 
-  def refuse(refusal, add: {})
-    flash[:alert] = t("refusals.#{refusal.reason}")
+  def refuse(refusal, add: {}, words: {})
+    flash[:alert] = t("refusals.#{refusal.reason}", **words)
     redirect_to same_view(add:), status: :see_other
   end
 

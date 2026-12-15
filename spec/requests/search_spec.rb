@@ -74,7 +74,7 @@ RSpec.describe "Searching", type: :request do
     press("Panel Icebox", inside: page.at_css(".sidebar"))
 
     expect(panel("Icebox")).to be_present
-    expect(cafe.reload.open_panels).to eq(Project::PANELS)
+    expect(cafe.reload.open_panels).to eq(%w[current backlog icebox])
   end
 
   it "keeps what was open, and stays after changing a story" do

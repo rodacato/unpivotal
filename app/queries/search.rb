@@ -31,7 +31,7 @@ class Search
   end
 
   def stories
-    @stories ||= text.empty? ? [] : found.includes(:blockers, project: :space).order(Arel.sql(IN_ORDER)).limit(MOST).to_a
+    @stories ||= text.empty? ? [] : found.includes({ blockers: { blocking_story: :project } }, project: :space).order(Arel.sql(IN_ORDER)).limit(MOST).to_a
   end
 
   def points
