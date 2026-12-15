@@ -7,8 +7,8 @@
       <% shown = on_board? && @state.panels(@project.open_panels).include?(panel) %>
       <% action = on_board? ? (shown ? "Ocultar" : "Mostrar") : "Ir a" %>
       <%= button_to project_panel_path(@project, panel), method: :patch, params: { open: !shown, go: !on_board? }, class: "sidebar-item",
-            form: { data: { turbo_action: ("replace" if on_board?) } }, "aria-pressed": (shown if on_board?), "aria-label": "Panel #{panel.capitalize}", title: "#{action} #{panel.capitalize}" do %>
-        <%= icon panel %><span class="sidebar-name"><%= panel.capitalize %></span>
+            form: { data: { turbo_action: ("replace" if on_board?) } }, "aria-pressed": (shown if on_board?), "aria-label": "Panel #{Project.panel_name(panel)}", title: "#{action} #{Project.panel_name(panel)}" do %>
+        <%= icon panel %><span class="sidebar-name"><%= Project.panel_name(panel) %></span>
         <% if shown %><span class="sidebar-shown"><%= icon "check", size: 12 %></span><% end %>
       <% end %>
     <% end %>

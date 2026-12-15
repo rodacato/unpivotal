@@ -16,16 +16,23 @@
 <main class="board" data-controller="plan" data-action="dragstart->plan#refuseNative">
   <h1 class="only-read"><%= @project.name %></h1>
   <% panels.each do |panel| %>
-    <section class="panel" aria-label="<%= panel.capitalize %>" id="panel-<%= panel %>"
-             data-list="<%= panel %>">
+    <% name = Project.panel_name(panel) %>
+    <% plan = Stories::Domain::Facts::LISTS.include?(panel) %>
+    <section class="panel" aria-label="<%= name %>" id="panel-<%= panel %>"
+             <% if plan %>data-list="<%= panel %>"<% end %>>
       <div class="panel-head">
-        <h2 class="panel-title"><%= panel.capitalize %></h2>
+        <h2 class="panel-title"><%= name %></h2>
         <% if panel == "backlog" && @board.forecast? %>
           <span class="panel-fact">Velocidad <strong><%= @board.velocity.points %></strong></span>
         <% end %>
+        <% if panel == "blocked" && @board.blocked.any? %>
+          <span class="panel-fact"><strong><%= @board.blocked.size %></strong></span>
+        <% end %>
         <span class="panel-buttons">
-          <%= link_to "+ Agregar", board_path(@state, adding: panel), class: "panel-button", data: { turbo_action: "replace" }, "aria-label": "Agregar en #{panel.capitalize}" %>
-          <%= button_to "×", project_panel_path(@project, panel), method: :patch, params: { open: false }, form: { data: { turbo_action: "replace" } }, form_class: "button_to", class: "panel-button panel-close", "aria-label": "Cerrar #{panel.capitalize}" %>
+          <% if plan %>
+            <%= link_to "+ Agregar", board_path(@state, adding: panel), class: "panel-button", data: { turbo_action: "replace" }, "aria-label": "Agregar en #{name}" %>
+          <% end %>
+          <%= button_to "×", project_panel_path(@project, panel), method: :patch, params: { open: false }, form: { data: { turbo_action: "replace" } }, form_class: "button_to", class: "panel-button panel-close", "aria-label": "Cerrar #{name}" %>
         </span>
       </div>
       <div class="panel-body">

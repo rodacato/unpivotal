@@ -1,0 +1,6 @@
+<%# What cannot start, in plan order. A story in progress is not here: its blocker only warns. Rows carry no id, because
+    the same story is also in its own panel. %>
+<%= render partial: "searches/story", collection: @board.blocked.map { |story| @board.record(story) }, as: :story %>
+<% if @board.blocked.empty? %>
+  <p class="panel-empty">Nada espera. Aquí aparece lo que no puede empezar hasta que algo termine.</p>
+<% end %>

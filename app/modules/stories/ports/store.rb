@@ -24,6 +24,10 @@ module Stories
       # Gives the block the Facts of the story, and saves the sentence that blocks it. Returns its event.
       def block_story(id, actor:, now:, &rule) = raise(NotImplementedError)
 
+      # Gives the block the Facts of the story and the pairs [waiting, blocking] of the space's story blockers that have not
+      # ended, and saves the story that blocks it. No other blocker of the space is saved meanwhile. Returns its event.
+      def block_by_story(id, blocking_id:, actor:, now:, &rule) = raise(NotImplementedError)
+
       # Ends a blocker. Returns its event, or a Refusal when it had already ended.
       def unblock_story(blocker_id, actor:, now:) = raise(NotImplementedError)
 

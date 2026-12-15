@@ -77,6 +77,19 @@ RSpec.describe "The summary", type: :request do
     expect(main).not_to include("Sigue bloqueada")
   end
 
+  it "says which story another waited for, until the day that one was accepted" do
+    blocking = take(add_story(tasks, "Dar de alta el ambiente"), "start", "finish", "deliver", now: thursday - 3.days)
+    story = add_story(tasks, "Pedir accesos al ambiente de pruebas", type: "chore", points: nil)
+    run(:BlockBy, story.id, blocking_id: blocking.id, now: thursday - 2.days)
+    run(:Accept, blocking.id, now: wednesday)
+
+    get summary_path(dia: "2026-12-08")
+    expect(main).to match(/Sigue bloqueada 1 .*Pedir accesos al ambiente de pruebas ##{blocking.number} · desde el martes/)
+
+    get summary_path(dia: "2026-12-09")
+    expect(main).not_to include("Sigue bloqueada")
+  end
+
   it "keeps the spaces apart, on the page and in the copy" do
     take(add_story(tasks, "Documentar el flujo de altas"), "start", "finish", "deliver", "accept", now: wednesday)
     watering = take(add_story(garden, "Regar"), "start", now: wednesday)

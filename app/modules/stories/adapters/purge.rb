@@ -14,15 +14,29 @@ module Stories
         rows.to_h { |relation| [ relation.klass.table_name.to_sym, relation.count ] }
       end
 
+      PURGED_STORY = "Una historia purgada".freeze
+
+      # The blockers of other stories that wait for what goes.
+      def waiting_outside
+        Blocker.where(blocking_story_id: stories.select(:id)).where.not(story_id: stories.select(:id))
+      end
+
       def call
         ActiveRecord::Base.transaction do
           locked_projects.order(:id).lock.load
           allow_deleting_its_history
+          forget_in_waiting_stories
           rows.each(&:delete_all)
         end
       end
 
       private
+
+      # Their history still reads the blocker, so it stays, ended and without the story. Ending it keeps a paused one
+      # from blocking again as a sentence (rule 18).
+      def forget_in_waiting_stories
+        waiting_outside.update_all([ "blocking_story_id = NULL, reason = ?, ended_at = COALESCE(ended_at, ?)", PURGED_STORY, Time.current ])
+      end
 
       # In the order that the database lets them go: first what points to others.
       def rows

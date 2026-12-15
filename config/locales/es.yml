@@ -34,6 +34,10 @@ es:
     blocked: "Está bloqueada. Quita lo que espera para empezarla."
     blocker_missing: "Escribe qué espera."
     accepted_is_done: "Ya está aceptada: no espera nada."
+    blocks_itself: "Una historia no puede esperarse a sí misma."
+    cycle: "%{story} ya espera a esta historia: se esperarían en círculo."
+    unknown_story: "No hay una historia %{story}."
+    unknown_project: "No hay un proyecto «%{name}» en este espacio. Están: %{names}. Una frase no termina en #N."
     reason_missing: "Escribe qué falta para aceptarla."
     only_the_owner_accepts: "Solo el dueño acepta. Un agente necesita las palabras con que se lo pidió."
     only_the_owner_rejects: "Solo el dueño rechaza. Un agente necesita las palabras con que se lo pidió."
@@ -62,6 +66,9 @@ es:
     project_pauses: { one: "1 pausa", other: "%{count} pausas" }
     projects: { one: "1 proyecto", other: "%{count} proyectos" }
     spaces: { one: "1 espacio", other: "%{count} espacios" }
+    waiting_outside:
+      one: "1 bloqueo de otra historia dejaría de esperarla y diría «%{words}»."
+      other: "%{count} bloqueos de otras historias dejarían de esperarla y dirían «%{words}»."
   weeks_off:
     added: "Listo: la semana del %{week} es libre en todos los proyectos."
     removed: "Listo: la semana del %{week} vuelve a contar."
@@ -122,6 +129,8 @@ es:
     note_corrected: "Nota corregida"
     blocked: "Bloqueada: %{reason}"
     unblocked: "Ya no espera: %{reason}"
+    blocked_by: "Bloqueada por %{story}"
+    unblocked_by: "Ya no espera a %{story}"
     archived: "Archivada"
     restored: "Restaurada"
     undone: "Se deshizo lo anterior"

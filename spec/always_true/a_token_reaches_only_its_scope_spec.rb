@@ -53,6 +53,20 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
     end
   end
 
+  it "answers as missing a blocked_by story outside the token, also in the same space, and writes nothing" do
+    inside = add_story(cafe, "Pagar con tarjeta")
+    beside = create_project(name: "Tienda en línea")
+    beside_story = add_story(beside, "Abrir la caja")
+    token = token_of(claude, project: cafe)
+    before = everything
+
+    [ [ pendientes, outside ], [ beside, beside_story ] ].each do |project, story|
+      said = use("block", token:, model: "x", project: cafe.name, story: inside.number, blocked_by: story.number, blocked_by_project: project.name)
+      expect(said).to eq(problem: "There is no project with that name.")
+    end
+    expect(everything).to eq(before)
+  end
+
   it "still reaches what is inside, and says what it reaches" do
     token = token_of(claude, project: cafe)
 

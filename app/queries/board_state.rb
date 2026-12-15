@@ -3,7 +3,7 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   def self.from(params)
     new(
       open: params[:abiertas].to_s.split(",").map(&:to_i),
-      adding: params[:agregar].presence_in(Project::PANELS),
+      adding: params[:agregar].presence_in(Stories::Domain::Facts::LISTS),
       accepted_shown: params[:aceptadas] == "1",
       rejecting: params[:rechazar].to_i,
       choosing_points: params[:puntos].to_i,

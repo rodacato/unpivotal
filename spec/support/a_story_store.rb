@@ -75,6 +75,19 @@ RSpec.shared_examples "a story store" do
     expect(store.block_story(id, **by) { refusal }).to eq(refusal)
   end
 
+  it "blocks a story by another, and gives the rule every story blocker that has not ended" do
+    other = add("Otra").story_id
+    waits = nil
+    event = store.block_by_story(id, blocking_id: other, **by) { |_, seen| (waits = seen) && other }
+    expect(waits).to eq([])
+    expect(look.first.blocked).to be(true)
+
+    expect(store.block_by_story(other, blocking_id: id, **by) { |_, seen| (waits = seen) && refusal }).to eq(refusal)
+    expect(waits).to eq([ [ id, other ] ])
+    store.unblock_story(event.data.fetch("blocker_id"), **by)
+    expect(look.first.blocked).to be(false)
+  end
+
   it "keeps who did it as they were that day, and adds nothing of the owner" do
     agent = Actor.agent("claude", name: "Claude", tool: "Claude Code", model: "modelo-inventado")
     event = store.add_note(id, note_of("uno"), actor: agent, now:)

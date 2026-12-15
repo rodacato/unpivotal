@@ -13,6 +13,7 @@ class MemoryStore
     @texts = Hash.new { |texts, id| texts[id] = { "title" => "Título", "description" => "" } }
     @notes = {}
     @blockers = {}
+    @waits = {}
     @events = []
     ids = ->(list) { stories.select { |story| story.list == list && !story.archived }.map(&:id) }
     @lists = Stories::Domain::Lists.new(**%w[icebox current backlog].to_h { |list| [ list.to_sym, ids.(list) ] })
@@ -75,10 +76,21 @@ class MemoryStore
     tell(id, "blocked", { blocker_id: }, actor:, now:)
   end
 
+  def block_by_story(id, blocking_id:, actor:, now:)
+    blocking = yield find(id), @waits.values
+    return blocking if blocking.is_a?(Stories::Domain::Refusal)
+
+    @blockers[blocker_id = @blockers.size + 1] = id
+    @waits[blocker_id] = [ id, blocking ]
+    @stories[id] = find(id).with(blocked: true)
+    tell(id, "blocked", { blocker_id: }, actor:, now:)
+  end
+
   def unblock_story(blocker_id, actor:, now:)
     id = @blockers[blocker_id] or return Stories::Domain::Refusal.new(:already_so)
 
     @blockers[blocker_id] = nil
+    @waits.delete(blocker_id)
     @stories[id] = find(id).with(blocked: @blockers.value?(id))
     tell(id, "unblocked", { blocker_id: }, actor:, now:)
   end

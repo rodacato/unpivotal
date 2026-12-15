@@ -1,0 +1,93 @@
+require "rails_helper"
+
+RSpec.describe "A story that waits for another", type: :request do
+  let(:project) { create_project(starting_velocity: 8) }
+  let!(:blocking) { add_story(project, "Guardar la tarjeta") }
+  let!(:story) { add_story(project, "Pagar con la tarjeta guardada") }
+
+  before do
+    create_owner
+    travel_to BoardHelper::THURSDAY
+    log_in
+  end
+
+  def block(text, waiting: story)
+    get story_path(waiting)
+    submit(page.at_css("#block-#{waiting.id}"), { reason: text })
+  end
+
+  def blocked_text(waiting = story)
+    get project_path(project)
+    row(waiting).at_css(".blocked")&.text.to_s.squish
+  end
+
+  it "says which story it waits for, offers no Start, and is counted in Bloqueadas" do
+    block("##{blocking.number}")
+    expect(page.at_css(".history").text.squish).to include("Bloqueada por ##{blocking.number}")
+
+    expect(blocked_text).to eq("Bloqueada por ##{blocking.number}")
+    expect(row(story).css("button")).to be_empty
+    press("Panel Bloqueadas", inside: page.at_css(".sidebar"))
+    expect(panel("Bloqueadas").at_css(".panel-fact").text.squish).to eq("1")
+    expect(panel_text("Bloqueadas")).to include(story.title)
+    expect(panel_text("Bloqueadas")).not_to include(blocking.title)
+  end
+
+  it "stops waiting when that story is accepted, and waits again if the accept is undone" do
+    block("##{blocking.number}")
+    take(blocking, "start", "finish", "deliver", "accept")
+    expect(blocked_text).to eq("")
+    expect(row(story).css("button").map(&:text)).to include("Start")
+
+    get story_path(story)
+    expect(page.at_css(".blocker-paused").text.squish).to eq("En pausa: ##{blocking.number} ya no está abierta")
+
+    run(:Undo, blocking.events.last.id)
+    expect(blocked_text).to eq("Bloqueada por ##{blocking.number}")
+  end
+
+  it "stops waiting while that story is archived" do
+    block("##{blocking.number}")
+    run(:Archive, blocking.id)
+
+    expect(blocked_text).to eq("")
+  end
+
+  it "names a story of another project of the space by its project" do
+    shop = create_project(name: "Tienda en línea")
+    other = add_story(shop, "Abrir la caja")
+    block("tienda en línea ##{other.number}")
+
+    expect(blocked_text).to eq("Bloqueada por Tienda en línea ##{other.number}")
+  end
+
+  it "refuses a project outside the space, and says which ones there are" do
+    far = create_project(name: "Casa", space: "Personal")
+    block("Casa ##{add_story(far, "Pintar").number}")
+
+    expect(notice).to include("No hay un proyecto «Casa» en este espacio. Están: Cafetería Nube.")
+    expect(story.reload.standing_blockers).to be_empty
+  end
+
+  it "refuses a number that no story has, and keeps what was written" do
+    block("#999")
+
+    expect(page.text.squish).to include("No hay una historia #999.")
+    expect(page.at_css("[data-notice-emptied-value]")).to be_nil
+    expect(story.reload.standing_blockers).to be_empty
+  end
+
+  it "refuses a cycle, and names the story that closes it" do
+    block("##{blocking.number}")
+    block("##{story.number}", waiting: blocking)
+
+    expect(page.text.squish).to include("##{story.number} ya espera a esta historia")
+    expect(blocking.reload.standing_blockers).to be_empty
+  end
+
+  it "keeps a sentence that only mentions a number" do
+    block("##{blocking.number} del cliente")
+
+    expect(blocked_text).to eq("##{blocking.number} del cliente")
+  end
+end

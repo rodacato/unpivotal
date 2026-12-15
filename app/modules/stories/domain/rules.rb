@@ -10,6 +10,9 @@ module Stories
       # What only the owner says, so only the owner takes it back. An agent says it for them when it brings their words.
       DECISIONS = %w[accepted rejected].freeze
 
+      # A story named in a blocker: project is nil for the project of the story that waits.
+      Reference = Data.define(:project, :number)
+
       module_function
 
       def create(title:, type:, panel:, points: nil)
@@ -141,6 +144,37 @@ module Stories
         Texts.one_line(reason)
       end
 
+      # The whole text "#14" or "knotty #14" names a story, of this project or of another one by its name. Anything else
+      # is a sentence, and gives nil.
+      def reference(text)
+        found = Texts.one_line(text).match(/\A(?:(.+) )?#(\d{1,9})\z/)
+        Reference.new(project: found[1], number: found[2].to_i) if found
+      end
+
+      # A story that waits for another of its space. waits are the pairs [waiting, blocking] of every story blocker that has
+      # not ended, also those paused by an accept, so that undoing one never brings back a cycle. Returns the blocking id.
+      def block_by(story, blocking_id:, waits:)
+        return Refusal.new(:archived) if story.archived
+        return Refusal.new(:accepted_is_done) if story.accepted?
+        return Refusal.new(:blocks_itself) if blocking_id == story.id
+        return Refusal.new(:already_so) if waits.include?([ story.id, blocking_id ])
+        return Refusal.new(:cycle) if waits_for?(blocking_id, story.id, waits)
+
+        blocking_id
+      end
+
+      def waits_for?(waiting, blocking, waits)
+        seen, ahead = Set.new, [ waiting ]
+        until ahead.empty?
+          id = ahead.shift
+          return true if id == blocking
+          next unless seen.add?(id)
+
+          ahead.concat(waits.filter_map { |from, to| to if from == id })
+        end
+        false
+      end
+
       # Undoes the last change of a story, and only the last. Texts and notes are corrected, not undone.
       def undo(story, event:, last:, lists:, actor:, today:)
         return Refusal.new(:nothing_to_undo) unless last && last.id == event.id && UNDOABLE.include?(event.kind)
@@ -176,7 +210,7 @@ module Stories
         Change.new(story: story.with(state: "accepted", accepted_on: today, rejection_reason: nil, list: "current"),
                    event: "accepted", place: (:top unless story.list == "current"))
       end
-      private_class_method :finished_chore, :accepted, :facts_before, :place_before
+      private_class_method :finished_chore, :accepted, :facts_before, :place_before, :waits_for?
     end
   end
 end

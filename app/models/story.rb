@@ -1,7 +1,8 @@
 class Story < ApplicationRecord
   belongs_to :project
   has_many :notes, -> { order(created_at: :desc, id: :desc) }, dependent: :restrict_with_error
-  has_many :blockers, -> { where(ended_at: nil).order(:id) }, dependent: :restrict_with_error
+  has_many :blockers, -> { blocking_now.order(:id) }, dependent: :restrict_with_error
+  has_many :standing_blockers, -> { not_ended.order(:id) }, class_name: "Blocker"
   has_many :events, -> { order(:id) }, dependent: :restrict_with_error
 
   scope :kept, -> { where(archived_at: nil) }

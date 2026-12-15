@@ -160,6 +160,35 @@ RSpec.describe "What an agent writes", type: :request do
     expect(write("unblock", story: story.number, blocker:)).to include(refused: "already_so")
   end
 
+  describe "blocked_by" do
+    let(:story) { add_story(cafe, "Pagar con tarjeta guardada") }
+    let(:blocking) { add_story(cafe, "Guardar la tarjeta") }
+
+    it "blocks a story by another, and says which one it waits for" do
+      said = write("block", story: story.number, blocked_by: blocking.number)
+
+      expect(said[:waits_for]).to match([ { blocker: kind_of(Integer), story: blocking.number } ])
+      expect(write("start", story: story.number)).to include(refused: "blocked")
+    end
+
+    it "names the project of a story of another project of the space" do
+      shop = create_project(name: "Tienda en línea")
+      other = add_story(shop, "Abrir la caja")
+
+      expect(write("block", story: story.number, blocked_by: other.number, blocked_by_project: "Tienda en línea")[:waits_for])
+        .to match([ { blocker: kind_of(Integer), story: other.number, project: "Tienda en línea" } ])
+    end
+
+    it "refuses a cycle, a story of another space, and a reason given with a story" do
+      write("block", story: story.number, blocked_by: blocking.number)
+      far = add_story(create_project(name: "Casa", space: "Personal"), "Pintar")
+
+      expect(write("block", story: blocking.number, blocked_by: story.number)).to include(refused: "cycle", why: start_with("Cafetería Nube ##{story.number} ya espera"))
+      expect(write("block", story: story.number, blocked_by: far.number, blocked_by_project: "Casa")).to eq(problem: "A story can only wait for another of its own space.")
+      expect(write("block", story: story.number, blocked_by: blocking.number, reason: "x")).to eq(problem: "Give either reason or blocked_by.")
+    end
+  end
+
   describe "what the owner decides" do
     let(:delivered) { take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver") }
 

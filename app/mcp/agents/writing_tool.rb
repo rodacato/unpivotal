@@ -42,15 +42,16 @@ module Agents
     attr_reader :actor
 
     # The story as it is after a use case. When the rules refused, it says why, so the agent can correct itself.
-    def outcome(result, story:)
+    # words fill the sentence of a refusal.
+    def outcome(result, story:, words: {})
       case result
       in Success then Card.brief(story.reload)
-      in Failure(refusal) then raise Problem.new(refused(refusal).merge(now: Card.brief(story.reload)))
+      in Failure(refusal) then raise Problem.new(refused(refusal, words).merge(now: Card.brief(story.reload)))
       end
     end
 
-    def refused(refusal)
-      { refused: refusal.reason, why: I18n.t("refusals.#{refusal.reason}") }
+    def refused(refusal, words = {})
+      { refused: refusal.reason, why: I18n.t("refusals.#{refusal.reason}", **words) }
     end
   end
 end

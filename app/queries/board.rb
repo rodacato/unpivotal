@@ -114,7 +114,7 @@ class Board
   end
 
   def kept
-    @kept ||= project.stories.kept.where("accepted_on IS NULL OR accepted_on >= ?", Iteration.monday_of(today)).includes(:blockers).in_order.to_a
+    @kept ||= project.stories.kept.where("accepted_on IS NULL OR accepted_on >= ?", Iteration.monday_of(today)).includes(blockers: { blocking_story: :project }).in_order.to_a
   end
 
   # Archived stories count too: their points were accepted.
