@@ -499,6 +499,38 @@ ALTER SEQUENCE public.stories_id_seq OWNED BY public.stories.id;
 
 
 --
+-- Name: weeks_off; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.weeks_off (
+    id bigint NOT NULL,
+    starts_on date NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT weeks_off_start_on_monday CHECK ((EXTRACT(isodow FROM starts_on) = (1)::numeric))
+);
+
+
+--
+-- Name: weeks_off_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.weeks_off_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: weeks_off_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.weeks_off_id_seq OWNED BY public.weeks_off.id;
+
+
+--
 -- Name: agent_tokens id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -580,6 +612,13 @@ ALTER TABLE ONLY public.spaces ALTER COLUMN id SET DEFAULT nextval('public.space
 --
 
 ALTER TABLE ONLY public.stories ALTER COLUMN id SET DEFAULT nextval('public.stories_id_seq'::regclass);
+
+
+--
+-- Name: weeks_off id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.weeks_off ALTER COLUMN id SET DEFAULT nextval('public.weeks_off_id_seq'::regclass);
 
 
 --
@@ -692,6 +731,14 @@ ALTER TABLE ONLY public.spaces
 
 ALTER TABLE ONLY public.stories
     ADD CONSTRAINT stories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: weeks_off weeks_off_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.weeks_off
+    ADD CONSTRAINT weeks_off_pkey PRIMARY KEY (id);
 
 
 --
@@ -842,6 +889,13 @@ CREATE UNIQUE INDEX index_stories_on_project_id_and_number ON public.stories USI
 
 
 --
+-- Name: index_weeks_off_on_starts_on; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_weeks_off_on_starts_on ON public.weeks_off USING btree (starts_on);
+
+
+--
 -- Name: project_pauses_only_one_open; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -973,6 +1027,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215140000'),
 ('20261215120000'),
 ('20261215000000'),
 ('20261214210000'),

@@ -10,7 +10,7 @@ class Board
   def velocity
     @velocity ||= Velocity.calculate(
       starting: project.starting_velocity, project_began_on: project.began_on, today:,
-      points_by_week:, skipped: paused_weeks
+      points_by_week:, skipped: paused_weeks + weeks_off
     )
   end
 
@@ -87,7 +87,17 @@ class Board
   private
 
   def plan
-    @plan ||= Plan.build(current: facts_in("current"), backlog: forecast? ? backlog : [], velocity: velocity.points)
+    @plan ||= Plan.build(current: facts_in("current"), backlog: forecast? ? backlog : [], velocity: velocity.points, weeks_off: later_weeks_off)
+  end
+
+  def weeks_off
+    @weeks_off ||= WeekOff.mondays
+  end
+
+  # As offsets from this week, which is 0.
+  def later_weeks_off
+    this_week = Iteration.monday_of(today)
+    weeks_off.select { |monday| monday > this_week }.map { |monday| (monday - this_week).to_i / 7 }
   end
 
   def backlog

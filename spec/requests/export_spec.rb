@@ -19,7 +19,7 @@ RSpec.describe "Exporting", type: :request do
     spaces = file["spaces"]
     projects = spaces.flat_map { |space| space["projects"] }
     stories = projects.flat_map { |project| project["stories"] }
-    { "spaces" => spaces, "projects" => projects, "project_pauses" => projects.flat_map { |project| project["pauses"] }, "stories" => stories }
+    { "spaces" => spaces, "projects" => projects, "project_pauses" => projects.flat_map { |project| project["pauses"] }, "stories" => stories, "weeks_off" => file["weeks_off"] }
       .fetch(kind) { stories.flat_map { |story| story.fetch(kind) } }
   end
 
@@ -30,12 +30,14 @@ RSpec.describe "Exporting", type: :request do
     run(:Unblock, blocker)
     run(:Archive, add_story(cafe, "Vieja").id)
     cafe.pauses.create!(paused_on: Date.new(2026, 12, 8), resumed_on: Date.new(2026, 12, 9))
+    WeekOff.create!(starts_on: Date.new(2026, 12, 21))
 
     file = export(cafe.space)
     tables = ActiveRecord::Base.connection.tables - %w[ar_internal_metadata schema_migrations owners identities sessions agents agent_tokens]
 
     tables.each do |table|
-      saved = table.classify.constantize.order(:id).map { |row| row.attributes.as_json }
+      model = { "weeks_off" => WeekOff }.fetch(table) { table.classify.constantize }
+      saved = model.order(:id).map { |row| row.attributes.as_json }
       exported = rows(file, table).map { |row| row.slice(*saved.first.keys) }.sort_by { |row| row["id"] }
       expect(exported).to eq(saved), "#{table} is not whole in the export"
     end

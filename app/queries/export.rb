@@ -1,5 +1,5 @@
-# Everything that belongs to some spaces, each row whole, nested the way it belongs. It leaves out only what is not of a
-# space: the owner's password and sessions, and the agents with their tokens. What an agent did is in the history.
+# Everything that belongs to some spaces, each row whole, nested the way it belongs, and the weeks off, which shape every
+# plan. It leaves out the owner's password and sessions, and the agents with their tokens. What an agent did is in the history.
 class Export
   # Goes up when a file of before could no longer be read the same way.
   FORMAT = 1
@@ -10,7 +10,7 @@ class Export
   end
 
   def as_json(*)
-    { format: FORMAT, exported_at: @now, spaces: @spaces.map { |space| space_row(space) } }.as_json
+    { format: FORMAT, exported_at: @now, spaces: @spaces.map { |space| space_row(space) }, weeks_off: WeekOff.order(:id).map(&:attributes) }.as_json
   end
 
   private

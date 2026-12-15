@@ -36,6 +36,8 @@ Rails.application.routes.draw do
 
   resource :settings, only: :show, path: "ajustes"
   resources :spaces, only: %i[create update], path: "espacios"
+  post "semanas-libres", to: "weeks_off#create", as: :weeks_off
+  delete "semanas-libres/:id", to: "weeks_off#destroy", as: :week_off
   resources :agents, only: %i[create show update], path: "equipo" do
     member do
       patch :turn_off, path: "apagar"
