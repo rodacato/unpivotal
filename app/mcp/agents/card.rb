@@ -16,6 +16,7 @@ module Agents
 
     def whole(story, token:)
       brief(story, token:).merge(
+        blocks: blocks(story, token).presence,
         project: story.project.name, space: story.project.space.name, description: story.description,
         text_version: text_version(story), last_change: last_change(story), notes: notes(story.notes, of: story)
       ).compact
@@ -27,6 +28,13 @@ module Agents
       return { blocker: blocker.id, reason: OUT_OF_REACH } unless token.projects.exists?(blocking.project_id)
 
       { blocker: blocker.id, story: blocking.number, project: (blocking.project.name if blocking.project_id != story.project_id) }.compact
+    end
+
+    # A story outside the token is left out, so the card says nothing of what is there.
+    def blocks(story, token)
+      story.waiting_stories.select { |other| token.projects.exists?(other.project_id) }.map do |other|
+        { story: other.number, project: (other.project.name if other.project_id != story.project_id) }.compact
+      end
     end
 
     # What an undo would take back. There is nothing after another undo.
