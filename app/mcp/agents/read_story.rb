@@ -6,7 +6,7 @@ module Agents
     only_reads
 
     def answer(story:, **where)
-      Card.whole(find_story(story, **where))
+      Card.whole(find_story(story, **where), token:)
     end
   end
 end

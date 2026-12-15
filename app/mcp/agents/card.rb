@@ -3,24 +3,28 @@ module Agents
   module Card
     module_function
 
-    def brief(story)
+    OUT_OF_REACH = "Otra historia".freeze
+
+    # token is the one that asks, so a blocker names no project that it does not reach.
+    def brief(story, token:)
       {
         story: story.number, title: story.title, type: story.story_type, state: story.state, list: story.list, points: story.estimate,
-        waits_for: story.blockers.map { |blocker| waits_for(blocker, story) }.presence,
+        waits_for: story.blockers.map { |blocker| waits_for(blocker, story, token) }.presence,
         rejected_because: story.rejection_reason, archived: (true if story.archived_at)
       }.compact
     end
 
-    def whole(story)
-      brief(story).merge(
+    def whole(story, token:)
+      brief(story, token:).merge(
         project: story.project.name, space: story.project.space.name, description: story.description,
         text_version: text_version(story), last_change: last_change(story), notes: notes(story.notes, of: story)
       ).compact
     end
 
-    def waits_for(blocker, story)
+    def waits_for(blocker, story, token)
       blocking = blocker.blocking_story
       return { blocker: blocker.id, reason: blocker.reason } unless blocking
+      return { blocker: blocker.id, reason: OUT_OF_REACH } unless token.projects.exists?(blocking.project_id)
 
       { blocker: blocker.id, story: blocking.number, project: (blocking.project.name if blocking.project_id != story.project_id) }.compact
     end
