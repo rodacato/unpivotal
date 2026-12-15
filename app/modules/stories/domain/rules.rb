@@ -99,7 +99,7 @@ module Stories
         return Refusal.new(:too_late_for_that_type) if type == "chore" && %w[finished delivered].include?(story.state)
         return Refusal.new(:too_late_for_that_type) if type == "release" && !story.unstarted?
 
-        changed = story.with(type:, estimate: type == "feature" ? points || story.estimate : nil)
+        changed = story.with(type:, estimate: type == "feature" ? points || story.estimate : nil, release_on: (story.release_on if type == "release"))
         return Refusal.new(:already_so) if changed == story
         return Refusal.new(:needs_estimate) if changed.unestimated? && !changed.icebox?
 
@@ -121,6 +121,16 @@ module Stories
         return Refusal.new(:already_there) if story.list == to && lists.put(moved, place) == lists
 
         Change.new(story: moved, event: "moved", place:)
+      end
+
+      # A release may have a date, which says when it is late (rule 17). on is nil to take it away.
+      def date_release(story, on:)
+        return Refusal.new(:archived) if story.archived
+        return Refusal.new(:only_releases_have_a_date) unless story.release?
+        return Refusal.new(:accepted_is_frozen) if story.accepted?
+        return Refusal.new(:already_so) if story.release_on == on
+
+        Change.new(story: story.with(release_on: on), event: "dated")
       end
 
       def archive(story)
@@ -190,6 +200,7 @@ module Stories
       def facts_before(event)
         event.data.fetch("before").transform_keys(&:to_sym).tap do |facts|
           facts[:accepted_on] &&= Date.iso8601(facts[:accepted_on])
+          facts[:release_on] &&= Date.iso8601(facts[:release_on])
         end
       end
 

@@ -24,6 +24,7 @@ Rails.application.routes.draw do
       patch :reject, path: "rechazar"
       patch :estimate, path: "puntos"
       patch :type, path: "tipo"
+      patch :release_date, path: "fecha"
       patch :move, path: "lugar"
       patch :archive, path: "archivar"
       patch :restore, path: "restaurar"

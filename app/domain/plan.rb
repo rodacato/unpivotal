@@ -10,11 +10,9 @@ Plan = Data.define(:weeks, :arrivals) do
     used += chosen.sum(&:points)
     laid.merge!(lay(backlog, velocity:, from: [ used, velocity ].max, first_week: 1))
     laid.transform_values! { |item| item.on_calendar(Plan::Calendar.new(weeks_off)) }
+    arrivals = arrivals_of(current + backlog, laid)
 
-    new(
-      weeks: [ this_week(accepted, chosen), *later_weeks_from(backlog, laid, weeks_off) ],
-      arrivals: arrivals_of(current + backlog, laid)
-    )
+    new(weeks: [ this_week(accepted, chosen), *later_weeks_from(backlog, laid, weeks_off, arrivals) ], arrivals:)
   end
 
   # The top of the Backlog that fits in the room left, up to the last story with points: those without any always fit.
@@ -38,9 +36,10 @@ Plan = Data.define(:weeks, :arrivals) do
     Plan::Week.new(offset: 0, accepted:, stories: chosen, bars: accepted_bars(accepted) + bars, off: false)
   end
 
-  # A week off is shown when a later week is: it explains the gap. After the last one it says nothing.
-  def self.later_weeks_from(backlog, laid, weeks_off)
-    ending = backlog.reject(&:release?).group_by { |story| laid.fetch(story.id).week }
+  # A week off is shown when a later week is: it explains the gap. After the last one it says nothing. A release sits in
+  # the week where it arrives, in its place in the order; one that arrives this week, or is ready, in the first later one.
+  def self.later_weeks_from(backlog, laid, weeks_off, arrivals)
+    ending = backlog.group_by { |story| story.release? ? [ arrivals.fetch(story.id).week.to_i, 1 ].max : laid.fetch(story.id).week }
     last = ending.keys.max.to_i
     off = weeks_off.select { |offset| offset.positive? && offset < last }.to_h { |offset| [ offset, [] ] }
     off.merge(ending).sort.map do |offset, stories|
@@ -52,10 +51,12 @@ Plan = Data.define(:weeks, :arrivals) do
     accepted.reject { |story| story.points.zero? }.map { |story| Plan::Bar.new(state: :accepted, points: story.points) }
   end
 
-  # A release arrives with the last open story above it. Without one, it is ready: nil.
+  # A release arrives with the last open story above it, which is also its cause with any blocked one (rule 17).
   def self.arrivals_of(stories, laid)
     stories.each_with_index.select { |story, _| story.release? && !story.accepted? }.to_h do |release, index|
-      [ release.id, stories.first(index).filter_map { |story| laid[story.id]&.week }.max ]
+      open = stories.first(index).select { |story| laid.key?(story.id) && !story.accepted? }
+      last = open.max_by.with_index { |story, place| [ laid.fetch(story.id).week, place ] }
+      [ release.id, Plan::Arrival.new(week: last && laid.fetch(last.id).week, last: last&.id, blocked: open.select(&:blocked).map(&:id)) ]
     end
   end
 
@@ -71,6 +72,19 @@ Plan = Data.define(:weeks, :arrivals) do
 
   def week_of(story_id)
     weeks.find { |week| week.stories.any? { |story| story.id == story_id } }&.offset
+  end
+end
+
+# Where a release arrives: the week of the last open story above it, which is that story, and the blocked ones above.
+# Without one open above, week and last are nil: it is ready to accept.
+Plan::Arrival = Data.define(:week, :last, :blocked) do
+  def ready? = week.nil?
+
+  # Weeks after the one that holds its date, or 0. due is that week's offset, nil without a date.
+  def weeks_late(due)
+    return 0 if ready? || due.nil?
+
+    [ week - due, 0 ].max
   end
 end
 

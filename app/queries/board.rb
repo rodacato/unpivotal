@@ -64,6 +64,20 @@ class Board
     forecast? ? Plan.fitting(backlog, room: velocity.points - current.planned_points) : []
   end
 
+  # When a release would arrive and how late, in days and iterations (rule 17). Nil without dates, or in the Icebox.
+  Forecast = Data.define(:ready, :day, :weeks_late, :last, :blocked, :due_iteration, :due_off)
+
+  def forecast_of(release)
+    arrival = (plan.arrivals[release.id] if forecast?) or return
+    due = release.release_on && (Iteration.monday_of(release.release_on) - Iteration.monday_of(today)).to_i / 7
+
+    Forecast.new(
+      ready: arrival.ready?, day: (iteration(arrival.week).ends_on unless arrival.ready?), weeks_late: arrival.weeks_late(due),
+      last: arrival.last && by_id[arrival.last], blocked: arrival.blocked.map { |id| by_id[id] },
+      due_iteration: due && iteration(due).number, due_off: !due.nil? && later_weeks_off.include?(due)
+    )
+  end
+
   def week_of(story)
     plan.week_of(story.id)
   end

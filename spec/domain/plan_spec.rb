@@ -18,19 +18,50 @@ RSpec.describe Plan do
   let(:backlog) { [ story(150, 5), story(151, 3), story(153, 3), release(200), chore(154), story(156, 2), story(157, 3) ] }
 
   it "cuts the Backlog of the reference screen where its velocity says" do
-    expect(weeks(current, backlog, 8)).to eq(0 => [ 142, 145, 147 ], 1 => [ 150, 151 ], 2 => [ 153, 154, 156, 157 ])
+    expect(weeks(current, backlog, 8)).to eq(0 => [ 142, 145, 147 ], 1 => [ 150, 151 ], 2 => [ 153, 200, 154, 156, 157 ])
   end
 
-  it "brings a release with the last open story above it" do
-    expect(described_class.build(current:, backlog:, velocity: 8).arrivals).to eq(200 => 2)
-  end
+  describe "a release" do
+    def arrival(backlog, current: [], velocity: 8) = described_class.build(current:, backlog:, velocity:).arrivals.values.first
 
-  it "says a release is ready when nothing above it is open" do
-    expect(described_class.build(current: [ accepted(1, 3) ], backlog: [ release(2), story(3, 2) ], velocity: 8).arrivals).to eq(2 => nil)
+    it "arrives with the last open story above it, which it names" do
+      expect(described_class.build(current:, backlog:, velocity: 8).arrivals).to eq(200 => Plan::Arrival.new(week: 2, last: 153, blocked: []))
+    end
+
+    it "names the last story in order when two above it end the same week" do
+      expect(arrival([ story(1, 1), story(2, 1), release(3) ])).to have_attributes(week: 1, last: 2)
+    end
+
+    it "arrives with Current when everything above it is there" do
+      expect(arrival([ release(9) ], current: [ started(1, 3) ])).to have_attributes(week: 0, last: 1)
+    end
+
+    it "names every blocked story above it" do
+      blocked = Stories::Domain::Facts.new(id: 5, estimate: 3, blocked: true)
+
+      expect(arrival([ blocked, story(6, 2), release(7) ]).blocked).to eq([ 5 ])
+    end
+
+    it "sits in its place in the week where it arrives, and a ready one in the first later week" do
+      plan = described_class.build(current: [ started(1, 8) ], backlog: [ release(2), story(3, 3), release(4) ], velocity: 8)
+
+      expect(plan.later_weeks.to_h { |week| [ week.offset, week.stories.map(&:id) ] }).to eq(1 => [ 2, 3, 4 ])
+    end
+
+    it "is ready when nothing above it is open" do
+      expect(arrival([ release(2), story(3, 2) ], current: [ accepted(1, 3) ])).to be_ready
+    end
+
+    it "is late by the weeks after the one that holds its date, and never without a date" do
+      arrival = Plan::Arrival.new(week: 3, last: 1, blocked: [])
+
+      expect([ arrival.weeks_late(1), arrival.weeks_late(3), arrival.weeks_late(5), arrival.weeks_late(nil) ]).to eq([ 2, 0, 0, 0 ])
+      expect(Plan::Arrival.new(week: nil, last: nil, blocked: []).weeks_late(0)).to eq(0)
+    end
   end
 
   it "pushes only the last story when another enters above it" do
-    expect(weeks(current, backlog.insert(6, story(160, 3)), 8)).to include(2 => [ 153, 154, 156, 160 ], 3 => [ 157 ])
+    expect(weeks(current, backlog.insert(6, story(160, 3)), 8)).to include(2 => [ 153, 200, 154, 156, 160 ], 3 => [ 157 ])
   end
 
   it "starts the Backlog next week, also with room in this one and for stories without points" do
@@ -62,7 +93,7 @@ RSpec.describe Plan do
 
     it "holds no points, so what would end in it ends the next working week" do
       expect(plan(backlog, weeks_off: [ 2 ]).weeks.to_h { |week| [ week.offset, week.stories.map(&:id) ] })
-        .to eq(0 => [], 1 => [ 150, 151 ], 2 => [], 3 => [ 153, 154, 156, 157 ])
+        .to eq(0 => [], 1 => [ 150, 151 ], 2 => [], 3 => [ 153, 200, 154, 156, 157 ])
     end
 
     it "is shown between the weeks where stories end, and not after the last one" do
@@ -78,7 +109,7 @@ RSpec.describe Plan do
     end
 
     it "brings a release one week later when its last story jumps over it" do
-      expect(plan(backlog, weeks_off: [ 2 ]).arrivals).to eq(200 => 3)
+      expect(plan(backlog, weeks_off: [ 2 ]).arrivals.fetch(200).week).to eq(3)
     end
 
     it "leaves Current as the owner chose it" do

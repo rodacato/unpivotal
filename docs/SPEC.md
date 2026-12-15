@@ -81,7 +81,10 @@ Status and panel names stay in English in the interface.
     dates (a paused project, or no recent rhythm) the Backlog is one list.
 17. A release arrives with the last open story above it, at the end of that iteration. It is late when
     that iteration is after the one holding its date. The screen gives the estimated day and the
-    cause, which names any blocked story above it. With nothing open above, it is ready to accept.
+    cause, which names any blocked story above it. With nothing open above, it is ready to accept. The day is the Sunday
+    of that iteration; the lateness counts calendar weeks; without a date it is never late, and without dates (rule 16)
+    the row shows only its name and date. The date is set on the open release or its page, and each change is in its
+    history.
 
 ### Blockers
 18. A story blocker belongs to the same space, and is written where a sentence goes: the whole text "#14", or

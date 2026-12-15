@@ -470,12 +470,14 @@ CREATE TABLE public.stories (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     number integer NOT NULL,
+    release_on date,
     CONSTRAINT stories_accepted_on CHECK ((((state)::text = 'accepted'::text) = (accepted_on IS NOT NULL))),
     CONSTRAINT stories_estimate CHECK ((estimate = ANY (ARRAY[0, 1, 2, 3, 5, 8]))),
     CONSTRAINT stories_have_a_title CHECK (((title)::text ~ '[^[:space:]]'::text)),
     CONSTRAINT stories_in_progress_are_in_current CHECK ((((list)::text = 'current'::text) OR ((state)::text = 'unstarted'::text))),
     CONSTRAINT stories_list CHECK (((list)::text = ANY ((ARRAY['icebox'::character varying, 'current'::character varying, 'backlog'::character varying])::text[]))),
     CONSTRAINT stories_only_features_have_points CHECK ((((story_type)::text = 'feature'::text) OR (estimate IS NULL))),
+    CONSTRAINT stories_only_releases_have_a_date CHECK (((release_on IS NULL) OR ((story_type)::text = 'release'::text))),
     CONSTRAINT stories_plan_is_estimated CHECK ((((list)::text = 'icebox'::text) OR ((story_type)::text <> 'feature'::text) OR (estimate IS NOT NULL))),
     CONSTRAINT stories_state CHECK (((state)::text = ANY (ARRAY[('unstarted'::character varying)::text, ('started'::character varying)::text, ('finished'::character varying)::text, ('delivered'::character varying)::text, ('accepted'::character varying)::text]))),
     CONSTRAINT stories_type CHECK (((story_type)::text = ANY (ARRAY[('feature'::character varying)::text, ('bug'::character varying)::text, ('chore'::character varying)::text, ('release'::character varying)::text])))
@@ -1045,6 +1047,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215180000'),
 ('20261215160000'),
 ('20261215140000'),
 ('20261215120000'),
