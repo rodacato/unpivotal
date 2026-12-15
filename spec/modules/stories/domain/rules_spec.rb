@@ -259,6 +259,14 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.date_release(release(state: "accepted"), on: day)).to refused(:accepted_is_frozen)
     end
 
+    it "goes away when undoing what made it a release, even after it got a date" do
+      event = Data.define(:id, :kind, :data).new(id: 1, kind: "type_changed", data: { "before" => { "type" => "feature", "estimate" => 3 } })
+      lists = Stories::Domain::Lists.new(backlog: [ 142 ])
+
+      undone = described_class.undo(release(release_on: day), event:, last: event, lists:, actor: Actor::OWNER, today:)
+      expect(undone.story).to have_attributes(type: "feature", estimate: 3, release_on: nil)
+    end
+
     it "goes away when the release becomes another type" do
       changed = described_class.change_type(release(release_on: day, list: "icebox"), type: "chore")
 

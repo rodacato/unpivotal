@@ -11,7 +11,7 @@
         <span class="row-state"><%= facts.state.capitalize %></span>
       <% elsif facts.icebox? && facts.estimate %>
         <span class="row-state"><%= points_count(facts.estimate) %></span>
-      <% elsif facts.list == "backlog" && @board&.forecast? && (week = @board.week_of(facts)) %>
+      <% elsif facts.list == "backlog" && !facts.release? && @board&.forecast? && (week = @board.week_of(facts)) %>
         <span class="row-state">Iteración <%= @board.iteration(week).number %></span>
       <% end %>
       <%= render "stories/blocked", story: facts, record: story %>
