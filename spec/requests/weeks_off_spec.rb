@@ -59,10 +59,11 @@ RSpec.describe "Weeks off", type: :request do
     expect(Board.new(project.reload, today: Date.new(2026, 12, 10)).velocity.points).to eq(3)
   end
 
-  it "refuse a day that is not a date, and keep nothing" do
-    mark_off("mañana")
-
-    expect(notice).to include("Elige un día de la semana")
+  it "refuse a day that is not a date, or one far outside any plan, and keep nothing" do
+    [ "mañana", "-9999-01-01" ].each do |day|
+      mark_off(day)
+      expect(notice).to include("Elige un día de la semana")
+    end
     expect(WeekOff.count).to eq(0)
   end
 end
