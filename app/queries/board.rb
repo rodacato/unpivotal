@@ -79,6 +79,15 @@ class Board
     )
   end
 
+  # What was accepted before this week, by the offset of its iteration, the latest first (the Done panel). An archived
+  # story is not shown, though its points still count in the velocity.
+  def done
+    this_week = Iteration.monday_of(today)
+    @done ||= project.stories.kept.accepted.where(accepted_on: ...this_week).includes(blockers: { blocking_story: :project })
+                     .order(:accepted_on, :id).group_by { |story| (Iteration.monday_of(story.accepted_on) - this_week).to_i / 7 }
+                     .sort_by { |offset, _| -offset }.to_h
+  end
+
   def week_of(story)
     plan.week_of(story.id)
   end

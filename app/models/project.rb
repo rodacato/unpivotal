@@ -1,5 +1,5 @@
 class Project < ApplicationRecord
-  PANELS = %w[current backlog icebox blocked].freeze
+  PANELS = %w[current backlog icebox done blocked].freeze
   # Status and panel names stay in English, except those that the spec names in Spanish.
   PANEL_NAMES = { "blocked" => "Bloqueadas" }.freeze
 

@@ -1,0 +1,18 @@
+<%# Earlier iterations, the latest first, with the same numbers and dates as the Backlog. Rows carry no id: Done only reads. %>
+<% @board.done.each do |offset, stories| %>
+  <% iteration = @board.iteration(offset) %>
+  <% points = stories.sum { |story| story.estimate.to_i } %>
+  <% week = Plan::Week.new(offset:, accepted: [], stories: [], bars: [ Plan::Bar.new(state: :accepted, points:) ], off: false) %>
+  <div class="band">
+    <div class="band-facts">
+      <h3 class="band-title">Iteración <%= iteration.number %></h3>
+      <span><%= week_dates(iteration) %></span>
+      <span class="band-points"><%= points.positive? ? "#{points} aceptados" : pluralize(stories.size, "historia aceptada", plural: "historias aceptadas") %></span>
+    </div>
+    <div class="pace" aria-hidden="true"><%= pace(week, 0) %></div>
+  </div>
+  <%= render partial: "searches/story", collection: stories, as: :story %>
+<% end %>
+<% if @board.done.empty? %>
+  <p class="panel-empty">Aquí queda lo aceptado en iteraciones anteriores, de la más reciente hacia atrás.</p>
+<% end %>
