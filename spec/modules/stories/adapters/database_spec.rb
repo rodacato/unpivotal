@@ -8,6 +8,19 @@ RSpec.describe Stories::Adapters::Database do
     let!(:id) { take(add_story(project), "start", "finish", "deliver").id }
   end
 
+  it "refuses to block by a story that is gone, or of another space, before asking the rule" do
+    cafe = create_project
+    story = add_story(cafe)
+    gone = add_story(cafe, "Se purga").tap { |purged| Stories::Adapters::Purge.new(purged).call }
+    far = add_story(create_project(name: "Huerto", space: "Personal"), "Regar")
+    by = { actor: Actor::OWNER, now: BoardHelper::THURSDAY }
+
+    [ gone.id, far.id ].each do |blocking_id|
+      expect(described_class.new.block_by_story(story.id, blocking_id:, **by) { raise "asked the rule" })
+        .to eq(Stories::Domain::Refusal.new(:unknown_story))
+    end
+  end
+
   describe "the number of a story" do
     let(:cafe) { create_project }
     let(:huerto) { create_project(name: "Huerto", space: "Personal") }
