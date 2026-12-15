@@ -23,7 +23,7 @@ Status and panel names stay in English in the interface.
 | **Space** | A wall between kinds of work: Personal, Empleo, Freelance. It holds projects. Opening one shows My work for that space only. |
 | **My work** | Three views over one space or all: what needs me, projects side by side, and the summary. |
 | **Project** | One ordered list of stories with its own velocity. |
-| **Story** | One unit of work: a *feature*, *bug*, *chore* or *release*. Its number is unique across the app and never reused. |
+| **Story** | One unit of work: a *feature*, *bug*, *chore* or *release*. Its number is unique within its project and never reused there ([ADR 0006](adr/0006-story-numbers-per-project.md)). |
 | **Icebox** | Stories with no place in the plan. |
 | **Backlog** | What comes after this week, in order. Position is the only priority. |
 | **Iteration** | A week from Monday to Sunday in the owner's time zone. Calculated, never stored. |
@@ -146,9 +146,10 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 
 | Table | Holds | Phase |
 |---|---|---|
-| `spaces`, `projects`, `project_pauses` | Names, starting velocity, pauses | 1 |
-| `stories`, `notes` | Project, type, number (its id), title, description, estimate, state, list, position, release date, accepted on | 1 |
+| `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses | 1 |
+| `stories`, `notes` | Project, type, number in its project, title, description, estimate, state, list, position, release date, accepted on | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
+| `story_aliases` | A number that a story had in a project, which still leads to it | 2 |
 | `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer, its scope and its last use | 2 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
