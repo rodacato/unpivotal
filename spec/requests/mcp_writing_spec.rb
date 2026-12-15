@@ -252,6 +252,16 @@ RSpec.describe "What an agent writes", type: :request do
     expect(Project.pluck(:repository).compact).to eq([ "github.com/nube/cafeteria" ])
   end
 
+  it "does not take an address that is empty once it is normalized, to read or to link" do
+    create_project(name: "Proyecto secreto", space: "Empleo")
+
+    [ "/", "https://", ".git", "git@" ].each do |nothing|
+      expect(use("context", token:, repository: nothing)).to eq(problem: "That is not the address of a repository. Give the URL of the git remote.")
+      expect(write("link_repository", project: "Proyecto secreto", repository: nothing, order: "x")[:problem]).to start_with("That is not the address")
+    end
+    expect(Project.find_by(name: "Proyecto secreto").repository).to be_nil
+  end
+
   it "leaves a lesson for whoever comes next" do
     write("add_note", story: add_story(cafe).id, text: "La pasarela cobra dos veces si se reintenta.", lesson: true)
 

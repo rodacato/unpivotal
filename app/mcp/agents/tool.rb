@@ -58,7 +58,8 @@ module Agents
       return project_named(project) if project.present?
       return problem("Say which project, with repository or with project.") if repository.blank?
 
-      address = Repository.address(repository)
+      # An address that is empty after normalizing would match every project without a repository.
+      address = Repository.address(repository) || problem("That is not the address of a repository. Give the URL of the git remote.")
       Project.find_by(repository: address) || raise(Problem.new(without_project(address)))
     end
 
