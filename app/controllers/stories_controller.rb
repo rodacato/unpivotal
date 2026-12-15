@@ -54,7 +54,7 @@ class StoriesController < ApplicationController
   end
 
   def estimate
-    answer UseCases::Estimate.new.call(id, points:, actor: Current.actor)
+    answer telling_what_moved { UseCases::Estimate.new.call(id, points:, actor: Current.actor) }
   end
 
   def type
@@ -75,7 +75,7 @@ class StoriesController < ApplicationController
 
   def move
     place = { "top" => :top, "end" => :end }.fetch(params[:place]) { params[:place].to_i }
-    answer UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: Current.actor)
+    answer telling_what_moved { UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: Current.actor) }
   end
 
   def archive
@@ -98,6 +98,18 @@ class StoriesController < ApplicationController
 
   def points
     Integer(params[:points], exception: false)
+  end
+
+  # Runs a change of the plan, and keeps for the next screen which stories it took to another week (rules 14 and 16).
+  def telling_what_moved
+    story = Story.find(id)
+    before = Board.new(story.project, today: Date.current).offsets
+    result = yield
+    after = Board.new(story.project, today: Date.current).offsets
+    if result.success? && after.any?
+      flash[:shifted] = { "moved" => [ story.id, before[story.id], after[story.id] ], "others" => Plan.shifted(before:, after:, moved: story.id) }
+    end
+    result
   end
 
   # The date, or false when it is not one, or so far away that no plan reaches it.

@@ -73,6 +73,17 @@ Plan = Data.define(:weeks, :arrivals) do
   def week_of(story_id)
     weeks.find { |week| week.stories.any? { |story| story.id == story_id } }&.offset
   end
+
+  # The offset of every story that the plan places, by its id.
+  def offsets
+    weeks.flat_map { |week| week.stories.map { |story| [ story.id, week.offset ] } }.to_h
+  end
+
+  # After a change to the moved story: every other story that the plan put in another week, in plan order, as
+  # [id, offset]. One that entered or left the plan with it is not counted.
+  def self.shifted(before:, after:, moved:)
+    after.select { |id, offset| id != moved && before.key?(id) && before[id] != offset }.to_a
+  end
 end
 
 # Where a release arrives: the week of the last open story above it, which is that story, and the blocked ones above.
