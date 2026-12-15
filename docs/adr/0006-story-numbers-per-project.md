@@ -1,6 +1,6 @@
 # ADR 0006: Story numbers belong to their project
 
-Status: accepted on 2026-12-15, not built yet. It changes the word **Story**, rules 10, 30 and 37, the tables
+Status: accepted on 2026-12-15; numbers built the same day, aliases wait for moving between projects. It changes the word **Story**, rules 10, 30 and 37, the tables
 and the privacy of addresses in the [spec](../SPEC.md), and the line of [ADR 0005](0005-agents.md) that says the number of a
 story of another project opens nothing.
 
@@ -31,10 +31,11 @@ other projects are moving, even if it never sees what. The owner also prefers nu
   alias.
 - **Search (rule 30).** A number finds every match within the scope searched, each with its project. Scope is applied before
   anything is listed, so outside a token's scope an alias or a number answers exactly as one that does not exist.
-- **Existing stories.** They are numbered once, by creation date and then id, before the real import (story #6). The
-  migration can run twice with the same result. Old ids are not kept as aliases, because they would collide with the new
-  numbers of the same project; the addresses still use the id, so no link breaks. `#N` already written in notes is reviewed
-  with the owner; events are not touched.
+- **Existing stories** keep their id as their number, and each project counts on from its largest. The owner chose this
+  on 2026-12-15 over numbering them again by creation date: every `#N` already written in a note still points to its
+  story, and the cost is a gap in a project once, where another project's story took that id. Events are not touched.
+- **Aliases arrive with moving.** Moving between projects (rule 10) was not built when the numbers were, so nothing had an
+  old number yet. `story_aliases` and what this record says of moves come with rule 10.
 - **Addresses** stay `/historias/:id` for now. Changing them gives no daily benefit yet and brings redirects that must
   respect scope.
 
@@ -55,5 +56,5 @@ other projects are moving, even if it never sees what. The owner also prefers nu
 ## Look again if
 
 A `#N` in a note or a copied summary opens a story other than the one meant, a number repeats or comes back in one project,
-or a limited token gets anything but "does not exist" for a story outside its scope. Going back restores the old mapping from
-the aliases and shows the id again; since the addresses did not change, no link breaks.
+or a limited token gets anything but "does not exist" for a story outside its scope. Going back shows the id again and drops
+the number; stories created since then show a different number, and since the addresses did not change, no link breaks.

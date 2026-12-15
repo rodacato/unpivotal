@@ -151,7 +151,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses | 1 |
 | `stories`, `notes` | Project, type, number in its project, title, description, estimate, state, list, position, release date, accepted on | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
-| `story_aliases` | A number that a story had in a project, which still leads to it | 2 |
+| `story_aliases` | A number that a story had in a project, which still leads to it. Arrives with moving between projects (rule 10) | 2 |
 | `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer, its scope and its last use | 2 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
