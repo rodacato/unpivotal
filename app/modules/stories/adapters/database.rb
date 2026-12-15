@@ -78,7 +78,9 @@ module Stories
         space_id = story.project.space_id
         ActiveRecord::Base.transaction do
           Project.where(space_id:).order(:id).lock.load
-          Story.joins(:project).where(projects: { space_id: }).find(blocking_id)
+          # It was read before the lock, and a purge may have taken it since.
+          next Domain::Refusal.new(:unknown_story) unless Story.joins(:project).where(projects: { space_id: }).exists?(blocking_id)
+
           blocking = yield story.reload.facts, Blocker.waits_in(space_id)
           next blocking if blocking.is_a?(Domain::Refusal)
 
