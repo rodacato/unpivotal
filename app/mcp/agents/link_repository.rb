@@ -13,7 +13,8 @@ module Agents
     private
 
     def change(project:, repository:)
-      problem("This token reaches one project, so it links no repository.") if token.project_id
+      # A repository is unique in the whole board, so linking one would tell whether a project outside the scope has it.
+      problem("Only a token of the whole board links a repository. Ask the owner to write it in the settings of the project.") unless token.whole_board?
       address = Repository.address(repository) || problem("That is not the address of a repository. Give the URL of the git remote.")
       found = project_named(project)
       found.with_lock { link(found, address) }

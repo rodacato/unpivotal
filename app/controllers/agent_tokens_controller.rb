@@ -16,13 +16,13 @@ class AgentTokensController < ApplicationController
 
   private
 
-  # "space-3" or "project-7". Nothing chosen is the whole board.
+  # "space-3" or "project-7", and "" for the whole board. Anything else is refused, never read as the whole board.
   def reach
-    kind, id = params[:reach].to_s.split("-", 2)
-    case kind
-    when "space" then { space: Space.find(id) }
-    when "project" then { project: Project.find(id) }
-    else {}
+    case params.fetch(:reach)
+    when "" then {}
+    when /\Aspace-(\d+)\z/ then { space: Space.find($1) }
+    when /\Aproject-(\d+)\z/ then { project: Project.find($1) }
+    else raise ActionController::BadRequest, "reach"
     end
   end
 end

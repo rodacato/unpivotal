@@ -21,13 +21,15 @@ module AgentsHelper
     token.project ? "proyecto #{token.project.space.name} / #{token.project.name}" : "espacio #{token.space.name}"
   end
 
-  # The whole board first, then each space, then each project under its space.
-  def reach_options
+  # The whole board first, then each space, then each project under its space. A refused token keeps what was chosen.
+  def reach_options(token = nil)
+    chosen = ("space-#{token.space_id}" if token&.space_id) || ("project-#{token.project_id}" if token&.project_id) || ""
     spaces = Space.includes(:projects).order(:name)
     grouped_options_for_select(
       [ [ "Todo", [ [ "Todo el tablero", "" ] ] ],
         [ "Un espacio", spaces.map { |space| [ space.name, "space-#{space.id}" ] } ],
-        [ "Un proyecto", spaces.flat_map { |space| space.projects.sort_by(&:name).map { |project| [ "#{space.name} / #{project.name}", "project-#{project.id}" ] } } ] ]
+        [ "Un proyecto", spaces.flat_map { |space| space.projects.sort_by(&:name).map { |project| [ "#{space.name} / #{project.name}", "project-#{project.id}" ] } } ] ],
+      chosen
     )
   end
 

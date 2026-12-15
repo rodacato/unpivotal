@@ -69,6 +69,18 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
     expect(Project.find_by(name: "Huerto").space).to eq(cafe.space)
   end
 
+  it "writes no repository with a token that is not of the whole board, so it cannot tell whether one is taken outside" do
+    token = token_of(claude, space: cafe.space)
+    before = everything
+
+    [ "github.com/empleo/pendientes", "github.com/nube/libre" ].each do |repository|
+      created = use("create_project", token:, model: "x", order: "x", name: "Otro", space: "Freelance", repository:)
+      linked = use("link_repository", token:, model: "x", order: "x", project: "Freelance/Cafetería Nube", repository:)
+      expect([ created, linked ].map { |said| said[:problem] }).to all(start_with("Only a token of the whole board"))
+    end
+    expect(everything).to eq(before)
+  end
+
   it "goes with the place that it names, so a purge never leaves it open to everything" do
     scoped = AgentToken.issue(claude, computer: "Contenedor", project: pendientes)
     spaced = AgentToken.issue(claude, computer: "Otro", space: pendientes.space)
