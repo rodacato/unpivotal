@@ -53,6 +53,17 @@ RSpec.describe "What moved after a change", type: :request do
     expect(page.css(".row-shifted")).to be_empty
   end
 
+  it "numbers iterations by the moved story's project, also from Lado a lado" do
+    older = create_project(name: "Tienda en línea", began_on: Date.new(2026, 11, 30), starting_velocity: 8)
+    first = add_story(older, "Abrir la caja", points: 5)
+    pushed = add_story(older, "Cerrar la caja", points: 3)
+    get side_by_side_path
+    patch estimate_story_path(first), params: { points: 8 }, headers: { "Referer" => "http://www.example.com#{side_by_side_path}" }
+    follow_redirect!
+
+    expect(notice).to include("##{pushed.number} pasó a la 4.")
+  end
+
   it "tells the first three, and how many more" do
     idea = add_story(project, "Al principio", panel: "icebox", points: 8)
     change(move_story_path(idea), list: "backlog", place: "top")

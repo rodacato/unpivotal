@@ -105,10 +105,7 @@ class StoriesController < ApplicationController
     story = Story.find(id)
     before = Board.new(story.project, today: Date.current).offsets
     result = yield
-    after = Board.new(story.project, today: Date.current).offsets
-    if result.success? && after.any?
-      flash[:shifted] = { "moved" => [ story.id, before[story.id], after[story.id] ], "others" => Plan.shifted(before:, after:, moved: story.id) }
-    end
+    flash[:shifted] = WhatMoved.new(story.reload, before:, board: Board.new(story.project, today: Date.current)).to_flash if result.success?
     result
   end
 

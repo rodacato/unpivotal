@@ -80,32 +80,27 @@ module StoriesHelper
     after["estimate"] ? t("history.moved.with_points", move:, count: after["estimate"]) : move
   end
 
-  SHIFTS_TOLD = 3
-
   # How a row says that the last change of the plan took it to another week: the story moved, or one that it pushed.
   def shift_mark(story)
     shifted = flash[:shifted] or return
-    moved, from, to = shifted["moved"]
-    return "Recién movida" if moved == story.id && !to.nil? && from != to
+    return "Recién movida" if shifted.dig("moved", "id") == story.id
 
-    "Pasó a esta semana" if shifted["others"].any? { |id, _| id == story.id }
+    "Pasó a esta semana" if shifted["marked"].include?(story.id)
   end
 
   # What the notice adds after a change of the plan: the iteration of the moved story, unless the notice already says
   # that it changed list, and which others changed iteration. Nil when no story changed iteration.
-  def shift_text(shifted, board, event)
-    moved, from, to = shifted["moved"]
-    others = shifted["others"]
-    numbers = Story.where(id: [ moved, *others.map(&:first) ]).pluck(:id, :number).to_h
+  def shift_text(shifted, event)
+    moved = shifted["moved"]
     list_told = event.kind == "moved" && event.data.dig("after", "list")
-    told = [ (moved_text(numbers[moved], from, board.iteration(to).number) if to && from != to && !list_told),
-             *others.first(SHIFTS_TOLD).map { |id, offset| "##{numbers[id]} pasó a la #{board.iteration(offset).number}." },
-             ("Y #{others.size - SHIFTS_TOLD} más cambiaron de iteración." if others.size > SHIFTS_TOLD) ].compact
+    told = [ (moved_text(moved) if moved && !list_told),
+             *shifted["told"].map { |number, iteration| "##{number} pasó a la #{iteration}." },
+             ("Y #{shifted["more"]} más cambiaron de iteración." if shifted["more"].positive?) ].compact
     told.join(" ").presence
   end
 
-  def moved_text(number, from, iteration)
-    "##{number} #{from.nil? ? "entró a" : "pasó a"} la iteración #{iteration}."
+  def moved_text(moved)
+    "##{moved["number"]} #{moved["entered"] ? "entró a" : "pasó a"} la iteración #{moved["iteration"]}."
   end
 
   # What just happened, with the number first as everywhere else.
