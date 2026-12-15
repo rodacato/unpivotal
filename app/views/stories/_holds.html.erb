@@ -1,0 +1,10 @@
+<%# Read only: what waits for this story is changed on the story that waits. %>
+<% waiting = record.waiting_stories %>
+<% if waiting.any? %>
+  <div class="fact">
+    <span class="label">Bloquea</span>
+    <div class="holds">
+      <%= safe_join(waiting.map { |other| link_to other.reference_from(record.project_id), other, title: other.title }, ", ") %>
+    </div>
+  </div>
+<% end %>

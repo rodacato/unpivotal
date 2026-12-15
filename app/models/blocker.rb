@@ -20,9 +20,6 @@ class Blocker < ApplicationRecord
 
   # How the story in project_id, the one that waits, names it: "#14" in its own project, "knotty #3" in another, or the sentence.
   def words(project_id)
-    return reason if blocking_story.nil?
-    return "##{blocking_story.number}" if blocking_story.project_id == project_id
-
-    "#{blocking_story.project.name} ##{blocking_story.number}"
+    blocking_story.nil? ? reason : blocking_story.reference_from(project_id)
   end
 end

@@ -87,6 +87,7 @@ Status and panel names stay in English in the interface.
 18. A story blocker belongs to the same space, and is written where a sentence goes: the whole text "#14", or
     "Proyecto #14" for another project. It pauses while the blocking story is accepted or archived and returns if that
     is undone. A cycle is refused, paused blockers included. Purging the blocking story ends it as "Una historia purgada".
+    The blocking story says "Bloquea #20" when open or on its page, not on its row.
 19. A sentence blocker ends when the owner removes it. It stays in the history, and one story can have several.
 20. A blocked story offers no Start. If it had already started, the blocker only warns.
 

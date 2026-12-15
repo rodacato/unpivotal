@@ -3,12 +3,23 @@ class Story < ApplicationRecord
   has_many :notes, -> { order(created_at: :desc, id: :desc) }, dependent: :restrict_with_error
   has_many :blockers, -> { blocking_now.order(:id) }, dependent: :restrict_with_error
   has_many :standing_blockers, -> { not_ended.order(:id) }, class_name: "Blocker"
+  has_many :holding_blockers, -> { blocking_now.order(:id) }, class_name: "Blocker", foreign_key: :blocking_story_id, inverse_of: :blocking_story
   has_many :events, -> { order(:id) }, dependent: :restrict_with_error
 
   scope :kept, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil).order(archived_at: :desc) }
   scope :in_order, -> { order(:position, :id) }
   scope :accepted, -> { where(state: "accepted") }
+
+  # The stories that wait for this one now and can still move.
+  def waiting_stories
+    Story.kept.where.not(state: "accepted").where(id: holding_blockers.select(:story_id)).includes(:project).order(:project_id, :number).to_a
+  end
+
+  # "#14" seen from its own project, "Tienda #14" from another one.
+  def reference_from(project_id)
+    project_id == self.project_id ? "##{number}" : "#{project.name} ##{number}"
+  end
 
   def facts
     Stories::Domain::Facts.new(

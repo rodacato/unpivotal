@@ -80,6 +80,17 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
       .to match([ { blocker: kind_of(Integer), story: beside.number, project: "Tienda en línea" } ])
   end
 
+  it "leaves out of what a story blocks the stories outside the token" do
+    blocking = add_story(cafe, "Guardar la tarjeta")
+    inside = add_story(cafe, "Pagar con tarjeta")
+    beside = add_story(create_project(name: "Tienda en línea"), "Abrir la caja")
+    [ inside, beside ].each { |waiting| run(:BlockBy, waiting.id, blocking_id: blocking.id) }
+
+    said = use("read_story", token: token_of(claude, project: cafe), project: cafe.name, story: blocking.number)
+    expect(said[:blocks]).to eq([ { story: inside.number } ])
+    expect(said.to_s).not_to include("Tienda")
+  end
+
   it "still reaches what is inside, and says what it reaches" do
     token = token_of(claude, project: cafe)
 

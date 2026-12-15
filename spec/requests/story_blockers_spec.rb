@@ -85,6 +85,40 @@ RSpec.describe "A story that waits for another", type: :request do
     expect(blocking.reload.standing_blockers).to be_empty
   end
 
+  describe "the story that it waits for" do
+    def holds(on = blocking)
+      get story_path(on)
+      page.css(".fact").find { |fact| fact.at_css(".label")&.text == "Bloquea" }&.at_css(".holds")&.text.to_s.squish
+    end
+
+    it "says which stories wait for it, on its page and open in its panel" do
+      shop = create_project(name: "Tienda en línea")
+      other = add_story(shop, "Abrir la caja")
+      block("##{blocking.number}")
+      block("Cafetería Nube ##{blocking.number}", waiting: other)
+
+      expect(holds).to eq("##{story.number}, Tienda en línea ##{other.number}")
+      get project_path(project, abiertas: blocking.id)
+      expect(page.at_css("#open-#{blocking.id} .holds").text.squish).to eq("##{story.number}, Tienda en línea ##{other.number}")
+    end
+
+    it "stops saying it when the blocker is removed, or either story is accepted or archived" do
+      block("##{blocking.number}")
+      expect(holds).to eq("##{story.number}")
+
+      run(:Archive, story.id)
+      expect(holds).to eq("")
+      run(:Restore, story.id)
+      take(blocking, "start", "finish", "deliver", "accept")
+      expect(holds).to eq("")
+      run(:Undo, blocking.events.last.id)
+      expect(holds).to eq("##{story.number}")
+
+      run(:Unblock, story.reload.standing_blockers.first.id)
+      expect(holds).to eq("")
+    end
+  end
+
   it "keeps a sentence that only mentions a number" do
     block("##{blocking.number} del cliente")
 
