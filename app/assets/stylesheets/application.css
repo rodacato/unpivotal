@@ -405,6 +405,10 @@ p.panel-empty { display: block; }
 .row-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .row-facts .link { font-size: 12px; }
 .row-state { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.release-forecast { flex-basis: 100%; color: var(--text-secondary); font-size: 12px; }
+.release-late { color: var(--problem); }
+.release-badge { flex-shrink: 0; align-self: center; padding: 3px 8px; border: 1px solid var(--line); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.release-badge-late { border-color: var(--problem); background: var(--problem); color: #fff; }
 .row-agent { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
 .blocked { color: var(--problem); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .work .blocked { display: block; }

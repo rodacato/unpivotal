@@ -64,6 +64,15 @@ class StoriesController < ApplicationController
     end
   end
 
+  # An empty field takes the date away. A date the browser cannot send is refused like any other.
+  def release_date
+    text = params[:release_on].to_s
+    on = text.empty? ? nil : readable_date(text)
+    return refuse(Stories::Domain::Refusal.new(:unreadable_date)) if on == false
+
+    answer UseCases::DateRelease.new.call(id, on:, actor: Current.actor)
+  end
+
   def move
     place = { "top" => :top, "end" => :end }.fetch(params[:place]) { params[:place].to_i }
     answer UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: Current.actor)
@@ -89,6 +98,14 @@ class StoriesController < ApplicationController
 
   def points
     Integer(params[:points], exception: false)
+  end
+
+  # The date, or false when it is not one, or so far away that no plan reaches it.
+  def readable_date(text)
+    date = Date.iso8601(text)
+    date.year.between?(2000, 2100) && date
+  rescue Date::Error
+    false
   end
 
   def add_story

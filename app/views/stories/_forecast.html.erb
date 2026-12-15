@@ -1,0 +1,16 @@
+<%# When a release would arrive, and why (rule 17). Red only says that it is late. %>
+<% if (forecast = @board.forecast_of(story)) %>
+  <% if forecast.ready %>
+    <span class="row-state">Lista para aceptar</span>
+  <% else %>
+    <% late = forecast.weeks_late.positive? %>
+    <% blocked = forecast.blocked.map { |other| "#{other.reference_from(record.project_id)} bloqueada" } %>
+    <% cause = if late
+         full = forecast.due_off ? "es libre" : "está llena"
+         "la iteración #{forecast.due_iteration} #{full} y falta #{forecast.last.reference_from(record.project_id)}"
+       end %>
+    <span class="release-forecast<%= " release-late" if late %>">
+      Llegaría el <%= l forecast.day, format: "%-d %b" %><%= ": #{cause}" if cause %><%= " · #{blocked.join(" · ")}" if blocked.any? %>
+    </span>
+  <% end %>
+<% end %>

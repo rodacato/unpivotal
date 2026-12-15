@@ -34,6 +34,8 @@ es:
     blocked: "Está bloqueada. Quita lo que espera para empezarla."
     blocker_missing: "Escribe qué espera."
     accepted_is_done: "Ya está aceptada: no espera nada."
+    only_releases_have_a_date: "Solo una entrega lleva fecha."
+    unreadable_date: "Elige una fecha del calendario."
     blocks_itself: "Una historia no puede esperarse a sí misma."
     cycle: "%{story} ya espera a esta historia: se esperarían en círculo."
     unknown_story: "No hay una historia %{story}."
@@ -134,6 +136,8 @@ es:
     archived: "Archivada"
     restored: "Restaurada"
     undone: "Se deshizo lo anterior"
+    dated: "Fecha de entrega: %{day}"
+    undated: "Sin fecha de entrega"
   summary:
     steps:
       started: "Start"
@@ -158,6 +162,7 @@ es:
       one: "quedó en 1 punto."
       other: "quedó en %{count} puntos."
     type_changed: "ahora es %{type}."
+    dated: "tiene otra fecha de entrega."
     moved:
       backlog: "pasó al Backlog."
       current: "pasó a Current."

@@ -10,6 +10,7 @@ RSpec.describe "N4: state and history agree" do
   let!(:finished) { take(add_story(project, "Terminada"), "start", "finish") }
   let!(:delivered) { take(add_story(project, "Lista"), "start", "finish", "deliver") }
   let!(:incomplete) { take(add_story(project, "Incompleta"), "start", "finish", "deliver") }
+  let!(:release) { add_story(project, "Abrir a clientes", type: "release", points: nil) }
   let!(:archived) { add_story(project, "Vieja").tap { |old| run(:Archive, old.id, now:) } }
   let!(:note) { run(:WriteNote, story.id, body: "Primera nota", now:).value!.story.notes.first }
 
@@ -33,6 +34,7 @@ RSpec.describe "N4: state and history agree" do
       WriteNote: -> { run(:WriteNote, story.id, body: "Otra nota", now:) },
       Block: -> { run(:Block, started.id, reason: "Espera respuesta", now:) },
       BlockBy: -> { run(:BlockBy, started.id, blocking_id: story.id, now:) },
+      DateRelease: -> { run(:DateRelease, release.id, on: Date.new(2026, 12, 20), now:) },
       Unblock: -> { run(:Unblock, blocker.id, now:) },
       CorrectNote: -> { run(:CorrectNote, note.id, body: "Corregida", was: "Primera nota", now:) }
     }

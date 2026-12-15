@@ -1,6 +1,5 @@
 module StoriesHelper
-  TYPE_NAMES = { "feature" => "Feature", "bug" => "Bug", "chore" => "Chore" }.freeze
-  # A release is drawn in the plan in phase 3. Until then it is not offered.
+  TYPE_NAMES = { "feature" => "Feature", "bug" => "Bug", "chore" => "Chore", "release" => "Entrega" }.freeze
   TYPE_OPTIONS = TYPE_NAMES.invert.to_a.freeze
 
   def story_number(number)
@@ -59,6 +58,7 @@ module StoriesHelper
     when "estimated" then t("history.estimated", count: after["estimate"])
     when "type_changed" then t("history.type_changed", type: TYPE_NAMES.fetch(after["type"], after["type"]))
     when "rejected" then t("history.rejected", reason: after["rejection_reason"])
+    when "dated" then after["release_on"] ? t("history.dated", day: l(Date.iso8601(after["release_on"]), format: "%-d %b %Y")) : t("history.undated")
     when "edited" then t("history.edited.#{event.data["field"]}")
     else t("history.#{event.kind}")
     end

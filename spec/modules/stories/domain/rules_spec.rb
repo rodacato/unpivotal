@@ -246,6 +246,26 @@ RSpec.describe Stories::Domain::Rules do
     end
   end
 
+  describe "the date of a release" do
+    let(:day) { Date.new(2026, 12, 20) }
+
+    it "is set, changed and taken away, and only a release has one" do
+      dated = described_class.date_release(release, on: day)
+
+      expect(dated).to have_attributes(event: "dated", story: have_attributes(release_on: day))
+      expect(described_class.date_release(dated.story, on: nil).story.release_on).to be_nil
+      expect(described_class.date_release(dated.story, on: day)).to refused(:already_so)
+      expect(described_class.date_release(story, on: day)).to refused(:only_releases_have_a_date)
+      expect(described_class.date_release(release(state: "accepted"), on: day)).to refused(:accepted_is_frozen)
+    end
+
+    it "goes away when the release becomes another type" do
+      changed = described_class.change_type(release(release_on: day, list: "icebox"), type: "chore")
+
+      expect(changed.story.release_on).to be_nil
+    end
+  end
+
   describe "blocked by a story" do
     def block_by(blocking_id, waits: [], **facts) = described_class.block_by(story(**facts), blocking_id:, waits:)
     def reference(project, number) = Stories::Domain::Rules::Reference.new(project:, number:)
