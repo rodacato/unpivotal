@@ -317,6 +317,8 @@ p.panel-empty { display: block; }
 .work { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: 12px; min-height: 0; padding: 16px; overflow: auto; }
 @media (max-width: 1000px) { .work { grid-template-columns: minmax(0, 1fr); } }
 /* Three projects fit; more scroll sideways, so each column keeps the width of a panel. */
+/* Ordering happens on the project's page: here a row is not dragged, so it does not look like it could be. */
+.side-by-side .row[data-story] { cursor: auto; }
 .side-by-side { display: grid; flex: 1; grid-auto-flow: column; grid-auto-columns: minmax(320px, calc((100% - 24px) / 3)); gap: 12px; min-height: 0; padding: 16px; overflow: auto; }
 .group-empty { padding: 9px 14px; border-bottom: 1px solid var(--line); color: var(--text-secondary); font-size: 13px; }
 .row-project { flex-shrink: 0; width: 128px; overflow: hidden; color: var(--text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
