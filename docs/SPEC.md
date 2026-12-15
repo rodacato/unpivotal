@@ -56,7 +56,8 @@ Status and panel names stay in English in the interface.
    returns its state. Type and estimate are frozen once accepted.
 8. Finish with open tasks asks once, and can go on.
 9. Stories are archived and can be restored. Purging is separate (see Privacy).
-10. A story can move to another project of the same space. Nothing ever changes space.
+10. A story can move to another project of the same space. Nothing ever changes space. It takes the next number of its new
+    project, and its old number still leads to it.
 
 ### Plan
 11. Velocity is the mean of the last three closed iterations, rounded down, at least 1. Missing ones
@@ -116,7 +117,7 @@ Status and panel names stay in English in the interface.
 
 ### Finding and grouping
 30. Search covers titles, descriptions, notes, tasks and labels, in one project, one space or all, in plan
-    order. Every word has to be there, whatever its capitals and accents, and a number finds its story. `etiqueta:` narrows
+    order. Every word has to be there, whatever its capitals and accents, and a number finds every story that has it, each with its project. `etiqueta:` narrows
     it to a label. Tasks and labels join it in phase 4, when they exist.
 31. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
     planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
@@ -136,7 +137,8 @@ Status and panel names stay in English in the interface.
 36. What an agent does carries its name, its role and the model that it declares. It is kept as it was that day, so changing an agent
     later changes nothing of what is told.
 37. An agent always says in which project it works: that of its repository, or one that it names. It reads and changes nothing of
-    another one, even if it has the number of a story. A repository belongs to one project at most. A token can be limited to
+    another one. A number is read in the project that the agent names, so a number meant for another project reaches the
+    story that has it in this one. A repository belongs to one project at most. A token can be limited to
     one space or one project, and then nothing outside it exists for that token.
 
 ## Data
@@ -158,8 +160,9 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 - A text event names the field that changed, not its contents. Saves of one field by the same author within 30 minutes
   are one event. Other events keep the old and new value (state, estimate, list), so V2's charts can
   start from the first day.
-- Moving a story sends "after #142", not an index. An action locks its project and checks the state
-  again before writing.
+- Moving a story sends "after #142", not an index, read in that story's own project and never through an old number. An
+  action locks its project, or both projects in the order of their ids when it moves a story between them, and checks the
+  state again before writing.
 - Days of use are counted from events.
 
 ## Shape of the code
@@ -200,8 +203,9 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   app, and the content security policy allows nothing else, except the form of that login. Importing reads a file that the owner
   exports with their own tools. It waits in a private folder, and is deleted on importing or on cancelling. After an
   hour it no longer works, and it is deleted the next time the import is used.
-- Content is filtered from logs, which each installation keeps for a short time. Page titles and addresses use
-  the story number, not its text. What is searched for is in neither.
+- Content is filtered from logs, which each installation keeps for a short time. Page titles use the
+  project and the story number, and addresses its internal id ([ADR 0006](adr/0006-story-numbers-per-project.md)), never
+  its text. What is searched for is in neither.
 - Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,
   WebP or GIF up to 10 MB, served only to a logged-in session.
 - Every night the server makes an encrypted copy of the database and keeps it somewhere else. Each installation chooses

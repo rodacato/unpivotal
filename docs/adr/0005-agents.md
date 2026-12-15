@@ -49,7 +49,7 @@ the owner asked, and the history keeps them, except to create a project or write
 their undo and the points that a story already has, it is the domain that refuses without them.
 
 **6. A project knows its repository.** An agent asks for the context of the repository where it is working and gets that
-project alone. Every later request names its project too, and the number of a story of another one opens nothing. It reads
+project alone. Every later request names its project too, and a number is read only in that project ([ADR 0006](0006-story-numbers-per-project.md)). It reads
 another project only by its name, so the paid job does not enter a session about something else.
 
 When no project has the repository, the server cannot look at it, so it says what to offer: link a project that the owner
