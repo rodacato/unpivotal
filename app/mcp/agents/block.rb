@@ -14,6 +14,7 @@ module Agents
 
     def change(story:, reason: nil, blocked_by: nil, blocked_by_project: nil, **where)
       problem("Give either reason or blocked_by.") if reason.nil? == blocked_by.nil?
+      problem("That reason names a story. Give its number in blocked_by, and its project in blocked_by_project if it is another one.") if reason && Stories::Domain::Rules.reference(reason)
       story = find_story(story, **where)
       return outcome(UseCases::Block.new.call(story.id, reason:, actor:), story:) if reason
 

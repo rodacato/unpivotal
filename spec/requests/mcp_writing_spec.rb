@@ -186,6 +186,7 @@ RSpec.describe "What an agent writes", type: :request do
       expect(write("block", story: blocking.number, blocked_by: story.number)).to include(refused: "cycle", why: start_with("Cafetería Nube ##{story.number} ya espera"))
       expect(write("block", story: story.number, blocked_by: far.number, blocked_by_project: "Casa")).to eq(problem: "A story can only wait for another of its own space.")
       expect(write("block", story: story.number, blocked_by: blocking.number, reason: "x")).to eq(problem: "Give either reason or blocked_by.")
+      expect(write("block", story: story.number, reason: "Tienda ##{blocking.number}")[:problem]).to start_with("That reason names a story.")
     end
   end
 
