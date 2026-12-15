@@ -1,5 +1,5 @@
 # The stories that hold every word, in the title, the description or a note, in the order of the plan. Capitals and accents
-# do not matter, and a number also finds its story. Archived ones are left out, as in the panels.
+# do not matter, and a number also finds every story that has it in the projects searched. Archived ones are left out, as in the panels.
 class Search
   LONGEST = 100
   MOST = 200
@@ -7,7 +7,7 @@ class Search
   HOLDS = <<~SQL
     unaccent(stories.title || ' ' || stories.description) ILIKE unaccent(:part)
     OR EXISTS (SELECT 1 FROM notes WHERE notes.story_id = stories.id AND unaccent(notes.body) ILIKE unaccent(:part))
-    OR stories.id::text = :number
+    OR stories.number::text = :number
   SQL
   IN_ORDER = <<~SQL
     stories.state = 'accepted', array_position(ARRAY['current', 'backlog', 'icebox'], stories.list::text),

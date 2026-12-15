@@ -3,6 +3,6 @@
     Release
   <% else %>
     <%= select_tag :type, options_for_select(StoriesHelper::TYPE_OPTIONS, @state.choosing_points?(story) ? "feature" : story.type),
-          id: "type-#{story.id}", class: "select", "aria-label": "Tipo de ##{story.id}", disabled: story.accepted? || story.archived, autocomplete: "off" %>
+          id: "type-#{story.id}", class: "select", "aria-label": "Tipo de ##{record.number}", disabled: story.accepted? || story.archived, autocomplete: "off" %>
   <% end %>
 <% end %>

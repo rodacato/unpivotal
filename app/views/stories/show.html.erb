@@ -1,14 +1,14 @@
-<% content_for :title, "##{@story.id}" %>
+<% content_for :title, "#{@story.project.name} ##{@story.number}" %>
 <% content_for :strip do %>
-  <%= render "projects/path", here: story_number(@story.id) %>
+  <%= render "projects/path", here: story_number(@story.number) %>
   <% if (place = left_off) %><%= render "journal/left_off", place: %><% end %>
 <% end %>
 <% story = @story.facts %>
 <main class="story-page">
-  <section class="panel" aria-label="Historia <%= story.id %>">
+  <section class="panel" aria-label="Historia <%= @story.number %>">
     <div class="story-page-head <%= row_tone(story) %>">
       <%= icon story.type, size: 14, label: story.type %>
-      <%= story_number(story.id) %>
+      <%= story_number(@story.number) %>
       <h1 class="only-read"><%= @story.title %></h1>
       <div class="story-page-title"><%= render "stories/text_field", record: @story, field: "title", label: "Título", placeholder: "", rows: 1 %></div>
       <%= render "stories/saved", record: @story %>

@@ -49,7 +49,7 @@
     <ul class="archived">
       <% lessons.each do |note| %>
         <li>
-          <%= link_to story_path(note.story, anchor: "note-#{note.id}") do %><%= story_number(note.story_id) %><%= note.body %><% end %>
+          <%= link_to story_path(note.story, anchor: "note-#{note.id}") do %><%= story_number(note.story.number) %><%= note.body %><% end %>
         </li>
       <% end %>
     </ul>
@@ -61,8 +61,8 @@
     <ul class="archived">
       <% archived.each do |story| %>
         <li>
-          <%= link_to story do %><%= story_number(story.id) %><%= story.title %><% end %>
-          <%= story_button "Restaurar", restore_story_path(story), story: story.id, class: "link", "aria-label": "Restaurar ##{story.id}" %>
+          <%= link_to story do %><%= story_number(story.number) %><%= story.title %><% end %>
+          <%= story_button "Restaurar", restore_story_path(story), story: story.id, class: "link", "aria-label": "Restaurar ##{story.number}" %>
         </li>
       <% end %>
     </ul>

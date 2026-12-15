@@ -55,13 +55,13 @@ module SummariesHelper
   def summary_text(page)
     lines = [ "#{period_title(page.period, page.today)} · #{period_dates(page.period, page.today)} · #{page.space&.name || "Todos los espacios"}" ]
     lines << "" << "Accepted: #{accepted_count(page.accepted)}" if page.accepted.any?
-    page.accepted.each { |story| lines.push("- ##{story.id} #{story.title} (#{story.project.name})", *notes_text(page, story)) }
+    page.accepted.each { |story| lines.push("- ##{story.number} #{story.title} (#{story.project.name})", *notes_text(page, story)) }
     lines << "" << "Con avance: #{page.progressed.size}" if page.progressed.any?
     page.progressed.each do |entry|
-      lines.push("- ##{entry.story.id} #{entry.story.title} (#{entry.story.project.name}): #{steps_text(entry.steps)}", *notes_text(page, entry.story))
+      lines.push("- ##{entry.story.number} #{entry.story.title} (#{entry.story.project.name}): #{steps_text(entry.steps)}", *notes_text(page, entry.story))
     end
     lines << "" << "Sigue bloqueado: #{page.blocked.size}" if page.blocked.any?
-    lines += page.blocked.map { |story, from| "- ##{story.id} #{story.title} (#{story.project.name}): #{page.reasons_of(story)}, #{since(from, page.today)}" }
+    lines += page.blocked.map { |story, from| "- ##{story.number} #{story.title} (#{story.project.name}): #{page.reasons_of(story)}, #{since(from, page.today)}" }
     lines << "" << "Sin cambios." if page.empty?
     lines.join("\n")
   end

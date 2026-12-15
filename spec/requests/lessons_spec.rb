@@ -25,7 +25,7 @@ RSpec.describe "Lessons", type: :request do
     write("El total lleva la propina.", lesson: "1")
     run(:WriteNote, add_story(create_project(name: "Huerto")).id, body: "De otro", lesson: true)
 
-    expect(lessons).to eq([ "##{story.id}El total lleva la propina.", "##{story.id}La pasarela cobra dos veces si se reintenta." ])
+    expect(lessons).to eq([ "##{story.number}El total lleva la propina.", "##{story.number}La pasarela cobra dos veces si se reintenta." ])
   end
 
   it "keep the mark that another window gave them when an old page corrects the text" do

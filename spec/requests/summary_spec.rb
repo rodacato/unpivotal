@@ -69,7 +69,7 @@ RSpec.describe "The summary", type: :request do
 
     get summary_path(dia: "2026-12-09")
     expect(main).to match(/Sigue bloqueada 1 .*Pedir accesos al ambiente de pruebas Espera a Infraestructura · desde el martes Mis pendientes Sin cambios este día/)
-    expect(copied).to include("- ##{story.id} Pedir accesos al ambiente de pruebas (Mis pendientes): Espera a Infraestructura, desde el martes")
+    expect(copied).to include("- ##{story.number} Pedir accesos al ambiente de pruebas (Mis pendientes): Espera a Infraestructura, desde el martes")
     expect(periods).to include("Martes 8" => "1 bloqueada", "Ayer, miércoles 9" => "sin cambios", "Hoy, jueves 10" => "1 con avance")
 
     get summary_path(dia: "2026-12-10")
@@ -89,7 +89,7 @@ RSpec.describe "The summary", type: :request do
       Ayer · miércoles 9 dic · Personal
 
       Con avance: 1
-      - ##{watering.id} Regar (Huerto): Start · Nota
+      - ##{watering.number} Regar (Huerto): Start · Nota
         10:00 Falta la manguera.
         Y la llave.
     TEXT

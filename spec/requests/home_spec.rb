@@ -27,7 +27,7 @@ RSpec.describe "My work", type: :request do
   it "takes a story to Accepted, and back with one undo, without leaving" do
     story = take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
     get root_path(espacio: cafe.space_id)
-    press("Accept ##{story.id}")
+    press("Accept ##{story.number}")
 
     expect(request.fullpath).to eq(root_path(espacio: cafe.space_id))
     expect(notice).to include("quedó aceptada.")
@@ -39,7 +39,7 @@ RSpec.describe "My work", type: :request do
   it "asks for the reason of a Reject in place, and keeps the space" do
     story = take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
     get root_path(espacio: cafe.space_id)
-    get row(story).at_css("a[aria-label='Reject ##{story.id}']")["href"]
+    get row(story).at_css("a[aria-label='Reject ##{story.number}']")["href"]
     expect(page.at_css("form.reject a")["href"]).to eq(root_path(espacio: cafe.space_id, abiertas: story.id))
 
     submit(page.at_css("form.reject"), { _method: "patch", reason: "No deja elegir otra tarjeta." })
@@ -66,7 +66,7 @@ RSpec.describe "My work", type: :request do
   it "opens a story of the plan in place, with its own neighbours" do
     first, second = %w[Primero Segundo].map { |title| add_story(cafe, title) }
     get root_path(abiertas: first.id)
-    press("Bajar ##{first.id}")
+    press("Bajar ##{first.number}")
 
     expect(titles(cafe, "backlog")).to eq(%w[Segundo Primero])
     expect(group("Sigue")).to include(second.title)
@@ -77,7 +77,7 @@ RSpec.describe "My work", type: :request do
     watering = take(add_story(garden, "Regar"), "start")
     run(:WriteNote, watering.id, body: "Falta la manguera.")
     get root_path
-    expect(page.at_css(".left-off").text.squish).to eq("Dónde me quedé: ##{watering.id} · hoy 10:00 · «Falta la manguera.»")
+    expect(page.at_css(".left-off").text.squish).to eq("Dónde me quedé: ##{watering.number} · hoy 10:00 · «Falta la manguera.»")
 
     get root_path(espacio: cafe.space_id)
     expect(page.at_css("main").text).not_to include("Regar", "Huerto")

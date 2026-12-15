@@ -28,7 +28,7 @@ RSpec.describe "purge tasks" do
   end
 
   def purge(what, **named)
-    stub_const("ENV", ENV.to_h.except("STORY", "SPACE").merge(named.to_h { |key, value| [ key.to_s, value.to_s ] }))
+    stub_const("ENV", ENV.to_h.except("PROJECT", "STORY", "SPACE").merge(named.to_h { |key, value| [ key.to_s, value.to_s ] }))
     Rake::Task["purge:#{what}"].tap(&:reenable).invoke
   end
 
@@ -45,7 +45,7 @@ RSpec.describe "purge tasks" do
 
     Importing::Adapters::TemporaryFiles.new.keep("Un tablero a medias")
 
-    expect { purge(:story, STORY: story.id) }.to output(/1 historia\b.*Listo, se borró/m).to_stdout
+    expect { purge(:story, PROJECT: "freelance/cafetería nube", STORY: story.number) }.to output(/1 historia\b.*Listo, se borró/m).to_stdout
     expect(Dir.children(@folder)).to be_empty
     expect(everything).to eq(before)
     expect(kept.reload.notes.count).to eq(1)
@@ -69,7 +69,7 @@ RSpec.describe "purge tasks" do
 
     [ "", "pagar", "Freelance" ].each do |name|
       type(name)
-      expect { purge(:story, STORY: story.id) }.to raise_error(SystemExit).and output.to_stdout.and output(/No se borró nada/).to_stderr
+      expect { purge(:story, PROJECT: "Freelance/Cafetería Nube", STORY: story.number) }.to raise_error(SystemExit).and output.to_stdout.and output(/No se borró nada/).to_stderr
     end
     expect(everything).to eq(before)
   end
@@ -78,8 +78,9 @@ RSpec.describe "purge tasks" do
     story = full_story(cafe)
     allow(IO).to receive(:console).and_return(nil)
 
-    expect { purge(:story, STORY: story.id) }.to raise_error(SystemExit).and output(/necesita una terminal/).to_stderr
-    expect { purge(:story) }.to raise_error(SystemExit).and output(/No hay una historia/).to_stderr
+    expect { purge(:story, PROJECT: "Freelance/Cafetería Nube", STORY: story.number) }.to raise_error(SystemExit).and output(/necesita una terminal/).to_stderr
+    expect { purge(:story) }.to raise_error(SystemExit).and output(/No hay un proyecto/).to_stderr
+    expect { purge(:story, PROJECT: "Freelance/Cafetería Nube", STORY: story.number + 1) }.to raise_error(SystemExit).and output(/No hay una historia/).to_stderr
     expect { purge(:space, SPACE: "") }.to raise_error(SystemExit).and output(/No hay un espacio/).to_stderr
     expect(Story.exists?(story.id)).to be(true)
   end

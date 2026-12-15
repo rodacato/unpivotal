@@ -1,8 +1,8 @@
 import { sayProblem } from "notice"
 
 const DRAFTS = {
-  "note-text": (story) => `Tienes una nota sin guardar en #${story}. Guárdala o bórrala, y sigue.`,
-  "block-reason": (story) => `Tienes un bloqueo sin guardar en #${story}. Guárdalo o bórralo, y sigue.`
+  "note-text": (number) => `Tienes una nota sin guardar en #${number}. Guárdala o bórrala, y sigue.`,
+  "block-reason": (number) => `Tienes un bloqueo sin guardar en #${number}. Guárdalo o bórralo, y sigue.`
 }
 
 // A change of state or place can take a story off the page, and what was being written in it. Says so and answers true.
@@ -11,7 +11,7 @@ export function stopForDraft(story) {
     const field = document.getElementById(`${name}-${story}`)
     if (!field?.value.trim()) continue
 
-    sayProblem(problem(story))
+    sayProblem(problem(field.dataset.number))
     field.closest("details")?.setAttribute("open", "")
     field.focus()
     return true

@@ -3,8 +3,8 @@ module StoriesHelper
   # A release is drawn in the plan in phase 3. Until then it is not offered.
   TYPE_OPTIONS = TYPE_NAMES.invert.to_a.freeze
 
-  def story_number(id)
-    tag.span("##{id}", class: "number")
+  def story_number(number)
+    tag.span("##{number}", class: "number")
   end
 
   def board_path(state, **changes)
@@ -77,6 +77,6 @@ module StoriesHelper
     key = event.kind == "moved" ? [ "moved", ("stopped" if after["state"]), after["list"] || "place" ].compact.join(".") : event.kind
     key = "created.#{after["list"]}" if event.kind == "created"
     text = t("done.#{key}", count: after["estimate"].to_i, type: TYPE_NAMES[after["type"]])
-    safe_join([ story_number(event.story_id), " ", text ])
+    safe_join([ story_number(event.story.number), " ", text ])
   end
 end
