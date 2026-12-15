@@ -43,7 +43,7 @@ module Agents
     end
 
     def lessons_of(project)
-      Note.lessons.joins(:story).where(stories: { project_id: project.id }).limit(LESSONS).map { |note| { story: note.story_id, text: note.body } }
+      Note.lessons.joins(:story).includes(:story).where(stories: { project_id: project.id }).limit(LESSONS).map { |note| { story: note.story.number, text: note.body } }
     end
   end
 end

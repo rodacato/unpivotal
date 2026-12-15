@@ -18,7 +18,8 @@ module Agents
 
     def change(story:, list:, place: "end", after: nil, points: nil, **where)
       story = find_story(story, **where)
-      outcome(UseCases::Move.new.call(story.id, to: list, place: after || PLACES.fetch(place), points:, actor:), story:)
+      place = after ? story_numbered(after, project: story.project).id : PLACES.fetch(place)
+      outcome(UseCases::Move.new.call(story.id, to: list, place:, points:, actor:), story:)
     end
   end
 end

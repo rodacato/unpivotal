@@ -5,7 +5,7 @@ module Agents
 
     def brief(story)
       {
-        story: story.id, title: story.title, type: story.story_type, state: story.state, list: story.list, points: story.estimate,
+        story: story.number, title: story.title, type: story.story_type, state: story.state, list: story.list, points: story.estimate,
         waits_for: story.blockers.map { |blocker| { blocker: blocker.id, reason: blocker.reason } }.presence,
         rejected_because: story.rejection_reason, archived: (true if story.archived_at)
       }.compact

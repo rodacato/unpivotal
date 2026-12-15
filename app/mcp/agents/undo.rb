@@ -9,7 +9,7 @@ module Agents
     # Somebody else may have changed the story meanwhile. The rules undo only the last change, so another one is refused.
     def change(story:, change:, **where)
       story = find_story(story, **where)
-      event = story.events.find_by(id: change) || problem("Story ##{story.id} has no change #{change}.")
+      event = story.events.find_by(id: change) || problem("Story ##{story.number} has no change #{change}.")
       outcome(UseCases::Undo.new.call(event.id, actor:), story:)
     end
   end

@@ -71,7 +71,7 @@ RSpec.describe "What an agent reads", type: :request do
     %i[Start Finish].each { |step| run(step, accepted.id) }
     add_story(create_project(name: "Otro", space: "Empleo"), "De otro proyecto", panel: "icebox", points: nil)
     expect(accepted.reload.state).to eq("accepted")
-    in_order = cafe.stories.kept.where(list: "icebox").where.not(id: accepted.id).in_order.pluck(:id)
+    in_order = cafe.stories.kept.where(list: "icebox").where.not(id: accepted.id).in_order.pluck(:number)
     pages = [ 0, 2 ].map { |skip| use("list_stories", token:, repository: cafe.repository, list: "icebox", skip:) }
 
     expect(pages.flat_map { |page| page[:stories].map { |card| card[:story] } }).to eq(in_order)
@@ -96,7 +96,7 @@ RSpec.describe "What an agent reads", type: :request do
     story = add_story(cafe, "Pagar con tarjeta", description: "Sin volver a escribirla.")
     run(:WriteNote, story.id, body: "Mía")
     run(:WriteNote, story.id, body: "Del agente", actor: codex, lesson: true, now: BoardHelper::THURSDAY + 1.hour)
-    said = use("read_story", token:, project: cafe.name, story: story.id)
+    said = use("read_story", token:, project: cafe.name, story: story.number)
 
     expect(said).to include(title: "Pagar con tarjeta", description: "Sin volver a escribirla.", project: "Cafetería Nube", points: 3, text_version: be_present)
     expect(said[:notes]).to match([ include(by: "codex", text: "Del agente", lesson: true), include(by: "owner", text: "Mía") ])
