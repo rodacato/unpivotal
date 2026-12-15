@@ -67,8 +67,11 @@ RSpec.describe "What an agent reads", type: :request do
     stub_const("Agents::ListStories::PAGE", 2)
     3.times { |n| add_story(cafe, "Historia #{n}", panel: "icebox", points: nil) }
     run(:Archive, add_story(cafe, "Archivada", panel: "icebox", points: nil).id)
+    accepted = add_story(cafe, "Ya aceptada", panel: "icebox", points: nil, type: "chore")
+    %i[Start Finish].each { |step| run(step, accepted.id) }
     add_story(create_project(name: "Otro", space: "Empleo"), "De otro proyecto", panel: "icebox", points: nil)
-    in_order = cafe.stories.kept.where(list: "icebox").in_order.pluck(:id)
+    expect(accepted.reload.state).to eq("accepted")
+    in_order = cafe.stories.kept.where(list: "icebox").where.not(id: accepted.id).in_order.pluck(:id)
     pages = [ 0, 2 ].map { |skip| use("list_stories", token:, repository: cafe.repository, list: "icebox", skip:) }
 
     expect(pages.flat_map { |page| page[:stories].map { |card| card[:story] } }).to eq(in_order)
