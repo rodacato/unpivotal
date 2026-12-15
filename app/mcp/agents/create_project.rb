@@ -15,6 +15,8 @@ module Agents
 
     def change(name:, space:, repository: nil, starting_velocity: 5)
       problem("This token reaches one project, so it creates none.") if token.project_id
+      # A repository is unique in the whole board, so writing one would tell whether a project outside the scope has it.
+      problem("Only a token of the whole board writes a repository. Create it without one; the owner can add it.") if repository && !token.whole_board?
       space = token.spaces.find_by("lower(name) = lower(?)", space.squish) || problem("There is no space with that name. Ask the owner: only they create one.")
       project = space.projects.create(name:, repository:, starting_velocity:, began_on: Date.current)
       problem(project.errors.full_messages.join(" ")) unless project.persisted?

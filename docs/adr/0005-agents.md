@@ -23,8 +23,9 @@ token for each agent and computer, so losing a computer closes only that one. Th
 Each token has a scope, chosen when it is created and never changed: the whole board, one space, or one project. Outside it,
 nothing exists for that token. A project, a repository or a story number of another place answers as if there were none, and
 the answer offers nothing that the token could not do. Every tool finds its project in one place, which looks only inside the
-scope, so a new tool cannot forget it. A token of a space creates projects only in that space; one of a project creates none
-and links no repository. The scope belongs to the token and not to the agent, so `claude` can have the whole board on the
+scope, so a new tool cannot forget it. A token of a space creates projects only in that space; one of a project creates none.
+Only a token of the whole board writes a repository, because a repository is unique in the whole board and a refusal would
+tell that a project outside has it. The scope belongs to the token and not to the agent, so `claude` can have the whole board on the
 owner's computer and one project in a devcontainer. To widen it, the owner revokes the token and creates another.
 
 **3. An agent is a member of the team.** It has a handle that never changes and is never used again, a name, a tool and, if the owner wants,

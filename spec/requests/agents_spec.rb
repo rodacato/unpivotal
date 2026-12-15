@@ -73,6 +73,19 @@ RSpec.describe "The team of agents", type: :request do
     expect(page.css("#new-token-reach option").map(&:text)).to eq([ "Todo el tablero", "Empleo", "Freelance", "Empleo / Mis pendientes", "Freelance / Cafetería Nube" ])
   end
 
+  it "keeps what a refused token was to open, and refuses a scope that it cannot read" do
+    cafe = create_project
+    create_token(claude, computer: "Laptop")
+    expect(create_token(claude, computer: "laptop", reach: "project-#{cafe.id}")).to be_nil
+    expect(page.at_css("#new-token-reach option[selected]")["value"]).to eq("project-#{cafe.id}")
+
+    [ "proyecto-#{cafe.id}", "project-", nil ].each do |reach|
+      post agent_tokens_path(claude), params: { computer: "Otra", reach: }.compact
+      expect(response).to have_http_status(:bad_request)
+    end
+    expect(claude.tokens.count).to eq(1)
+  end
+
   it "gives one token to each computer, and revoking it leaves the others" do
     laptop = create_token(claude, computer: "Laptop")
     desktop = create_token(claude, computer: "Escritorio")

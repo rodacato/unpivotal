@@ -37,7 +37,7 @@
           <%= form.label :computer, "Nuevo token", for: "new-token", class: "step-name" %>
           <%= form.text_field :computer, id: "new-token", value: refused&.computer, class: "field", required: true, maxlength: 60, autocomplete: "off", placeholder: "En qué computadora" %>
           <%= form.label :reach, "Qué abre", for: "new-token-reach", class: "step-name" %>
-          <%= form.select :reach, reach_options, {}, id: "new-token-reach", class: "field", autocomplete: "off" %>
+          <%= form.select :reach, reach_options(refused), {}, id: "new-token-reach", class: "field", autocomplete: "off" %>
           <p class="help">En un contenedor, dale solo su proyecto: si el token se filtra, abre eso y nada más.</p>
           <%= form.submit "Crear token", class: "button" %>
           <% if refused %><p class="problem" role="alert"><%= refused.errors.full_messages.join(" ") %></p><% end %>
