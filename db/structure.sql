@@ -352,6 +352,7 @@ CREATE TABLE public.projects (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     repository character varying,
+    next_number integer DEFAULT 1 NOT NULL,
     CONSTRAINT projects_starting_velocity CHECK (((starting_velocity >= 1) AND (starting_velocity <= 100)))
 );
 
@@ -465,6 +466,7 @@ CREATE TABLE public.stories (
     archived_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    number integer NOT NULL,
     CONSTRAINT stories_accepted_on CHECK ((((state)::text = 'accepted'::text) = (accepted_on IS NOT NULL))),
     CONSTRAINT stories_estimate CHECK ((estimate = ANY (ARRAY[0, 1, 2, 3, 5, 8]))),
     CONSTRAINT stories_have_a_title CHECK (((title)::text ~ '[^[:space:]]'::text)),
@@ -833,6 +835,13 @@ CREATE INDEX index_stories_on_project_id_and_list_and_position ON public.stories
 
 
 --
+-- Name: index_stories_on_project_id_and_number; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_stories_on_project_id_and_number ON public.stories USING btree (project_id, number);
+
+
+--
 -- Name: project_pauses_only_one_open; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -964,6 +973,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215120000'),
 ('20261215000000'),
 ('20261214210000'),
 ('20261214200000'),

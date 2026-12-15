@@ -7,7 +7,7 @@ module Stories
       def add_story(project_id, change, title:, description:, actor:, now:)
         project = Project.find(project_id)
         project.with_lock do
-          story = project.stories.create!(title:, description:, created_at: now, **columns_of(change.story, archived_at: nil))
+          story = project.stories.create!(number: take_number(project), title:, description:, created_at: now, **columns_of(change.story, archived_at: nil))
           lists = lists_of(project).put(story.facts, change.place)
           save_place(story, lists.in(story.list))
           after = change.story.to_h.slice(:type, :list, :estimate)
@@ -91,6 +91,11 @@ module Stories
       end
 
       private
+
+      # Under the lock of the project. A number taken is never given again, even if the story is archived or purged.
+      def take_number(project)
+        project.next_number.tap { |number| project.update_columns(next_number: number + 1) }
+      end
 
       def lists_of(project)
         ids = project.stories.kept.in_order.pluck(:list, :id).group_by(&:first).transform_values { |rows| rows.map(&:last) }
