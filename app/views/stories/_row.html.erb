@@ -12,12 +12,13 @@
   <div class="row-text">
     <% if open %>
       <%= story_number(record.number) %><span class="row-state"><%= story.state.capitalize unless story.unstarted? %></span>
+      <%= render("stories/lateness", story:) if story.release? %>
     <% else %>
       <%= link_to record, class: "row-title", draggable: false do %>
         <%= story_number(record.number) %><% if story.release? %><strong><%= t(".release", title: record.title) %></strong> · <%= story.release_on ? l(story.release_on, format: "%-d %b") : t(".no_date") %><% else %><%= record.title %><% end %>
       <% end %>
       <div class="row-facts">
-        <%= render("stories/forecast", story:, record:) if story.release? %>
+        <% if story.release? %><%= render "stories/lateness", story: %><%= render "stories/forecast", story:, record: %><% end %>
         <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
         <% if (mark = shift_mark(story)) %><span class="row-state row-shifted"><%= mark %></span><% end %>
         <% if story.in_progress? && (agent = agent_name(@board.working_on(story))) %><span class="row-agent"><%= agent %></span><% end %>
@@ -27,7 +28,6 @@
       </div>
     <% end %>
   </div>
-  <%= render("stories/lateness", story:) if story.release? %>
   <% unless @state.rejecting?(story) %>
     <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rechazar: story.id }) %>
   <% end %>

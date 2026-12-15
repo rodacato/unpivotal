@@ -1,4 +1,4 @@
-<%# Aligned to the right, so with many rows the eye finds what is late first. Without a date there is nothing to compare. %>
+<%# First under the title, so a narrow panel keeps the title whole. Without a date there is nothing to compare. %>
 <% forecast = @board.forecast_of(story) %>
 <% if forecast && !forecast.ready && story.release_on %>
   <% if forecast.weeks_late.positive? %>
