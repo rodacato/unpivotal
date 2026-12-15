@@ -63,9 +63,10 @@ Status and panel names stay in English in the interface.
 11. Velocity is the mean of the last three closed iterations, rounded down, at least 1. Missing ones
     count as the project's starting velocity, which the owner gives when creating it (5 by default).
     The screen says when the number still includes it. The partial first week does not count.
-12. A closed week with nothing accepted counts as zero. The owner can mark a week off, even
-    afterwards, and it is skipped in every project. After three zeros the project says "Sin ritmo
-    reciente" and shows no dates.
+12. A closed week with nothing accepted counts as zero. The owner can mark a week off in Ajustes, ahead or even
+    afterwards, and it is skipped in every project: it does not count in the velocity, and a later one holds no points of
+    the plan, so the Backlog shows it as "Semana libre" and the stories after it end a week later. Current stays as chosen.
+    After three zeros the project says "Sin ritmo reciente" and shows no dates.
 13. A paused project shows no dates and leaves My work. Weeks touched by the pause do not count.
 14. Current holds what the owner put there, and nothing enters or leaves by itself: on Monday what was not accepted stays.
     The Backlog starts in the next iteration. Points are laid end to end, as many per iteration as the velocity: first what
@@ -214,7 +215,7 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   removes everything that belongs to it, history included, and leaves no trace. Inside that command the database lets go
   only of the history of what was named. Backups keep it until they expire.
 - Export gives JSON, plus images from phase 5. It holds only the spaces that the owner names each time, so Empleo is never
-  included by default. The file is not encrypted, and the page says so.
+  included by default, and the weeks off, which belong to no space. The file is not encrypted, and the page says so.
 - Empleo holds the owner's notes and links, never copied tickets, code or internal data. The app
   cannot check this; it is the owner's rule.
 - A public demo is another installation with its own database and invented data. It is not part of V1.

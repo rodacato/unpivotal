@@ -62,6 +62,10 @@ es:
     project_pauses: { one: "1 pausa", other: "%{count} pausas" }
     projects: { one: "1 proyecto", other: "%{count} proyectos" }
     spaces: { one: "1 espacio", other: "%{count} espacios" }
+  weeks_off:
+    added: "Listo: la semana del %{week} es libre en todos los proyectos."
+    removed: "Listo: la semana del %{week} vuelve a contar."
+    no_day: "Elige un día de la semana que no vas a trabajar."
   spaces:
     created: "Listo: ya existe el espacio %{name}. Agrégale su primer proyecto."
     renamed: "Listo: ahora se llama %{name}."

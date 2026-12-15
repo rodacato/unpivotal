@@ -20,6 +20,7 @@
     </div>
   </section>
   <%= render "settings/team" %>
+  <%= render "settings/weeks_off" %>
   </div>
   <div class="settings-side">
   <section class="panel" aria-labelledby="export">
@@ -28,7 +29,7 @@
       <div class="stacked-form"><p>Todavía no hay nada que exportar.</p></div>
     <% else %>
       <%= form_with url: export_path, class: "stacked-form", data: { turbo: false } do |form| %>
-        <p>Descarga un archivo JSON con todo lo de los espacios que elijas: proyectos, historias, notas, bloqueos e historial, también lo archivado.</p>
+        <p>Descarga un archivo JSON con todo lo de los espacios que elijas: proyectos, historias, notas, bloqueos e historial, también lo archivado. También van tus semanas libres.</p>
         <fieldset class="choices">
           <legend class="step-name">Espacios</legend>
           <% @spaces.each do |space| %>

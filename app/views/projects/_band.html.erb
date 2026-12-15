@@ -3,7 +3,9 @@
   <div class="band-facts">
     <h3 class="band-title">Iteración <%= iteration.number %></h3>
     <span><%= week_dates(iteration) %></span>
-    <% if @board.forecast? %>
+    <% if week.off %>
+      <span class="band-points">Semana libre</span>
+    <% elsif @board.forecast? %>
       <span class="band-points"><%= week_points(week, @board.velocity.points) %></span>
     <% elsif week.accepted_points.positive? %>
       <span class="band-points"><%= week.accepted_points %> aceptados</span>
