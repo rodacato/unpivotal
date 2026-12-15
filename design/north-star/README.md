@@ -105,6 +105,12 @@ What is built differs from the images on purpose in this:
 - The description is always a text field while it is plain text. "Editar" comes with markdown.
 - Rejecting from a panel asks for the reason inside that panel, not on the full page.
 - The project menu says how many stories are in progress until releases give it a date to show.
+- A release in the plan has its number, its Accept, and "1 semana tarde" first under its title, where the images have the
+  badge at the right. With the badge and the button on one line, a narrow panel broke the title mid-word.
+- A row in **Done** says "Accepted" under its title, like the state of every other row.
+- A column of **Lado a lado** has no **+**: a story is added from its project. One is added if real use asks for it.
+- After a move, the notice keeps the list the story went to ("pasó al Backlog") and adds which others changed iteration.
+  The rows mark both, and the board shows the iteration the story landed in.
 
 The import has no image. Its two pages use the form panel of a new project: one to choose the file, and one that says
 what would enter before saving it.

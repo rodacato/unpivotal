@@ -29,6 +29,20 @@ RSpec.describe "A release", type: :request do
     expect(row(release).at_css(".release-late")).to be_present
   end
 
+  it "says how late under its title, before why, so a narrow panel keeps the title whole" do
+    date(Date.new(2026, 12, 20))
+    get project_path(project)
+
+    expect(row(release).css(".row-facts > *").map { |fact| fact["class"] }.first(2)).to eq([ "release-badge release-badge-late", "release-forecast release-late" ])
+  end
+
+  it "still says how late while it is open in its row" do
+    date(Date.new(2026, 12, 20))
+    get project_path(project, abiertas: release.id)
+
+    expect(row(release).at_css(".release-badge-late")&.text).to eq("1 semana tarde")
+  end
+
   it "says it is on time, in a colour that is not the one of being late" do
     date(Date.new(2026, 12, 31))
 
