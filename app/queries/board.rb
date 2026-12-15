@@ -79,13 +79,21 @@ class Board
     )
   end
 
-  # What was accepted before this week, by the offset of its iteration, the latest first (the Done panel). An archived
-  # story is not shown, though its points still count in the velocity.
+  DONE_ITERATIONS = 12
+
+  # What was accepted in the last iterations before this one, by offset, the latest first (the Done panel). It stops at
+  # a quarter, so the board does not grow with its history. An archived story is not shown, though its points count.
   def done
     this_week = Iteration.monday_of(today)
-    @done ||= project.stories.kept.accepted.where(accepted_on: ...this_week).includes(blockers: { blocking_story: :project })
+    @done ||= project.stories.kept.accepted.where(accepted_on: (this_week - DONE_ITERATIONS * 7)...this_week).includes(:blockers)
                      .order(:accepted_on, :id).group_by { |story| (Iteration.monday_of(story.accepted_on) - this_week).to_i / 7 }
                      .sort_by { |offset, _| -offset }.to_h
+  end
+
+  # The Monday of the last iteration that Done shows, when something was accepted before it.
+  def done_before
+    first = Iteration.monday_of(today) - DONE_ITERATIONS * 7
+    first if project.stories.kept.accepted.exists?(accepted_on: ...first)
   end
 
   def week_of(story)

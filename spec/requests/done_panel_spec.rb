@@ -40,6 +40,16 @@ RSpec.describe "The Done panel", type: :request do
     expect(panel_text("Done")).to include("Aquí queda lo aceptado en iteraciones anteriores")
   end
 
+  it "stops at twelve iterations, and sends what came before to the summary of its week" do
+    accept("En la duodécima", on: Date.new(2026, 9, 14))
+    accept("Antes de ellas", on: Date.new(2026, 9, 10))
+    open_done
+
+    expect(panel_text("Done")).to include("En la duodécima")
+    expect(panel_text("Done")).not_to include("Antes de ellas")
+    expect(panel("Done").at_css("a[href*='resumen']")["href"]).to include("semana=2026-09-07")
+  end
+
   it "counts stories when what was accepted had no points" do
     take(add_story(project, "Actualizar la pasarela", type: "chore", points: nil), "start", "finish", now: Date.new(2026, 12, 1).in_time_zone.change(hour: 10))
     open_done

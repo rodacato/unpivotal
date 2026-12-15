@@ -13,6 +13,9 @@
   </div>
   <%= render partial: "searches/story", collection: stories, as: :story %>
 <% end %>
-<% if @board.done.empty? %>
+<% if (first = @board.done_before) %>
+  <p class="panel-empty">Lo anterior está en el <%= link_to "resumen de cada semana", summary_path(semana: (first - 7).iso8601, espacio: @project.space_id) %>.</p>
+<% end %>
+<% if @board.done.empty? && first.nil? %>
   <p class="panel-empty">Aquí queda lo aceptado en iteraciones anteriores, de la más reciente hacia atrás.</p>
 <% end %>
