@@ -136,7 +136,8 @@ Status and panel names stay in English in the interface.
 36. What an agent does carries its name, its role and the model that it declares. It is kept as it was that day, so changing an agent
     later changes nothing of what is told.
 37. An agent always says in which project it works: that of its repository, or one that it names. It reads and changes nothing of
-    another one, even if it has the number of a story. A repository belongs to one project at most.
+    another one, even if it has the number of a story. A repository belongs to one project at most. A token can be limited to
+    one space or one project, and then nothing outside it exists for that token.
 
 ## Data
 
@@ -148,7 +149,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | `spaces`, `projects`, `project_pauses` | Names, starting velocity, pauses | 1 |
 | `stories`, `notes` | Project, type, number (its id), title, description, estimate, state, list, position, release date, accepted on | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
-| `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer and its last use | 2 |
+| `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer, its scope and its last use | 2 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
 
@@ -185,8 +186,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   reports use invented seeds. Production access needs the owner present. The only exception is `/mcp`, with a token that
   the owner gave to that agent.
 - An agent enters only through `/mcp` and only with its token. There is one for each computer, it is shown once, the app
-  keeps its digest, and the owner can revoke it at any time. It opens every space, and what an agent reads reaches
-  whoever runs its model. [ADR 0005](adr/0005-agents.md) says why.
+  keeps its digest, and the owner can revoke it at any time. It opens the whole board, one space or one project, as the owner
+  chose when creating it, and what an agent reads reaches whoever runs its model. [ADR 0005](adr/0005-agents.md) says why.
 - Nobody enters with only a password from the internet. Each installation puts an identity check in front of the app,
   turns on the login with GitHub, or both. With GitHub on, one account enters, and while it is let in the password
   opens nothing, even if GitHub is off. A new installation opens on a first setup, and whoever finishes it is the
@@ -223,6 +224,7 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 | N4 | State and history agree | For every use case, a failure writing the event leaves the state untouched | 1 |
 | N5 | A copy can be restored | `bin/backup-drill` compares every table of a restored copy; each installation restores one of its own | 0, again in 2 and 5 |
 | N6 | No job or client content in the repo | Seeds are invented; a local check before each push uses a list kept outside the repo | 0 |
+| N7 | A token reaches only its scope | Every tool, called with a token of one space or one project about a project, repository or story outside it, answers as if it did not exist and writes nothing | 2 |
 
 ## Phases
 

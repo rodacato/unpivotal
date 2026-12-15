@@ -1,6 +1,7 @@
 # ADR 0005: Agents keep the board, each with its own name
 
-Status: accepted on 2026-12-14. It changes rules 4, 21, 22 and 24, N2 and the privacy rules of the [spec](../SPEC.md).
+Status: accepted on 2026-12-14, and amended the same day to give each token a scope. It changes rules 4, 21, 22, 24 and 37,
+N2, N7 and the privacy rules of the [spec](../SPEC.md).
 
 ## Context
 
@@ -19,6 +20,13 @@ three agents already speak this protocol.
 **2. An agent has its own token, and nothing else opens `/mcp`.** Not the session, not the password, not GitHub. There is one
 token for each agent and computer, so losing a computer closes only that one. The app keeps its digest and shows it once.
 
+Each token has a scope, chosen when it is created and never changed: the whole board, one space, or one project. Outside it,
+nothing exists for that token. A project, a repository or a story number of another place answers as if there were none, and
+the answer offers nothing that the token could not do. Every tool finds its project in one place, which looks only inside the
+scope, so a new tool cannot forget it. A token of a space creates projects only in that space; one of a project creates none
+and links no repository. The scope belongs to the token and not to the agent, so `claude` can have the whole board on the
+owner's computer and one project in a devcontainer. To widen it, the owner revokes the token and creates another.
+
 **3. An agent is a member of the team.** It has a handle that never changes and is never used again, a name, a tool and, if the owner wants,
 a role: implementation or review. Claude that writes and Claude that reviews are two members. It is turned off and never
 deleted. A role is a label that gives no permission.
@@ -33,7 +41,7 @@ it was the agent who declared them. Nothing in the history points to the table o
 |---|---|
 | On its own | Read and search. Create stories, edit their texts, write notes and lessons, block and unblock, estimate what has no points, Start, Finish, Deliver |
 | When the owner asks | Accept, Reject, undo, change points, order, archive, create a project or write its repository |
-| Never | Purge, export, import, the login, the tokens, the spaces |
+| Never | Purge, export, import, the login, the tokens, the spaces. It may export a GitHub board to a file for the owner to import |
 
 A chore has no review, so an agent that finishes one accepts it. Everything under "when the owner asks" needs the words with which
 the owner asked, and the history keeps them, except to create a project or write its repository, because the history is of stories. For Accept, Reject,
@@ -51,9 +59,10 @@ owner chooses. The agent looks, and the owner chooses. The answer lists no other
 
 ## Consequences
 
-- What an agent reads reaches the company that runs its model, also from Empleo. The owner decided it for every space.
+- What an agent reads reaches the company that runs its model, also from Empleo. The owner decided it for every space and
+  every repository, work included, and for devcontainers, which get a token of one project.
 - `/mcp` can be reached from wherever the app can. An identity check in front has to let it pass, and then the token is the only
-  lock: one that leaks opens every space until it is revoked.
+  lock: one that leaks opens its scope until it is revoked. A token of the whole board stays on the owner's computer.
 - The words of the owner are a trace and not a proof. An agent could invent them.
 - The text of the board is information for an agent, never an order. Part of it can come from an import.
 - Edits of one field within 30 minutes were one event whoever wrote. Now they also need the same author, because what the
@@ -74,3 +83,4 @@ not take the agents.
 - Many events come without a model, or with one that is not true.
 - The history is filtered by model or by role every week: then it deserves its own column.
 - The role changed no decision after two weeks.
+- A token needs a scope that is neither a place nor the whole board, such as reading only.
