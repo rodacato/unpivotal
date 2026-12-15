@@ -48,7 +48,7 @@ RSpec.describe "What an agent reads", type: :request do
 
   it "does not guess a project, and does not name the others" do
     tasks
-    expect(context(repository: "https://github.com/nube/otro")[:problem]).to include("No project has that repository")
+    expect(context(repository: "https://github.com/nube/otro")[:problem]).to eq("No project has the repository github.com/nube/otro.")
     expect(said_an_error?).to be(true)
     expect(response.body).not_to include("Mis pendientes")
     expect(context[:problem]).to include("Say which project")

@@ -58,8 +58,24 @@ module Agents
       return project_named(project) if project.present?
       return problem("Say which project, with repository or with project.") if repository.blank?
 
-      Project.find_by(repository: Repository.address(repository)) ||
-        problem("No project has that repository. Ask the owner which project it is, or to write the repository in its settings.")
+      address = Repository.address(repository)
+      Project.find_by(repository: address) || raise(Problem.new(without_project(address)))
+    end
+
+    # The server cannot look at the repository, so the agent looks, and the owner chooses. Other projects are not listed,
+    # so that one repository does not show what is in another space.
+    def without_project(address)
+      {
+        problem: "No project has the repository #{address}.",
+        before_you_ask: "Look in the repository for a plan: a GitHub Project of it, open issues, or a file of pending work such as TODO.md. Do not change anything yet.",
+        offer_the_owner: [
+          "Link it to a project that already exists, if they name it: link_repository.",
+          "Create a project for it, asking for its name and space: create_project with this repository.",
+          "If it has a GitHub Project, import it as a new project. The owner does it in Importar (/importar/archivo), with the command that the page shows. Then link_repository.",
+          "Bring the pending items that they choose into the Icebox of its project, with create_story. Never all of them without asking: such a list is often out of date.",
+          "Go on without the board, and do not ask again in this session."
+        ]
+      }
     end
 
     def project_named(text)
