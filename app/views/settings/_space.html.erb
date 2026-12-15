@@ -1,13 +1,13 @@
 <% problem = space.errors.full_messages.to_sentence.presence %>
 <div class="space-row">
   <span class="space-name"><%= problem ? space.name_was : space.name %></span>
-  <span class="secondary"><%= space.projects.empty? ? "sin proyectos" : pluralize(space.projects.size, "proyecto", plural: "proyectos") %></span>
-  <%= link_to "Agregar proyecto", new_project_path(espacio: space.id), class: "link", "aria-label": "Agregar proyecto en #{space.name}" %>
+  <span class="secondary"><%= space.projects.empty? ? t(".no_projects") : t(".projects", count: space.projects.size) %></span>
+  <%= link_to t(".add_project"), new_project_path(espacio: space.id), class: "link", "aria-label": t(".add_project_in", space: space.name) %>
   <details class="space-rename" <%= "open" if problem %>>
-    <summary aria-label="Cambiar el nombre de <%= space.name %>">Cambiar nombre</summary>
+    <summary aria-label="<%= t(".rename_label", space: space.name) %>"><%= t(".rename") %></summary>
     <%= form_with url: space_path(space), method: :patch, class: "space-form" do |form| %>
-      <%= form.text_field :name, id: "space-name-#{space.id}", value: space.name, class: "field", required: true, maxlength: 60, autocomplete: "off", "aria-label": "Nombre del espacio" %>
-      <%= form.submit "Guardar", class: "button button-outline" %>
+      <%= form.text_field :name, id: "space-name-#{space.id}", value: space.name, class: "field", required: true, maxlength: 60, autocomplete: "off", "aria-label": t(".name") %>
+      <%= form.submit t(".save"), class: "button button-outline" %>
       <% if problem %><p class="problem" role="alert"><%= problem %></p><% end %>
     <% end %>
   </details>

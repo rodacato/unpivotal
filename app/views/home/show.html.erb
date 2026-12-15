@@ -1,4 +1,4 @@
-<% content_for :title, "Mi trabajo" %>
+<% content_for :title, t(".title") %>
 <% content_for :strip do %>
   <% if (place = left_off) %>
     <%= render "journal/left_off", place:, with_note: true %>
@@ -8,12 +8,12 @@
 <% if project_list.spaces.empty? %>
   <main class="page">
     <section class="panel form-panel" aria-labelledby="start">
-      <div class="panel-head"><h1 class="panel-title" id="start">Mi trabajo</h1></div>
+      <div class="panel-head"><h1 class="panel-title" id="start"><%= t(".title") %></h1></div>
       <div class="panel-empty">
-        <strong>Empieza aquí.</strong>
-        <p>Crea tu primer proyecto y dile a qué espacio pertenece: Personal, Empleo, Freelance o el que quieras.</p>
-        <%= link_to "Crear proyecto", new_project_path, class: "button" %>
-        <%= link_to "Importar un tablero de GitHub", new_import_path, class: "link" %>
+        <strong><%= t(".start_here") %></strong>
+        <p><%= t(".first_project") %></p>
+        <%= link_to t(".create_project"), new_project_path, class: "button" %>
+        <%= link_to t(".import_board"), new_import_path, class: "link" %>
       </div>
     </section>
   </main>
@@ -21,27 +21,27 @@
   <main class="work">
     <section class="panel" aria-labelledby="my-work">
       <div class="panel-head">
-        <h1 class="panel-title" id="my-work">Qué me toca</h1>
-        <span class="panel-fact"><%= @my_work.space&.name || "todos los espacios" %></span>
+        <h1 class="panel-title" id="my-work"><%= t(".to_do") %></h1>
+        <span class="panel-fact"><%= @my_work.space&.name || t(".all_spaces") %></span>
       </div>
       <div class="panel-body">
-        <%= render "home/group", title: "Te toca decidir", entries: @my_work.to_decide, empty: "Nada espera tu decisión." %>
-        <%= render "home/group", title: "Started y Finished", entries: @my_work.to_finish, empty: "Nada en curso." %>
+        <%= render "home/group", title: t(".to_decide"), entries: @my_work.to_decide, empty: t(".nothing_to_decide") %>
+        <%= render "home/group", title: t(".to_finish"), entries: @my_work.to_finish, empty: t(".nothing_in_progress") %>
         <% if @my_work.blocked.any? %>
-          <%= render "home/group", title: "Bloqueadas", entries: @my_work.blocked, empty: "" %>
+          <%= render "home/group", title: t(".blocked"), entries: @my_work.blocked, empty: "" %>
         <% end %>
-        <%= render "home/group", title: "Sigue", fact: "lo primero de cada proyecto", entries: @my_work.next_up,
-              empty: "Nada listo para empezar. Abre un proyecto y manda algo del Icebox al Backlog." %>
+        <%= render "home/group", title: t(".next_up"), fact: t(".next_up_fact"), entries: @my_work.next_up,
+              empty: t(".nothing_next") %>
       </div>
     </section>
     <section class="panel" aria-labelledby="projects">
       <div class="panel-head">
-        <h2 class="panel-title" id="projects">Proyectos</h2>
-        <span class="panel-fact">iteración <%= week_dates(@my_work.week) %></span>
+        <h2 class="panel-title" id="projects"><%= t(".projects") %></h2>
+        <span class="panel-fact"><%= t(".iteration", dates: week_dates(@my_work.week)) %></span>
       </div>
       <div class="panel-body">
         <%= render partial: "home/project", collection: @my_work.boards, as: :board %>
-        <% if @my_work.boards.empty? %><p class="panel-empty">Aquí no hay proyectos activos.</p><% end %>
+        <% if @my_work.boards.empty? %><p class="panel-empty"><%= t(".no_active_projects") %></p><% end %>
       </div>
     </section>
   </main>

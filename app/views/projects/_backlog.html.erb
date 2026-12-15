@@ -8,5 +8,5 @@
   <%= render "stories/row", story: %>
 <% end %>
 <% if @board.later_weeks.empty? && @board.unplanned.empty? %>
-  <p class="panel-empty">Aquí va lo que sigue después de esta semana, en orden. Arrastra una idea del Icebox.</p>
+  <p class="panel-empty"><%= t(".empty") %></p>
 <% end %>

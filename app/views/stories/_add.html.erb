@@ -1,17 +1,17 @@
 <%= form_with url: project_stories_path(@project), id: "add-#{panel}", class: "add", data: { turbo_action: "replace", controller: "add", action: "keydown.esc->add#cancel" } do |form| %>
   <%= hidden_field_tag :panel, panel, id: nil %>
   <div>
-    <%= form.text_field :title, id: "add-title-#{panel}", class: "field add-title", required: true, maxlength: 250, autocomplete: "off", "aria-label": "Título de la historia",
+    <%= form.text_field :title, id: "add-title-#{panel}", class: "field add-title", required: true, maxlength: 250, autocomplete: "off", "aria-label": t(".story_title"),
           "aria-describedby": "add-help-#{panel}", data: { keeps_draft: true, controller: "focus" } %>
-    <p class="label add-keys"><kbd>Enter</kbd> guarda y deja lista otra · <kbd>Esc</kbd> cancela</p>
+    <p class="label add-keys"><kbd><%= t(".enter_key") %></kbd> <%= t(".enter_saves") %> · <kbd><%= t(".esc_key") %></kbd> <%= t(".esc_cancels") %></p>
   </div>
   <div class="facts">
     <div class="fact">
-      <%= form.label :type, "Tipo", class: "label", for: "add-type-#{panel}" %>
+      <%= form.label :type, t(".type"), class: "label", for: "add-type-#{panel}" %>
       <div><%= form.select :type, StoriesHelper::TYPE_OPTIONS, {}, id: "add-type-#{panel}", class: "select", autocomplete: "off", data: { keeps_draft: true } %></div>
     </div>
     <div class="fact add-points">
-      <span class="label" id="add-points-<%= panel %>">Puntos</span>
+      <span class="label" id="add-points-<%= panel %>"><%= t(".points") %></span>
       <div class="points" role="radiogroup" aria-labelledby="add-points-<%= panel %>">
         <% Stories::Domain::Facts::ESTIMATES.each do |points| %>
           <label class="point">
@@ -23,20 +23,20 @@
   </div>
   <%# Folded, so the loop of title, Enter and the next one stays as fast. A refresh keeps it open with its text. %>
   <details class="blocker-add add-blocker">
-    <summary>Bloqueada</summary>
-    <%= form.text_field :blocker, id: "add-blocker-#{panel}", class: "field", maxlength: 250, autocomplete: "off", placeholder: "Qué espera, en una frase, o #N",
-          "aria-label": "Qué espera la historia nueva: una frase, o el número de otra historia", data: { keeps_draft: true } %>
+    <summary><%= t(".blocked") %></summary>
+    <%= form.text_field :blocker, id: "add-blocker-#{panel}", class: "field", maxlength: 250, autocomplete: "off", placeholder: t(".blocker_placeholder"),
+          "aria-label": t(".blocker_label"), data: { keeps_draft: true } %>
   </details>
   <div class="story-part">
-    <%= form.label :description, "Descripción", class: "story-heading", for: "add-description-#{panel}" %>
-    <%= form.text_area :description, id: "add-description-#{panel}", class: "text", rows: 2, placeholder: "Qué hace y cuándo está lista", autocomplete: "off", data: { keeps_draft: true } %>
+    <%= form.label :description, t(".description"), class: "story-heading", for: "add-description-#{panel}" %>
+    <%= form.text_area :description, id: "add-description-#{panel}", class: "text", rows: 2, placeholder: t(".description_placeholder"), autocomplete: "off", data: { keeps_draft: true } %>
   </div>
   <div class="add-end">
     <span class="label" id="add-help-<%= panel %>">
-      <%= { "icebox" => "Solo el título es obligatorio.", "current" => "Entra hasta arriba de Current. Una feature necesita puntos.",
-            "backlog" => "Entra al final del Backlog. Una feature necesita puntos." }.fetch(panel) %>
+      <%= { "icebox" => t(".help.icebox"), "current" => t(".help.current"),
+            "backlog" => t(".help.backlog") }.fetch(panel) %>
     </span>
-    <%= link_to "Cancelar", board_path(@state, adding: nil), class: "button button-outline", data: { turbo_action: "replace", add_target: "cancel" } %>
-    <%= form.submit "Guardar", class: "button" %>
+    <%= link_to t(".cancel"), board_path(@state, adding: nil), class: "button button-outline", data: { turbo_action: "replace", add_target: "cancel" } %>
+    <%= form.submit t(".save"), class: "button" %>
   </div>
 <% end %>

@@ -1,19 +1,19 @@
-<% content_for :title, "Entrar" %>
+<% content_for :title, t(".title") %>
 <main class="login">
-  <h1 class="brand"><%= render "layouts/mark" %>unpivotal</h1>
+  <h1 class="brand"><%= render "layouts/mark" %><%= t(".brand") %></h1>
   <% if git_hub_login? %>
     <%# Turbo would keep the security policy of the page before, which does not let a form go to GitHub. %>
     <% turbo_page_requires_reload %>
     <div class="login-form">
       <%= render "sessions/problem" %>
-      <%= button_to "Entrar con GitHub", "/auth/github", class: "button", form: { data: { turbo: false } } %>
+      <%= button_to t(".with_git_hub"), "/auth/github", class: "button", form: { data: { turbo: false } } %>
     </div>
   <% else %>
     <%= form_with url: session_path, class: "login-form" do |form| %>
       <%= render "sessions/problem" %>
-      <%= form.label :password, "Contraseña" %>
+      <%= form.label :password, t(".password") %>
       <%= form.password_field :password, required: true, autofocus: true, autocomplete: "current-password", class: "field" %>
-      <%= form.submit "Entrar", class: "button" %>
+      <%= form.submit t(".enter"), class: "button" %>
     <% end %>
   <% end %>
 </main>

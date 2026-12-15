@@ -1,7 +1,7 @@
-<% content_for :title, "Lado a lado" %>
+<% content_for :title, t(".title") %>
 
 <main class="side-by-side">
-  <h1 class="only-read">Lado a lado · <%= @my_work.space&.name || "todos los espacios" %></h1>
+  <h1 class="only-read"><%= t(".heading", space: @my_work.space&.name || t(".all_spaces")) %></h1>
   <% @my_work.boards.each do |board| %>
     <%# The rows, bands and forecasts read @board, as on a project's page; here it is each project in turn. %>
     <% @board = board %>
@@ -10,7 +10,7 @@
         <h2 class="panel-title"><%= link_to board.project.name, board.project %></h2>
         <span class="panel-fact"><%= board.project.space.name %></span>
         <% if board.forecast? %>
-          <span class="panel-fact">Velocidad <strong><%= board.velocity.points %></strong></span>
+          <span class="panel-fact"><%= t(".velocity") %> <strong><%= board.velocity.points %></strong></span>
         <% end %>
       </div>
       <div class="panel-body">
@@ -21,6 +21,6 @@
     </section>
   <% end %>
   <% if @my_work.boards.empty? %>
-    <p class="board-empty">Aquí no hay proyectos activos.</p>
+    <p class="board-empty"><%= t(".no_active_projects") %></p>
   <% end %>
 </main>

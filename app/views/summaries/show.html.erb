@@ -1,6 +1,6 @@
-<% content_for :title, "Resumen" %>
+<% content_for :title, t(".title") %>
 <% content_for :strip do %>
-  <span><strong><%= @space&.name || "Todos los espacios" %></strong> <span class="secondary">solo lectura, sale del historial</span></span>
+  <span><strong><%= @space&.name || t(".all_spaces") %></strong> <span class="secondary"><%= t(".read_only") %></span></span>
 <% end %>
 <% period = @page.period %>
 
@@ -11,14 +11,14 @@
       <span class="panel-fact"><%= period_dates(period, @page.today) %><%= " · #{accepted_count(@page.accepted)}" unless period.day? || @page.accepted.empty? %></span>
       <span class="summary-copy">
         <span role="status" data-copy-target="answer"></span>
-        <button type="button" class="button button-light" data-action="copy#copy">Copiar resumen</button>
+        <button type="button" class="button button-light" data-action="copy#copy"><%= t(".copy") %></button>
       </span>
       <textarea hidden readonly data-copy-target="text" autocomplete="off">
 <%= summary_text(@page) %></textarea>
     </div>
     <div class="panel-body">
       <% if period.day? && @page.accepted.any? %>
-        <%= render "summaries/band", title: "Accepted", fact: "#{@page.accepted.size} · #{points_count(@page.accepted.sum { |story| story.estimate.to_i })}" %>
+        <%= render "summaries/band", title: t(".accepted"), fact: "#{@page.accepted.size} · #{points_count(@page.accepted.sum { |story| story.estimate.to_i })}" %>
         <%= render partial: "summaries/accepted", collection: @page.accepted, as: :story, locals: { project_shown: true } %>
       <% elsif !period.day? %>
         <% @page.accepted_by_project.each do |project, stories| %>
@@ -27,27 +27,27 @@
         <% end %>
       <% end %>
       <% if @page.progressed.any? %>
-        <%= render "summaries/band", title: "Con avance", fact: @page.progressed.size %>
+        <%= render "summaries/band", title: t(".progressed"), fact: @page.progressed.size %>
         <%= render partial: "summaries/progressed", collection: @page.progressed, as: :entry %>
       <% end %>
       <% if @page.blocked.any? %>
-        <%= render "summaries/band", title: @page.blocked.many? ? "Siguen bloqueadas" : "Sigue bloqueada", fact: @page.blocked.size %>
+        <%= render "summaries/band", title: @page.blocked.many? ? t(".still_blocked_many") : t(".still_blocked_one"), fact: @page.blocked.size %>
         <%= render partial: "summaries/blocked", collection: @page.blocked, as: :waiting %>
       <% end %>
       <% if @page.empty? %>
-        <p class="panel-empty"><%= period.day? ? "Sin cambios este día." : "Sin cambios esta semana." %> Aquí sale lo que aceptas, lo que avanza y tus notas.</p>
+        <p class="panel-empty"><%= period.day? ? t(".no_changes_day") : t(".no_changes_week") %> <%= t(".what_shows_here") %></p>
       <% end %>
     </div>
   </section>
 
   <nav class="panel" aria-labelledby="periods">
-    <div class="panel-head"><h2 class="panel-title" id="periods">Días y semanas</h2></div>
+    <div class="panel-head"><h2 class="panel-title" id="periods"><%= t(".periods") %></h2></div>
     <div class="panel-body">
-      <%= render "summaries/band", title: "Esta semana · #{week_dates(@page.this_week)}", fact: nil %>
+      <%= render "summaries/band", title: t(".this_week", dates: week_dates(@page.this_week)), fact: nil %>
       <%= render "summaries/days", week: @page.this_week %>
-      <%= render "summaries/period", period: @page.this_week, name: "Toda la semana", fact: points_count(@page.points_of(@page.this_week)) %>
+      <%= render "summaries/period", period: @page.this_week, name: t(".whole_week"), fact: points_count(@page.points_of(@page.this_week)) %>
       <% if @page.earlier_weeks.any? %>
-        <%= render "summaries/band", title: "Semanas anteriores", fact: nil %>
+        <%= render "summaries/band", title: t(".earlier_weeks"), fact: nil %>
         <% @page.earlier_weeks.each do |week, points| %>
           <%= render "summaries/period", period: week, name: week_dates(week), fact: points_count(points) %>
           <% if week == period.week %><div class="period-days"><%= render "summaries/days", week: %></div><% end %>

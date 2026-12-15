@@ -4,17 +4,17 @@
   <%= link_to board_path(@state, accepted_shown: !@state.accepted_shown), class: "accepted-toggle", data: { turbo_action: "replace" },
         "aria-expanded": @state.accepted_shown do %>
     <span class="row-arrow"><%= icon @state.accepted_shown ? "down" : "right", size: 12 %></span>
-    <%= @state.accepted_shown ? "Ocultar" : "Ver" %> <%= pluralize(week.accepted.size, "aceptada", plural: "aceptadas") %> · <%= pluralize(week.accepted_points, "punto", plural: "puntos") %>
+    <%= @state.accepted_shown ? t(".hide") : t(".show") %> <%= t(".accepted", count: week.accepted.size) %> · <%= t(".points", count: week.accepted_points) %>
   <% end %>
   <%= render partial: "stories/row", collection: week.accepted, as: :story if @state.accepted_shown %>
 <% end %>
 <%= render partial: "stories/row", collection: week.stories, as: :story %>
 <% if week.stories.empty? %>
-  <p class="panel-empty">Aquí va lo que decidiste hacer esta semana. Arrastra una historia, o empiézala desde donde está.</p>
+  <p class="panel-empty"><%= t(".empty") %></p>
 <% end %>
 <% if (fitting = @board.fitting).any? %>
   <div class="week-fill">
-    <%= button_to "Traer lo que cabe", project_week_path(@project), method: :patch, form: { data: { turbo_action: "replace" } }, class: "button button-outline" %>
-    <span class="label"><%= pluralize(fitting.size, "historia", plural: "historias") %> del Backlog · <%= pluralize(fitting.sum(&:points), "punto", plural: "puntos") %></span>
+    <%= button_to t(".bring_what_fits"), project_week_path(@project), method: :patch, form: { data: { turbo_action: "replace" } }, class: "button button-outline" %>
+    <span class="label"><%= t(".fitting_stories", count: fitting.size) %> · <%= t(".points", count: fitting.sum(&:points)) %></span>
   </div>
 <% end %>

@@ -1,25 +1,25 @@
 <% places = board.places_around(story) %>
 <div class="fact">
-  <span class="label">Lugar</span>
+  <span class="label"><%= t(".place") %></span>
   <div class="fact-links">
     <% if places[:up] && places[:up] != :top %>
-      <%= story_button "Hasta arriba", move_story_path(record), story: story.id, params: { list: story.list, place: "top" }, class: "link", "aria-label": "Hasta arriba ##{record.number}" %>
+      <%= story_button t(".top"), move_story_path(record), story: story.id, params: { list: story.list, place: "top" }, class: "link", "aria-label": t(".top_number", number: record.number) %>
     <% end %>
-    <% { up: "Subir", down: "Bajar" }.each do |way, text| %>
+    <% { up: t(".up"), down: t(".down") }.each do |way, text| %>
       <% if places[way] %>
-        <%= story_button text, move_story_path(record), story: story.id, params: { list: story.list, place: places[way] }, class: "link", "aria-label": "#{text} ##{record.number}" %>
+        <%= story_button text, move_story_path(record), story: story.id, params: { list: story.list, place: places[way] }, class: "link", "aria-label": t(".move_number", move: text, number: record.number) %>
       <% end %>
     <% end %>
     <% if story.unestimated? %>
-      <span class="secondary">Elige sus puntos para pasarla al plan.</span>
+      <span class="secondary"><%= t(".needs_points") %></span>
     <% else %>
-      <% { "current" => "Pasar a Current", "backlog" => "Mandar al Backlog" }.except(story.list).each do |list, text| %>
+      <% { "current" => t(".to_current"), "backlog" => t(".to_backlog") }.except(story.list).each do |list, text| %>
         <%= story_button text, move_story_path(record), story: story.id, params: { list:, place: Stories::Domain::Rules::ENTRANCES[list] }, class: "link" %>
       <% end %>
     <% end %>
     <% unless story.icebox? %>
-      <%= story_button "Regresar al Icebox", move_story_path(record), story: story.id, params: { list: "icebox", place: "top" }, class: "link" %>
+      <%= story_button t(".to_icebox"), move_story_path(record), story: story.id, params: { list: "icebox", place: "top" }, class: "link" %>
     <% end %>
-    <% if story.in_progress? %><span class="label">Fuera de Current queda sin empezar.</span><% end %>
+    <% if story.in_progress? %><span class="label"><%= t(".stops_outside_current") %></span><% end %>
   </div>
 </div>

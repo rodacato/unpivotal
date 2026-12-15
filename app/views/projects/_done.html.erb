@@ -5,17 +5,17 @@
   <% week = Plan::Week.new(offset:, accepted: [], stories: [], bars: [ Plan::Bar.new(state: :accepted, points:) ], off: false) %>
   <div class="band">
     <div class="band-facts">
-      <h3 class="band-title">Iteración <%= iteration.number %></h3>
+      <h3 class="band-title"><%= t(".iteration", number: iteration.number) %></h3>
       <span><%= week_dates(iteration) %></span>
-      <span class="band-points"><%= points.positive? ? "#{points} aceptados" : pluralize(stories.size, "historia aceptada", plural: "historias aceptadas") %></span>
+      <span class="band-points"><%= points.positive? ? t(".accepted_points", points:) : t(".accepted_stories", count: stories.size) %></span>
     </div>
     <div class="pace" aria-hidden="true"><%= pace(week, 0) %></div>
   </div>
   <%= render partial: "searches/story", collection: stories, as: :story %>
 <% end %>
 <% if (first = @board.done_before) %>
-  <p class="panel-empty">Lo anterior está en el <%= link_to "resumen de cada semana", summary_path(semana: (first - 7).iso8601, espacio: @project.space_id) %>.</p>
+  <p class="panel-empty"><%= t(".earlier_in") %> <%= link_to t(".weekly_summary"), summary_path(semana: (first - 7).iso8601, espacio: @project.space_id) %>.</p>
 <% end %>
 <% if @board.done.empty? && first.nil? %>
-  <p class="panel-empty">Aquí queda lo aceptado en iteraciones anteriores, de la más reciente hacia atrás.</p>
+  <p class="panel-empty"><%= t(".empty") %></p>
 <% end %>

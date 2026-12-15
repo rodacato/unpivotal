@@ -1,9 +1,9 @@
 <%= form_with url: reject_story_path(record), method: :patch, class: "reject", id: "reject-#{record.id}", data: { turbo_action: "replace" } do |form| %>
-  <%= form.label :reason, "¿Qué falta para aceptarla?", for: "reason-#{record.id}" %>
+  <%= form.label :reason, t(".what_is_missing"), for: "reason-#{record.id}" %>
   <%= form.text_area :reason, id: "reason-#{record.id}", class: "text", rows: 2, required: true, autocomplete: "off", data: { keeps_draft: true, controller: "focus" } %>
   <div class="reject-buttons">
-    <%= form.submit "Rechazar y regresar a Started", class: "button" %>
-    <%= link_to "Cancelar", cancel_path, class: "button button-outline", data: { turbo_action: "replace" } %>
-    <span class="label">La razón queda en el historial.</span>
+    <%= form.submit t(".reject"), class: "button" %>
+    <%= link_to t(".cancel"), cancel_path, class: "button button-outline", data: { turbo_action: "replace" } %>
+    <span class="label"><%= t(".reason_kept") %></span>
   </div>
 <% end %>

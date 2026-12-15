@@ -1,10 +1,10 @@
 <%= render partial: "stories/row", collection: @board.icebox, as: :story %>
 <% if @board.empty? && @state.adding.nil? %>
   <div class="panel-empty">
-    <strong>Empieza aquí.</strong>
-    <p>Anota tu primera idea; una línea basta.</p>
-    <%= link_to "Agregar historia", board_path(@state, adding: "icebox"), class: "button", data: { turbo_action: "replace" } %>
+    <strong><%= t(".start_here") %></strong>
+    <p><%= t(".first_idea") %></p>
+    <%= link_to t(".add_story"), board_path(@state, adding: "icebox"), class: "button", data: { turbo_action: "replace" } %>
   </div>
 <% elsif @board.icebox.empty? && @state.adding != "icebox" %>
-  <p class="panel-empty">Sin ideas guardadas. Aquí van las que aún no tienen lugar en el plan.</p>
+  <p class="panel-empty"><%= t(".empty") %></p>
 <% end %>

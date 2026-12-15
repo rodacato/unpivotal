@@ -1,23 +1,23 @@
-<% content_for :title, "Equipo" %>
+<% content_for :title, t(".title") %>
 <% content_for :strip do %>
-  <nav aria-label="Ruta" class="path">
-    <%= link_to "Ajustes", settings_path %>
+  <nav aria-label="<%= t(".path") %>" class="path">
+    <%= link_to t(".settings"), settings_path %>
     <span aria-hidden="true">/</span>
     <span aria-current="page"><%= @agent.name_was %></span>
   </nav>
 <% end %>
 <main class="work settings">
   <section class="panel" aria-labelledby="tokens">
-    <div class="panel-head"><h1 class="panel-title" id="tokens">Tokens de <%= @agent.name_was %></h1><span class="panel-fact">uno por computadora</span></div>
+    <div class="panel-head"><h1 class="panel-title" id="tokens"><%= t(".tokens_of", name: @agent.name_was) %></h1><span class="panel-fact"><%= t(".one_per_computer") %></span></div>
     <div class="panel-body">
       <% if @token&.persisted? %>
         <div class="token-new" data-controller="copy" role="status">
-          <label for="token-text" class="step-name">Token para <%= @token.computer %></label>
-          <p class="help">Cópialo ahora: no se vuelve a mostrar. Guárdalo como una contraseña, porque abre <%= token_reach(@token) %>.</p>
+          <label for="token-text" class="step-name"><%= t(".token_for", computer: @token.computer) %></label>
+          <p class="help"><%= t(".copy_it_now", reach: token_reach(@token)) %></p>
           <input id="token-text" class="field" type="text" readonly autocomplete="off" value="<%= @token.text %>" data-copy-target="text">
           <div class="form-buttons">
             <span role="status" data-copy-target="answer"></span>
-            <button type="button" class="button" data-action="copy#copy">Copiar token</button>
+            <button type="button" class="button" data-action="copy#copy"><%= t(".copy_token") %></button>
           </div>
         </div>
       <% end %>
@@ -26,20 +26,20 @@
         <div class="space-row">
           <span class="space-name"><%= token.computer %></span>
           <span class="secondary"><%= token_reach(token) %></span>
-          <span class="secondary"><%= token.last_used_at ? "último uso: #{moment(token.last_used_at)}" : "sin usar" %></span>
-          <%= button_to "Revocar", token_path(token), method: :delete, class: "link", "aria-label": "Revocar el token de #{token.computer}" %>
+          <span class="secondary"><%= token.last_used_at ? t(".last_used", moment: moment(token.last_used_at)) : t(".unused") %></span>
+          <%= button_to t(".revoke"), token_path(token), method: :delete, class: "link", "aria-label": t(".revoke_token_of", computer: token.computer) %>
         </div>
       <% end %>
-      <% if tokens.empty? %><p class="group-empty">Sin tokens, este agente no puede entrar.</p><% end %>
+      <% if tokens.empty? %><p class="group-empty"><%= t(".no_tokens") %></p><% end %>
       <% if @agent.on? %>
         <%= form_with url: agent_tokens_path(@agent), class: "space-form space-new", data: { turbo: false } do |form| %>
           <% refused = @token if @token&.new_record? %>
-          <%= form.label :computer, "Nuevo token", for: "new-token", class: "step-name" %>
-          <%= form.text_field :computer, id: "new-token", value: refused&.computer, class: "field", required: true, maxlength: 60, autocomplete: "off", placeholder: "En qué computadora" %>
-          <%= form.label :reach, "Qué abre", for: "new-token-reach", class: "step-name" %>
+          <%= form.label :computer, t(".new_token"), for: "new-token", class: "step-name" %>
+          <%= form.text_field :computer, id: "new-token", value: refused&.computer, class: "field", required: true, maxlength: 60, autocomplete: "off", placeholder: t(".computer_placeholder") %>
+          <%= form.label :reach, t(".reach"), for: "new-token-reach", class: "step-name" %>
           <%= form.select :reach, reach_options(refused), {}, id: "new-token-reach", class: "field", autocomplete: "off" %>
-          <p class="help">En un contenedor, dale solo su proyecto: si el token se filtra, abre eso y nada más.</p>
-          <%= form.submit "Crear token", class: "button" %>
+          <p class="help"><%= t(".reach_help") %></p>
+          <%= form.submit t(".create_token"), class: "button" %>
           <% if refused %><p class="problem" role="alert"><%= refused.errors.full_messages.join(" ") %></p><% end %>
         <% end %>
       <% end %>
@@ -47,19 +47,19 @@
   </section>
   <div class="settings-side">
     <section class="panel" aria-labelledby="agent">
-      <div class="panel-head"><h2 class="panel-title" id="agent">Agente</h2><span class="panel-fact number"><%= @agent.handle %></span></div>
+      <div class="panel-head"><h2 class="panel-title" id="agent"><%= t(".agent") %></h2><span class="panel-fact number"><%= @agent.handle %></span></div>
       <%= form_with model: @agent, class: "stacked-form" do |form| %>
         <%= render "agents/fields", form: %>
-        <p class="help">Lo que ya hizo conserva el nombre y el rol que tenía ese día.</p>
-        <div class="form-buttons"><%= form.submit "Guardar", class: "button" %></div>
+        <p class="help"><%= t(".keeps_past") %></p>
+        <div class="form-buttons"><%= form.submit t(".save"), class: "button" %></div>
       <% end %>
       <div class="stacked-form form-apart">
         <% if @agent.on? %>
-          <p>Apagado no puede entrar con ningún token. Su historial se queda.</p>
-          <%= button_to "Apagar agente", turn_off_agent_path(@agent), method: :patch, class: "button button-outline" %>
+          <p><%= t(".turn_off_help") %></p>
+          <%= button_to t(".turn_off"), turn_off_agent_path(@agent), method: :patch, class: "button button-outline" %>
         <% else %>
-          <p><strong>Apagado.</strong> No puede entrar. Al encenderlo, sus tokens vuelven a servir.</p>
-          <%= button_to "Encender agente", turn_on_agent_path(@agent), method: :patch, class: "button button-outline" %>
+          <p><strong><%= t(".turned_off") %></strong> <%= t(".off_help") %></p>
+          <%= button_to t(".turn_on"), turn_on_agent_path(@agent), method: :patch, class: "button button-outline" %>
         <% end %>
       </div>
     </section>

@@ -1,62 +1,62 @@
-<% content_for :title, "Qué entraría" %>
+<% content_for :title, t(".title") %>
 <main class="page">
   <section class="panel form-panel" aria-labelledby="preview">
     <div class="panel-head">
-      <h1 class="panel-title" id="preview">Qué entraría</h1>
-      <span class="panel-fact">todavía no se guarda nada</span>
+      <h1 class="panel-title" id="preview"><%= t(".title") %></h1>
+      <span class="panel-fact"><%= t(".nothing_saved_yet") %></span>
     </div>
     <div class="import-plan">
       <% if @plan.current.any? %>
-        <div class="fact"><span class="label">Current</span><div>
-          <strong><%= @plan.current.size %></strong> en curso
+        <div class="fact"><span class="label"><%= t(".current") %></span><div>
+          <strong><%= @plan.current.size %></strong> <%= t(".in_progress") %>
           <%= render "items", items: @plan.current %>
         </div></div>
       <% end %>
-      <div class="fact"><span class="label">Backlog</span><div>
+      <div class="fact"><span class="label"><%= t(".backlog") %></span><div>
         <strong><%= @plan.backlog.size %></strong>
         <%= render "items", items: @plan.backlog %>
       </div></div>
-      <div class="fact"><span class="label">Icebox</span><div>
+      <div class="fact"><span class="label"><%= t(".icebox") %></span><div>
         <strong><%= @plan.icebox.size %></strong>
         <% if @plan.waiting_for_points.positive? %>
-          <p class="help"><%= pluralize(@plan.waiting_for_points, "estaba lista o en curso y espera", plural: "estaban listas o en curso y esperan") %> sus puntos hasta arriba.</p>
+          <p class="help"><%= t(".waiting_for_points", count: @plan.waiting_for_points) %></p>
         <% end %>
         <%= render "items", items: @plan.icebox %>
       </div></div>
-      <div class="fact"><span class="label">No entra</span><div>
-        <%= @plan.done %> ya hechas<% if @board.pull_requests.positive? %> y <%= pluralize(@board.pull_requests, "pull request", plural: "pull requests") %><% end %>
+      <div class="fact"><span class="label"><%= t(".left_out") %></span><div>
+        <%= t(".done", done: @plan.done) %><% if @board.pull_requests.positive? %><%= t(".and_pull_requests", count: @board.pull_requests) %><% end %>
       </div></div>
       <% if @board.unknown.any? %>
-        <div class="fact"><span class="label">Estados</span><div>No conozco <%= @board.unknown.to_sentence %>. Lo que estaba ahí va al Icebox.</div></div>
+        <div class="fact"><span class="label"><%= t(".states") %></span><div><%= t(".unknown_states", states: @board.unknown.to_sentence) %></div></div>
       <% end %>
     </div>
     <% if @plan.size.zero? %>
       <div class="stacked-form">
-        <p>No queda nada abierto que importar.</p>
-        <div class="form-buttons"><%= button_to "Elegir otro archivo", import_path(params[:id]), method: :delete, class: "button button-outline" %></div>
+        <p><%= t(".nothing_open") %></p>
+        <div class="form-buttons"><%= button_to t(".choose_another"), import_path(params[:id]), method: :delete, class: "button button-outline" %></div>
       </div>
     <% else %>
       <%= form_with url: import_path(params[:id]), method: :patch, id: "import-form", class: "stacked-form" do |form| %>
         <%= render "problems" %>
         <div>
-          <%= form.label :name, "Nombre del proyecto" %>
+          <%= form.label :name, t(".name") %>
           <%= form.text_field :name, value: @written[:name], required: true, autocomplete: "off", maxlength: 80, class: "field" %>
         </div>
         <div>
-          <%= form.label :space, "Espacio" %>
+          <%= form.label :space, t(".space") %>
           <%= form.text_field :space, value: @written[:space], required: true, autocomplete: "off", maxlength: 60, list: "spaces", class: "field", "aria-describedby": "space-help" %>
           <datalist id="spaces"><% Space.order(:id).pluck(:name).each do |name| %><option value="<%= name %>"></option><% end %></datalist>
-          <p class="help" id="space-help">Uno que ya existe, o el nombre de uno nuevo. Un proyecto nunca cambia de espacio.</p>
+          <p class="help" id="space-help"><%= t(".space_help") %></p>
         </div>
         <div>
-          <%= form.label :starting_velocity, "Velocidad inicial" %>
+          <%= form.label :starting_velocity, t(".starting_velocity") %>
           <%= form.number_field :starting_velocity, value: @written[:starting_velocity], min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help" %>
-          <p class="help" id="velocity-help">Puntos por semana. Se usa hasta cerrar tres iteraciones.</p>
+          <p class="help" id="velocity-help"><%= t(".velocity_help") %></p>
         </div>
       <% end %>
       <div class="form-buttons import-buttons">
-        <%= button_to "Cancelar", import_path(params[:id]), method: :delete, class: "button button-outline" %>
-        <button type="submit" form="import-form" class="button">Importar <%= pluralize(@plan.size, "historia", plural: "historias") %></button>
+        <%= button_to t(".cancel"), import_path(params[:id]), method: :delete, class: "button button-outline" %>
+        <button type="submit" form="import-form" class="button"><%= t(".import", count: @plan.size) %></button>
       </div>
     <% end %>
   </section>
