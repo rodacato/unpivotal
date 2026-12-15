@@ -63,6 +63,19 @@ RSpec.describe "What an agent reads", type: :request do
     expect(context(project: "Personal/Cafetería Nube")[:project]).to include(space: "Personal")
   end
 
+  it "lists one list of a project in its order, by pages, without the archived ones" do
+    stub_const("Agents::ListStories::PAGE", 2)
+    3.times { |n| add_story(cafe, "Historia #{n}", panel: "icebox", points: nil) }
+    run(:Archive, add_story(cafe, "Archivada", panel: "icebox", points: nil).id)
+    add_story(create_project(name: "Otro", space: "Empleo"), "De otro proyecto", panel: "icebox", points: nil)
+    in_order = cafe.stories.kept.where(list: "icebox").in_order.pluck(:id)
+    pages = [ 0, 2 ].map { |skip| use("list_stories", token:, repository: cafe.repository, list: "icebox", skip:) }
+
+    expect(pages.flat_map { |page| page[:stories].map { |card| card[:story] } }).to eq(in_order)
+    expect(pages.map { |page| page[:there_are_more] }).to eq([ true, nil ])
+    expect(in_order.size).to eq(3)
+  end
+
   it "finds a project with a slash in its name" do
     create_project(name: "CI/CD", space: "Personal")
 

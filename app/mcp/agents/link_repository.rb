@@ -13,11 +13,14 @@ module Agents
     private
 
     def change(project:, repository:)
+      address = Repository.address(repository) || problem("That is not the address of a repository. Give the URL of the git remote.")
       found = project_named(project)
       problem("#{found.name} already has the repository #{found.repository}. Ask the owner to change it in its settings.") if found.repository.present?
-      problem(found.errors.full_messages.join(" ")) unless found.update(repository:)
+      problem(found.errors.full_messages.join(" ")) unless found.update(repository: address)
 
       { project: found.name, space: found.space.name, repository: found.repository }
+    rescue ActiveRecord::RecordNotUnique
+      problem("Another project took that repository at the same moment.")
     end
   end
 end
