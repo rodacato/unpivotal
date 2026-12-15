@@ -14,7 +14,7 @@
     <div class="notice" role="status" data-controller="notice" data-turbo-temporary
          data-notice-event-value="<%= event.id %>" data-notice-emptied-value="<%= flash[:emptied] %>" data-notice-landed-value="<%= "story-#{event.story_id}" if event.data["place"] %>">
       <%= icon "check", size: 12 %>
-      <span><%= done_text(event) %></span>
+      <span><%= done_text(event) %><% if flash[:shifted] && @board && (shifts = shift_text(flash[:shifted], @board, event)) %> <%= shifts %><% end %></span>
       <% if Stories::Domain::Rules::UNDOABLE.include?(event.kind) %>
         <%= story_button "Deshacer", undo_event_path(event), story: event.story_id, class: "notice-undo" %>
       <% end %>

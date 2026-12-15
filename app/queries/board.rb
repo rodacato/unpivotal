@@ -96,6 +96,11 @@ class Board
     first if project.stories.kept.accepted.exists?(accepted_on: ...first)
   end
 
+  # The week of every story of the plan, by id. Empty without dates, where no story has one.
+  def offsets
+    forecast? ? plan.offsets : {}
+  end
+
   def week_of(story)
     plan.week_of(story.id)
   end

@@ -21,6 +21,24 @@ RSpec.describe Plan do
     expect(weeks(current, backlog, 8)).to eq(0 => [ 142, 145, 147 ], 1 => [ 150, 151 ], 2 => [ 153, 200, 154, 156, 157 ])
   end
 
+  describe "what moved" do
+    it "gives each other story that the change put in another week, as on the reference screen" do
+      before = described_class.build(current:, backlog:, velocity: 8).offsets
+      moved = backlog.insert(6, story(160, 3))
+      after = described_class.build(current:, backlog: moved, velocity: 8).offsets
+
+      expect(after[160]).to eq(2)
+      expect(described_class.shifted(before:, after:, moved: 160)).to eq([ [ 157, 3 ] ])
+    end
+
+    it "leaves out the moved story and every story that kept its week" do
+      before = { 1 => 1, 2 => 1, 3 => 2 }
+
+      expect(described_class.shifted(before:, after: { 2 => 1, 3 => 1 }, moved: 1)).to eq([ [ 3, 1 ] ])
+      expect(described_class.shifted(before:, after: before, moved: 2)).to eq([])
+    end
+  end
+
   describe "a release" do
     def arrival(backlog, current: [], velocity: 8) = described_class.build(current:, backlog:, velocity:).arrivals.values.first
 
