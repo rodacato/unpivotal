@@ -68,7 +68,9 @@ module Agents
     def without_project(address)
       {
         problem: "No project has the repository #{address}.",
-        before_you_ask: "Look in the repository for a plan: a GitHub Project of it, open issues, or a file of pending work such as TODO.md. Do not change anything yet.",
+        before_you_ask: "Look in the repository for a plan: a GitHub Project of it, open issues, or a file of pending work such as TODO.md. " \
+                        "Leave the board and that plan as they are until the owner chooses. You may do the task meanwhile.",
+        ask_the_owner: "In one question, with every option below that applies. They may have a project for it under another name, so ask before you offer to create one.",
         offer_the_owner: [
           "Link it to a project that already exists, if they name it: link_repository.",
           "Create a project for it, asking for its name and space: create_project with this repository.",
