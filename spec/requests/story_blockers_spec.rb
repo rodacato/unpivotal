@@ -85,6 +85,44 @@ RSpec.describe "A story that waits for another", type: :request do
     expect(blocking.reload.standing_blockers).to be_empty
   end
 
+  describe "a story added already blocked" do
+    def add(blocker, **fields)
+      get project_path(project, agregar: "backlog")
+      submit(page.at_css("form.add"), { panel: "backlog", type: "feature", title: "Repetir el pedido", points: 3, blocker: }.merge(fields))
+    end
+
+    def added = project.stories.find_by(title: "Repetir el pedido")
+
+    it "waits for the story that the field names, from the first moment" do
+      add("##{blocking.number}")
+
+      expect(page.at_css("[data-notice-emptied-value]")["data-notice-emptied-value"]).to eq("add-backlog")
+      expect(blocked_text(added)).to eq("Bloqueada por ##{blocking.number}")
+      expect(added.events.map(&:kind)).to eq(%w[created blocked])
+    end
+
+    it "waits for a sentence too" do
+      add("Espera los precios")
+
+      expect(blocked_text(added)).to eq("Espera los precios")
+    end
+
+    it "adds nothing when the blocker is refused, and keeps what was written" do
+      add("#999")
+
+      expect(notice).to include("No hay una historia #999.")
+      expect(page.at_css("[data-notice-emptied-value]")).to be_nil
+      expect(added).to be_nil
+    end
+
+    it "adds nothing, and no blocker, when the story itself is refused" do
+      expect { add("Espera los precios", points: nil) }.not_to change(Blocker, :count)
+
+      expect(notice).to include("Una feature del plan necesita puntos")
+      expect(added).to be_nil
+    end
+  end
+
   describe "the story that it waits for" do
     def holds(on = blocking)
       get story_path(on)

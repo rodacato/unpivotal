@@ -21,6 +21,12 @@
       </div>
     </div>
   </div>
+  <%# Folded, so the loop of title, Enter and the next one stays as fast. A refresh keeps it open with its text. %>
+  <details class="blocker-add add-blocker">
+    <summary>Bloqueada</summary>
+    <%= form.text_field :blocker, id: "add-blocker-#{panel}", class: "field", maxlength: 250, autocomplete: "off", placeholder: "Qué espera, en una frase, o #N",
+          "aria-label": "Qué espera la historia nueva: una frase, o el número de otra historia", data: { keeps_draft: true } %>
+  </details>
   <div class="story-part">
     <%= form.label :description, "Descripción", class: "story-heading", for: "add-description-#{panel}" %>
     <%= form.text_area :description, id: "add-description-#{panel}", class: "text", rows: 2, placeholder: "Qué hace y cuándo está lista", autocomplete: "off", data: { keeps_draft: true } %>
