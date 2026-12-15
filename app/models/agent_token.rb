@@ -3,6 +3,10 @@ class AgentToken < ApplicationRecord
   PREFIX = "unpivotal_"
 
   belongs_to :agent
+  # Neither of them is the whole board. A scope is chosen once: to widen it, the owner creates another token.
+  belongs_to :space, optional: true
+  belongs_to :project, optional: true
+  attr_readonly :space_id, :project_id
 
   scope :live, -> { where(revoked_at: nil) }
 
@@ -13,8 +17,8 @@ class AgentToken < ApplicationRecord
   # The token that was just created, and the only time that its text can be read.
   attr_reader :text
 
-  def self.issue(agent, computer:)
-    agent.tokens.build(computer:).tap { |token| token.write_text && token.save }
+  def self.issue(agent, computer:, space: nil, project: nil)
+    agent.tokens.build(computer:, space:, project:).tap { |token| token.write_text && token.save }
   end
 
   # The one that a text opens, unless it was revoked or its agent is off.
@@ -30,6 +34,24 @@ class AgentToken < ApplicationRecord
     @text = "#{PREFIX}#{SecureRandom.base58(40)}"
     self.digest = self.class.digest_of(@text)
   end
+
+  # What the agent can reach. Outside it, nothing exists for this token.
+  def projects
+    return Project.where(id: project_id) if project_id
+    return Project.where(space_id:) if space_id
+
+    Project.all
+  end
+
+  # Where it may create a project: none with a token of one project.
+  def spaces
+    return Space.none if project_id
+    return Space.where(id: space_id) if space_id
+
+    Space.all
+  end
+
+  def whole_board? = space_id.nil? && project_id.nil?
 
   def live? = revoked_at.nil?
   def revoke = update!(revoked_at: Time.current)

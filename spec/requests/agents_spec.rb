@@ -13,9 +13,9 @@ RSpec.describe "The team of agents", type: :request do
     submit(page.at_css(".team-new form"), { agent: { handle: "claude", name: "Claude", tool: "Claude Code", role: "" }.merge(fields) })
   end
 
-  def create_token(agent, computer:)
+  def create_token(agent, computer:, reach: "")
     get agent_path(agent)
-    submit(page.at_css(".space-new"), { computer: })
+    submit(page.at_css(".space-new"), { computer:, reach: })
     page.at_css("#token-text")&.[]("value")
   end
 
@@ -58,7 +58,19 @@ RSpec.describe "The team of agents", type: :request do
     expect(claude.tokens.first.attributes.values.join(" ")).not_to include(text)
     get agent_path(claude)
     expect(response.body).not_to include(text)
-    expect(main).to include("Laptop sin usar")
+    expect(main).to include("Laptop todo el tablero sin usar")
+  end
+
+  it "lets a token open only one project, and says so where tokens are listed" do
+    cafe = create_project
+    create_project(name: "Mis pendientes", space: "Empleo")
+    text = create_token(claude, computer: "Contenedor", reach: "project-#{cafe.id}")
+
+    expect(main).to include("abre proyecto Freelance / Cafetería Nube")
+    expect(AgentToken.opened_by(text).projects).to eq([ cafe ])
+    get agent_path(claude)
+    expect(page.at_css(".space-row").text.squish).to include("Contenedor proyecto Freelance / Cafetería Nube")
+    expect(page.css("#new-token-reach option").map(&:text)).to eq([ "Todo el tablero", "Empleo", "Freelance", "Empleo / Mis pendientes", "Freelance / Cafetería Nube" ])
   end
 
   it "gives one token to each computer, and revoking it leaves the others" do

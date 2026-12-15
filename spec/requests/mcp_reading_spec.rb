@@ -21,7 +21,7 @@ RSpec.describe "What an agent reads", type: :request do
 
     said = context(repository: "git@github.com:Nube/cafeteria.git")
     expect(said[:project]).to eq(name: "Cafetería Nube", space: "Freelance", repository: "github.com/nube/cafeteria")
-    expect(said[:you]).to eq(agent: "claude", name: "Claude", role: "review")
+    expect(said[:you]).to eq(agent: "claude", name: "Claude", role: "review", reach: "the whole board")
     expect(titles_in(said[:current])).to eq([ "Elegida", "Repetir el último pedido" ])
     expect(said[:current].last).to include(state: "started", in_progress_by: "codex")
     expect(said[:current].last[:latest_notes].map { |note| note.values_at(:by, :text) }).to eq([ [ "codex", "Nota 4" ], [ "codex", "Nota 3" ], [ "codex", "Nota 2" ] ])

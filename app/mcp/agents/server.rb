@@ -26,8 +26,8 @@ module Agents
 
     module_function
 
-    def answer(request, agent:)
-      server = MCP::Server.new(name: "unpivotal", instructions: INSTRUCTIONS, tools: TOOLS, server_context: { agent: })
+    def answer(request, token:)
+      server = MCP::Server.new(name: "unpivotal", instructions: INSTRUCTIONS, tools: TOOLS, server_context: { token: })
       # Rails already refused any address that is not the one of the app.
       MCP::Server::Transports::StreamableHTTPTransport.new(
         server, stateless: true, enable_json_response: true, serve_subscriptions_listen: false, allowed_hosts: [ request.host ]

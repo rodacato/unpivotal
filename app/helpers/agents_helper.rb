@@ -14,6 +14,23 @@ module AgentsHelper
     [ agent_name(signed.wrote), corrected ].compact.join(", ").presence
   end
 
+  # What one token opens, as the list of tokens says it.
+  def token_reach(token)
+    return "todo el tablero" if token.whole_board?
+
+    token.project ? "proyecto #{token.project.space.name} / #{token.project.name}" : "espacio #{token.space.name}"
+  end
+
+  # The whole board first, then each space, then each project under its space.
+  def reach_options
+    spaces = Space.includes(:projects).order(:name)
+    grouped_options_for_select(
+      [ [ "Todo", [ [ "Todo el tablero", "" ] ] ],
+        [ "Un espacio", spaces.map { |space| [ space.name, "space-#{space.id}" ] } ],
+        [ "Un proyecto", spaces.flat_map { |space| space.projects.sort_by(&:name).map { |project| [ "#{space.name} / #{project.name}", "project-#{project.id}" ] } } ] ]
+    )
+  end
+
   # Whether an agent can enter, and when it last did.
   def agent_access(agent)
     return "apagado" unless agent.on?
