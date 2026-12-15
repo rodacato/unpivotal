@@ -222,6 +222,36 @@ RSpec.describe "What an agent writes", type: :request do
     expect([ Space.count, Project.count ]).to eq([ 1, 2 ])
   end
 
+  it "offers the owner what to do with a repository that no project has, without naming other projects" do
+    create_project(name: "Proyecto secreto", space: "Empleo")
+    said = write("create_story", project: nil, repository: "git@github.com:nube/huerto.git", title: "x", type: "chore", list: "icebox")
+
+    expect(said).to include(problem: "No project has the repository github.com/nube/huerto.", offer_the_owner: include(/link_repository/, /create_project/, %r{/importar/archivo}, /Icebox/, /without the board/))
+    expect(said.to_s).not_to include("secreto")
+    expect(Story.count).to eq(0)
+  end
+
+  it "writes the repository of a project only when the owner asked, and then finds the project by it" do
+    create_project(name: "Huerto", space: "Personal")
+    [ {}, { order: " \n" } ].each do |order|
+      write("link_repository", project: "Huerto", repository: "git@github.com:nube/huerto.git", **order)
+      expect(said_an_error?).to be(true)
+    end
+    expect(Project.find_by(name: "Huerto").repository).to be_nil
+
+    said = write("link_repository", project: "huerto", repository: "git@github.com:nube/huerto.git", order: "es el proyecto Huerto")
+    expect(said).to eq(project: "Huerto", space: "Personal", repository: "github.com/nube/huerto")
+    expect(use("context", token:, repository: "https://github.com/nube/huerto")[:project]).to include(name: "Huerto")
+  end
+
+  it "does not write over the repository of a project, nor give one repository to two" do
+    create_project(name: "Huerto", space: "Personal")
+
+    expect(write("link_repository", project: cafe.name, repository: "github.com/nube/otro", order: "x")[:problem]).to include("already has the repository github.com/nube/cafeteria")
+    expect(write("link_repository", project: "Huerto", repository: "https://github.com/nube/cafeteria", order: "x")[:problem]).to be_present
+    expect(Project.pluck(:repository).compact).to eq([ "github.com/nube/cafeteria" ])
+  end
+
   it "leaves a lesson for whoever comes next" do
     write("add_note", story: add_story(cafe).id, text: "La pasarela cobra dos veces si se reintenta.", lesson: true)
 

@@ -39,11 +39,11 @@ The agent asks for your permission as its own settings say. To let it work witho
 |---|---|---|
 | Finds the story or creates it, estimates it, and takes it to Delivered with a note | Accept, Reject, undo | Delete for good, export, import |
 | Finishes a chore | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
-| Writes down what it learned, as a lesson of the project | Create a project | Take off the mark of a lesson |
+| Writes down what it learned, as a lesson of the project | Create a project, or write the repository of one | Take off the mark of a lesson |
 
 To ask is to say it: "acepta la 142", "manda eso al Icebox". The agent copies your words, and the history of the story shows them.
 They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `accept`,
-`reject`, `undo`, `move`, `archive`, `restore` and `create_project` out of those that your agent may use without permission.
+`reject`, `undo`, `move`, `archive`, `restore`, `create_project` and `link_repository` out of those that your agent may use without permission.
 
 The board, the notes and the summary name the agent. The model is in the history of each story, as declared, because only the
 agent knows it and nobody can check it.
@@ -56,4 +56,4 @@ agent knows it and nobody can check it.
 | One agent makes a mess | **Apagar agente**. Its history stays |
 | Close it to all of them | `bin/rails agents:revoke_tokens` |
 | It answers 401 | The token was revoked, the agent is off, or the variable is empty |
-| It says that no project has that repository | Write it in the settings of the project |
+| It says that no project has that repository | It offers to link it to a project, create one, import its GitHub Project or bring a list of pending work. Or write it yourself in the settings of the project |

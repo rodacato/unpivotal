@@ -132,7 +132,7 @@ Status and panel names stay in English in the interface.
 ### Agents
 35. An agent uses the same rules as the screen. On its own it reads, creates stories, edits their texts, writes notes,
     blocks and unblocks, gives the first points, and takes a story as far as Delivered.
-    When the owner asks, it also accepts, rejects, undoes, changes points, moves, archives, restores and creates a project.
+    When the owner asks, it also accepts, rejects, undoes, changes points, moves, archives, restores, creates a project and writes the repository of one that has none.
 36. What an agent does carries its name, its role and the model that it declares. It is kept as it was that day, so changing an agent
     later changes nothing of what is told.
 37. An agent always says in which project it works: that of its repository, or one that it names. It reads and changes nothing of
