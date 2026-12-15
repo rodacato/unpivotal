@@ -59,5 +59,6 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  get "lado-a-lado" => "side_by_sides#show", as: :side_by_side
   root "home#show"
 end

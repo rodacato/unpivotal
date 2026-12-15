@@ -1,7 +1,9 @@
 <aside class="sidebar" <%= "data-folded" if sidebar_folded? %>>
   <%= render "layouts/sidebar_fold" %>
   <nav aria-label="Mi trabajo">
-    <% { "Qué me toca" => [ "inbox", root_path({ espacio: @space&.id }.compact), @my_work ], "Resumen" => [ "summary", summary_path({ espacio: @space&.id }.compact), @page ] }.each do |name, (drawing, path, here)| %>
+    <% space = { espacio: @space&.id }.compact %>
+    <% { "Qué me toca" => [ "inbox", root_path(space), controller_name == "home" ], "Lado a lado" => [ "columns", side_by_side_path(space), controller_name == "side_by_sides" ],
+         "Resumen" => [ "summary", summary_path(space), controller_name == "summaries" ] }.each do |name, (drawing, path, here)| %>
       <%= link_to path, class: "sidebar-item", title: name, "aria-label": name, "aria-current": ("page" if here) do %>
         <%= icon drawing %><span class="sidebar-name"><%= name %></span>
       <% end %>
