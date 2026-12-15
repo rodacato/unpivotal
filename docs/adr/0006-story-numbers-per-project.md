@@ -31,9 +31,10 @@ other projects are moving, even if it never sees what. The owner also prefers nu
   alias.
 - **Search (rule 30).** A number finds every match within the scope searched, each with its project. Scope is applied before
   anything is listed, so outside a token's scope an alias or a number answers exactly as one that does not exist.
-- **Existing stories** keep their id as their number, and each project counts on from its largest. The owner chose this
-  on 2026-12-15 over numbering them again by creation date: every `#N` already written in a note still points to its
-  story, and the cost is a gap in a project once, where another project's story took that id. Events are not touched.
+- **Existing stories** keep their id as their number. The owner chose this on 2026-12-15 over numbering them again by
+  creation date: every `#N` already written in a note still points to its story. Every project that existed then counts
+  on from the last id ever given, not from its own largest story, because a purged story left no trace of its project and
+  its number must not come back. The cost is a gap in each project once. Events are not touched.
 - **Aliases arrive with moving.** Moving between projects (rule 10) was not built when the numbers were, so nothing had an
   old number yet. `story_aliases` and what this record says of moves come with rule 10.
 - **Addresses** stay `/historias/:id` for now. Changing them gives no daily benefit yet and brings redirects that must
