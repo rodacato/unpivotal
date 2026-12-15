@@ -57,6 +57,35 @@ RSpec.describe Plan do
     expect(weeks([], [], 5)).to eq(0 => [])
   end
 
+  describe "a week off" do
+    def plan(backlog, weeks_off:, current: []) = described_class.build(current:, backlog:, velocity: 8, weeks_off:)
+
+    it "holds no points, so what would end in it ends the next working week" do
+      expect(plan(backlog, weeks_off: [ 2 ]).weeks.to_h { |week| [ week.offset, week.stories.map(&:id) ] })
+        .to eq(0 => [], 1 => [ 150, 151 ], 2 => [], 3 => [ 153, 154, 156, 157 ])
+    end
+
+    it "is shown between the weeks where stories end, and not after the last one" do
+      weeks = plan(backlog, weeks_off: [ 1, 5 ]).weeks
+
+      expect(weeks.map { |week| [ week.offset, week.off ] }).to eq([ [ 0, false ], [ 1, true ], [ 2, false ], [ 3, false ] ])
+    end
+
+    it "splits a story around it, painting nothing in it" do
+      bars = plan([ story(1, 5), story(2, 5) ], weeks_off: [ 2 ]).weeks.to_h { |week| [ week.offset, week.bars.sum(&:points) ] }
+
+      expect(bars).to eq(0 => 0, 1 => 8, 2 => 0, 3 => 2)
+    end
+
+    it "brings a release one week later when its last story jumps over it" do
+      expect(plan(backlog, weeks_off: [ 2 ]).arrivals).to eq(200 => 3)
+    end
+
+    it "leaves Current as the owner chose it" do
+      expect(plan([], current: [ story(1, 3) ], weeks_off: [ 1 ]).current.stories.map(&:id)).to eq([ 1 ])
+    end
+  end
+
   describe "what fits" do
     def fitting(backlog, room) = described_class.fitting(backlog, room:).map(&:id)
 

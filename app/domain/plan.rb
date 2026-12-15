@@ -2,15 +2,17 @@
 # where its last point falls. Weeks count from 0, which is Current.
 Plan = Data.define(:weeks, :arrivals) do
   # current holds what the owner chose for this week, with what was accepted in it. backlog comes after. Both in order.
-  def self.build(current:, backlog:, velocity:)
+  # weeks_off holds the offsets of later weeks that hold no points.
+  def self.build(current:, backlog:, velocity:, weeks_off: [])
     accepted, chosen = current.partition(&:accepted?)
     used = [ accepted.sum(&:points), velocity ].min
     laid = lay(chosen, velocity:, from: used)
     used += chosen.sum(&:points)
     laid.merge!(lay(backlog, velocity:, from: [ used, velocity ].max, first_week: 1))
+    laid.transform_values! { |item| item.on_calendar(Plan::Calendar.new(weeks_off)) }
 
     new(
-      weeks: [ this_week(accepted, chosen), *later_weeks_from(backlog, laid) ],
+      weeks: [ this_week(accepted, chosen), *later_weeks_from(backlog, laid, weeks_off) ],
       arrivals: arrivals_of(current + backlog, laid)
     )
   end
@@ -33,12 +35,16 @@ Plan = Data.define(:weeks, :arrivals) do
   def self.this_week(accepted, chosen)
     bars = chosen.reject { |story| story.points.zero? }
                  .map { |story| Plan::Bar.new(state: story.in_progress? ? :in_progress : :planned, points: story.points) }
-    Plan::Week.new(offset: 0, accepted:, stories: chosen, bars: accepted_bars(accepted) + bars)
+    Plan::Week.new(offset: 0, accepted:, stories: chosen, bars: accepted_bars(accepted) + bars, off: false)
   end
 
-  def self.later_weeks_from(backlog, laid)
-    backlog.reject(&:release?).group_by { |story| laid.fetch(story.id).week }.sort.map do |offset, stories|
-      Plan::Week.new(offset:, accepted: [], stories:, bars: laid.values.filter_map { |item| item.bar_in(offset) })
+  # A week off is shown when a later week is: it explains the gap. After the last one it says nothing.
+  def self.later_weeks_from(backlog, laid, weeks_off)
+    ending = backlog.reject(&:release?).group_by { |story| laid.fetch(story.id).week }
+    last = ending.keys.max.to_i
+    off = weeks_off.select { |offset| offset.positive? && offset < last }.to_h { |offset| [ offset, [] ] }
+    off.merge(ending).sort.map do |offset, stories|
+      Plan::Week.new(offset:, accepted: [], stories:, bars: laid.values.filter_map { |item| item.bar_in(offset) }, off: off.key?(offset))
     end
   end
 
@@ -71,7 +77,16 @@ end
 # The points of one story inside one week of the pace bar.
 Plan::Bar = Data.define(:state, :points)
 
-Plan::Week = Data.define(:offset, :accepted, :stories, :bars) do
+# Points are laid in working weeks: 0 is Current, then the later weeks that are not off. This finds the offset of each.
+Plan::Calendar = Data.define(:weeks_off) do
+  def offset_of(working_week)
+    return working_week if working_week.zero?
+
+    (1..).lazy.reject { |offset| weeks_off.include?(offset) }.first(working_week).last
+  end
+end
+
+Plan::Week = Data.define(:offset, :accepted, :stories, :bars, :off) do
   def accepted_points
     accepted.sum(&:points)
   end
@@ -88,6 +103,10 @@ Plan::Week = Data.define(:offset, :accepted, :stories, :bars) do
 end
 
 Plan::Laid = Data.define(:story, :week, :point_weeks) do
+  def on_calendar(calendar)
+    with(week: calendar.offset_of(week), point_weeks: point_weeks.map { |working_week| calendar.offset_of(working_week) })
+  end
+
   def bar_in(offset)
     points = point_weeks.count(offset)
     Plan::Bar.new(state: story.in_progress? ? :in_progress : :planned, points:) if points.positive?
