@@ -92,7 +92,7 @@ old one stays.
 | `bin/kamal password` | Change the password, which ends every session and forgets the GitHub account. Refused while the login with GitHub is on |
 | `bin/kamal sign-out` | End every session |
 | `bin/kamal app exec --reuse 'bin/rails agents:revoke_tokens'` | Close the app to every agent. If you think that somebody entered, run it too: ending the sessions does not close the tokens |
-| `bin/kamal app exec --reuse --interactive 'bin/rails purge:story STORY=142'` | Delete a story for good |
+| `bin/kamal app exec --reuse --interactive 'bin/rails purge:story PROJECT=Personal/unpivotal STORY=142'` | Delete a story for good |
 | `bin/kamal app versions`, `bin/kamal rollback VERSION` | Go back to an earlier version. It does not undo migrations |
 
 A rollback starts the app with the values of your shell, so it also needs the secrets and, if you use it, the two of the

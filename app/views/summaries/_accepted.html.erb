@@ -2,7 +2,7 @@
   <%= icon story.story_type, size: 14, label: story.story_type %>
   <span class="row-points"><%= story.estimate || "–" %></span>
   <div class="row-text">
-    <%= link_to story, class: "row-title" do %><%= story_number(story.id) %><%= story.title %><% end %>
+    <%= link_to story, class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
     <% agents = @page.agents_of(story) %>
     <% if agents.any? %><div class="row-agent"><%= agents.map { |agent| agent_name(agent) }.join(", ") %></div><% end %>
     <%= render "summaries/notes", story: %>

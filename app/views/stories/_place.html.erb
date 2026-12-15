@@ -3,11 +3,11 @@
   <span class="label">Lugar</span>
   <div class="fact-links">
     <% if places[:up] && places[:up] != :top %>
-      <%= story_button "Hasta arriba", move_story_path(record), story: story.id, params: { list: story.list, place: "top" }, class: "link", "aria-label": "Hasta arriba ##{story.id}" %>
+      <%= story_button "Hasta arriba", move_story_path(record), story: story.id, params: { list: story.list, place: "top" }, class: "link", "aria-label": "Hasta arriba ##{record.number}" %>
     <% end %>
     <% { up: "Subir", down: "Bajar" }.each do |way, text| %>
       <% if places[way] %>
-        <%= story_button text, move_story_path(record), story: story.id, params: { list: story.list, place: places[way] }, class: "link", "aria-label": "#{text} ##{story.id}" %>
+        <%= story_button text, move_story_path(record), story: story.id, params: { list: story.list, place: places[way] }, class: "link", "aria-label": "#{text} ##{record.number}" %>
       <% end %>
     <% end %>
     <% if story.unestimated? %>

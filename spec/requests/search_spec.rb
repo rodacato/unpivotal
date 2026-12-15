@@ -34,8 +34,18 @@ RSpec.describe "Searching", type: :request do
 
   it "finds a story by its number" do
     add_story(cafe, "Otra")
-    search("##{card.id}")
+    search("##{card.number}")
 
+    expect(found).to eq([ card.title ])
+  end
+
+  it "finds by a number every story that has it in the projects searched, each with its project" do
+    access = add_story(tasks, "Renovar la tarjeta de acceso")
+
+    search("##{card.number}", from: root_path)
+    expect(found).to eq([ card.title, access.title ])
+    expect(page.css(".row-found .row-project").map(&:text)).to eq([ "Cafetería Nube", "Mis pendientes" ])
+    search("##{card.number}")
     expect(found).to eq([ card.title ])
   end
 
@@ -71,7 +81,7 @@ RSpec.describe "Searching", type: :request do
     search("tarjeta", from: project_path(cafe, abiertas: card.id))
     expect(page.at_css("#open-#{card.id}")).to be_present
 
-    press("Start ##{card.id}", inside: panel("Búsqueda"))
+    press("Start ##{card.number}", inside: panel("Búsqueda"))
     expect(panel_text("Búsqueda")).to include("Current1", "Started")
   end
 

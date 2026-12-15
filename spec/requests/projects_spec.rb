@@ -96,7 +96,7 @@ RSpec.describe "Spaces and projects", type: :request do
     story = add_story(project, "Programa de puntos")
     run(:Archive, story.id)
     get edit_project_path(project)
-    press("Restaurar ##{story.id}")
+    press("Restaurar ##{story.number}")
 
     expect(request.path).to eq(edit_project_path(project))
     expect(page.css(".archived li")).to be_empty

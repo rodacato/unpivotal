@@ -113,7 +113,7 @@ export default class extends Controller {
   // A feature needs points to enter the plan, so the question waits under it, where it was dropped.
   ask(row) {
     const question = this.questionTarget.content.firstElementChild.cloneNode(true)
-    const text = `¿Cuántos puntos para #${row.dataset.story}?`
+    const text = `¿Cuántos puntos para #${row.dataset.number}?`
     question.querySelector(".landing-text").textContent = text
     question.setAttribute("aria-label", text)
     row.after(question)

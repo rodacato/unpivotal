@@ -1,11 +1,15 @@
 require "io/console"
 
 namespace :purge do
-  desc "Delete a story for good, with its history: bin/rails purge:story STORY=142"
+  desc "Delete a story for good, with its history: bin/rails purge:story PROJECT=Personal/unpivotal STORY=142"
   task story: :environment do
-    story = Story.find_by(id: ENV["STORY"]) or abort "No hay una historia con ese número. Ejemplo: bin/rails purge:story STORY=142"
+    example = "Ejemplo: bin/rails purge:story PROJECT=Personal/unpivotal STORY=142"
+    space_name, project_name = ENV["PROJECT"].to_s.squish.split("/", 2)
+    project = Project.joins(:space).find_by("lower(spaces.name) = lower(?) AND lower(projects.name) = lower(?)", space_name, project_name.to_s) or
+      abort "No hay un proyecto con ese nombre. Dilo como Espacio/Proyecto. #{example}"
+    story = project.stories.find_by(number: ENV["STORY"]) or abort "No hay una historia con ese número en #{project.name}. #{example}"
 
-    purge_after_asking(story, name: story.title, label: "Historia ##{story.id} de #{story.project.name}")
+    purge_after_asking(story, name: story.title, label: "Historia ##{story.number} de #{project.name}")
   end
 
   desc "Delete a space for good, with its projects and their history: bin/rails purge:space SPACE=Personal"

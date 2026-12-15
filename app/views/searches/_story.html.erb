@@ -3,7 +3,7 @@
   <%= icon facts.type, size: 14, label: facts.type %>
   <% unless facts.icebox? %><span class="row-points"><%= facts.estimate || "–" %></span><% end %>
   <div class="row-text">
-    <%= link_to story, class: "row-title" do %><%= story_number(story.id) %><%= story.title %><% end %>
+    <%= link_to story, class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
     <div class="row-facts">
       <% if facts.accepted? %>
         <span class="row-done"><%= icon "check", size: 12 %> Accepted</span>

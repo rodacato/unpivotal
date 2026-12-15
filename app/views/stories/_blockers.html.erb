@@ -12,7 +12,7 @@
         <summary><%= record.blockers.any? ? "Agregar otro" : "Agregar" %></summary>
         <%= form_with url: story_blockers_path(record), id: "block-#{story.id}", class: "blocker-form", data: { turbo_action: "replace" } do |form| %>
           <%= form.text_field :reason, id: "block-reason-#{story.id}", class: "field", required: true, maxlength: 250, placeholder: "Qué espera, en una frase",
-                "aria-label": "Qué espera ##{story.id}", autocomplete: "off", data: { keeps_draft: true } %>
+                "aria-label": "Qué espera ##{record.number}", autocomplete: "off", data: { keeps_draft: true, number: record.number } %>
           <%= form.submit "Bloquear", class: "button" %>
         <% end %>
       </details>
