@@ -116,7 +116,8 @@ Status and panel names stay in English in the interface.
     of the last one, which comes back on closing. Nothing pushes Current out of view by itself.
 29. Every panel of the plan can add a story. Only the title is required in the Icebox; a feature added to Current
     or the Backlog also needs its estimate. Enter in the title saves and leaves a new one ready; Esc cancels.
-    It enters Current and the Icebox on top, and the Backlog at the end.
+    It enters Current and the Icebox on top, and the Backlog at the end. A folded field adds it already blocked, as in rule
+    18; a refused blocker adds nothing.
 
 ### Finding and grouping
 30. Search covers titles, descriptions, notes, tasks and labels, in one project, one space or all, in plan

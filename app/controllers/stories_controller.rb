@@ -1,6 +1,8 @@
 class StoriesController < ApplicationController
   include Dry::Monads[:result]
 
+  include ReadsBlockers
+
   UseCases = Stories::UseCases
 
   before_action :set_story, only: :show
@@ -13,10 +15,14 @@ class StoriesController < ApplicationController
   end
 
   def create
-    answer UseCases::Create.new.call(
-      params[:project_id], title: params[:title].to_s, type: params[:type].to_s, panel: params[:panel].to_s, points:,
-      description: params[:description].to_s, actor: Current.actor
-    ), emptied: "add-#{params[:panel]}"
+    blocker = params[:blocker].to_s
+    return answer(add_story, emptied: "add-#{params[:panel]}") if Stories::Domain::Texts.blank?(blocker)
+
+    project = Project.find(params[:project_id])
+    read = read_blocker(project, blocker)
+    return refuse(read.refusal, words: read.words) if read.refusal
+
+    answer add_blocked_story(project, read, blocker), emptied: "add-#{params[:panel]}", words: read.words
   end
 
   # Saves one text while the owner writes. The page stays as it is.
@@ -83,5 +89,27 @@ class StoriesController < ApplicationController
 
   def points
     Integer(params[:points], exception: false)
+  end
+
+  def add_story
+    UseCases::Create.new.call(
+      params[:project_id], title: params[:title].to_s, type: params[:type].to_s, panel: params[:panel].to_s, points:,
+      description: params[:description].to_s, actor: Current.actor
+    )
+  end
+
+  # The story and its blocker are saved together or not at all, so a refused blocker leaves no story behind. A story blocker
+  # locks every project of the space first, in the order of their ids, as blocking alone does.
+  def add_blocked_story(project, read, text)
+    outcome = nil
+    ActiveRecord::Base.transaction do
+      Project.where(space_id: project.space_id).order(:id).lock.load if read.blocking
+      outcome = added = add_story
+      next if added.failure?
+
+      outcome = blocked = block_with(added.value!.story_id, read, text)
+      blocked.failure? ? raise(ActiveRecord::Rollback) : outcome = added
+    end
+    outcome
   end
 end
