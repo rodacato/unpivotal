@@ -7,7 +7,7 @@ module Agents
 
     def answer(text:, **where)
       found = ::Search.new(text, within: find_project(**where).stories)
-      { stories: found.stories.map { |story| Card.brief(story) }, there_are_more: (true if found.cut?) }.compact
+      { stories: found.stories.map { |story| Card.brief(story, token:) }, there_are_more: (true if found.cut?) }.compact
     end
   end
 end

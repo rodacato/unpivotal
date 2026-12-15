@@ -18,7 +18,7 @@ module Agents
     def change(title:, type:, list:, points: nil, description: "", **where)
       project = find_project(**where)
       case UseCases::Create.new.call(project.id, title:, type:, panel: list, points:, description:, actor:)
-      in Success(event) then Card.brief(event.story)
+      in Success(event) then Card.brief(event.story, token:)
       in Failure(refusal) then raise Problem.new(refused(refusal))
       end
     end

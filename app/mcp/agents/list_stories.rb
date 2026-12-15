@@ -14,7 +14,7 @@ module Agents
 
     def answer(list:, skip: 0, **where)
       stories = find_project(**where).stories.kept.where(list:).where.not(state: "accepted").includes(blockers: { blocking_story: :project }).in_order.offset(skip).limit(PAGE + 1).to_a
-      { stories: stories.first(PAGE).map { |story| Card.brief(story) }, there_are_more: (true if stories.size > PAGE) }.compact
+      { stories: stories.first(PAGE).map { |story| Card.brief(story, token:) }, there_are_more: (true if stories.size > PAGE) }.compact
     end
   end
 end

@@ -19,7 +19,7 @@ module Agents
         you: { agent: agent.handle, name: agent.name, role: agent.role, reach: reach }.compact,
         lessons: lessons_of(project),
         current: with_progress(current),
-        next_in_backlog: backlog.first(NEXT).map { |story| Card.brief(story) },
+        next_in_backlog: backlog.first(NEXT).map { |story| Card.brief(story, token:) },
         more_in_backlog: [ backlog.size - NEXT, 0 ].max,
         instructions: Server::INSTRUCTIONS
       }
@@ -36,9 +36,9 @@ module Agents
     def with_progress(stories)
       working_on = Journal::Queries::WorkingOn.of(stories.map(&:id))
       stories.map do |story|
-        next Card.brief(story) if story.state == "unstarted"
+        next Card.brief(story, token:) if story.state == "unstarted"
 
-        Card.brief(story).merge(in_progress_by: Card.name(working_on[story.id]), latest_notes: Card.notes(story.notes.first(NOTES), of: story)).compact
+        Card.brief(story, token:).merge(in_progress_by: Card.name(working_on[story.id]), latest_notes: Card.notes(story.notes.first(NOTES), of: story)).compact
       end
     end
 

@@ -67,6 +67,19 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
     expect(everything).to eq(before)
   end
 
+  it "names no project outside the token in what a blocked_by story waits for" do
+    inside = add_story(cafe, "Pagar con tarjeta")
+    beside = add_story(create_project(name: "Tienda en línea"), "Abrir la caja")
+    run(:BlockBy, inside.id, blocking_id: beside.id)
+
+    said = use("read_story", token: token_of(claude, project: cafe), project: cafe.name, story: inside.number)
+    expect(said[:waits_for]).to match([ { blocker: kind_of(Integer), reason: "Otra historia" } ])
+    expect(said.to_s).not_to include("Tienda")
+    of_the_space = token_of(create_agent(handle: "espacio", name: "Espacio"), space: cafe.space)
+    expect(use("read_story", token: of_the_space, project: cafe.name, story: inside.number)[:waits_for])
+      .to match([ { blocker: kind_of(Integer), story: beside.number, project: "Tienda en línea" } ])
+  end
+
   it "still reaches what is inside, and says what it reaches" do
     token = token_of(claude, project: cafe)
 
