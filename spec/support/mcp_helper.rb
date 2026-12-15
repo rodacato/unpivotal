@@ -4,8 +4,8 @@ module McpHelper
     Agent.create!(handle:, name:, tool:, **rest)
   end
 
-  def token_of(agent, computer: "Laptop")
-    AgentToken.issue(agent, computer:).text
+  def token_of(agent, computer: "Laptop", **reach)
+    AgentToken.issue(agent, computer:, **reach).text
   end
 
   def ask_mcp(method, token:, headers: {}, **params)

@@ -13,7 +13,7 @@
       <% if @token&.persisted? %>
         <div class="token-new" data-controller="copy" role="status">
           <label for="token-text" class="step-name">Token para <%= @token.computer %></label>
-          <p class="help">Cópialo ahora: no se vuelve a mostrar. Guárdalo como una contraseña, porque abre todos los espacios.</p>
+          <p class="help">Cópialo ahora: no se vuelve a mostrar. Guárdalo como una contraseña, porque abre <%= token_reach(@token) %>.</p>
           <input id="token-text" class="field" type="text" readonly autocomplete="off" value="<%= @token.text %>" data-copy-target="text">
           <div class="form-buttons">
             <span role="status" data-copy-target="answer"></span>
@@ -25,6 +25,7 @@
       <% tokens.each do |token| %>
         <div class="space-row">
           <span class="space-name"><%= token.computer %></span>
+          <span class="secondary"><%= token_reach(token) %></span>
           <span class="secondary"><%= token.last_used_at ? "último uso: #{moment(token.last_used_at)}" : "sin usar" %></span>
           <%= button_to "Revocar", token_path(token), method: :delete, class: "link", "aria-label": "Revocar el token de #{token.computer}" %>
         </div>
@@ -35,6 +36,9 @@
           <% refused = @token if @token&.new_record? %>
           <%= form.label :computer, "Nuevo token", for: "new-token", class: "step-name" %>
           <%= form.text_field :computer, id: "new-token", value: refused&.computer, class: "field", required: true, maxlength: 60, autocomplete: "off", placeholder: "En qué computadora" %>
+          <%= form.label :reach, "Qué abre", for: "new-token-reach", class: "step-name" %>
+          <%= form.select :reach, reach_options, {}, id: "new-token-reach", class: "field", autocomplete: "off" %>
+          <p class="help">En un contenedor, dale solo su proyecto: si el token se filtra, abre eso y nada más.</p>
           <%= form.submit "Crear token", class: "button" %>
           <% if refused %><p class="problem" role="alert"><%= refused.errors.full_messages.join(" ") %></p><% end %>
         <% end %>

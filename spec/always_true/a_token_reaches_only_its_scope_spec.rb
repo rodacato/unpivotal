@@ -1,0 +1,82 @@
+require "rails_helper"
+
+RSpec.describe "N7: a token reaches only its scope", type: :request do
+  let(:claude) { create_agent }
+  let!(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
+  let!(:pendientes) { create_project(name: "Mis pendientes", space: "Empleo", repository: "github.com/empleo/pendientes") }
+  let!(:outside) { add_story(pendientes, "Documentar las altas") }
+  let!(:blocker) { run(:Block, outside.id, reason: "Espera accesos").value!.data["blocker_id"] }
+
+  def everything = [ Space, Project, Story, Note, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def tools = ask_mcp("tools/list", token: token_of(create_agent(handle: "lista", name: "Lista")))["result"]["tools"].map { |tool| tool["name"] }
+
+  # A way to reach the project outside with each tool. A new tool without one makes the first example fail.
+  def attempts
+    on_story = { project: pendientes.name, story: outside.id }
+    with_words = { order: "hazlo" }
+    {
+      "context" => { repository: "git@github.com:empleo/pendientes.git" },
+      "search" => { project: pendientes.name, text: "altas" },
+      "list_stories" => { project: pendientes.name, list: "backlog" },
+      "read_story" => on_story,
+      "create_story" => { project: pendientes.name, title: "Otra", type: "chore", list: "icebox" },
+      "edit_story" => { **on_story, text_version: Agents::Card.text_version(outside), title: "Otra" },
+      "estimate" => { **on_story, points: 5 },
+      "add_note" => { **on_story, text: "Una nota" },
+      "block" => { **on_story, reason: "Otra cosa" },
+      "unblock" => { **on_story, blocker: },
+      "start" => on_story, "finish" => on_story, "deliver" => on_story,
+      "accept" => { **on_story, **with_words }, "reject" => { **on_story, reason: "No", **with_words },
+      "undo" => { **on_story, change: outside.events.last.id, **with_words },
+      "move" => { **on_story, list: "icebox", **with_words },
+      "archive" => { **on_story, **with_words }, "restore" => { **on_story, **with_words },
+      "create_project" => { name: "Otro", space: "Empleo", **with_words },
+      "link_repository" => { project: pendientes.name, repository: "github.com/empleo/otro", **with_words }
+    }
+  end
+
+  it "has a way to reach outside for every tool" do
+    expect(attempts.keys).to match_array(tools)
+  end
+
+  [ [ "one project", -> { { project: cafe } } ], [ "one space", -> { { space: cafe.space } } ] ].each do |reach, scope|
+    it "answers with a token of #{reach} as if what is outside did not exist, and writes nothing" do
+      token = token_of(claude, **instance_exec(&scope))
+      before = everything
+
+      attempts.each do |tool, arguments|
+        said = use(tool, token:, model: "modelo-inventado", **arguments)
+        expect(said_an_error?).to be(true), "#{tool} reached outside: #{said}"
+        expect(said.to_s).not_to include("Mis pendientes", "Documentar", "Empleo"), "#{tool} told what is outside: #{said}"
+      end
+      expect(everything).to eq(before)
+    end
+  end
+
+  it "still reaches what is inside, and says what it reaches" do
+    token = token_of(claude, project: cafe)
+
+    expect(use("context", token:, repository: "https://github.com/nube/cafeteria")).to include(
+      project: include(name: "Cafetería Nube"), you: include(reach: "only the project Cafetería Nube")
+    )
+    expect(use("context", token: token_of(claude, computer: "Mac"), project: pendientes.name)[:you]).to include(reach: "the whole board")
+  end
+
+  it "creates a project only in the space of a token of a space" do
+    token = token_of(claude, space: cafe.space)
+
+    expect(use("create_project", token:, model: "x", order: "crea Huerto", name: "Huerto", space: "Freelance")).to include(project: "Huerto")
+    expect(Project.find_by(name: "Huerto").space).to eq(cafe.space)
+  end
+
+  it "goes with the place that it names, so a purge never leaves it open to everything" do
+    scoped = AgentToken.issue(claude, computer: "Contenedor", project: pendientes)
+    spaced = AgentToken.issue(claude, computer: "Otro", space: pendientes.space)
+    whole = AgentToken.issue(claude, computer: "Mac")
+
+    Stories::Adapters::Purge.new(pendientes.space).call
+
+    expect(AgentToken.where(id: [ scoped, spaced, whole ].map(&:id))).to eq([ whole ])
+    expect { AgentToken.issue(claude, computer: "Ambos", space: cafe.space, project: cafe) }.to raise_error(ActiveRecord::StatementInvalid)
+  end
+end

@@ -7,7 +7,7 @@ class McpController < ActionController::API
 
   def answer
     @token.used
-    status, headers, body = Agents::Server.answer(rack_request, agent: @token.agent)
+    status, headers, body = Agents::Server.answer(rack_request, token: @token)
     response.headers.merge!(headers)
     self.status = status
     self.response_body = body

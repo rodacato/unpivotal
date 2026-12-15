@@ -14,7 +14,8 @@ module Agents
     private
 
     def change(name:, space:, repository: nil, starting_velocity: 5)
-      space = Space.find_by("lower(name) = lower(?)", space.squish) || problem("There is no space with that name. Ask the owner: only they create one.")
+      problem("This token reaches one project, so it creates none.") if token.project_id
+      space = token.spaces.find_by("lower(name) = lower(?)", space.squish) || problem("There is no space with that name. Ask the owner: only they create one.")
       project = space.projects.create(name:, repository:, starting_velocity:, began_on: Date.current)
       problem(project.errors.full_messages.join(" ")) unless project.persisted?
 

@@ -28,7 +28,7 @@ module Agents
       end
 
       def call(server_context:, **arguments)
-        say new(server_context[:agent]).answer(**arguments)
+        say new(server_context[:token]).answer(**arguments)
       rescue Problem => problem
         say problem.answer, error: true
       end
@@ -40,13 +40,14 @@ module Agents
       end
     end
 
-    def initialize(agent)
-      @agent = agent
+    def initialize(token)
+      @token = token
+      @agent = token.agent
     end
 
     private
 
-    attr_reader :agent
+    attr_reader :token, :agent
 
     # The numbers are shared by every project. One that was mistyped, or read in a text, must not open another project.
     def find_story(number, **where)
@@ -60,7 +61,7 @@ module Agents
 
       # An address that is empty after normalizing would match every project without a repository.
       address = Repository.address(repository) || problem("That is not the address of a repository. Give the URL of the git remote.")
-      Project.find_by(repository: address) || raise(Problem.new(without_project(address)))
+      token.projects.find_by(repository: address) || raise(Problem.new(token.whole_board? ? without_project(address) : outside(address)))
     end
 
     # The server cannot look at the repository, so the agent looks, and the owner chooses. Other projects are not listed,
@@ -74,15 +75,23 @@ module Agents
         offer_the_owner: [
           "Link it to a project that already exists, if they name it: link_repository.",
           "Create a project for it, asking for its name and space: create_project with this repository.",
-          "If it has a GitHub Project, import it as a new project. The owner does it in Importar (/importar/archivo), with the command that the page shows. Then link_repository.",
+          "If it has a GitHub Project, it can become a new project. Export it with the command that the page Importar (/importar/archivo) shows, into a file outside the repository, and tell the owner where it is: only they import it. Then link_repository.",
           "Bring the pending items that they choose into the Icebox of its project, with create_story. Never all of them without asking: such a list is often out of date.",
           "Go on without the board, and do not ask again in this session."
         ]
       }
     end
 
+    # A token of one space or one project says nothing of what is outside it, not even whether it exists.
+    def outside(address)
+      {
+        problem: "No project that this token reaches has the repository #{address}.",
+        offer_the_owner: [ "Go on without the board in this session. If this repository should be on it, the owner gives you a token that reaches it." ]
+      }
+    end
+
     def project_named(text)
-      found = Project.joins(:space).where("lower(:text) IN (lower(projects.name), lower(spaces.name || '/' || projects.name))", text: text.squish).to_a
+      found = token.projects.joins(:space).where("lower(:text) IN (lower(projects.name), lower(spaces.name || '/' || projects.name))", text: text.squish).to_a
       return found.first if found.one?
 
       problem(found.none? ? "There is no project with that name." : "More than one space has a project with that name. Say it as Space/Name.")

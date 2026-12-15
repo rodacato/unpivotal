@@ -59,7 +59,10 @@ CREATE TABLE public.agent_tokens (
     last_used_at timestamp(6) without time zone,
     revoked_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    space_id bigint,
+    project_id bigint,
+    CONSTRAINT agent_tokens_one_scope CHECK (((space_id IS NULL) OR (project_id IS NULL)))
 );
 
 
@@ -697,6 +700,20 @@ CREATE UNIQUE INDEX index_agent_tokens_on_digest ON public.agent_tokens USING bt
 
 
 --
+-- Name: index_agent_tokens_on_project_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_agent_tokens_on_project_id ON public.agent_tokens USING btree (project_id);
+
+
+--
+-- Name: index_agent_tokens_on_space_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_agent_tokens_on_space_id ON public.agent_tokens USING btree (space_id);
+
+
+--
 -- Name: index_agent_tokens_one_per_computer; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -877,6 +894,14 @@ ALTER TABLE ONLY public.identities
 
 
 --
+-- Name: agent_tokens fk_rails_8f405d2e38; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agent_tokens
+    ADD CONSTRAINT fk_rails_8f405d2e38 FOREIGN KEY (space_id) REFERENCES public.spaces(id) ON DELETE CASCADE;
+
+
+--
 -- Name: events fk_rails_986bef1da6; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -909,6 +934,14 @@ ALTER TABLE ONLY public.project_pauses
 
 
 --
+-- Name: agent_tokens fk_rails_d2d37bd8c9; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agent_tokens
+    ADD CONSTRAINT fk_rails_d2d37bd8c9 FOREIGN KEY (project_id) REFERENCES public.projects(id) ON DELETE CASCADE;
+
+
+--
 -- Name: sessions fk_rails_d968535f02; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -931,6 +964,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215000000'),
 ('20261214210000'),
 ('20261214200000'),
 ('20261214190000'),

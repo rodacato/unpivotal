@@ -13,6 +13,7 @@ module Agents
     private
 
     def change(project:, repository:)
+      problem("This token reaches one project, so it links no repository.") if token.project_id
       address = Repository.address(repository) || problem("That is not the address of a repository. Give the URL of the git remote.")
       found = project_named(project)
       found.with_lock { link(found, address) }

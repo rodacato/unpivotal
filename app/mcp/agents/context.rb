@@ -16,7 +16,7 @@ module Agents
       current, backlog = %w[current backlog].map { |list| stories.where(list:).to_a }
       {
         project: { name: project.name, space: project.space.name, repository: project.repository, paused: (true if project.paused?) }.compact,
-        you: { agent: agent.handle, name: agent.name, role: agent.role }.compact,
+        you: { agent: agent.handle, name: agent.name, role: agent.role, reach: reach }.compact,
         lessons: lessons_of(project),
         current: with_progress(current),
         next_in_backlog: backlog.first(NEXT).map { |story| Card.brief(story) },
@@ -26,6 +26,12 @@ module Agents
     end
 
     private
+
+    def reach
+      return "the whole board" if token.whole_board?
+
+      token.project ? "only the project #{token.project.name}" : "only the space #{token.space.name}"
+    end
 
     def with_progress(stories)
       working_on = Journal::Queries::WorkingOn.of(stories.map(&:id))
