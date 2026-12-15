@@ -3,7 +3,7 @@
   <div class="band-facts">
     <h3 class="band-title"><%= link_to board.project.name, board.project %></h3>
     <span><%= board.project.space.name %></span>
-    <span class="band-points"><%= board.forecast? ? week_points(week, board.velocity.points) : "Sin ritmo reciente" %></span>
+    <span class="band-points"><%= board.forecast? ? week_points(week, board.velocity.points) : t(".no_recent_pace") %></span>
   </div>
   <div class="pace" aria-hidden="true"><%= pace(week, board.forecast? ? board.velocity.points : 0) %></div>
 </div>

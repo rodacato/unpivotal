@@ -1,4 +1,4 @@
 <%= button_to sidebar_path, method: :patch, params: { folded: !sidebar_folded? }, class: "sidebar-item sidebar-fold",
-      "aria-expanded": !sidebar_folded?, "aria-label": sidebar_folded? ? "Abrir la barra lateral" : "Plegar la barra lateral" do %>
+      "aria-expanded": !sidebar_folded?, "aria-label": sidebar_folded? ? t(".unfold") : t(".fold") do %>
   <%= icon sidebar_folded? ? "unfold" : "fold" %>
 <% end %>

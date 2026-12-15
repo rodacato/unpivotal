@@ -1,21 +1,21 @@
 <% if story.feature? || @state.choosing_points?(story) %>
   <div class="fact">
-    <span class="label">Puntos</span>
+    <span class="label"><%= t(".points") %></span>
     <div><%= render "stories/points", story:, record:, type: ("feature" if @state.choosing_points?(story)) %></div>
   </div>
 <% end %>
 <div class="fact">
-  <span class="label">Tipo</span>
+  <span class="label"><%= t(".type") %></span>
   <div><%= render "stories/type", story:, record: %></div>
 </div>
 <% if story.release? %>
   <div class="fact">
-    <%= label_tag "release-on-#{story.id}", "Fecha", class: "label" %>
+    <%= label_tag "release-on-#{story.id}", t(".date"), class: "label" %>
     <div>
       <%= form_with url: release_date_story_path(record), method: :patch, data: { turbo_action: "replace", controller: "submit-on-change", action: "change->submit-on-change#submit" } do %>
         <%= date_field_tag :release_on, story.release_on, id: "release-on-#{story.id}", class: "field field-date", autocomplete: "off",
               disabled: story.accepted? || story.archived, "aria-describedby": "release-on-help-#{story.id}" %>
-        <span class="label" id="release-on-help-<%= story.id %>">Opcional. Dice si la entrega va tarde.</span>
+        <span class="label" id="release-on-help-<%= story.id %>"><%= t(".date_help") %></span>
       <% end %>
     </div>
   </div>

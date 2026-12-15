@@ -2,8 +2,8 @@
 <% forecast = @board.forecast_of(story) %>
 <% if forecast && !forecast.ready && story.release_on %>
   <% if forecast.weeks_late.positive? %>
-    <span class="release-badge release-badge-late"><%= pluralize(forecast.weeks_late, "semana", plural: "semanas") %> tarde</span>
+    <span class="release-badge release-badge-late"><%= t(".weeks_late", count: forecast.weeks_late) %></span>
   <% else %>
-    <span class="release-badge">A tiempo</span>
+    <span class="release-badge"><%= t(".on_time") %></span>
   <% end %>
 <% end %>

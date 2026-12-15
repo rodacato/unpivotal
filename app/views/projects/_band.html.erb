@@ -1,14 +1,14 @@
 <% iteration = @board.iteration(week.offset) %>
 <div class="band">
   <div class="band-facts">
-    <h3 class="band-title">Iteración <%= iteration.number %></h3>
+    <h3 class="band-title"><%= t(".iteration", number: iteration.number) %></h3>
     <span><%= week_dates(iteration) %></span>
     <% if week.off %>
-      <span class="band-points">Semana libre</span>
+      <span class="band-points"><%= t(".week_off") %></span>
     <% elsif @board.forecast? %>
       <span class="band-points"><%= week_points(week, @board.velocity.points) %></span>
     <% elsif week.accepted_points.positive? %>
-      <span class="band-points"><%= week.accepted_points %> aceptados</span>
+      <span class="band-points"><%= t(".accepted_points", points: week.accepted_points) %></span>
     <% end %>
   </div>
   <div class="pace" aria-hidden="true"><%= pace(week, @board.forecast? ? @board.velocity.points : 0) %></div>

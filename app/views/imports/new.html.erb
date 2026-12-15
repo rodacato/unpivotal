@@ -1,22 +1,22 @@
-<% content_for :title, "Importar un tablero" %>
+<% content_for :title, t(".title") %>
 <main class="page">
   <section class="panel form-panel" aria-labelledby="import">
-    <div class="panel-head"><h1 class="panel-title" id="import">Importar un tablero de GitHub</h1></div>
+    <div class="panel-head"><h1 class="panel-title" id="import"><%= t(".heading") %></h1></div>
     <%= form_with url: imports_path, multipart: true, class: "stacked-form" do |form| %>
       <%= render "problems" %>
-      <p>Cada tablero entra como un proyecto nuevo. Antes de guardar verás qué entraría.</p>
+      <p><%= t(".intro") %></p>
       <div>
-        <p class="step-name">1. Saca el archivo en tu computadora</p>
-        <code class="command">gh project item-list NÚMERO --owner USUARIO --limit 1000 --format json > tablero.json</code>
-        <p class="help">unpivotal no se conecta a GitHub. El archivo se borra al importar o cancelar. Si lo dejas a medias, caduca en una hora y se borra la próxima vez que importes.</p>
+        <p class="step-name"><%= t(".step_export") %></p>
+        <code class="command"><%= t(".command") %></code>
+        <p class="help"><%= t(".file_help") %></p>
       </div>
       <div>
-        <%= form.label :file, "2. Elígelo aquí" %>
+        <%= form.label :file, t(".step_choose") %>
         <%= form.file_field :file, accept: ".json,application/json", required: true %>
       </div>
       <div class="form-buttons">
-        <%= link_to "Cancelar", root_path, class: "button button-outline" %>
-        <%= form.submit "Ver qué entraría", class: "button" %>
+        <%= link_to t(".cancel"), root_path, class: "button button-outline" %>
+        <%= form.submit t(".preview"), class: "button" %>
       </div>
     <% end %>
   </section>

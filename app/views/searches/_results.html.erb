@@ -1,13 +1,13 @@
 <% if @search.text.empty? %>
-  <p class="panel-empty">Escribe arriba qué buscas.</p>
+  <p class="panel-empty"><%= t(".write_above") %></p>
 <% else %>
   <div class="found-facts">
-    <strong><%= @search.cut? ? "Las primeras #{Search::MOST} historias" : pluralize(@search.stories.size, "historia", plural: "historias") %> · <%= points_count(@search.points) %></strong>
+    <strong><%= @search.cut? ? t(".first_stories", most: Search::MOST) : t(".stories", count: @search.stories.size) %> · <%= points_count(@search.points) %></strong>
     <% if wider %><%= link_to wider.first, wider.last, class: "link" %><% end %>
   </div>
   <% @search.groups.each do |panel, stories| %>
     <div class="band band-facts"><h3 class="band-title"><%= panel %></h3><span class="band-points"><%= stories.size %></span></div>
     <%= render partial: "searches/story", collection: stories %>
   <% end %>
-  <% if @search.stories.empty? %><p class="panel-empty">Nada con esas palabras. Busca en títulos, descripciones y notas, o por número: #142.</p><% end %>
+  <% if @search.stories.empty? %><p class="panel-empty"><%= t(".nothing_found") %></p><% end %>
 <% end %>

@@ -1,10 +1,10 @@
-<% content_for :title, "Buscar" %>
+<% content_for :title, t(".title") %>
 <% content_for :strip do %>
-  <span><strong><%= @space&.name || "Todos los espacios" %></strong> <span class="secondary">títulos, descripciones y notas, sin lo archivado</span></span>
+  <span><strong><%= @space&.name || t(".all_spaces") %></strong> <span class="secondary"><%= t(".where") %></span></span>
 <% end %>
 <main class="work found">
   <section class="panel" aria-labelledby="found">
-    <div class="panel-head"><h1 class="panel-title" id="found"><%= @search.text.presence || "Buscar" %></h1></div>
-    <div class="panel-body"><%= render "searches/results", wider: ([ "Buscar en todos los espacios", search_path ] if @space) %></div>
+    <div class="panel-head"><h1 class="panel-title" id="found"><%= @search.text.presence || t(".title") %></h1></div>
+    <div class="panel-body"><%= render "searches/results", wider: ([ t(".search_all_spaces"), search_path ] if @space) %></div>
   </section>
 </main>

@@ -2,20 +2,20 @@
 <% named = here || last_project %>
 <div class="switcher-tab" <%= "data-here" if here %>>
   <% if named && named != here %>
-    <%= link_to named, class: "switcher-back", "aria-label": "Volver a #{named.name}" do %>
+    <%= link_to named, class: "switcher-back", "aria-label": t(".back_to", name: named.name) do %>
       <span class="switcher-name"><%= named.name %></span>
       <span class="switcher-space"><%= named.space.name %></span>
     <% end %>
-    <button type="button" class="switcher-button" popovertarget="switcher" aria-label="Elegir otro proyecto" title="Elegir otro proyecto"><%= icon "down", size: 12 %></button>
+    <button type="button" class="switcher-button" popovertarget="switcher" aria-label="<%= t(".choose_another") %>" title="<%= t(".choose_another") %>"><%= icon "down", size: 12 %></button>
   <% else %>
-    <button type="button" class="switcher-button" popovertarget="switcher" aria-label="<%= here&.name || "Proyectos" %>, cambiar de proyecto">
-      <span class="switcher-name"><%= here&.name || "Proyectos" %></span>
+    <button type="button" class="switcher-button" popovertarget="switcher" aria-label="<%= t(".change_project", name: here&.name || t(".projects")) %>">
+      <span class="switcher-name"><%= here&.name || t(".projects") %></span>
       <% if here %><span class="switcher-space"><%= here.space.name %></span><% end %>
       <%= icon "down", size: 12 %>
     </button>
   <% end %>
 </div>
-<nav id="switcher" class="switcher" popover aria-label="Proyectos">
+<nav id="switcher" class="switcher" popover aria-label="<%= t(".projects") %>">
   <% project_list.spaces.each do |space| %>
     <h2 class="switcher-group"><%= space.name %></h2>
     <% project_list.projects_of(space).each do |project| %>
@@ -27,7 +27,7 @@
     <% end %>
   <% end %>
   <div class="switcher-foot">
-    <%= link_to "Importar un tablero", new_import_path %>
-    <%= link_to "Nuevo proyecto", new_project_path(espacio: here&.space_id || @space&.id) %>
+    <%= link_to t(".import_board"), new_import_path %>
+    <%= link_to t(".new_project"), new_project_path(espacio: here&.space_id || @space&.id) %>
   </div>
 </nav>

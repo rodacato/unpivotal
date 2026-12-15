@@ -2,13 +2,13 @@
   <% if flash[:alert] %>
     <div class="notice notice-problem" role="alert" data-controller="notice" data-turbo-temporary>
       <span><%= flash[:alert] %></span>
-      <button type="button" data-action="notice#close" aria-label="Cerrar aviso">×</button>
+      <button type="button" data-action="notice#close" aria-label="<%= t(".close") %>">×</button>
     </div>
   <% elsif flash[:said] %>
     <div class="notice" role="status" data-controller="notice" data-turbo-temporary>
       <%= icon "check", size: 12 %>
       <span><%= flash[:said] %></span>
-      <button type="button" data-action="notice#close" aria-label="Cerrar aviso">×</button>
+      <button type="button" data-action="notice#close" aria-label="<%= t(".close") %>">×</button>
     </div>
   <% elsif (event = Event.find_by(id: flash[:done])) %>
     <div class="notice" role="status" data-controller="notice" data-turbo-temporary
@@ -16,9 +16,9 @@
       <%= icon "check", size: 12 %>
       <span><%= done_text(event) %><% if flash[:shifted] && (shifts = shift_text(flash[:shifted], event)) %> <%= shifts %><% end %></span>
       <% if Stories::Domain::Rules::UNDOABLE.include?(event.kind) %>
-        <%= story_button "Deshacer", undo_event_path(event), story: event.story_id, class: "notice-undo" %>
+        <%= story_button t(".undo"), undo_event_path(event), story: event.story_id, class: "notice-undo" %>
       <% end %>
-      <button type="button" data-action="notice#close" aria-label="Cerrar aviso">×</button>
+      <button type="button" data-action="notice#close" aria-label="<%= t(".close") %>">×</button>
     </div>
   <% end %>
 </div>

@@ -8,5 +8,5 @@
     <%= render "summaries/notes", story: %>
   </div>
   <%= link_to story.project.name, story.project, class: "row-project" if project_shown %>
-  <div class="row-end"><span class="row-done"><%= icon "check", size: 12 %> Accepted<%= " el #{l(story.accepted_on, format: "%A %-d")}" unless project_shown %></span></div>
+  <div class="row-end"><span class="row-done"><%= icon "check", size: 12 %> <%= project_shown ? t(".accepted") : t(".accepted_on", day: l(story.accepted_on, format: "%A %-d")) %></span></div>
 </div>

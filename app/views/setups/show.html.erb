@@ -1,22 +1,22 @@
-<% content_for :title, "Configurar" %>
+<% content_for :title, t(".title") %>
 <main class="login">
-  <h1 class="brand"><%= render "layouts/mark" %>unpivotal</h1>
+  <h1 class="brand"><%= render "layouts/mark" %><%= t(".brand") %></h1>
   <% if git_hub_login? %>
     <% turbo_page_requires_reload %>
     <div class="login-form">
       <%= render "sessions/problem" %>
-      <p>Te damos la bienvenida. Conecta tu cuenta de GitHub para empezar: será la única que pueda entrar.</p>
-      <%= button_to "Conectar mi cuenta de GitHub", "/auth/github", class: "button", form: { data: { turbo: false } } %>
+      <p><%= t(".welcome_git_hub") %></p>
+      <%= button_to t(".connect_git_hub"), "/auth/github", class: "button", form: { data: { turbo: false } } %>
     </div>
   <% else %>
     <%= form_with url: setup_path, class: "login-form" do |form| %>
       <%= render "sessions/problem" %>
-      <p>Te damos la bienvenida. Elige la contraseña con la que vas a entrar.</p>
-      <%= form.label :password, "Contraseña (12 caracteres o más)" %>
+      <p><%= t(".welcome_password") %></p>
+      <%= form.label :password, t(".password") %>
       <%= form.password_field :password, required: true, autofocus: true, minlength: 12, autocomplete: "new-password", class: "field" %>
-      <%= form.label :password_confirmation, "Otra vez" %>
+      <%= form.label :password_confirmation, t(".again") %>
       <%= form.password_field :password_confirmation, required: true, minlength: 12, autocomplete: "new-password", class: "field" %>
-      <%= form.submit "Crear y entrar", class: "button" %>
+      <%= form.submit t(".create"), class: "button" %>
     <% end %>
   <% end %>
 </main>

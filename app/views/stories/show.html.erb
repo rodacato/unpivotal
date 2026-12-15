@@ -5,65 +5,65 @@
 <% end %>
 <% story = @story.facts %>
 <main class="story-page">
-  <section class="panel" aria-label="Historia <%= @story.number %>">
+  <section class="panel" aria-label="<%= t(".story", number: @story.number) %>">
     <div class="story-page-head <%= row_tone(story) %>">
       <%= icon story.type, size: 14, label: story.type %>
       <%= story_number(@story.number) %>
       <h1 class="only-read"><%= @story.title %></h1>
-      <div class="story-page-title"><%= render "stories/text_field", record: @story, field: "title", label: "Título", placeholder: "", rows: 1 %></div>
+      <div class="story-page-title"><%= render "stories/text_field", record: @story, field: "title", label: t(".title"), placeholder: "", rows: 1 %></div>
       <%= render "stories/saved", record: @story %>
-      <span class="row-state"><%= story.archived ? "Archivada" : story.state.capitalize %></span>
+      <span class="row-state"><%= story.archived ? t(".archived") : story.state.capitalize %></span>
       <% unless @state.rejecting?(story) %>
         <%= render "stories/next_step", story:, record: @story, reject_path: story_path(@story, rechazar: story.id) %>
       <% end %>
-      <%= story_button "Restaurar", restore_story_path(@story), story: story.id, class: "step" if story.archived %>
+      <%= story_button t(".restore"), restore_story_path(@story), story: story.id, class: "step" if story.archived %>
     </div>
     <div class="story-page-body">
       <%= render "stories/reject", record: @story, cancel_path: story_path(@story) if @state.rejecting?(story) %>
       <% if story.rejection_reason %>
-        <p class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></p>
+        <p class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></p>
       <% end %>
       <div class="story-part">
-        <h2 class="story-heading">Notas</h2>
+        <h2 class="story-heading"><%= t(".notes") %></h2>
         <%= render "stories/notes", record: @story %>
       </div>
       <div class="story-part">
-        <h2 class="story-heading">Descripción</h2>
-        <%= render "stories/text_field", record: @story, field: "description", label: "Descripción", placeholder: "Qué hace y cuándo está lista", rows: 6 %>
+        <h2 class="story-heading"><%= t(".description") %></h2>
+        <%= render "stories/text_field", record: @story, field: "description", label: t(".description"), placeholder: t(".description_placeholder"), rows: 6 %>
       </div>
     </div>
   </section>
 
   <div class="story-page-side">
     <section class="panel" aria-labelledby="details">
-      <div class="panel-head"><h2 class="panel-title" id="details">Detalles</h2></div>
+      <div class="panel-head"><h2 class="panel-title" id="details"><%= t(".details") %></h2></div>
       <div class="facts facts-page">
         <%= render "stories/facts", story:, record: @story %>
         <% if story.release? && @board.forecast_of(story) %>
-          <div class="fact"><span class="label">Llegada</span><div class="row-facts"><%= render "stories/forecast", story:, record: @story %></div></div>
+          <div class="fact"><span class="label"><%= t(".arrival") %></span><div class="row-facts"><%= render "stories/forecast", story:, record: @story %></div></div>
         <% elsif !story.release? && (week = @board.week_of(story)) && @board.forecast? %>
           <% iteration = @board.iteration(week) %>
-          <div class="fact"><span class="label">Iteración</span><div><%= iteration.number %> · <%= week_dates(iteration) %></div></div>
+          <div class="fact"><span class="label"><%= t(".iteration") %></span><div><%= iteration.number %> · <%= week_dates(iteration) %></div></div>
         <% end %>
         <%= render "stories/blockers", story:, record: @story %>
         <%= render "stories/holds", record: @story %>
         <% if story.archived %>
-          <div class="fact"><span class="label">Lugar</span><div>Fuera de los paneles hasta restaurarla.</div></div>
+          <div class="fact"><span class="label"><%= t(".place") %></span><div><%= t(".out_of_panels") %></div></div>
         <% else %>
           <%= render "stories/place", story:, record: @story, board: @board unless story.accepted? %>
-          <div class="fact"><span class="label">Archivar</span><div><%= story_button "Quitar de los paneles", archive_story_path(@story), story: story.id, class: "link" %></div></div>
+          <div class="fact"><span class="label"><%= t(".archive") %></span><div><%= story_button t(".remove_from_panels"), archive_story_path(@story), story: story.id, class: "link" %></div></div>
         <% end %>
       </div>
     </section>
     <section class="panel" aria-labelledby="history">
-      <div class="panel-head"><h2 class="panel-title" id="history">Historial</h2><span class="panel-fact">lo más reciente primero</span></div>
+      <div class="panel-head"><h2 class="panel-title" id="history"><%= t(".history") %></h2><span class="panel-fact"><%= t(".latest_first") %></span></div>
       <ol class="history">
         <% @story.events.reverse_each do |event| %>
           <% time = event.created_at.in_time_zone %>
           <li>
             <time datetime="<%= time.iso8601 %>"><span class="secondary"><%= l time, format: (time.to_date > 7.days.ago.to_date ? "%a %-d" : "%-d %b") %></span><span class="number"><%= time.strftime("%H:%M") %></span></time>
             <% actor = Actor.of(event) %>
-            <span><%= event_text(event) %><% if actor.agent? %><span class="history-agent"><%= agent_name(actor) %><%= " · modelo declarado: #{actor.model}" if actor.model %><% if actor.order %><br>Por tu orden, según el agente: «<%= actor.order %>»<% end %></span><% end %></span>
+            <span><%= event_text(event) %><% if actor.agent? %><span class="history-agent"><%= agent_name(actor) %><%= t(".declared_model", model: actor.model) if actor.model %><% if actor.order %><br><%= t(".by_your_order", order: actor.order) %><% end %></span><% end %></span>
           </li>
         <% end %>
       </ol>

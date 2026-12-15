@@ -1,6 +1,6 @@
 <% if items.any? %>
   <details class="import-items">
-    <summary>Ver cuáles</summary>
+    <summary><%= t(".see_which") %></summary>
     <ol>
       <% items.each do |item| %><li><%= item.title %></li><% end %>
     </ol>

@@ -4,7 +4,7 @@
      <% unless story.accepted? %>data-story="<%= story.id %>" data-number="<%= record.number %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
   <%= link_to board_path(@state.toggle(story)), class: "row-arrow", data: { turbo_action: "replace" }, draggable: false,
-        "aria-expanded": open, "aria-label": open ? "Cerrar ##{record.number}" : "Abrir ##{record.number} aquí" do %>
+        "aria-expanded": open, "aria-label": open ? t(".close", number: record.number) : t(".open_here", number: record.number) do %>
     <%= icon open ? "down" : "right", size: 12 %>
   <% end %>
   <%= icon story.type, size: 14, label: story.type %>
@@ -14,16 +14,16 @@
       <%= story_number(record.number) %><span class="row-state"><%= story.state.capitalize unless story.unstarted? %></span>
     <% else %>
       <%= link_to record, class: "row-title", draggable: false do %>
-        <%= story_number(record.number) %><% if story.release? %><strong>Entrega: <%= record.title %></strong> · <%= story.release_on ? l(story.release_on, format: "%-d %b") : "sin fecha" %><% else %><%= record.title %><% end %>
+        <%= story_number(record.number) %><% if story.release? %><strong><%= t(".release", title: record.title) %></strong> · <%= story.release_on ? l(story.release_on, format: "%-d %b") : t(".no_date") %><% else %><%= record.title %><% end %>
       <% end %>
       <div class="row-facts">
         <%= render("stories/forecast", story:, record:) if story.release? %>
         <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
         <% if (mark = shift_mark(story)) %><span class="row-state row-shifted"><%= mark %></span><% end %>
         <% if story.in_progress? && (agent = agent_name(@board.working_on(story))) %><span class="row-agent"><%= agent %></span><% end %>
-        <% if story.icebox? && story.estimate %><span class="row-state"><%= pluralize(story.estimate, "punto", plural: "puntos") %></span><% end %>
+        <% if story.icebox? && story.estimate %><span class="row-state"><%= t(".points", count: story.estimate) %></span><% end %>
         <%= render "stories/blocked", story:, record: %>
-        <% if story.rejection_reason %><span class="row-rejected"><strong>Rechazada:</strong> <%= story.rejection_reason %></span><% end %>
+        <% if story.rejection_reason %><span class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></span><% end %>
       </div>
     <% end %>
   </div>

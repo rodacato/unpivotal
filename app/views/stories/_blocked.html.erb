@@ -2,6 +2,6 @@
 <% if story.blocked && !story.accepted? %>
   <% by_story, sentences = record.blockers.partition(&:blocking_story_id) %>
   <% waits = by_story.map { |blocker| blocker.words(record.project_id) } %>
-  <% text = [ ("Bloqueada por #{waits.join(", ")}" if waits.any?), *sentences.map(&:reason) ].compact.join(" · ") %>
-  <span class="blocked" title="<%= text %>"><%= icon "lock", size: 11, label: ("Bloqueada:" if waits.empty?) %> <%= text %></span>
+  <% text = [ (t(".blocked_by", stories: waits.join(", ")) if waits.any?), *sentences.map(&:reason) ].compact.join(" · ") %>
+  <span class="blocked" title="<%= text %>"><%= icon "lock", size: 11, label: (t(".blocked") if waits.empty?) %> <%= text %></span>
 <% end %>

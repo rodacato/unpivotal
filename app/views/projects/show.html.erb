@@ -4,11 +4,11 @@
     <%= render "journal/left_off", place: %>
   <% end %>
   <% if @project.paused? %>
-    <span class="secondary">En pausa: sin fechas hasta reanudarlo en <%= link_to "Ajustes", edit_project_path(@project) %>.</span>
+    <span class="secondary"><%= t(".paused") %> <%= link_to t(".settings"), edit_project_path(@project) %>.</span>
   <% elsif @board.velocity.idle %>
-    <span class="secondary"><strong>Sin ritmo reciente.</strong> Tres semanas sin puntos aceptados. Las fechas vuelven al cerrar una semana con puntos.</span>
+    <span class="secondary"><strong><%= t(".idle") %></strong> <%= t(".idle_help") %></span>
   <% elsif @board.velocity.still_includes_starting %>
-    <span class="secondary">La velocidad cuenta con la inicial hasta cerrar tres iteraciones.</span>
+    <span class="secondary"><%= t(".starting_velocity") %></span>
   <% end %>
 <% end %>
 
@@ -23,16 +23,16 @@
       <div class="panel-head">
         <h2 class="panel-title"><%= name %></h2>
         <% if panel == "backlog" && @board.forecast? %>
-          <span class="panel-fact">Velocidad <strong><%= @board.velocity.points %></strong></span>
+          <span class="panel-fact"><%= t(".velocity") %> <strong><%= @board.velocity.points %></strong></span>
         <% end %>
         <% if panel == "blocked" && @board.blocked.any? %>
           <span class="panel-fact"><strong><%= @board.blocked.size %></strong></span>
         <% end %>
         <span class="panel-buttons">
           <% if plan %>
-            <%= link_to "+ Agregar", board_path(@state, adding: panel), class: "panel-button", data: { turbo_action: "replace" }, "aria-label": "Agregar en #{name}" %>
+            <%= link_to t(".add"), board_path(@state, adding: panel), class: "panel-button", data: { turbo_action: "replace" }, "aria-label": t(".add_in", panel: name) %>
           <% end %>
-          <%= button_to "×", project_panel_path(@project, panel), method: :patch, params: { open: false }, form: { data: { turbo_action: "replace" } }, form_class: "button_to", class: "panel-button panel-close", "aria-label": "Cerrar #{name}" %>
+          <%= button_to "×", project_panel_path(@project, panel), method: :patch, params: { open: false }, form: { data: { turbo_action: "replace" } }, form_class: "button_to", class: "panel-button panel-close", "aria-label": t(".close", panel: name) %>
         </span>
       </div>
       <div class="panel-body">
@@ -42,17 +42,17 @@
     </section>
   <% end %>
   <% if @search %>
-    <section class="panel" aria-label="Búsqueda" id="panel-search">
+    <section class="panel" aria-label="<%= t(".search_panel") %>" id="panel-search">
       <div class="panel-head">
-        <h2 class="panel-title"><%= @search.text.presence || "Buscar" %></h2>
-        <span class="panel-buttons"><%= link_to "×", board_path(@state, searching: false), class: "panel-button panel-close", data: { turbo_action: "replace" }, "aria-label": "Cerrar la búsqueda" %></span>
+        <h2 class="panel-title"><%= @search.text.presence || t(".search") %></h2>
+        <span class="panel-buttons"><%= link_to "×", board_path(@state, searching: false), class: "panel-button panel-close", data: { turbo_action: "replace" }, "aria-label": t(".close_search") %></span>
       </div>
       <div class="panel-body">
-        <%= render "searches/results", wider: [ "Buscar en todo #{@project.space.name}", search_path(espacio: @project.space_id) ] %>
+        <%= render "searches/results", wider: [ t(".search_space", space: @project.space.name), search_path(espacio: @project.space_id) ] %>
       </div>
     </section>
   <% elsif panels.empty? %>
-    <p class="board-empty">Abre un panel en la barra lateral.</p>
+    <p class="board-empty"><%= t(".no_panels") %></p>
   <% end %>
   <%= form_with url: "#", method: :patch, html: { hidden: true }, data: { plan_target: "form", turbo_action: "replace", action: "turbo:submit-end->plan#answered unpivotal:stopped->plan#undoDrop" } do |form| %>
     <%= form.hidden_field :list, id: nil %>
@@ -64,10 +64,10 @@
       <span class="landing-text"></span>
       <span class="points">
         <% Stories::Domain::Facts::ESTIMATES.each do |points| %>
-          <button type="button" class="point" data-action="plan#choose" data-plan-points-param="<%= points %>" aria-label="<%= pluralize(points, "punto", plural: "puntos") %>"><%= points %></button>
+          <button type="button" class="point" data-action="plan#choose" data-plan-points-param="<%= points %>" aria-label="<%= t(".points", count: points) %>"><%= points %></button>
         <% end %>
       </span>
-      <button type="button" class="link" data-action="plan#cancel">Cancelar</button>
+      <button type="button" class="link" data-action="plan#cancel"><%= t(".cancel") %></button>
     </div>
   </template>
 </main>

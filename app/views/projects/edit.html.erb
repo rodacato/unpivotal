@@ -1,50 +1,50 @@
-<% content_for :title, "Ajustes" %>
+<% content_for :title, t(".title") %>
 <% content_for :strip do %>
-  <%= render "projects/path", here: "Ajustes" %>
+  <%= render "projects/path", here: t(".title") %>
 <% end %>
 <main class="page">
   <section class="panel form-panel" aria-labelledby="settings">
-    <div class="panel-head"><h1 class="panel-title" id="settings">Ajustes</h1></div>
+    <div class="panel-head"><h1 class="panel-title" id="settings"><%= t(".title") %></h1></div>
     <%= form_with model: @project, class: "stacked-form" do |form| %>
       <%= render "errors", project: @project %>
       <div>
-        <%= form.label :name, "Nombre" %>
+        <%= form.label :name, t(".name") %>
         <%= form.text_field :name, required: true, autocomplete: "off", maxlength: 80, class: "field" %>
       </div>
       <div>
-        <%= form.label :starting_velocity, "Velocidad inicial" %>
+        <%= form.label :starting_velocity, t(".starting_velocity") %>
         <%= form.number_field :starting_velocity, min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help" %>
-        <p class="help" id="velocity-help">Puntos por semana. Se usa hasta cerrar tres iteraciones.</p>
+        <p class="help" id="velocity-help"><%= t(".velocity_help") %></p>
       </div>
       <div>
-        <%= form.label :repository, "Repositorio" %>
-        <%= form.text_field :repository, autocomplete: "off", spellcheck: false, maxlength: 200, class: "field", placeholder: "github.com/usuario/repositorio", "aria-describedby": "repository-help" %>
-        <p class="help" id="repository-help">Opcional. Así un agente que trabaja en ese repositorio encuentra este proyecto. unpivotal no lo consulta.</p>
+        <%= form.label :repository, t(".repository") %>
+        <%= form.text_field :repository, autocomplete: "off", spellcheck: false, maxlength: 200, class: "field", placeholder: t(".repository_placeholder"), "aria-describedby": "repository-help" %>
+        <p class="help" id="repository-help"><%= t(".repository_help") %></p>
       </div>
       <div class="form-buttons">
-        <%= link_to "Cancelar", @project, class: "button button-outline" %>
-        <%= form.submit "Guardar", class: "button" %>
+        <%= link_to t(".cancel"), @project, class: "button button-outline" %>
+        <%= form.submit t(".save"), class: "button" %>
       </div>
     <% end %>
     <div class="stacked-form form-apart">
       <% if @project.paused? %>
-        <p><strong>En pausa.</strong> No muestra fechas, y estas semanas no bajan la velocidad.</p>
-        <%= button_to "Reanudar proyecto", project_pause_path(@project), method: :delete, class: "button button-outline" %>
+        <p><strong><%= t(".paused") %></strong> <%= t(".paused_help") %></p>
+        <%= button_to t(".resume"), project_pause_path(@project), method: :delete, class: "button button-outline" %>
       <% else %>
-        <p>En pausa no muestra fechas, y esas semanas no bajan la velocidad.</p>
-        <%= button_to "Pausar proyecto", project_pause_path(@project), class: "button button-outline" %>
+        <p><%= t(".pause_help") %></p>
+        <%= button_to t(".pause"), project_pause_path(@project), class: "button button-outline" %>
       <% end %>
     </div>
   </section>
   <section class="panel form-panel" aria-labelledby="export">
-    <div class="panel-head"><h2 class="panel-title" id="export">Exportar</h2></div>
+    <div class="panel-head"><h2 class="panel-title" id="export"><%= t(".export") %></h2></div>
     <div class="stacked-form">
-      <p>Este proyecto sale en el archivo de su espacio, <strong><%= @project.space.name %></strong>.</p>
-      <div class="form-buttons"><%= link_to "Ir a exportar", settings_path, class: "button button-outline" %></div>
+      <p><%= t(".exported_with") %> <strong><%= @project.space.name %></strong>.</p>
+      <div class="form-buttons"><%= link_to t(".go_export"), settings_path, class: "button button-outline" %></div>
     </div>
   </section>
   <section class="panel form-panel" aria-labelledby="lessons">
-    <div class="panel-head"><h2 class="panel-title" id="lessons">Aprendizajes</h2><span class="panel-fact">los agentes los leen al empezar</span></div>
+    <div class="panel-head"><h2 class="panel-title" id="lessons"><%= t(".lessons") %></h2><span class="panel-fact"><%= t(".lessons_fact") %></span></div>
     <% lessons = @project.notes.reorder(nil).lessons.includes(:story).to_a %>
     <ul class="archived">
       <% lessons.each do |note| %>
@@ -53,19 +53,19 @@
         </li>
       <% end %>
     </ul>
-    <% if lessons.empty? %><p class="group-empty">Marca una nota como aprendizaje para no repetir un error en este proyecto.</p><% end %>
+    <% if lessons.empty? %><p class="group-empty"><%= t(".no_lessons") %></p><% end %>
   </section>
   <section class="panel form-panel" aria-labelledby="archived">
-    <div class="panel-head"><h2 class="panel-title" id="archived">Archivadas</h2></div>
+    <div class="panel-head"><h2 class="panel-title" id="archived"><%= t(".archived") %></h2></div>
     <% archived = @project.stories.archived.to_a %>
     <ul class="archived">
       <% archived.each do |story| %>
         <li>
           <%= link_to story do %><%= story_number(story.number) %><%= story.title %><% end %>
-          <%= story_button "Restaurar", restore_story_path(story), story: story.id, class: "link", "aria-label": "Restaurar ##{story.number}" %>
+          <%= story_button t(".restore"), restore_story_path(story), story: story.id, class: "link", "aria-label": t(".restore_number", number: story.number) %>
         </li>
       <% end %>
     </ul>
-    <% if archived.empty? %><p class="group-empty">Aquí quedan las historias que archives, por si las quieres de vuelta.</p><% end %>
+    <% if archived.empty? %><p class="group-empty"><%= t(".no_archived") %></p><% end %>
   </section>
 </main>

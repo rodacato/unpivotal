@@ -6,13 +6,13 @@
     <%= link_to story, class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
     <div class="row-facts">
       <% if facts.accepted? %>
-        <span class="row-done"><%= icon "check", size: 12 %> Accepted</span>
+        <span class="row-done"><%= icon "check", size: 12 %> <%= t(".accepted") %></span>
       <% elsif facts.in_progress? %>
         <span class="row-state"><%= facts.state.capitalize %></span>
       <% elsif facts.icebox? && facts.estimate %>
         <span class="row-state"><%= points_count(facts.estimate) %></span>
       <% elsif facts.list == "backlog" && !facts.release? && @board&.forecast? && (week = @board.week_of(facts)) %>
-        <span class="row-state">Iteración <%= @board.iteration(week).number %></span>
+        <span class="row-state"><%= t(".iteration", number: @board.iteration(week).number) %></span>
       <% end %>
       <%= render "stories/blocked", story: facts, record: story %>
     </div>

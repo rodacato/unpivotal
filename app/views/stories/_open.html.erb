@@ -1,11 +1,11 @@
 <div class="story" id="open-<%= story.id %>">
   <div class="story-links">
-    <%= link_to "Abrir en grande", record %>
-    <%= link_to "Historial", story_path(record, anchor: "history") %>
+    <%= link_to t(".open_big"), record %>
+    <%= link_to t(".history"), story_path(record, anchor: "history") %>
     <%= render "stories/saved", record: %>
   </div>
   <%= render "stories/reject", record:, cancel_path: board_path(@state, open: @state.open | [ story.id ], rejecting: 0) if @state.rejecting?(story) %>
-  <%= render "stories/text_field", record:, field: "title", label: "Título", placeholder: "", rows: 1 %>
+  <%= render "stories/text_field", record:, field: "title", label: t(".title"), placeholder: "", rows: 1 %>
   <div class="facts">
     <%= render "stories/facts", story:, record: %>
     <%= render("stories/place", story:, record:, board:) unless story.accepted? %>
@@ -13,14 +13,14 @@
     <%= render "stories/holds", record: %>
   </div>
   <div class="story-part">
-    <h4 class="story-heading">Notas</h4>
+    <h4 class="story-heading"><%= t(".notes") %></h4>
     <%= render "stories/notes", record:, only_latest: true %>
   </div>
   <div class="story-part">
-    <h4 class="story-heading">Descripción</h4>
-    <%= render "stories/text_field", record:, field: "description", label: "Descripción", placeholder: "Qué hace y cuándo está lista", rows: 2 %>
+    <h4 class="story-heading"><%= t(".description") %></h4>
+    <%= render "stories/text_field", record:, field: "description", label: t(".description"), placeholder: t(".description_placeholder"), rows: 2 %>
   </div>
   <div class="story-end">
-    <%= story_button "Archivar", archive_story_path(record), story: story.id, class: "link", "aria-label": "Archivar ##{record.number}" %>
+    <%= story_button t(".archive"), archive_story_path(record), story: story.id, class: "link", "aria-label": t(".archive_number", number: record.number) %>
   </div>
 </div>

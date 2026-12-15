@@ -1,14 +1,14 @@
 <section class="panel" aria-labelledby="weeks-off">
-  <div class="panel-head"><h2 class="panel-title" id="weeks-off">Semanas libres</h2><span class="panel-fact">no cuentan en la velocidad y el plan se las salta, en todos los proyectos</span></div>
+  <div class="panel-head"><h2 class="panel-title" id="weeks-off"><%= t(".weeks_off") %></h2><span class="panel-fact"><%= t(".weeks_off_fact") %></span></div>
   <% WeekOff.in_order.each do |week| %>
     <div class="space-row">
       <span class="space-name"><%= week_dates(Iteration.new(number: nil, starts_on: week.starts_on)) %> <%= week.starts_on.year %></span>
-      <%= button_to "Quitar", week_off_path(week), method: :delete, class: "link", "aria-label": "Quitar la semana del #{l(week.starts_on, format: "%-d %b %Y")}" %>
+      <%= button_to t(".remove"), week_off_path(week), method: :delete, class: "link", "aria-label": t(".remove_week", week: l(week.starts_on, format: "%-d %b %Y")) %>
     </div>
   <% end %>
   <%= form_with url: weeks_off_path, class: "space-form week-off-new" do |form| %>
-    <%= form.label :day, "Agregar semana", for: "week-off-day", class: "step-name" %>
+    <%= form.label :day, t(".add_week"), for: "week-off-day", class: "step-name" %>
     <%= form.date_field :day, id: "week-off-day", class: "field", required: true %>
-    <%= form.submit "Marcar libre", class: "button" %>
+    <%= form.submit t(".mark_off"), class: "button" %>
   <% end %>
 </section>
