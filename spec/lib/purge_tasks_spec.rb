@@ -32,8 +32,9 @@ RSpec.describe "purge tasks" do
     Rake::Task["purge:#{what}"].tap(&:reenable).invoke
   end
 
+  # The counter of numbers stays where it was: the gap that a purge leaves is the only trace, by ADR 0006.
   def everything
-    [ Space, Project, ProjectPause, Story, Note, Blocker, Event ].to_h { |table| [ table, table.order(:id).map(&:attributes) ] }
+    [ Space, Project, ProjectPause, Story, Note, Blocker, Event ].to_h { |table| [ table, table.order(:id).map { |row| row.attributes.except("next_number") } ] }
   end
 
   it "deletes a story with all that is its own, and nothing else" do
