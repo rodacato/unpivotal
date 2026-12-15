@@ -1,0 +1,30 @@
+# Checked by spec/i18n_spec.rb. Only Spanish exists: the interface is es-MX (docs/SPEC.md).
+base_locale: es
+locales: [es]
+
+data:
+  read:
+    - config/locales/%{locale}.yml
+
+search:
+  # A key built at run time, like t("refusals.#{reason}"), counts every key under refusals as used.
+  strict: false
+  paths:
+    - app/
+    - lib/
+    - config/initializers/
+  exclude:
+    - app/assets
+    - app/javascript
+
+# Keys whose name the search cannot see, each with where it is read.
+ignore_unused:
+  - "date.*" # Rails reads these: l(), the date helpers and the validation messages
+  - "time.*"
+  - "activerecord.*"
+  - "errors.*"
+  - "done.created.*" # StoriesHelper#done_text, t("done.#{key}") with a key of two or three parts
+  - "done.moved.*"
+  - "spaces.{created,renamed}" # SpacesController#save, given as said:
+  - "layouts.sidebar.{go_to,hide,show}" # layouts/_sidebar, a key picked by a condition
+  - "stories.forecast.{iteration_full,iteration_off}" # stories/_forecast, a key picked by a condition

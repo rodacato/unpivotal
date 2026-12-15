@@ -23,6 +23,9 @@ gem "bootsnap", require: false
 group :development, :test do
   gem "rspec-rails", "~> 8.0"
 
+  # Finds keys of config/locales missing from it or no longer used [https://github.com/glebm/i18n-tasks]
+  gem "i18n-tasks", "~> 1.2", require: false
+
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
