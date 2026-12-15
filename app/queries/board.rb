@@ -65,7 +65,8 @@ class Board
   end
 
   # When a release would arrive and how late, in days and iterations (rule 17). Nil without dates, or in the Icebox.
-  Forecast = Data.define(:ready, :day, :weeks_late, :last, :blocked, :due_iteration, :due_off)
+  # due_passed: the date is before this week, so no iteration that could still hold it is named.
+  Forecast = Data.define(:ready, :day, :weeks_late, :last, :blocked, :due_iteration, :due_off, :due_passed)
 
   def forecast_of(release)
     arrival = (plan.arrivals[release.id] if forecast?) or return
@@ -74,7 +75,7 @@ class Board
     Forecast.new(
       ready: arrival.ready?, day: (iteration(arrival.week).ends_on unless arrival.ready?), weeks_late: arrival.weeks_late(due),
       last: arrival.last && by_id[arrival.last], blocked: arrival.blocked.map { |id| by_id[id] },
-      due_iteration: due && iteration(due).number, due_off: !due.nil? && later_weeks_off.include?(due)
+      due_iteration: due && iteration(due).number, due_off: !due.nil? && later_weeks_off.include?(due), due_passed: !due.nil? && due.negative?
     )
   end
 

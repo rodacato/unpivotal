@@ -49,6 +49,21 @@ RSpec.describe "A release", type: :request do
     expect(release_row).to include("la iteración 2 es libre y falta ##{third.number}", "2 semanas tarde")
   end
 
+  it "says that its date passed, and names no iteration before this one" do
+    date(Date.new(2026, 11, 20))
+
+    expect(release_row).to include("Llegaría el 27 dic: la fecha ya pasó y falta ##{third.number}", "5 semanas tarde")
+    expect(release_row).not_to include("la iteración")
+  end
+
+  it "gives on its page the day it would arrive, not an iteration" do
+    get story_path(release)
+
+    facts = page.css(".facts-page .fact").to_h { |fact| [ fact.at_css(".label")&.text.to_s, fact.text.squish ] }
+    expect(facts["Llegada"]).to include("Llegaría el 27 dic")
+    expect(facts).not_to have_key("Iteración")
+  end
+
   it "names every blocked story above it" do
     run(:Block, first.id, reason: "Espera los precios")
     run(:BlockBy, second.id, blocking_id: third.id)

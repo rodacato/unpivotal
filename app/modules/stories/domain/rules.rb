@@ -194,6 +194,7 @@ module Stories
         end
 
         before = story.with(**facts_before(event))
+        before = before.with(release_on: nil) unless before.release?
         Change.new(story: before, event: "undone", place: place_before(event, before, lists))
       end
 

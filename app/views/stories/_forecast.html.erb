@@ -5,10 +5,10 @@
   <% else %>
     <% late = forecast.weeks_late.positive? %>
     <% blocked = forecast.blocked.map { |other| "#{other.reference_from(record.project_id)} bloqueada" } %>
-    <% cause = if late
-         full = forecast.due_off ? "es libre" : "está llena"
-         "la iteración #{forecast.due_iteration} #{full} y falta #{forecast.last.reference_from(record.project_id)}"
-       end %>
+    <% missing = forecast.last.reference_from(record.project_id) %>
+    <% cause = if forecast.due_passed then "la fecha ya pasó y falta #{missing}"
+               elsif late then "la iteración #{forecast.due_iteration} #{forecast.due_off ? "es libre" : "está llena"} y falta #{missing}"
+               end %>
     <span class="release-forecast<%= " release-late" if late %>">
       Llegaría el <%= l forecast.day, format: "%-d %b" %><%= ": #{cause}" if cause %><%= " · #{blocked.join(" · ")}" if blocked.any? %>
     </span>

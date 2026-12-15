@@ -39,7 +39,9 @@
       <div class="panel-head"><h2 class="panel-title" id="details">Detalles</h2></div>
       <div class="facts facts-page">
         <%= render "stories/facts", story:, record: @story %>
-        <% if (week = @board.week_of(story)) && @board.forecast? %>
+        <% if story.release? && @board.forecast_of(story) %>
+          <div class="fact"><span class="label">Llegada</span><div class="row-facts"><%= render "stories/forecast", story:, record: @story %></div></div>
+        <% elsif !story.release? && (week = @board.week_of(story)) && @board.forecast? %>
           <% iteration = @board.iteration(week) %>
           <div class="fact"><span class="label">Iteración</span><div><%= iteration.number %> · <%= week_dates(iteration) %></div></div>
         <% end %>
