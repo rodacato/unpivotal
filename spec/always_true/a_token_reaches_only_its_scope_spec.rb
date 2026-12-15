@@ -12,7 +12,7 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
 
   # A way to reach the project outside with each tool. A new tool without one makes the first example fail.
   def attempts
-    on_story = { project: pendientes.name, story: outside.id }
+    on_story = { project: pendientes.name, story: outside.number }
     with_words = { order: "hazlo" }
     {
       "context" => { repository: "git@github.com:empleo/pendientes.git" },

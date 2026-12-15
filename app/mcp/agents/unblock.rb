@@ -8,7 +8,7 @@ module Agents
 
     def change(story:, blocker:, **where)
       story = find_story(story, **where)
-      blocker = Blocker.find_by(id: blocker, story:) || problem("Story ##{story.id} has no blocker #{blocker}.")
+      blocker = Blocker.find_by(id: blocker, story:) || problem("Story ##{story.number} has no blocker #{blocker}.")
       outcome(UseCases::Unblock.new.call(blocker.id, actor:), story:)
     end
   end

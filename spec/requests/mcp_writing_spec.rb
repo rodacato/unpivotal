@@ -17,7 +17,7 @@ RSpec.describe "What an agent writes", type: :request do
     write("finish", story: number)
     expect(write("deliver", story: number)).to include(state: "delivered", list: "current", points: 3)
 
-    events = Event.where(story_id: number).order(:id)
+    events = cafe.stories.find_by!(number:).events
     expect(events.map(&:kind)).to eq(%w[created estimated started note_added finished delivered])
     expect(events.map(&:actor).uniq).to eq([ "agent:claude" ])
     expect(events.map { |event| event.data["author"] }.uniq)
@@ -27,8 +27,8 @@ RSpec.describe "What an agent writes", type: :request do
   it "is in the summary of that day" do
     story = add_story(cafe, "Repetir el último pedido")
     travel_to(BoardHelper::THURSDAY) do
-      write("start", story: story.id)
-      write("add_note", story: story.id, text: "Falta un producto agotado.")
+      write("start", story: story.number)
+      write("add_note", story: story.number, text: "Falta un producto agotado.")
       create_owner
       log_in
       get summary_path(dia: "2026-12-10")
@@ -41,10 +41,10 @@ RSpec.describe "What an agent writes", type: :request do
     story = add_story(cafe, "Sin puntos", panel: "icebox", points: nil)
     before = everything
 
-    expect(write("start", story: story.id)).to match(refused: "needs_estimate", why: /necesita puntos/, now: include(state: "unstarted", list: "icebox"))
+    expect(write("start", story: story.number)).to match(refused: "needs_estimate", why: /necesita puntos/, now: include(state: "unstarted", list: "icebox"))
     expect(said_an_error?).to be(true)
     expect(write("create_story", project: cafe.name, title: "Otra", type: "feature", list: "backlog")).to include(refused: "needs_estimate")
-    expect(write("deliver", story: story.id)).to include(refused: "wrong_state")
+    expect(write("deliver", story: story.number)).to include(refused: "wrong_state")
     expect(everything).to eq(before)
   end
 
@@ -53,19 +53,21 @@ RSpec.describe "What an agent writes", type: :request do
     before = everything
 
     %w[purge export import].each do |tool|
-      expect(ask_mcp("tools/call", token:, name: tool, arguments: { story: delivered.id, model: "x" })).to have_key("error")
+      expect(ask_mcp("tools/call", token:, name: tool, arguments: { story: delivered.number, model: "x" })).to have_key("error")
     end
     [ { actor: "owner" }, { role: "review" }, { author: { name: "Adrian" } } ].each do |claim|
-      write("add_note", story: delivered.id, text: "Hola", **claim)
+      write("add_note", story: delivered.number, text: "Hola", **claim)
       expect(said_an_error?).to be(true)
     end
-    use("add_note", token:, project: cafe.name, story: delivered.id, text: "Sin modelo")
+    use("add_note", token:, project: cafe.name, story: delivered.number, text: "Sin modelo")
     expect(said_an_error?).to be(true)
     expect(everything).to eq(before)
   end
 
-  it "touches nothing of another project, even with the number of a story or of what blocks it" do
-    other = add_story(create_project(name: "Mis pendientes", space: "Empleo"), "Documentar las altas")
+  it "reads a number only in the project named, and touches nothing of another one, nor what blocks it" do
+    pendientes = create_project(name: "Mis pendientes", space: "Empleo")
+    2.times { add_story(pendientes, "Antes") }
+    other = add_story(pendientes, "Documentar las altas")
     blocker = run(:Block, other.id, reason: "Espera accesos").value!.data["blocker_id"]
     mine = add_story(cafe)
     version = Agents::Card.text_version(other)
@@ -76,28 +78,28 @@ RSpec.describe "What an agent writes", type: :request do
       "reject" => { reason: "x", order: "x" }, "move" => { list: "icebox", order: "x" }, "estimate" => { points: 3 }, "block" => { reason: "x" }, "unblock" => { blocker: },
       "add_note" => { text: "x", lesson: true }, "edit_story" => { text_version: version, title: "x" } }.each do |tool, rest|
       rest = rest.merge(model: "x") unless tool == "read_story"
-      said = use(tool, token:, project: cafe.name, story: other.id, **rest)
-      expect(said).to eq(problem: "There is no story ##{other.id} in Cafetería Nube.")
-      expect(use(tool, token:, story: other.id, **rest)[:problem]).to include("Say which project")
+      said = use(tool, token:, project: cafe.name, story: other.number, **rest)
+      expect(said).to eq(problem: "There is no story #3 in Cafetería Nube.")
+      expect(use(tool, token:, story: other.number, **rest)[:problem]).to include("Say which project")
     end
-    expect(write("unblock", story: mine.id, blocker:)[:problem]).to include("has no blocker")
+    expect(write("unblock", story: mine.number, blocker:)[:problem]).to include("has no blocker")
     expect(everything).to eq(before)
   end
 
   it "does not change the points that a story already has" do
     story = add_story(cafe, points: 3)
 
-    expect(write("estimate", story: story.id, points: 8)).to include(refused: "only_the_owner_changes_points", now: include(points: 3))
+    expect(write("estimate", story: story.number, points: 8)).to include(refused: "only_the_owner_changes_points", now: include(points: 3))
   end
 
   it "finishes a chore, which has no review" do
     chore = take(add_story(cafe, "Actualizar la pasarela", type: "chore", points: nil), "start")
 
-    expect(write("finish", story: chore.id)).to include(state: "accepted")
+    expect(write("finish", story: chore.number)).to include(state: "accepted")
   end
 
   it "does not invent a model that the agent cannot tell" do
-    write("add_note", story: add_story(cafe).id, text: "Hola", model: "Unknown")
+    write("add_note", story: add_story(cafe).number, text: "Hola", model: "Unknown")
 
     expect(Event.last.data["author"]).not_to have_key("model")
   end
@@ -105,22 +107,22 @@ RSpec.describe "What an agent writes", type: :request do
   describe "a text" do
     let(:story) { add_story(cafe, "Pagar con tarjeta", description: "Uno") }
 
-    def version = use("read_story", token:, project: cafe.name, story: story.id)[:text_version]
+    def version = use("read_story", token:, project: cafe.name, story: story.number)[:text_version]
 
     it "is replaced when nobody changed it since it was read" do
       read = version
-      edited = write("edit_story", story: story.id, text_version: read, title: "Pagar con tarjeta guardada", description: "Dos")
+      edited = write("edit_story", story: story.number, text_version: read, title: "Pagar con tarjeta guardada", description: "Dos")
 
       expect(story.reload).to have_attributes(title: "Pagar con tarjeta guardada", description: "Dos")
       expect(edited[:text_version]).to eq(version)
       run(:EditText, story.id, field: "description", text: "Del dueño", was: "Dos")
-      expect(write("edit_story", story: story.id, text_version: edited[:text_version], description: "Tres")).to include(refused: "changed_elsewhere")
+      expect(write("edit_story", story: story.number, text_version: edited[:text_version], description: "Tres")).to include(refused: "changed_elsewhere")
       expect(story.reload.description).to eq("Del dueño")
     end
 
     it "keeps one edit for each author, also within half an hour" do
       codex = token_of(create_agent(handle: "codex", name: "Codex", tool: "Codex"))
-      edit = ->(text, **by) { write("edit_story", story: story.id, text_version: version, description: text, **by) }
+      edit = ->(text, **by) { write("edit_story", story: story.number, text_version: version, description: text, **by) }
       travel_to BoardHelper::THURSDAY
       edit.("Claude")
       edit.("Codex", as: codex)
@@ -144,24 +146,24 @@ RSpec.describe "What an agent writes", type: :request do
       edit.bind_call(use_case, id, **change)
     end
 
-    said = write("edit_story", story: story.id, text_version: version, title: "Otro", description: "Dos")
+    said = write("edit_story", story: story.number, text_version: version, title: "Otro", description: "Dos")
     expect(said).to include(refused: "changed_elsewhere", now: include(title: "Pagar con tarjeta"))
     expect(everything).to eq(before)
   end
 
   it "blocks a story and lets it go" do
     story = add_story(cafe)
-    blocker = write("block", story: story.id, reason: "Espera los precios")[:waits_for].first[:blocker]
+    blocker = write("block", story: story.number, reason: "Espera los precios")[:waits_for].first[:blocker]
 
-    expect(write("start", story: story.id)).to include(refused: "blocked")
-    expect(write("unblock", story: story.id, blocker:)).not_to have_key(:waits_for)
-    expect(write("unblock", story: story.id, blocker:)).to include(refused: "already_so")
+    expect(write("start", story: story.number)).to include(refused: "blocked")
+    expect(write("unblock", story: story.number, blocker:)).not_to have_key(:waits_for)
+    expect(write("unblock", story: story.number, blocker:)).to include(refused: "already_so")
   end
 
   describe "what the owner decides" do
     let(:delivered) { take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver") }
 
-    def last_change(story) = use("read_story", token:, project: cafe.name, story: story.id).dig(:last_change, :change)
+    def last_change(story) = use("read_story", token:, project: cafe.name, story: story.number).dig(:last_change, :change)
 
     it "undoes the change that the owner meant, and not one that came later" do
       story = add_story(cafe)
@@ -169,8 +171,8 @@ RSpec.describe "What an agent writes", type: :request do
       meant = last_change(story)
       run(:Start, story.id)
 
-      expect(write("undo", story: story.id, change: meant, order: "regresa los puntos")).to include(refused: "nothing_to_undo", now: include(state: "started", points: 8))
-      expect(write("undo", story: story.id, change: delivered.events.last.id, order: "x")[:problem]).to include("has no change")
+      expect(write("undo", story: story.number, change: meant, order: "regresa los puntos")).to include(refused: "nothing_to_undo", now: include(state: "started", points: 8))
+      expect(write("undo", story: story.number, change: delivered.events.last.id, order: "x")[:problem]).to include("has no change")
     end
 
     it "is refused without their words, and writes nothing" do
@@ -179,7 +181,7 @@ RSpec.describe "What an agent writes", type: :request do
 
       { "accept" => {}, "reject" => { reason: "Falta" }, "undo" => { change: delivered.events.last.id }, "archive" => {}, "restore" => {}, "move" => { list: "icebox" } }.each do |tool, rest|
         [ {}, { order: "" }, { order: " \n" } ].each do |order|
-          write(tool, story: delivered.id, **rest, **order)
+          write(tool, story: delivered.number, **rest, **order)
           expect(said_an_error?).to be(true), "#{tool} was done with #{order}"
         end
       end
@@ -187,9 +189,9 @@ RSpec.describe "What an agent writes", type: :request do
     end
 
     it "is done with them, and the history shows them to the owner" do
-      expect(write("accept", story: delivered.id, order: "acepta la de pagos")).to include(state: "accepted")
-      expect(write("undo", story: delivered.id, change: last_change(delivered), order: "no, regrésala")).to include(state: "delivered")
-      expect(write("reject", story: delivered.id, reason: "Falta el recibo", order: "recházala, falta el recibo")).to include(state: "started", rejected_because: "Falta el recibo")
+      expect(write("accept", story: delivered.number, order: "acepta la de pagos")).to include(state: "accepted")
+      expect(write("undo", story: delivered.number, change: last_change(delivered), order: "no, regrésala")).to include(state: "delivered")
+      expect(write("reject", story: delivered.number, reason: "Falta el recibo", order: "recházala, falta el recibo")).to include(state: "started", rejected_because: "Falta el recibo")
       create_owner
       log_in
       get story_path(delivered)
@@ -200,15 +202,15 @@ RSpec.describe "What an agent writes", type: :request do
     it "includes the order of the plan, the archive and the points of a story that has them" do
       first, second, third = %w[Uno Dos Tres].map { |title| add_story(cafe, title) }
       order = { order: "pon Tres después de Uno" }
-      write("move", story: third.id, list: "backlog", after: first.id, **order)
+      write("move", story: third.number, list: "backlog", after: first.number, **order)
       expect(titles(cafe, "backlog")).to eq(%w[Uno Tres Dos])
-      write("move", story: second.id, list: "backlog", place: "top", **order)
+      write("move", story: second.number, list: "backlog", place: "top", **order)
       expect(titles(cafe, "backlog")).to eq(%w[Dos Uno Tres])
 
-      expect(write("archive", story: first.id, **order)).to include(archived: true)
-      expect(write("restore", story: first.id, **order)).not_to have_key(:archived)
-      expect(write("estimate", story: first.id, points: 8, **order)).to include(points: 8)
-      expect(write("move", story: first.id, list: "backlog", after: 99_999_999, **order)).to include(refused: "place_is_gone")
+      expect(write("archive", story: first.number, **order)).to include(archived: true)
+      expect(write("restore", story: first.number, **order)).not_to have_key(:archived)
+      expect(write("estimate", story: first.number, points: 8, **order)).to include(points: 8)
+      expect(write("move", story: first.number, list: "backlog", after: 99, **order)).to eq(problem: "There is no story #99 in Cafetería Nube.")
     end
   end
 
@@ -263,7 +265,7 @@ RSpec.describe "What an agent writes", type: :request do
   end
 
   it "leaves a lesson for whoever comes next" do
-    write("add_note", story: add_story(cafe).id, text: "La pasarela cobra dos veces si se reintenta.", lesson: true)
+    write("add_note", story: add_story(cafe).number, text: "La pasarela cobra dos veces si se reintenta.", lesson: true)
 
     expect(use("context", token:, project: cafe.name)[:lessons].first[:text]).to include("cobra dos veces")
   end

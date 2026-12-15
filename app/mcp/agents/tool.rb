@@ -49,10 +49,13 @@ module Agents
 
     attr_reader :token, :agent
 
-    # The numbers are shared by every project. One that was mistyped, or read in a text, must not open another project.
+    # A number is read only in the project named (ADR 0006), so it never opens a story of another project.
     def find_story(number, **where)
-      project = find_project(**where)
-      project.stories.find_by(id: number) || problem("There is no story ##{number} in #{project.name}.")
+      story_numbered(number, project: find_project(**where))
+    end
+
+    def story_numbered(number, project:)
+      project.stories.find_by(number:) || problem("There is no story ##{number} in #{project.name}.")
     end
 
     def find_project(repository: nil, project: nil)
