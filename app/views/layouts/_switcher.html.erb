@@ -28,6 +28,6 @@
   <% end %>
   <div class="switcher-foot">
     <%= link_to t(".import_board"), new_import_path %>
-    <%= link_to t(".new_project"), new_project_path(espacio: here&.space_id || @space&.id) %>
+    <%= link_to t(".new_project"), new_project_path(space_id: here&.space_id || @space&.id) %>
   </div>
 </nav>

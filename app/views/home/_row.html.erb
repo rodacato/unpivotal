@@ -21,7 +21,7 @@
   <div class="row-end">
     <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
     <% unless @state.rejecting?(story) %>
-      <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rechazar: story.id }) %>
+      <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
     <% end %>
   </div>
 </div>

@@ -26,10 +26,10 @@ RSpec.describe "My work", type: :request do
 
   it "takes a story to Accepted, and back with one undo, without leaving" do
     story = take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
-    get root_path(espacio: cafe.space_id)
+    get root_path(space_id: cafe.space_id)
     press("Accept ##{story.number}")
 
-    expect(request.fullpath).to eq(root_path(espacio: cafe.space_id))
+    expect(request.fullpath).to eq(root_path(space_id: cafe.space_id))
     expect(notice).to include("quedó aceptada.")
     expect(group("Te toca decidir")).to include("Nada espera tu decisión.")
     press("Deshacer")
@@ -38,12 +38,12 @@ RSpec.describe "My work", type: :request do
 
   it "asks for the reason of a Reject in place, and keeps the space" do
     story = take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
-    get root_path(espacio: cafe.space_id)
+    get root_path(space_id: cafe.space_id)
     get row(story).at_css("a[aria-label='Reject ##{story.number}']")["href"]
-    expect(page.at_css("form.reject a")["href"]).to eq(root_path(espacio: cafe.space_id, abiertas: story.id))
+    expect(page.at_css("form.reject a")["href"]).to eq(root_path(space_id: cafe.space_id, open: story.id))
 
     submit(page.at_css("form.reject"), { _method: "patch", reason: "No deja elegir otra tarjeta." })
-    expect(request.fullpath).to eq(root_path(espacio: cafe.space_id))
+    expect(request.fullpath).to eq(root_path(space_id: cafe.space_id))
     expect(group("Started y Finished")).to include("Rechazada: No deja elegir otra tarjeta.")
   end
 
@@ -65,7 +65,7 @@ RSpec.describe "My work", type: :request do
 
   it "opens a story of the plan in place, with its own neighbours" do
     first, second = %w[Primero Segundo].map { |title| add_story(cafe, title) }
-    get root_path(abiertas: first.id)
+    get root_path(open: first.id)
     press("Bajar ##{first.number}")
 
     expect(titles(cafe, "backlog")).to eq(%w[Segundo Primero])
@@ -79,7 +79,7 @@ RSpec.describe "My work", type: :request do
     get root_path
     expect(page.at_css(".left-off").text.squish).to eq("Dónde me quedé: ##{watering.number} · hoy 10:00 · «Falta la manguera.»")
 
-    get root_path(espacio: cafe.space_id)
+    get root_path(space_id: cafe.space_id)
     expect(page.at_css("main").text).not_to include("Regar", "Huerto")
     expect(page.at_css(".left-off").text).not_to include("manguera")
     expect(page.at_css(".sidebar-spaces [aria-current]").text).to eq("Freelance")
@@ -102,7 +102,7 @@ RSpec.describe "My work", type: :request do
     get root_path
     expect(page.at_css(".top-bar-place").name).to eq("span")
 
-    [ root_path(espacio: cafe.space_id), project_path(cafe) ].each do |path|
+    [ root_path(space_id: cafe.space_id), project_path(cafe) ].each do |path|
       get path
       expect(page.at_css("a.top-bar-place")["href"]).to eq(root_path)
     end

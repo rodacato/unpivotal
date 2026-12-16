@@ -31,7 +31,7 @@ RSpec.describe "What an agent writes", type: :request do
       write("add_note", story: story.number, text: "Falta un producto agotado.")
       create_owner
       log_in
-      get summary_path(dia: "2026-12-10")
+      get summary_path(day: "2026-12-10")
     end
 
     expect(page.at_css("main").text.squish).to include("Repetir el último pedido Claude · Implementación Nota de Claude a las 10:00: Falta un producto agotado.")
@@ -258,7 +258,7 @@ RSpec.describe "What an agent writes", type: :request do
     create_project(name: "Proyecto secreto", space: "Empleo")
     said = write("create_story", project: nil, repository: "git@github.com:nube/huerto.git", title: "x", type: "chore", list: "icebox")
 
-    expect(said).to include(problem: "No project has the repository github.com/nube/huerto.", offer_the_owner: include(/link_repository/, /create_project/, %r{/importar/archivo}, /Icebox/, /without the board/))
+    expect(said).to include(problem: "No project has the repository github.com/nube/huerto.", offer_the_owner: include(/link_repository/, /create_project/, %r{/imports/new}, /Icebox/, /without the board/))
     expect(said.to_s).not_to include("secreto")
     expect(Story.count).to eq(0)
   end

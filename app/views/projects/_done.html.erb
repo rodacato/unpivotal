@@ -14,7 +14,7 @@
   <%= render partial: "searches/story", collection: stories, as: :story %>
 <% end %>
 <% if (first = @board.done_before) %>
-  <p class="panel-empty"><%= t(".earlier_in") %> <%= link_to t(".weekly_summary"), summary_path(semana: (first - 7).iso8601, espacio: @project.space_id) %>.</p>
+  <p class="panel-empty"><%= t(".earlier_in") %> <%= link_to t(".weekly_summary"), summary_path(week: (first - 7).iso8601, space_id: @project.space_id) %>.</p>
 <% end %>
 <% if @board.done.empty? && first.nil? %>
   <p class="panel-empty"><%= t(".empty") %></p>

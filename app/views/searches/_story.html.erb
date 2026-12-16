@@ -18,5 +18,5 @@
     </div>
   </div>
   <% unless @board %><%= link_to story.project.name, story.project, class: "row-project" %><% end %>
-  <div class="<%= "row-end" unless @board %> found-steps"><%= render "stories/next_step", story: facts, record: story, reject_path: story_path(story, rechazar: story.id) %></div>
+  <div class="<%= "row-end" unless @board %> found-steps"><%= render "stories/next_step", story: facts, record: story, reject_path: story_path(story, rejecting: story.id) %></div>
 </div>

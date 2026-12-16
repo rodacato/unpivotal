@@ -20,9 +20,9 @@ module ApplicationHelper
 
   # The same view for another space. Where there is nothing to narrow, it goes to what needs the owner.
   def in_space_path(space)
-    options = { espacio: space&.id }
+    options = { space_id: space&.id }
     case controller_name
-    when "summaries" then summary_path(options.merge(dia: params[:dia], semana: params[:semana]).compact)
+    when "summaries" then summary_path(options.merge(day: params[:day], week: params[:week]).compact)
     when "searches" then search_path(options.compact)
     when "side_by_sides" then side_by_side_path(options.compact)
     else root_path(options.compact)

@@ -2,7 +2,7 @@
 # page could make the browser save it.
 class ExportsController < ApplicationController
   def create
-    spaces = Space.where(id: params[:espacios]).order(:id).to_a
+    spaces = Space.where(id: params[:space_ids]).order(:id).to_a
     if spaces.empty?
       flash[:alert] = t("exports.no_space")
       return redirect_to settings_path, status: :see_other

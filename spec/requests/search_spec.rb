@@ -78,7 +78,7 @@ RSpec.describe "Searching", type: :request do
   end
 
   it "keeps what was open, and stays after changing a story" do
-    search("tarjeta", from: project_path(cafe, abiertas: card.id))
+    search("tarjeta", from: project_path(cafe, open: card.id))
     expect(page.at_css("#open-#{card.id}")).to be_present
 
     press("Start ##{card.number}", inside: panel("Búsqueda"))
@@ -90,14 +90,14 @@ RSpec.describe "Searching", type: :request do
 
     search("tarjeta", from: root_path)
     expect(found).to eq([ card.title, "Renovar la tarjeta de acceso" ])
-    search("tarjeta", from: root_path(espacio: tasks.space_id))
+    search("tarjeta", from: root_path(space_id: tasks.space_id))
     expect(found).to eq([ "Renovar la tarjeta de acceso" ])
     expect(page.at_css("#search-text")["value"]).to eq("tarjeta")
   end
 
   it "never writes in an address what was searched for, and forgets it on logging out" do
     search("tarjeta")
-    expect(request.fullpath).to eq(project_path(cafe, buscar: 1))
+    expect(request.fullpath).to eq(project_path(cafe, searching: 1))
     expect(page.css("a, form").map { |element| element["href"] || element["action"] }.join).not_to include("tarjeta")
 
     delete session_path
@@ -108,7 +108,7 @@ RSpec.describe "Searching", type: :request do
 
   it "closes with an empty search" do
     search("tarjeta")
-    search("  ", from: project_path(cafe, buscar: 1))
+    search("  ", from: project_path(cafe, searching: 1))
 
     expect(panel("Búsqueda")).to be_nil
   end

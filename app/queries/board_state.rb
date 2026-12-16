@@ -2,13 +2,13 @@
 BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_points, :correcting, :searching) do
   def self.from(params)
     new(
-      open: params[:abiertas].to_s.split(",").map(&:to_i),
-      adding: params[:agregar].presence_in(Stories::Domain::Facts::LISTS),
-      accepted_shown: params[:aceptadas] == "1",
-      rejecting: params[:rechazar].to_i,
-      choosing_points: params[:puntos].to_i,
-      correcting: params[:nota].to_s[/\A\d+-\d+\z/],
-      searching: params[:buscar] == "1"
+      open: params[:open].to_s.split(",").map(&:to_i),
+      adding: params[:adding].presence_in(Stories::Domain::Facts::LISTS),
+      accepted_shown: params[:accepted_shown] == "1",
+      rejecting: params[:rejecting].to_i,
+      choosing_points: params[:choosing_points].to_i,
+      correcting: params[:correcting].to_s[/\A\d+-\d+\z/],
+      searching: params[:searching] == "1"
     )
   end
 
@@ -48,6 +48,6 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   end
 
   def to_params
-    { abiertas: open.join(",").presence, agregar: adding, aceptadas: ("1" if accepted_shown), buscar: ("1" if searching) }.compact
+    { open: open.join(",").presence, adding:, accepted_shown: ("1" if accepted_shown), searching: ("1" if searching) }.compact
   end
 end

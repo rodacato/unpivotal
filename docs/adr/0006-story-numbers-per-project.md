@@ -37,7 +37,8 @@ other projects are moving, even if it never sees what. The owner also prefers nu
   its number must not come back. The cost is a gap in each project once. Events are not touched.
 - **Aliases arrive with moving.** Moving between projects (rule 10) was not built when the numbers were, so nothing had an
   old number yet. `story_aliases` and what this record says of moves come with rule 10.
-- **Addresses** stay `/historias/:id` for now. Changing them gives no daily benefit yet and brings redirects that must
+- **Addresses** stay `/stories/:id`, by id, for now. (They were `/historias/:id` until every route moved to English in
+  December 2026; the old address redirects.) Changing them gives no daily benefit yet and brings redirects that must
   respect scope.
 
 ## Consequences

@@ -29,7 +29,7 @@
     <% end %>
   </div>
   <% unless @state.rejecting?(story) %>
-    <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rechazar: story.id }) %>
+    <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
   <% end %>
 </div>
 <%= render "stories/open", story:, record:, board: @board if open %>

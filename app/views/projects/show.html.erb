@@ -48,7 +48,7 @@
         <span class="panel-buttons"><%= link_to "×", board_path(@state, searching: false), class: "panel-button panel-close", data: { turbo_action: "replace" }, "aria-label": t(".close_search") %></span>
       </div>
       <div class="panel-body">
-        <%= render "searches/results", wider: [ t(".search_space", space: @project.space.name), search_path(espacio: @project.space_id) ] %>
+        <%= render "searches/results", wider: [ t(".search_space", space: @project.space.name), search_path(space_id: @project.space_id) ] %>
       </div>
     </section>
   <% elsif panels.empty? %>

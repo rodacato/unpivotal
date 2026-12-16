@@ -38,7 +38,7 @@ RSpec.describe "A release", type: :request do
 
   it "still says how late while it is open in its row" do
     date(Date.new(2026, 12, 20))
-    get project_path(project, abiertas: release.id)
+    get project_path(project, open: release.id)
 
     expect(row(release).at_css(".release-badge-late")&.text).to eq("1 semana tarde")
   end
@@ -132,7 +132,7 @@ RSpec.describe "A release", type: :request do
   end
 
   it "is offered as a type when adding a story" do
-    get project_path(project, agregar: "backlog")
+    get project_path(project, adding: "backlog")
 
     expect(page.css("form.add select option").map(&:text)).to include("Entrega")
   end
