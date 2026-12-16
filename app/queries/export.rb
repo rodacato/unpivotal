@@ -24,7 +24,7 @@ class Export
   end
 
   def story_row(story)
-    story.attributes.merge(%i[notes blockers events].index_with { |name| rows(name, story.id) })
+    story.attributes.merge(%i[tasks notes blockers events].index_with { |name| rows(name, story.id) })
   end
 
   def rows(name, owner_id, &row)
@@ -40,6 +40,7 @@ class Export
         projects: projects.order(:id).group_by(&:space_id),
         pauses: ProjectPause.where(project: projects).order(:id).group_by(&:project_id),
         stories: stories.order(:id).group_by(&:project_id),
+        tasks: Task.where(story: stories).order(:id).group_by(&:story_id),
         notes: Note.where(story: stories).order(:id).group_by(&:story_id),
         blockers: Blocker.where(story: stories).order(:id).group_by(&:story_id),
         events: Event.where(story: stories).order(:id).group_by(&:story_id)

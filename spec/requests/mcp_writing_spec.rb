@@ -6,7 +6,7 @@ RSpec.describe "What an agent writes", type: :request do
   let!(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
 
   def write(tool, as: token, model: "modelo-inventado", project: cafe.name, **arguments) = use(tool, token: as, model:, **{ project: }.compact, **arguments)
-  def everything = [ Story, Note, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Story, Note, Task, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
 
   it "takes a story from an idea to Delivered, and every event says who did it" do
     created = write("create_story", project: nil.to_s, repository: "https://github.com/nube/cafeteria", title: "Pagar con tarjeta", type: "feature", list: "icebox")
@@ -298,5 +298,37 @@ RSpec.describe "What an agent writes", type: :request do
     write("add_note", story: add_story(cafe).number, text: "La pasarela cobra dos veces si se reintenta.", lesson: true)
 
     expect(use("context", token:, project: cafe.name)[:lessons].first[:text]).to include("cobra dos veces")
+  end
+
+  describe "tasks" do
+    let(:story) { add_story(cafe, "Repetir el último pedido") }
+
+    def read = use("read_story", token:, project: cafe.name, story: story.number)
+
+    it "adds one task per line, and reads them in order with their place" do
+      write("add_tasks", story: story.number, text: "- Mostrar el último pedido\n- [x] Copiar el pedido al carrito")
+
+      expect(read[:tasks]).to eq([ { task: 1, text: "Mostrar el último pedido", done: false }, { task: 2, text: "Copiar el pedido al carrito", done: true } ])
+      expect(story.events.last).to have_attributes(kind: "tasks_added", actor: "agent:claude")
+    end
+
+    it "checks a task by its place, and opens it again" do
+      run(:AddTasks, story.id, text: "Uno\nDos")
+      write("check_task", story: story.number, task: 2, done: true)
+      expect(read[:tasks].map { |task| task[:done] }).to eq([ false, true ])
+
+      write("check_task", story: story.number, task: 2, done: false)
+      expect(story.events.last(2).map(&:kind)).to eq(%w[task_done task_reopened])
+    end
+
+    it "says why a list was refused, and that a place has no task, and writes nothing" do
+      run(:AddTasks, story.id, text: "Uno")
+      before = everything
+
+      expect(write("add_tasks", story: story.number, text: "a" * 251)).to include(refused: "task_too_long")
+      expect(write("check_task", story: story.number, task: 2, done: true)).to eq(problem: "Story ##{story.number} has no task 2.")
+      expect(write("check_task", story: story.number, task: 0, done: true)).to include("less than: 1")
+      expect(everything).to eq(before)
+    end
   end
 end

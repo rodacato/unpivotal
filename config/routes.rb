@@ -30,6 +30,9 @@ Rails.application.routes.draw do
       patch :restore
     end
     resources :notes, only: %i[create update], shallow: true
+    resources :tasks, only: %i[create update destroy], shallow: true do
+      patch :check, on: :member
+    end
     resources :blockers, only: %i[create destroy], shallow: true
   end
 

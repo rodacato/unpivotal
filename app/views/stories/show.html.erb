@@ -30,6 +30,9 @@
       <div class="story-part">
         <%= render "stories/description", record: @story, rows: 6, heading: :h2 %>
       </div>
+      <div class="story-part">
+        <%= render "stories/tasks", record: @story, story:, heading: :h2 %>
+      </div>
     </div>
   </section>
 

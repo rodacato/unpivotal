@@ -21,6 +21,16 @@ module Stories
       # Gives the block the text of the note and whether it is a lesson, and saves the Texts::Entry. Returns its event, or nil when there was nothing to tell.
       def change_note(id, actor:, now:, &rule) = raise(NotImplementedError)
 
+      # Saves Tasks::Items after the tasks that the story has. Returns their event, or a Refusal when the story is archived.
+      def add_tasks(story_id, tasks, actor:, now:) = raise(NotImplementedError)
+
+      # Gives the block the Tasks::Item as it is saved, and saves the Tasks::Edit. Returns its event, or nil when there was
+      # nothing to tell, or a Refusal when the story is archived.
+      def change_task(id, actor:, now:, &rule) = raise(NotImplementedError)
+
+      # Removes a task. Its event keeps the text. Returns the event, or a Refusal when the story is archived.
+      def remove_task(id, actor:, now:) = raise(NotImplementedError)
+
       # Gives the block the Facts of the story, and saves the sentence that blocks it. Returns its event.
       def block_story(id, actor:, now:, &rule) = raise(NotImplementedError)
 

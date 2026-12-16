@@ -63,8 +63,17 @@ module StoriesHelper
     when "rejected" then t("history.rejected", reason: after["rejection_reason"])
     when "dated" then after["release_on"] ? t("history.dated", day: l(Date.iso8601(after["release_on"]), format: "%-d %b %Y")) : t("history.undated")
     when "edited" then t("history.edited.#{event.data["field"]}")
+    when "tasks_added" then t("history.tasks_added", count: event.data["task_ids"].size)
+    when "task_done", "task_reopened", "task_corrected", "task_removed" then t("history.#{event.kind}", task: task_words(event))
     else t("history.#{event.kind}")
     end
+  end
+
+  # The text that the task has now. One that was removed is read from the event that removed it.
+  def task_words(event)
+    task_id = event.data["task_id"]
+    Task.find_by(id: task_id)&.body ||
+      Event.where(story_id: event.story_id, kind: "task_removed").find_by("data @> ?", { task_id: }.to_json).data["body"]
   end
 
   def blocker_text(event)

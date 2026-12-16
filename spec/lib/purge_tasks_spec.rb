@@ -20,6 +20,7 @@ RSpec.describe "purge tasks" do
     add_story(project, title).tap do |story|
       run(:WriteNote, story.id, body: "Falta el caso vacío.").value!
       run(:Block, story.id, reason: "Espera los precios").value!
+      run(:AddTasks, story.id, text: "Cobrar\nAvisar").value!
     end
   end
 
@@ -34,7 +35,7 @@ RSpec.describe "purge tasks" do
 
   # The counter of numbers stays where it was: the gap that a purge leaves is the only trace, by ADR 0006.
   def everything
-    [ Space, Project, ProjectPause, Story, Note, Blocker, Event ].to_h { |table| [ table, table.order(:id).map { |row| row.attributes.except("next_number") } ] }
+    [ Space, Project, ProjectPause, Story, Note, Task, Blocker, Event ].to_h { |table| [ table, table.order(:id).map { |row| row.attributes.except("next_number") } ] }
   end
 
   it "deletes a story with all that is its own, and nothing else" do
@@ -45,10 +46,11 @@ RSpec.describe "purge tasks" do
 
     Importing::Adapters::TemporaryFiles.new.keep("Un tablero a medias")
 
-    expect { purge(:story, PROJECT: "freelance/cafetería nube", STORY: story.number) }.to output(/1 historia\b.*Listo, se borró/m).to_stdout
+    expect { purge(:story, PROJECT: "freelance/cafetería nube", STORY: story.number) }.to output(/2 tareas.*1 historia\b.*Listo, se borró/m).to_stdout
     expect(Dir.children(@folder)).to be_empty
     expect(everything).to eq(before)
     expect(kept.reload.notes.count).to eq(1)
+    expect(kept.tasks.count).to eq(2)
   end
 
   it "leaves a story that blocks another readable there, ended and without the purged one" do

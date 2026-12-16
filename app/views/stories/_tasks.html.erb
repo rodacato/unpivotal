@@ -1,0 +1,53 @@
+<%# In a panel, adding sits beside the heading; on the full page, after the tasks. %>
+<% tasks = record.tasks.to_a %>
+<% editable = !story.archived %>
+<% if editable %>
+  <% adding = capture do %>
+    <details class="task-add" id="task-add-<%= record.id %>">
+      <summary aria-label="<%= t(".add_lines") %>"><%= local_assigns[:short] ? t(".add") : t(".add_lines") %></summary>
+      <%= form_with url: story_tasks_path(record), id: "tasks-of-#{record.id}", class: "task-add-form", data: { turbo_action: "replace" } do |form| %>
+        <%= form.text_area :text, id: "task-text-#{record.id}", class: "text", rows: 3, required: true, maxlength: Stories::Domain::Tasks::PASTED,
+              placeholder: t(".placeholder"), "aria-label": t(".new_tasks", number: record.number), autocomplete: "off",
+              data: { keeps_draft: true, number: record.number } %>
+        <%= form.submit t(".save"), class: "button" %>
+      <% end %>
+    </details>
+  <% end %>
+<% end %>
+<div class="task-head">
+  <%= content_tag heading, t(".tasks"), class: "story-heading" %>
+  <% if tasks.any? %><span class="task-count"><%= t(".count", done: tasks.count(&:done), total: tasks.size) %></span><% end %>
+  <%= adding if local_assigns[:short] %>
+</div>
+<% if tasks.any? %>
+  <ol class="tasks">
+    <% tasks.each do |task| %>
+      <li class="task" id="task-<%= task.id %>">
+        <%= form_with url: check_task_path(task), method: :patch, class: "task-check",
+              data: { turbo_action: "replace", controller: "submit-on-change", action: "change->submit-on-change#submit" } do %>
+          <%= hidden_field_tag :done, "0", id: nil %>
+          <label class="task-label">
+            <%= check_box_tag :done, "1", task.done, id: "task-done-#{task.id}", disabled: !editable, autocomplete: "off" %>
+            <span class="task-body"><%= task.body %></span>
+          </label>
+        <% end %>
+        <% if editable %>
+          <% version = @state.task_version_of(task) %>
+          <details class="task-correct" id="correct-<%= version %>" <%= "open" if @state.correcting == version %>>
+            <summary aria-label="<%= t(".correct_task", task: task.body) %>"><%= t(".correct") %></summary>
+            <%= form_with url: task_path(task), method: :patch, class: "task-form", data: { turbo_action: "replace" } do |form| %>
+              <%= hidden_field_tag :version, version, id: nil %>
+              <%= hidden_field_tag :was, task.body, id: "task-was-#{version}", data: { keeps_draft: true }, autocomplete: "off" %>
+              <%= form.text_field :body, value: task.body, id: "task-body-#{version}", class: "field", required: true, maxlength: Stories::Domain::Tasks::LONGEST,
+                    "aria-label": t(".task"), autocomplete: "off", data: { keeps_draft: true } %>
+              <%= form.submit t(".save_correction"), class: "button" %>
+            <% end %>
+          </details>
+          <%= button_to t(".remove"), task_path(task), method: :delete, form: { data: { turbo_action: "replace" } }, class: "link",
+                "aria-label": t(".remove_task", task: task.body) %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+<% end %>
+<%= adding unless local_assigns[:short] %>
