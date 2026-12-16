@@ -58,13 +58,13 @@ class Search
     end
   end
 
-  # A label that cannot be written finds nothing, as a word that no story holds.
+  # Every label has to be there, as every word. One that cannot be written finds nothing, as a word that no story holds.
   def labelled(scope)
-    match = text.match(LABEL) or return scope
+    text.scan(LABEL).reduce(scope) do |narrowed, (quoted, bare)|
+      name = Stories::Domain::Labels.name(quoted || bare)
+      next narrowed.none if name.is_a?(Stories::Domain::Refusal)
 
-    name = Stories::Domain::Labels.name(match[1] || match[2])
-    return scope.none if name.is_a?(Stories::Domain::Refusal)
-
-    scope.where(id: StoryLabel.joins(:label).where(labels: { name: }).select(:story_id))
+      narrowed.where(id: StoryLabel.joins(:label).where(labels: { name: }).select(:story_id))
+    end
   end
 end
