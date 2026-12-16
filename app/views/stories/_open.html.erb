@@ -9,6 +9,7 @@
   <div class="facts">
     <%= render "stories/facts", story:, record: %>
     <%= render("stories/place", story:, record:, board:) unless story.accepted? %>
+    <%= render "stories/labels", story:, record: %>
     <%= render "stories/blockers", story:, record: %>
     <%= render "stories/holds", record: %>
   </div>

@@ -1,0 +1,10 @@
+<%# Up to three, and how many more, so the labels never eat the width of the title. Each one searches its stories. %>
+<% labels = record.labels %>
+<% labels.first(Story::LABELS_IN_A_ROW).each do |label| %>
+  <%= button_to label.name, search_path, params: { text: Search.for_label(label.name), project_id: record.project_id },
+        class: "link row-label", form: { class: "row-label-form", data: { turbo_action: "replace" } },
+        "aria-label": t(".stories_with", label: label.name) %>
+<% end %>
+<% if labels.size > Story::LABELS_IN_A_ROW %>
+  <span class="row-state" title="<%= labels.drop(Story::LABELS_IN_A_ROW).map(&:name).join(", ") %>">+<%= labels.size - Story::LABELS_IN_A_ROW %></span>
+<% end %>

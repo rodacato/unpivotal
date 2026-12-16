@@ -50,6 +50,9 @@ es:
     too_many_tasks: "Son más de 50 tareas. Agrégalas en partes."
     task_too_long: "Una tarea pasa de 250 caracteres. Acórtala o pártela en dos."
     task_gone: "Esa tarea ya no está. Así quedó la historia."
+    label_missing: "Escribe la etiqueta."
+    label_too_long: "Una etiqueta llega hasta 40 caracteres."
+    label_unwritable: "Una etiqueta va sin comas, dos puntos ni comillas."
     tasks_open: "Le quedan tareas sin terminar. Solo el owner hace Finish así: márcalas con check_task, o deja una nota con lo que falta."
     blocked: "Está bloqueada. Quita lo que espera para empezarla."
     blocker_missing: "Escribe qué espera."
@@ -85,7 +88,9 @@ es:
     blockers: { one: "1 bloqueo", other: "%{count} bloqueos" }
     notes: { one: "1 nota", other: "%{count} notas" }
     tasks: { one: "1 tarea", other: "%{count} tareas" }
+    story_labels: { one: "1 etiqueta puesta", other: "%{count} etiquetas puestas" }
     stories: { one: "1 historia", other: "%{count} historias" }
+    labels: { one: "1 etiqueta que ya nadie usa", other: "%{count} etiquetas que ya nadie usa" }
     project_pauses: { one: "1 pausa", other: "%{count} pausas" }
     projects: { one: "1 proyecto", other: "%{count} proyectos" }
     spaces: { one: "1 espacio", other: "%{count} espacios" }
@@ -235,6 +240,8 @@ es:
     task_reopened: "Tarea reabierta: %{task}"
     task_corrected: "Tarea corregida: %{task}"
     task_removed: "Tarea quitada: %{task}"
+    label_added: "Etiqueta: %{label}"
+    label_removed: "Sin la etiqueta %{label}"
     blocked: "Bloqueada: %{reason}"
     unblocked: "Ya no espera: %{reason}"
     blocked_by: "Bloqueada por %{story}"
@@ -288,6 +295,8 @@ es:
     task_reopened: "tiene una tarea abierta otra vez."
     task_corrected: "tiene una tarea corregida."
     task_removed: "tiene una tarea menos."
+    label_added: "tiene una etiqueta nueva."
+    label_removed: "tiene una etiqueta menos."
     blocked: "quedó bloqueada."
     unblocked: "ya no espera eso."
     archived: "se archivó."
@@ -389,6 +398,16 @@ es:
       in_space: "en %{space}"
       everything: "todo"
       search: "Buscar %{where}"
+      how: "Cómo buscar"
+      question_mark: "?"
+      number: "#142"
+      label: "etiqueta:pagos"
+      spaced_label: "etiqueta:\"necesita diseño\""
+      words: "Palabras"
+      words_help: "Cada una tiene que estar en el título, la descripción o una nota. Mayúsculas y acentos no importan."
+      number_help: "La historia con ese número, en cada proyecto donde buscas."
+      label_help: "Solo las historias con esa etiqueta. Se junta con palabras."
+      spaced_label_help: "Una etiqueta con espacios va entre comillas."
     sidebar:
       panels: "Paneles del proyecto"
       panels_in_view: "Paneles a la vista"
@@ -448,6 +467,9 @@ es:
       earlier_in: "Lo anterior está en el"
       weekly_summary: "resumen de cada semana"
       empty: "Aquí queda lo aceptado en iteraciones anteriores, de la más reciente hacia atrás."
+    labels:
+      stories_with: "Historias con la etiqueta %{label}"
+      empty: "Sin etiquetas todavía. Agrégalas en los detalles de una historia."
     edit:
       title: "Ajustes"
       name: "Nombre"
@@ -633,6 +655,12 @@ es:
       arrives: "Llegaría el %{day}"
     holds:
       holds: "Bloquea"
+    labels:
+      labels: "Etiquetas"
+      add: "Agregar"
+      remove: "Quitar la etiqueta %{label}"
+      new_label: "Etiqueta nueva de #%{number}"
+      none: "Ninguna"
     lateness:
       weeks_late:
         one: "%{count} semana tarde"
@@ -691,6 +719,8 @@ es:
       reject: "Rechazar y regresar a Started"
       cancel: "Cancelar"
       reason_kept: "La razón queda en el historial."
+    row_labels:
+      stories_with: "Historias con la etiqueta %{label}"
     row:
       close: "Cerrar #%{number}"
       open_here: "Abrir #%{number} aquí"

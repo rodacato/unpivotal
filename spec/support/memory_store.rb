@@ -14,6 +14,7 @@ class MemoryStore
     @notes = {}
     @tasks = {}
     @last_task = 0
+    @labels = Hash.new { |labels, id| labels[id] = [] }
     @blockers = {}
     @waits = {}
     @events = []
@@ -67,6 +68,23 @@ class MemoryStore
 
     note.merge!(body: edit.text, lesson: edit.lesson)
     tell(note[:story_id], "note_corrected", { note_id: id }, actor:, now:)
+  end
+
+  def labels_of(story_id) = @labels[story_id].sort
+
+  def add_label(story_id, name, actor:, now:)
+    return Stories::Domain::Refusal.new(:archived) if find(story_id).archived
+    return if @labels[story_id].include?(name)
+
+    @labels[story_id] << name
+    tell(story_id, "label_added", { name: }, actor:, now:)
+  end
+
+  def remove_label(story_id, name, actor:, now:)
+    return Stories::Domain::Refusal.new(:archived) if find(story_id).archived
+    return unless @labels[story_id].delete(name)
+
+    tell(story_id, "label_removed", { name: }, actor:, now:)
   end
 
   def open_tasks(story_id)

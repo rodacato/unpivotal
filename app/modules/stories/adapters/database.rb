@@ -61,6 +61,30 @@ module Stories
         end
       end
 
+      def add_label(story_id, name, actor:, now:)
+        story = Story.find(story_id)
+        story.project.with_lock do
+          next Domain::Refusal.new(:archived) if story.reload.archived_at
+          next if story.labels.exists?(name:)
+
+          label = story.project.labels.find_or_create_by!(name:) { |made| made.created_at = now }
+          story.story_labels.create!(label:, created_at: now)
+          tell(story, "label_added", { name: }, actor:, now:)
+        end
+      end
+
+      def remove_label(story_id, name, actor:, now:)
+        story = Story.find(story_id)
+        story.project.with_lock do
+          next Domain::Refusal.new(:archived) if story.reload.archived_at
+          next unless (label = story.labels.find_by(name:))
+
+          story.story_labels.where(label:).delete_all
+          label.delete unless label.story_labels.exists?
+          tell(story, "label_removed", { name: }, actor:, now:)
+        end
+      end
+
       def open_tasks(story_id)
         Task.where(story_id:, done: false).count
       end

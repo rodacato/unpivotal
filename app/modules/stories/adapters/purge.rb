@@ -3,7 +3,7 @@ module Stories
     # Deletes a story or a whole space for good, with its history. It is not a use case: it leaves no event, cannot be
     # undone, and only a command on the server runs it.
     class Purge
-      OF_A_STORY = [ Event, Blocker, Note, Task ].freeze
+      OF_A_STORY = [ Event, Blocker, Note, Task, StoryLabel ].freeze
 
       def initialize(story_or_space)
         @target = story_or_space
@@ -41,9 +41,15 @@ module Stories
       # In the order that the database lets them go: first what points to others.
       def rows
         of_stories = OF_A_STORY.map { |table| table.where(story_id: stories.select(:id)) }
-        return [ *of_stories, stories ] unless space?
+        return [ *of_stories, stories, labels_left_empty ] unless space?
 
-        [ *of_stories, stories, ProjectPause.where(project_id: projects.select(:id)), projects, Space.where(id: @target.id) ]
+        [ *of_stories, stories, Label.where(project_id: projects.select(:id)), ProjectPause.where(project_id: projects.select(:id)), projects,
+          Space.where(id: @target.id) ]
+      end
+
+      # A label lives while a story has it, so the story that goes takes away the labels only it had.
+      def labels_left_empty
+        Label.where(project_id: @target.project_id).where.not(id: StoryLabel.where.not(story_id: @target.id).select(:label_id))
       end
 
       def stories = space? ? Story.where(project_id: projects.select(:id)) : Story.where(id: @target.id)

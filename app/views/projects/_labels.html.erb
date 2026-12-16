@@ -1,0 +1,16 @@
+<%# Not drawn in the reference. A name searches its stories, as a label in a row does. %>
+<% labels = @board.labels %>
+<% if labels.any? %>
+  <ul class="label-list">
+    <% labels.each do |label, count| %>
+      <li class="label-line">
+        <%= button_to label.name, search_path, params: { text: Search.for_label(label.name), project_id: @project.id },
+              class: "link label-name", form: { class: "row-label-form", data: { turbo_action: "replace" } },
+              "aria-label": t(".stories_with", label: label.name) %>
+        <span class="label-count"><%= count %></span>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="panel-empty"><%= t(".empty") %></p>
+<% end %>

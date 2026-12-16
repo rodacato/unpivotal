@@ -107,6 +107,29 @@ RSpec.shared_examples "a story store" do
     expect(store.change_note(note_id, **by) { |*saved| Stories::Domain::Refusal.new(saved) }).to eq(Stories::Domain::Refusal.new([ "dos", true ]))
   end
 
+  describe "labels" do
+    it "gives a story a label once, and tells it" do
+      expect(store.add_label(id, "pagos", **by)).to have_attributes(story_id: id, kind: "label_added", data: include("name" => "pagos"))
+      expect(store.add_label(id, "pagos", **by)).to be_nil
+    end
+
+    it "takes a label away once, and tells it" do
+      store.add_label(id, "pagos", **by)
+
+      expect(store.remove_label(id, "pagos", **by)).to have_attributes(story_id: id, kind: "label_removed", data: include("name" => "pagos"))
+      expect(store.remove_label(id, "pagos", **by)).to be_nil
+    end
+
+    it "touches no label of an archived story" do
+      store.add_label(id, "pagos", **by)
+      store.change_story(id, **by) { |story| Stories::Domain::Rules.archive(story) }
+      archived = Stories::Domain::Refusal.new(:archived)
+
+      expect(store.add_label(id, "cobros", **by)).to eq(archived)
+      expect(store.remove_label(id, "pagos", **by)).to eq(archived)
+    end
+  end
+
   describe "tasks" do
     def item(body, done: false) = Stories::Domain::Tasks::Item.new(body:, done:)
 

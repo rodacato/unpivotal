@@ -2,7 +2,7 @@ module Agents
   # Answers one request of the protocol and remembers nothing of it.
   module Server
     TOOLS = [
-      Context, Search, ListStories, ReadStory, CreateStory, EditStory, Estimate, AddNote, AddTasks, CheckTask, Block, Unblock, Start,
+      Context, Search, ListStories, ReadStory, CreateStory, EditStory, Estimate, AddNote, AddTasks, CheckTask, LabelStory, Block, Unblock, Start,
       Finish, Deliver, Accept, Reject, Undo, Move, Archive, Restore, CreateProject, LinkRepository
     ].freeze
 

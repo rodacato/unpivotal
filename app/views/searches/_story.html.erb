@@ -15,6 +15,7 @@
         <span class="row-state"><%= t(".iteration", number: @board.iteration(week).number) %></span>
       <% end %>
       <%= render "stories/blocked", story: facts, record: story %>
+      <%= render "stories/row_labels", record: story %>
     </div>
   </div>
   <% unless @board %><%= link_to story.project.name, story.project, class: "row-project" %><% end %>

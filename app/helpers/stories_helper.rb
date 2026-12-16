@@ -75,6 +75,7 @@ module StoriesHelper
     when "edited" then t("history.edited.#{event.data["field"]}")
     when "tasks_added" then t("history.tasks_added", count: event.data["task_ids"].size)
     when "task_done", "task_reopened", "task_corrected", "task_removed" then t("history.#{event.kind}", task: task_words(event))
+    when "label_added", "label_removed" then t("history.#{event.kind}", label: event.data["name"])
     else t("history.#{event.kind}")
     end
   end

@@ -24,6 +24,7 @@
         <% if story.in_progress? && (agent = agent_name(@board.working_on(story))) %><span class="row-agent"><%= agent %></span><% end %>
         <% if story.icebox? && story.estimate %><span class="row-state"><%= t(".points", count: story.estimate) %></span><% end %>
         <%= render "stories/blocked", story:, record: %>
+        <%= render "stories/row_labels", record: %>
         <% if story.rejection_reason %><span class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></span><% end %>
       </div>
     <% end %>

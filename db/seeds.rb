@@ -41,9 +41,10 @@ cafe = project.call("Freelance", "Cafetería Nube", 8, 13)
   add.call(cafe, "Menú del día, parte #{4 - weeks_ago}", "backlog", points: 5, steps: accepted, at:)
   add.call(cafe, "Fotos de los productos, parte #{4 - weeks_ago}", "backlog", points: 3, steps: accepted, at:)
 end
-add.call(cafe, "Ver el total antes de pagar", "backlog", points: 3, steps: accepted)
-add.call(cafe, "Pagar con tarjeta guardada", "backlog", points: 3, steps: delivered,
-         description: "Quien ya guardó una tarjeta paga sin volver a escribirla.")
+label = ->(story, *names) { names.each { |name| Stories::UseCases::AddLabel.new.call(story, text: name, actor: Actor::OWNER) } }
+label.call(add.call(cafe, "Ver el total antes de pagar", "backlog", points: 3, steps: accepted), "pagos")
+label.call(add.call(cafe, "Pagar con tarjeta guardada", "backlog", points: 3, steps: delivered,
+                    description: "Quien ya guardó una tarjeta paga sin volver a escribirla."), "pagos", "necesita diseño")
 add.call(cafe, "El total no suma la propina", "backlog", type: "bug", steps: finished)
 repeat = add.call(cafe, "Repetir el último pedido", "backlog", points: 2, steps: started,
                   description: "Quien ya compró puede volver a pedir lo mismo con un toque, sin armar el pedido otra vez.")
@@ -54,10 +55,11 @@ Stories::UseCases::AddTasks.new.call(repeat, actor: Actor::OWNER, text: <<~TEXT)
   - [x] Copiar el pedido al carrito
   - [ ] Avisar si un producto está agotado
 TEXT
-add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5)
-add.call(cafe, "Cancelar un pedido antes de prepararlo", "backlog", points: 3)
-add.call(cafe, "Historial de pedidos", "backlog", points: 3)
-add.call(cafe, "Actualizar la pasarela de pagos", "backlog", type: "chore")
-add.call(cafe, "Propina sugerida", "backlog", points: 2)
+label.call(repeat, "pedidos")
+label.call(add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5), "pedidos")
+label.call(add.call(cafe, "Cancelar un pedido antes de prepararlo", "backlog", points: 3), "pedidos")
+label.call(add.call(cafe, "Historial de pedidos", "backlog", points: 3), "pedidos")
+label.call(add.call(cafe, "Actualizar la pasarela de pagos", "backlog", type: "chore"), "pagos")
+label.call(add.call(cafe, "Propina sugerida", "backlog", points: 2), "pagos")
 add.call(cafe, "Cupones de bienvenida", "backlog", points: 3)
 [ "Pedidos para oficina", "Modo oscuro", "Programa de puntos" ].each { |title| add.call(cafe, title, "icebox") }
