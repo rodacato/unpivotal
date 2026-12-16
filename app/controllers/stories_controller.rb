@@ -37,8 +37,12 @@ class StoriesController < ApplicationController
     answer UseCases::Start.new.call(id, actor: Current.actor)
   end
 
+  # With open tasks, the same screen asks once which ones are left (rule 8).
   def finish
-    answer UseCases::Finish.new.call(id, actor: Current.actor)
+    case UseCases::Finish.new.call(id, actor: Current.actor, despite_open_tasks: params[:despite_open_tasks] == "1")
+    in Failure(reason: :tasks_open) then redirect_to same_view(add: { finishing: id }), status: :see_other
+    in result then answer result, drop: [ "finishing" ]
+    end
   end
 
   def deliver

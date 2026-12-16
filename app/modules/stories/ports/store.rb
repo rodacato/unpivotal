@@ -24,6 +24,9 @@ module Stories
       # Saves Tasks::Items after the tasks that the story has. Returns their event, or a Refusal when the story is archived.
       def add_tasks(story_id, tasks, actor:, now:) = raise(NotImplementedError)
 
+      # How many tasks of the story are not done. Inside the block of change_story, no task changes before the change is saved.
+      def open_tasks(story_id) = raise(NotImplementedError)
+
       # Gives the block the Tasks::Item as it is saved, and saves the Tasks::Edit. Returns its event, or nil when there was
       # nothing to tell, or a Refusal when the task is gone or the story is archived.
       def change_task(id, actor:, now:, &rule) = raise(NotImplementedError)

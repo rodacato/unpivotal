@@ -19,6 +19,16 @@ module StoriesHelper
     controller_name == "side_by_sides" ? side_by_side_path(space) : root_path(space)
   end
 
+  # Whether Finish of this story is asking about its open tasks. Every screen with a Finish can ask, the search too.
+  def finishing?(story)
+    params[:finishing].to_i == story.id && story.state == "started"
+  end
+
+  # The same screen with the question of Finish answered.
+  def without_finishing_path
+    [ request.path, request.query_parameters.except("finishing").to_query.presence ].compact.join("?")
+  end
+
   # A button that changes a story and stays on the same screen, with what is written in other forms.
   def story_button(text, path, story:, **options)
     button_to text, path, method: :patch, form: { data: { turbo_action: "replace", changes_story: story } }, **options

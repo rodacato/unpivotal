@@ -50,6 +50,7 @@ es:
     too_many_tasks: "Son más de 50 tareas. Agrégalas en partes."
     task_too_long: "Una tarea pasa de 250 caracteres. Acórtala o pártela en dos."
     task_gone: "Esa tarea ya no está. Así quedó la historia."
+    tasks_open: "Le quedan tareas sin terminar. Solo el owner hace Finish así: márcalas con check_task, o deja una nota con lo que falta."
     blocked: "Está bloqueada. Quita lo que espera para empezarla."
     blocker_missing: "Escribe qué espera."
     accepted_is_done: "Ya está aceptada: no espera nada."
@@ -613,6 +614,16 @@ es:
       type: "Tipo"
       date: "Fecha"
       date_help: "Opcional. Dice si la entrega va tarde."
+    finish_pending:
+      title:
+        one: "Queda una tarea sin terminar"
+        other: "Quedan %{count} tareas sin terminar"
+      one_left_html: "Falta «%{task}» en <span class=\"number\">#%{number}</span> %{title}."
+      many_left_html: "Faltan estas en <span class=\"number\">#%{number}</span> %{title}:"
+      finish_anyway:
+        one: "Finish sin esa tarea"
+        other: "Finish sin esas tareas"
+      keep_working: "Seguir trabajando"
     forecast:
       ready: "Lista para aceptar"
       blocked: "%{story} bloqueada"

@@ -98,6 +98,15 @@ RSpec.describe "What an agent writes", type: :request do
     expect(write("finish", story: chore.number)).to include(state: "accepted")
   end
 
+  it "is told why it cannot finish a story with open tasks, and finishes it once they are done" do
+    story = take(add_story(cafe, "Repetir el último pedido"), "start")
+    write("add_tasks", story: story.number, text: "Copiar el pedido al carrito")
+
+    expect(write("finish", story: story.number)).to match(refused: "tasks_open", why: /Solo el owner hace Finish así/, now: include(state: "started"))
+    write("check_task", story: story.number, task: story.tasks.first.id, done: true)
+    expect(write("finish", story: story.number)).to include(state: "finished")
+  end
+
   it "does not invent a model that the agent cannot tell" do
     write("add_note", story: add_story(cafe).number, text: "Hola", model: "Unknown")
 
