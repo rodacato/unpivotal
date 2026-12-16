@@ -404,7 +404,7 @@ es:
       label: "etiqueta:pagos"
       spaced_label: "etiqueta:\"necesita diseño\""
       words: "Palabras"
-      words_help: "Cada una tiene que estar en el título, la descripción o una nota. Mayúsculas y acentos no importan."
+      words_help: "Cada una tiene que estar en el título, la descripción, una nota, una tarea o una etiqueta. Mayúsculas y acentos no importan."
       number_help: "La historia con ese número, en cada proyecto donde buscas."
       label_help: "Solo las historias con esa etiqueta. Se junta con palabras."
       spaced_label_help: "Una etiqueta con espacios va entre comillas."
@@ -540,7 +540,7 @@ es:
       stories:
         one: "%{count} historia"
         other: "%{count} historias"
-      nothing_found: "Nada con esas palabras. Busca en títulos, descripciones y notas, o por número: #142."
+      nothing_found: "Nada con esas palabras. Busca en títulos, descripciones, notas, tareas y etiquetas, o por número: #142."
     show:
       title: "Buscar"
       all_spaces: "Todos los espacios"
