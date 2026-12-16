@@ -3,7 +3,8 @@
 module MarkdownHelper
   OPTIONS = {
     render: { unsafe: false, hardbreaks: true },
-    extension: { autolink: true, strikethrough: true, table: true, tagfilter: true }
+    # A task list would become checkboxes that the page drops; as text, "[x]" still says what is done.
+    extension: { autolink: true, strikethrough: true, table: true, tagfilter: true, tasklist: false }
   }.freeze
   TAGS = %w[p br strong em del code pre blockquote ul ol li a h1 h2 h3 h4 h5 h6 hr table thead tbody tr th td].freeze
 
