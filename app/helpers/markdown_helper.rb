@@ -14,9 +14,10 @@ module MarkdownHelper
     sanitize(fragment.to_html, tags: TAGS, attributes: %w[href rel])
   end
 
-  # The words of a text written in markdown, without its marks, for a line that has no room for them.
+  # The words of a text written in markdown, without its marks, for a line that has no room for them. Plain text, so the
+  # view escapes it once.
   def markdown_words(text)
-    strip_tags(markdown(text).gsub(%r{<br\s*/?>|</(?:p|li|h\d|tr|pre|blockquote)>}, " ")).squish
+    CGI.unescapeHTML(strip_tags(markdown(text).gsub(%r{<br\s*/?>|</(?:p|li|h\d|tr|pre|blockquote)>}, " "))).squish
   end
 
   private
