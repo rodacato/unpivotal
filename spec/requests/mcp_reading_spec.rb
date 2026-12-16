@@ -92,6 +92,21 @@ RSpec.describe "What an agent reads", type: :request do
     expect(titles_in(use("search", token:, text: "TARJETA", project: "Cafetería Nube")[:stories])).to eq([ "Pagar con tarjeta" ])
   end
 
+  it "finds by tasks and labels only inside the reach of its token, as if the rest did not exist" do
+    scoped = token_of(create_agent(name: "Otro", role: "review"), project: cafe)
+    inside = add_story(cafe, "Pagar con tarjeta")
+    run(:AddTasks, inside.id, text: "Probar el reembolso")
+    run(:AddLabel, inside.id, text: "pagos")
+    outside = add_story(tasks, "Pagar la renta")
+    run(:AddTasks, outside.id, text: "Pedir el reembolso")
+    run(:AddLabel, outside.id, text: "pagos")
+
+    expect(titles_in(use("search", token: scoped, text: "reembolso", project: cafe.name)[:stories])).to eq([ inside.title ])
+    expect(titles_in(use("search", token: scoped, text: "etiqueta:pagos", project: cafe.name)[:stories])).to eq([ inside.title ])
+    expect(use("search", token: scoped, text: "etiqueta:pagos", project: tasks.name).to_s).not_to include("Pagar la renta")
+    expect(said_an_error?).to be(true)
+  end
+
   it "reads a story whole, with who wrote each note" do
     story = add_story(cafe, "Pagar con tarjeta", description: "Sin volver a escribirla.")
     run(:WriteNote, story.id, body: "Mía")

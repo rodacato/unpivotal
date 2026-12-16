@@ -32,6 +32,31 @@ RSpec.describe "Searching", type: :request do
     expect(panel_text("Búsqueda")).to include("Nada con esas palabras.")
   end
 
+  it "finds a word in a task or a label too" do
+    tasked = add_story(cafe, "Cobro")
+    run(:AddTasks, tasked.id, text: "Probar con una TARJETA vencida")
+    labelled = add_story(cafe, "Recibo")
+    run(:AddLabel, labelled.id, text: "tarjetas")
+    run(:RemoveTask, run(:AddTasks, add_story(cafe, "Sin tarea").id, text: "tarjeta").value!.data["task_ids"].first)
+
+    search("tarjeta")
+    expect(found).to eq([ card, tasked, labelled ].map(&:title))
+  end
+
+  it "keeps a label to its stories in a project, in a space by its name, or everywhere" do
+    run(:AddLabel, card.id, text: "pagos")
+    run(:AddLabel, add_story(create_project(name: "Tienda"), "Cobrar en caja").id, text: "pagos")
+    run(:AddLabel, add_story(tasks, "Pagar la renta").id, text: "pagos")
+    add_story(cafe, "Pagos sin etiqueta")
+
+    search("etiqueta:pagos")
+    expect(found).to eq([ card.title ])
+    search("etiqueta:PAGOS", from: root_path(space_id: cafe.space_id))
+    expect(found).to eq([ card.title, "Cobrar en caja" ])
+    search("etiqueta:pagos", from: root_path)
+    expect(found).to eq([ card.title, "Cobrar en caja", "Pagar la renta" ])
+  end
+
   it "finds a story by its number" do
     add_story(cafe, "Otra")
     search("##{card.number}")
