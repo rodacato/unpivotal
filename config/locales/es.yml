@@ -632,12 +632,12 @@ es:
       description: "Descripción"
       placeholder: "Qué hace y cuándo está lista"
       edit: "Editar"
+      done: "Listo"
     open:
       open_big: "Abrir en grande"
       history: "Historial"
       title: "Título"
       notes: "Notas"
-      description: "Descripción"
       archive: "Archivar"
       archive_number: "Archivar #%{number}"
     place:
@@ -678,7 +678,6 @@ es:
       restore: "Restaurar"
       rejected: "Rechazada:"
       notes: "Notas"
-      description: "Descripción"
       details: "Detalles"
       arrival: "Llegada"
       iteration: "Iteración"

@@ -510,7 +510,12 @@ p.panel-empty { display: block; }
 .markdown blockquote { padding-left: 10px; border-left: 3px solid var(--line); color: var(--text-secondary); }
 .markdown :is(th, td) { padding: 3px 8px; border: 1px solid var(--line); text-align: left; }
 .markdown a { color: inherit; }
-.description-edit[open] summary { margin-bottom: 6px; }
+.description { display: flex; flex-direction: column; gap: 6px; }
+.description summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; text-decoration: none; }
+.description summary .link { font-size: 12px; font-weight: 500; }
+.description details[open] summary { margin-bottom: 6px; }
+.description details:not([open]) .description-done, .description details[open] .description-edit { display: none; }
+.description details[open] + .description-text { display: none; }
 .older-notes .notes { margin-top: 6px; }
 summary { width: fit-content; font-size: 12px; font-weight: 500; text-decoration: underline; list-style: none; }
 summary::-webkit-details-marker { display: none; }

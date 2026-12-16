@@ -1,11 +1,18 @@
-<%# While empty it is a field. Written, it reads as markdown, and Editar opens the field, which updates the text on each save. %>
+<%# While empty it is a field. Written, it reads as markdown, and Editar puts the field in its place until Listo or Esc.
+    The open state lives in <details>, which a refresh of the page keeps (application.js). %>
 <% if record.description.blank? %>
+  <%= content_tag heading, t(".description"), class: "story-heading" %>
   <%= render "stories/text_field", record:, field: "description", label: t(".description"), placeholder: t(".placeholder"), rows: %>
 <% else %>
-  <div class="markdown" id="description-text-<%= record.id %>"><%= markdown(record.description) %></div>
-  <details class="description-edit">
-    <summary><%= t(".edit") %></summary>
-    <%= render "stories/text_field", record:, field: "description", label: t(".description"), placeholder: t(".placeholder"), rows:,
-               preview: "#description-text-#{record.id}" %>
-  </details>
+  <div class="description" data-controller="description">
+    <details data-description-target="editor">
+      <summary data-action="click->description#toggle">
+        <%= content_tag heading, t(".description"), class: "story-heading" %>
+        <span class="link description-edit"><%= t(".edit") %></span><span class="link description-done"><%= t(".done") %></span>
+      </summary>
+      <%= render "stories/text_field", record:, field: "description", label: t(".description"), placeholder: t(".placeholder"), rows:,
+                 preview: "#description-text-#{record.id}", target: "description.field", keys: "keydown->description#escape" %>
+    </details>
+    <div class="markdown description-text" id="description-text-<%= record.id %>" data-description-target="text"><%= markdown(record.description) %></div>
+  </div>
 <% end %>
