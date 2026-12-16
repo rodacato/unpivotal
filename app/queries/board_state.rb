@@ -1,5 +1,5 @@
 # What the owner has open on the project screen. It lives in the address, so a reload keeps it.
-BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_points, :correcting, :searching, :selecting) do
+BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_points, :correcting, :searching, :selecting, :focus) do
   def self.from(params)
     new(
       open: params[:open].to_s.split(",").map(&:to_i),
@@ -9,7 +9,8 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
       choosing_points: params[:choosing_points].to_i,
       correcting: params[:correcting].to_s[/\A(?:\d+-\d+|task-\d+-\h{12})\z/],
       searching: params[:searching] == "1",
-      selecting: params[:selecting] == "1"
+      selecting: params[:selecting] == "1",
+      focus: params[:focus].presence_in(Project::PANELS)
     )
   end
 
@@ -39,10 +40,19 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   # The panels in view, from those that the project keeps open. With three, a search takes the place of the last one, which
   # comes back on closing it. Never that of Current, nor of the one where a story is being added.
   def panels(open_panels)
-    shown = Project::PANELS & [ *open_panels, adding ]
+    shown = Project::PANELS & [ *open_panels, adding, focus ]
     return shown unless searching && shown.size > 2
 
-    shown - [ (shown - [ "current", adding ]).last ]
+    shown - [ (shown - [ "current", adding, focus ]).last ]
+  end
+
+  # The one panel that a narrow window shows: where a story is being added, then a search, then the one chosen in the
+  # sidebar, then the first in view.
+  def focused(panels, search:)
+    return adding if adding
+    return "search" if search
+
+    focus.presence_in(panels) || panels.first
   end
 
   def toggle(story)
@@ -52,7 +62,7 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   end
 
   def to_params
-    { open: open.join(",").presence, adding:, accepted_shown: ("1" if accepted_shown), searching: ("1" if searching), selecting: ("1" if selecting) }.compact
+    { open: open.join(",").presence, adding:, accepted_shown: ("1" if accepted_shown), searching: ("1" if searching), selecting: ("1" if selecting), focus: }.compact
   end
 
   private

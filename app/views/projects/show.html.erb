@@ -18,13 +18,14 @@
 <% end %>
 
 <% panels = @state.panels(@project.open_panels) %>
+<% focused = @state.focused(panels, search: @search.present?) %>
 <main class="board" data-controller="plan" data-action="dragstart->plan#refuseNative">
   <h1 class="only-read"><%= @project.name %></h1>
   <% panels.each do |panel| %>
     <% name = Project.panel_name(panel) %>
     <% plan = Stories::Domain::Facts::LISTS.include?(panel) %>
     <section class="panel" aria-label="<%= name %>" id="panel-<%= panel %>"
-             <% if plan %>data-list="<%= panel %>"<% end %>>
+             <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %>>
       <div class="panel-head">
         <h2 class="panel-title"><%= name %></h2>
         <% if panel == "backlog" && @board.forecast? %>
@@ -47,7 +48,7 @@
     </section>
   <% end %>
   <% if @search %>
-    <section class="panel" aria-label="<%= t(".search_panel") %>" id="panel-search">
+    <section class="panel" aria-label="<%= t(".search_panel") %>" id="panel-search"<%= " data-focused" if focused == "search" %>>
       <div class="panel-head">
         <h2 class="panel-title"><%= @search.text.presence || t(".search") %></h2>
         <span class="panel-buttons"><%= link_to "×", board_path(@state, searching: false), class: "panel-button panel-close", data: { turbo_action: "replace" }, "aria-label": t(".close_search") %></span>
