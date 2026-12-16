@@ -112,6 +112,27 @@ RSpec.describe "Changing several stories at once", type: :request do
     expect(notice).to start_with("Volvieron 1 de 2. Las demás cambiaron después y se quedan así.")
   end
 
+  it "says how many chosen stories stayed as they were because they changed after the page showed them" do
+    one = add_story(cafe, "Una")
+    two = add_story(cafe, "Otra")
+    get project_path(cafe, selecting: 1)
+    form = page.at_css("form#selection")
+    run(:Archive, two.id)
+
+    submit(form, hidden(form).merge("to" => "icebox", "ids" => [ one.id, two.id ]))
+
+    expect(notice).to start_with("1 historia regresó arriba del Icebox. 1 historia se quedó como estaba: cambió desde que la elegiste.")
+  end
+
+  it "names the stories that Deshacer changes, so a note being written in one stops it" do
+    one = add_story(cafe, "Una")
+    two = add_story(cafe, "Otra")
+
+    send_chosen("archive", one, two)
+
+    expect(page.at_css("#notice form")["data-changes-story"].split(",")).to contain_exactly(one.id.to_s, two.id.to_s)
+  end
+
   it "leaves alone a story of another project sent with the chosen ones" do
     mine = add_story(cafe, "Mía")
     theirs = add_story(create_project(name: "Tienda en línea"), "Ajena")
