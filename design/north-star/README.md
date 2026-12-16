@@ -104,6 +104,9 @@ What is built differs from the images on purpose in this:
   cannot be the only way. It also has **Archivar**, and a **Proyecto** line with "Pasar a …" for each other project of
   its space, drawn as the Lugar line is.
 - A feature dropped on the plan without points asks for them in that place.
+- A form that could not be sent looks as `story-save-error` does: its field in red, its button says **Reintentar**, and
+  "No se pudo guardar. Tu texto sigue aquí." goes at the end of the form, which for a note is under **Aprendizaje**. A
+  button with no text, such as Start, only says in the notice that it could not be done.
 - **Seleccionar** in the strip turns on the boxes, and the bar takes the strip until **Quitar selección**. The image
   shows no way in. Its buttons wait for a box. An accepted story has none. Sent to the Backlog, a feature without points
   stays in the Icebox and the notice names it, where the image asks for its points in place. **Etiquetar** opens a field
