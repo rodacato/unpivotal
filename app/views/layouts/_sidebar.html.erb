@@ -15,11 +15,10 @@
   </nav>
   <% if on_board? %>
     <%# A narrow window shows one panel at a time: here each one takes the place of the one in view, and closes a search. %>
-    <% panels = @state.panels(@project.open_panels) %>
-    <% focused = @state.focused(panels, search: @search.present?) %>
+    <% focused = @state.focused(@state.narrow_panels(@project.open_panels), search: @search.present?) %>
     <nav aria-label="<%= t(".panels") %>" class="sidebar-one">
       <% Project::PANELS.each do |panel| %>
-        <%= link_to board_path(@state, focus: panel, searching: false, adding: nil), class: "sidebar-item", data: { turbo_action: "replace" },
+        <%= link_to board_path(@state, focus: panel, searching: false), class: "sidebar-item", data: { turbo_action: "replace" },
               "aria-current": ("true" if panel == focused), "aria-label": t(".panel", name: Project.panel_name(panel)), title: Project.panel_name(panel) do %>
           <%= icon panel %><span class="sidebar-name"><%= Project.panel_name(panel) %></span>
         <% end %>

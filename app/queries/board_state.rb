@@ -40,16 +40,22 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   # The panels in view, from those that the project keeps open. With three, a search takes the place of the last one, which
   # comes back on closing it. Never that of Current, nor of the one where a story is being added.
   def panels(open_panels)
-    shown = Project::PANELS & [ *open_panels, adding, focus ]
+    shown = Project::PANELS & [ *open_panels, adding ]
     return shown unless searching && shown.size > 2
 
-    shown - [ (shown - [ "current", adding, focus ]).last ]
+    shown - [ (shown - [ "current", adding ]).last ]
   end
 
-  # The one panel that a narrow window shows: where a story is being added, then a search, then the one chosen in the
-  # sidebar, then the first in view.
+  # Those that a narrow window can show: the panels in view, and the one chosen in its rail even if a wide window
+  # keeps it closed. That one is drawn for the narrow window only.
+  def narrow_panels(open_panels)
+    Project::PANELS & [ *panels(open_panels), focus ]
+  end
+
+  # The one panel that a narrow window shows. A story being added, until the rail chooses another; then a search, then
+  # the one chosen in the rail, then the first.
   def focused(panels, search:)
-    return adding if adding
+    return adding if adding && [ nil, adding ].include?(focus)
     return "search" if search
 
     focus.presence_in(panels) || panels.first

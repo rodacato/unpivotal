@@ -712,7 +712,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 
 /* A narrow window: the sidebar is a rail of icons, the board shows one panel, and the search takes a row of its own. */
 
-.sidebar-one, .spaces-row { display: none; }
+:is(.sidebar-one, .spaces-row, .panel[data-narrow-only]) { display: none; }
 
 @media (max-width: 900px) {
   body:has(> .shell) { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
@@ -742,6 +742,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 
   .board { grid-auto-columns: minmax(0, 1fr); padding: 8px; overflow-x: hidden; }
   .board > .panel:not([data-focused]) { display: none; }
+  .board > .panel[data-focused] { display: flex; }
   .panel-buttons .button_to:has(> .panel-close) { display: none; }
   /* When the title would have less than this, its buttons go under it. */
   .row { flex-wrap: wrap; padding-bottom: 0; }
