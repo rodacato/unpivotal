@@ -18,14 +18,15 @@
 <% end %>
 
 <% panels = @state.panels(@project.open_panels) %>
-<% focused = @state.focused(panels, search: @search.present?) %>
+<% narrow_panels = @state.narrow_panels(@project.open_panels) %>
+<% focused = @state.focused(narrow_panels, search: @search.present?) %>
 <main class="board" data-controller="plan" data-action="dragstart->plan#refuseNative">
   <h1 class="only-read"><%= @project.name %></h1>
-  <% panels.each do |panel| %>
+  <% narrow_panels.each do |panel| %>
     <% name = Project.panel_name(panel) %>
     <% plan = Stories::Domain::Facts::LISTS.include?(panel) %>
     <section class="panel" aria-label="<%= name %>" id="panel-<%= panel %>"
-             <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %>>
+             <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %><%= " data-narrow-only" unless panels.include?(panel) %>>
       <div class="panel-head">
         <h2 class="panel-title"><%= name %></h2>
         <% if panel == "backlog" && @board.forecast? %>
@@ -36,7 +37,7 @@
         <% end %>
         <span class="panel-buttons">
           <% if plan %>
-            <%= link_to t(".add"), board_path(@state, adding: panel), class: "panel-button", data: { turbo_action: "replace" }, "aria-label": t(".add_in", panel: name) %>
+            <%= link_to t(".add"), board_path(@state, adding: panel, focus: nil), class: "panel-button", data: { turbo_action: "replace" }, "aria-label": t(".add_in", panel: name) %>
           <% end %>
           <%= button_to "×", project_panel_path(@project, panel), method: :patch, params: { open: false }, form: { data: { turbo_action: "replace" } }, form_class: "button_to", class: "panel-button panel-close", "aria-label": t(".close", panel: name) %>
         </span>

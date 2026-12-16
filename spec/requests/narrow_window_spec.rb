@@ -33,6 +33,38 @@ RSpec.describe "The board in a narrow window", type: :request do
     expect(cafe.reload.open_panels).to eq(kept)
   end
 
+  it "draws a panel chosen in the rail for the narrow window only, so a wide one keeps its panels and their toggles" do
+    cafe.update!(open_panels: %w[current backlog icebox])
+
+    get project_path(cafe, focus: "done")
+
+    expect(page.at_css("#panel-done")["data-narrow-only"]).not_to be_nil
+    expect(page.css("nav.sidebar-toggles button[aria-pressed=true]").size).to eq(3)
+  end
+
+  it "lets a search take the place of the third panel on a wide board, whatever the rail chose" do
+    cafe.update!(open_panels: %w[current backlog icebox])
+
+    get project_path(cafe, focus: "done", searching: 1)
+
+    expect(page.css("section.panel:not([data-narrow-only])").map { |panel| panel["aria-label"] }).to eq([ "Current", "Backlog", "Búsqueda" ])
+  end
+
+  it "keeps a story being added, with what is written in it, while the rail shows another panel" do
+    get project_path(cafe, focus: "backlog")
+    get page.css("a.panel-button").find { |link| link["aria-label"] == "Agregar en Icebox" }["href"]
+    expect(focused).to eq([ "Icebox" ])
+
+    get in_rail("Current")["href"]
+
+    expect(focused).to eq([ "Current" ])
+    expect(page.at_css("#panel-icebox form")).to be_present
+
+    get in_rail("Icebox")["href"]
+
+    expect(focused).to eq([ "Icebox" ])
+  end
+
   it "shows a search in place of the panel in view, which comes back when the search closes" do
     get project_path(cafe, focus: "backlog")
     post search_path, params: { text: "tarjeta", project_id: cafe.id }, headers: { "Referer" => "http://www.example.com#{project_path(cafe, focus: "backlog")}" }
@@ -54,8 +86,10 @@ RSpec.describe "The board in a narrow window", type: :request do
     expect(page.at_css("#panel-search")).to be_nil
   end
 
-  it "shows the panel where a story is being added" do
-    get project_path(cafe, focus: "backlog", adding: "icebox")
+  it "shows the panel where a story is being added, whatever the rail had chosen" do
+    get project_path(cafe, focus: "backlog")
+
+    get page.at_css(".top-bar a.button")["href"]
 
     expect(focused).to eq([ "Icebox" ])
   end

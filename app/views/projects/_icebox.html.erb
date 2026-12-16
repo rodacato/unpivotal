@@ -3,7 +3,7 @@
   <div class="panel-empty">
     <strong><%= t(".start_here") %></strong>
     <p><%= t(".first_idea") %></p>
-    <%= link_to t(".add_story"), board_path(@state, adding: "icebox"), class: "button", data: { turbo_action: "replace" } %>
+    <%= link_to t(".add_story"), board_path(@state, adding: "icebox", focus: nil), class: "button", data: { turbo_action: "replace" } %>
   </div>
 <% elsif @board.icebox.empty? && @state.adding != "icebox" %>
   <p class="panel-empty"><%= t(".empty") %></p>
