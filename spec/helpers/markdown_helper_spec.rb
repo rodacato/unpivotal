@@ -34,6 +34,10 @@ RSpec.describe MarkdownHelper, type: :helper do
     expect(out.text.squish).to eq("boceto otra")
   end
 
+  it "keeps the marks of a checklist, so it still says what is done" do
+    expect(html("- [x] Copia al carrito\n- [ ] Propina").css("li").map(&:text)).to eq([ "[x] Copia al carrito", "[ ] Propina" ])
+  end
+
   it "gives code blocks no colours, which would come as styles" do
     expect(helper.markdown("```ruby\nputs 1\n```")).to eq("<pre><code>puts 1\n</code></pre>\n")
   end
