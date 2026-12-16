@@ -146,6 +146,14 @@ RSpec.describe "Changing several stories at once", type: :request do
     expect(page.at_css("#notice form")).to be_nil
   end
 
+  it "has Poner as the first button of the bar, so Enter in the label field labels and moves nothing" do
+    add_story(cafe, "Una")
+
+    get project_path(cafe, selecting: 1)
+
+    expect(page.at_css("form#selection button[type=submit], form#selection button:not([type])")["value"]).to eq("label")
+  end
+
   it "labels nothing when the label cannot be written, and says why" do
     one = add_story(cafe, "Una")
 

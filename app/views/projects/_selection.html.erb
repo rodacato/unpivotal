@@ -3,15 +3,16 @@
       data: { controller: "selection", action: "change@window->selection#count", turbo_action: "replace",
               selection_none_value: t(".none"), selection_one_value: t(".one"), selection_other_value: t(".other") } do |form| %>
   <strong data-selection-target="count" aria-live="polite"><%= t(".none") %></strong>
+  <%# Poner is the first button of the form, so Enter in the label field labels and sends no story elsewhere. %>
   <details class="selection-more" name="selection-menu">
     <summary class="button button-outline button-small"><%= t(".label") %></summary>
     <div class="selection-menu">
       <%= form.text_field :label, id: "selection-label", class: "field", maxlength: Stories::Domain::Labels::LONGEST, list: "selection-labels",
-            autocomplete: "off", "aria-label": t(".label_field"), data: { action: "keydown.enter->selection#label:prevent" } %>
+            autocomplete: "off", "aria-label": t(".label_field") %>
       <datalist id="selection-labels">
         <% @project.labels.order(:name).each do |label| %><option value="<%= label.name %>"></option><% end %>
       </datalist>
-      <%= form.button t(".put"), name: "to", value: "label", class: "button button-small", disabled: true, data: { selection_target: "action label" } %>
+      <%= form.button t(".put"), name: "to", value: "label", class: "button button-small", disabled: true, data: { selection_target: "action" } %>
     </div>
   </details>
   <% %w[backlog icebox].each do |to| %>
