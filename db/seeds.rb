@@ -49,6 +49,11 @@ repeat = add.call(cafe, "Repetir el último pedido", "backlog", points: 2, steps
                   description: "Quien ya compró puede volver a pedir lo mismo con un toque, sin armar el pedido otra vez.")
 Stories::UseCases::WriteNote.new(clock: clock_at.new(now: 1.hour.ago)).call(repeat, body: "El total se calcula en el servidor, no en el teléfono.", actor: Actor::OWNER)
 Stories::UseCases::WriteNote.new.call(repeat, body: "Falta el caso de un producto agotado.", actor: Actor::OWNER)
+Stories::UseCases::AddTasks.new.call(repeat, actor: Actor::OWNER, text: <<~TEXT)
+  - [x] Mostrar el último pedido en el inicio
+  - [x] Copiar el pedido al carrito
+  - [ ] Avisar si un producto está agotado
+TEXT
 add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5)
 add.call(cafe, "Cancelar un pedido antes de prepararlo", "backlog", points: 3)
 add.call(cafe, "Historial de pedidos", "backlog", points: 3)

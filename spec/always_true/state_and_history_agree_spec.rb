@@ -15,6 +15,7 @@ RSpec.describe "N4: state and history agree" do
   let!(:note) { run(:WriteNote, story.id, body: "Primera nota", now:).value!.story.notes.first }
 
   let!(:blocker) { run(:Block, other.id, reason: "Espera accesos", now:).value!.then { |event| Blocker.find(event.data["blocker_id"]) } }
+  let!(:task) { run(:AddTasks, other.id, text: "Primera tarea", now:).value!.then { |event| Task.find(event.data["task_ids"].first) } }
 
   def use_cases
     {
@@ -36,11 +37,15 @@ RSpec.describe "N4: state and history agree" do
       BlockBy: -> { run(:BlockBy, started.id, blocking_id: story.id, now:) },
       DateRelease: -> { run(:DateRelease, release.id, on: Date.new(2026, 12, 20), now:) },
       Unblock: -> { run(:Unblock, blocker.id, now:) },
-      CorrectNote: -> { run(:CorrectNote, note.id, body: "Corregida", was: "Primera nota", now:) }
+      CorrectNote: -> { run(:CorrectNote, note.id, body: "Corregida", was: "Primera nota", now:) },
+      AddTasks: -> { run(:AddTasks, started.id, text: "- Una\n- [x] Otra", now:) },
+      CheckTask: -> { run(:CheckTask, task.id, done: true, now:) },
+      CorrectTask: -> { run(:CorrectTask, task.id, body: "Corregida", was: "Primera tarea", now:) },
+      RemoveTask: -> { run(:RemoveTask, task.id, now:) }
     }
   end
 
-  def everything = [ Story, Note, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Story, Note, Task, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
 
   def break_the_history
     ActiveRecord::Base.connection.execute(<<~SQL)

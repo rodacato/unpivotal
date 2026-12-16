@@ -19,6 +19,9 @@
   <div class="story-part">
     <%= render "stories/description", record:, rows: 2, heading: :h4 %>
   </div>
+  <div class="story-part">
+    <%= render "stories/tasks", record:, story:, heading: :h4, short: true %>
+  </div>
   <div class="story-end">
     <%= story_button t(".archive"), archive_story_path(record), story: story.id, class: "link", "aria-label": t(".archive_number", number: record.number) %>
   </div>

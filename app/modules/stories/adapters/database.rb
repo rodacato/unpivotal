@@ -61,6 +61,45 @@ module Stories
         end
       end
 
+      def add_tasks(story_id, tasks, actor:, now:)
+        story = Story.find(story_id)
+        story.project.with_lock do
+          next Domain::Refusal.new(:archived) if story.reload.archived_at
+
+          last = story.tasks.maximum(:position) || 0
+          saved = tasks.each_with_index.map do |task, index|
+            story.tasks.create!(body: task.body, done: task.done, position: last + index + 1, created_at: now)
+          end
+          tell(story, "tasks_added", { task_ids: saved.map(&:id) }, actor:, now:)
+        end
+      end
+
+      def change_task(id, actor:, now:)
+        task = Task.find(id)
+        task.story.project.with_lock do
+          task.reload
+          next Domain::Refusal.new(:archived) if task.story.archived_at
+
+          edit = yield Domain::Tasks::Item.new(body: task.body, done: task.done)
+          next edit if edit.is_a?(Domain::Refusal)
+          next unless edit.event
+
+          task.update!(body: edit.item.body, done: edit.item.done)
+          tell(task.story, edit.event, { task_id: task.id }, actor:, now:)
+        end
+      end
+
+      def remove_task(id, actor:, now:)
+        task = Task.find(id)
+        task.story.project.with_lock do
+          task.reload
+          next Domain::Refusal.new(:archived) if task.story.archived_at
+
+          task.destroy!
+          tell(task.story, "task_removed", { task_id: task.id, body: task.body }, actor:, now:)
+        end
+      end
+
       def block_story(id, actor:, now:)
         story = Story.find(id)
         story.project.with_lock do

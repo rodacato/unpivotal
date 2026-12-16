@@ -6,8 +6,9 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
   let!(:pendientes) { create_project(name: "Mis pendientes", space: "Empleo", repository: "github.com/empleo/pendientes") }
   let!(:outside) { add_story(pendientes, "Documentar las altas") }
   let!(:blocker) { run(:Block, outside.id, reason: "Espera accesos").value!.data["blocker_id"] }
+  let!(:task) { run(:AddTasks, outside.id, text: "Pedir los accesos") }
 
-  def everything = [ Space, Project, Story, Note, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Space, Project, Story, Note, Task, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
   def tools = ask_mcp("tools/list", token: token_of(create_agent(handle: "lista", name: "Lista")))["result"]["tools"].map { |tool| tool["name"] }
 
   # A way to reach the project outside with each tool. A new tool without one makes the first example fail.
@@ -23,6 +24,8 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
       "edit_story" => { **on_story, text_version: Agents::Card.text_version(outside), title: "Otra" },
       "estimate" => { **on_story, points: 5 },
       "add_note" => { **on_story, text: "Una nota" },
+      "add_tasks" => { **on_story, text: "Una tarea" },
+      "check_task" => { **on_story, task: 1, done: true },
       "block" => { **on_story, reason: "Otra cosa" },
       "unblock" => { **on_story, blocker: },
       "start" => on_story, "finish" => on_story, "deliver" => on_story,

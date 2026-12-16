@@ -80,6 +80,16 @@ RSpec.describe Journal::Domain::Summary do
       expect(standing(fact(1, "started", story_id: 7), fact(2, "started"), fact(3, "estimated"), fact(4, "undone")).map(&:id)).to eq([ 1, 2 ])
     end
 
+    it "counts a finished task, and nothing else that happens to tasks" do
+      tasks = %w[tasks_added task_done task_reopened task_corrected task_removed].map.with_index(1) { |kind, id| fact(id, kind) }
+
+      expect(standing(*tasks).map(&:kind)).to eq(%w[task_done])
+    end
+
+    it "leaves out what was undone, also when a task came between, and never a task" do
+      expect(standing(fact(1, "started"), fact(2, "finished"), fact(3, "task_done"), fact(4, "undone")).map(&:id)).to eq([ 1, 3 ])
+    end
+
     it "leaves out what another did, and what is not progress" do
       expect(standing(fact(1, "started", actor: Actor::IMPORT), fact(2, "moved"), fact(3, "created"), fact(4, "edited"))).to be_empty
     end

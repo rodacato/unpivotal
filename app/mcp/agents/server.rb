@@ -2,8 +2,8 @@ module Agents
   # Answers one request of the protocol and remembers nothing of it.
   module Server
     TOOLS = [
-      Context, Search, ListStories, ReadStory, CreateStory, EditStory, Estimate, AddNote, Block, Unblock, Start, Finish, Deliver,
-      Accept, Reject, Undo, Move, Archive, Restore, CreateProject, LinkRepository
+      Context, Search, ListStories, ReadStory, CreateStory, EditStory, Estimate, AddNote, AddTasks, CheckTask, Block, Unblock, Start,
+      Finish, Deliver, Accept, Reject, Undo, Move, Archive, Restore, CreateProject, LinkRepository
     ].freeze
 
     # Claude Code cuts them at 4,096 characters. Not every agent reads them, so the context repeats them.

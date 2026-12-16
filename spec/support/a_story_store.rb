@@ -106,4 +106,50 @@ RSpec.shared_examples "a story store" do
     expect(store.change_note(note_id, **by) { |body| note_of(body, told: false) }).to be_nil
     expect(store.change_note(note_id, **by) { |*saved| Stories::Domain::Refusal.new(saved) }).to eq(Stories::Domain::Refusal.new([ "dos", true ]))
   end
+
+  describe "tasks" do
+    def item(body, done: false) = Stories::Domain::Tasks::Item.new(body:, done:)
+
+    def add_tasks(*items) = store.add_tasks(id, items, **by).data.fetch("task_ids")
+
+    # Looks at a task without saving, through the same method that saves.
+    def look_at(task)
+      seen = nil
+      store.change_task(task, **by) { |saved| (seen = saved) && refusal }
+      seen
+    end
+
+    it "adds the tasks of a list with one event, each as it came" do
+      event = store.add_tasks(id, [ item("Uno"), item("Dos", done: true) ], **by)
+
+      expect(event).to have_attributes(story_id: id, kind: "tasks_added", actor: "owner", created_at: now)
+      expect(event.data.fetch("task_ids").map { |task| look_at(task) }).to eq([ item("Uno"), item("Dos", done: true) ])
+    end
+
+    it "saves a change of a task with its event, and nothing when there is nothing to tell" do
+      task = add_tasks(item("Uno")).first
+      check = ->(saved) { Stories::Domain::Tasks.check(saved, done: true) }
+
+      expect(store.change_task(task, **by, &check)).to have_attributes(story_id: id, kind: "task_done", data: include("task_id" => task))
+      expect(look_at(task)).to eq(item("Uno", done: true))
+      expect(store.change_task(task, **by, &check)).to be_nil
+      expect(store.change_task(task, **by) { refusal }).to eq(refusal)
+    end
+
+    it "removes a task, and keeps its text in the event" do
+      task = add_tasks(item("Uno")).first
+
+      expect(store.remove_task(task, **by)).to have_attributes(story_id: id, kind: "task_removed", data: include("task_id" => task, "body" => "Uno"))
+    end
+
+    it "touches no task of an archived story" do
+      task = add_tasks(item("Uno")).first
+      store.change_story(id, **by) { |story| Stories::Domain::Rules.archive(story) }
+      archived = Stories::Domain::Refusal.new(:archived)
+
+      expect(store.add_tasks(id, [ item("Dos") ], **by)).to eq(archived)
+      expect(store.change_task(task, **by) { raise "asked the rule" }).to eq(archived)
+      expect(store.remove_task(task, **by)).to eq(archived)
+    end
+  end
 end

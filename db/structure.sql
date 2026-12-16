@@ -504,6 +504,42 @@ ALTER SEQUENCE public.stories_id_seq OWNED BY public.stories.id;
 
 
 --
+-- Name: tasks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tasks (
+    id bigint NOT NULL,
+    story_id bigint NOT NULL,
+    body text NOT NULL,
+    done boolean DEFAULT false NOT NULL,
+    "position" integer NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT tasks_are_short CHECK ((char_length(body) <= 250)),
+    CONSTRAINT tasks_have_a_body CHECK ((body ~ '[^[:space:]]'::text))
+);
+
+
+--
+-- Name: tasks_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.tasks_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: tasks_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.tasks_id_seq OWNED BY public.tasks.id;
+
+
+--
 -- Name: weeks_off; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -617,6 +653,13 @@ ALTER TABLE ONLY public.spaces ALTER COLUMN id SET DEFAULT nextval('public.space
 --
 
 ALTER TABLE ONLY public.stories ALTER COLUMN id SET DEFAULT nextval('public.stories_id_seq'::regclass);
+
+
+--
+-- Name: tasks id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tasks ALTER COLUMN id SET DEFAULT nextval('public.tasks_id_seq'::regclass);
 
 
 --
@@ -736,6 +779,14 @@ ALTER TABLE ONLY public.spaces
 
 ALTER TABLE ONLY public.stories
     ADD CONSTRAINT stories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: tasks tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tasks
+    ADD CONSTRAINT tasks_pkey PRIMARY KEY (id);
 
 
 --
@@ -901,6 +952,13 @@ CREATE UNIQUE INDEX index_stories_on_project_id_and_number ON public.stories USI
 
 
 --
+-- Name: index_tasks_on_story_id_and_position; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_tasks_on_story_id_and_position ON public.tasks USING btree (story_id, "position");
+
+
+--
 -- Name: index_weeks_off_on_starts_on; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1025,6 +1083,14 @@ ALTER TABLE ONLY public.agent_tokens
 
 
 --
+-- Name: tasks fk_rails_d6ce54bb96; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tasks
+    ADD CONSTRAINT fk_rails_d6ce54bb96 FOREIGN KEY (story_id) REFERENCES public.stories(id);
+
+
+--
 -- Name: sessions fk_rails_d968535f02; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1047,6 +1113,7 @@ ALTER TABLE ONLY public.blockers
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215200000'),
 ('20261215180000'),
 ('20261215160000'),
 ('20261215140000'),

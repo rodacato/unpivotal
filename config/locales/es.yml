@@ -46,6 +46,9 @@ es:
     needs_estimate: "Una feature del plan necesita puntos. Elígelos y sigue."
     title_missing: "Escribe el título."
     note_missing: "Escribe la nota."
+    task_missing: "Escribe al menos una tarea."
+    too_many_tasks: "Son más de 50 tareas. Agrégalas en partes."
+    task_too_long: "Una tarea pasa de 250 caracteres. Acórtala o pártela en dos."
     blocked: "Está bloqueada. Quita lo que espera para empezarla."
     blocker_missing: "Escribe qué espera."
     accepted_is_done: "Ya está aceptada: no espera nada."
@@ -79,6 +82,7 @@ es:
     events: { one: "1 cambio del historial", other: "%{count} cambios del historial" }
     blockers: { one: "1 bloqueo", other: "%{count} bloqueos" }
     notes: { one: "1 nota", other: "%{count} notas" }
+    tasks: { one: "1 tarea", other: "%{count} tareas" }
     stories: { one: "1 historia", other: "%{count} historias" }
     project_pauses: { one: "1 pausa", other: "%{count} pausas" }
     projects: { one: "1 proyecto", other: "%{count} proyectos" }
@@ -222,6 +226,13 @@ es:
       description: "Descripción editada"
     note_added: "Nota nueva"
     note_corrected: "Nota corregida"
+    tasks_added:
+      one: "Tarea nueva: %{count}"
+      other: "Tareas nuevas: %{count}"
+    task_done: "Tarea lista: %{task}"
+    task_reopened: "Tarea reabierta: %{task}"
+    task_corrected: "Tarea corregida: %{task}"
+    task_removed: "Tarea quitada: %{task}"
     blocked: "Bloqueada: %{reason}"
     unblocked: "Ya no espera: %{reason}"
     blocked_by: "Bloqueada por %{story}"
@@ -241,6 +252,7 @@ es:
       note_added: "Nota"
       blocked: "Bloqueada"
       unblocked: "Desbloqueada"
+      task_done: "Tarea"
   done:
     created:
       icebox: "quedó en el Icebox."
@@ -269,6 +281,11 @@ es:
       other: "Entraron %{count} historias a Current."
     note_added: "tiene una nota nueva."
     note_corrected: "tiene su nota corregida."
+    tasks_added: "tiene tareas nuevas."
+    task_done: "tiene una tarea lista."
+    task_reopened: "tiene una tarea abierta otra vez."
+    task_corrected: "tiene una tarea corregida."
+    task_removed: "tiene una tarea menos."
     blocked: "quedó bloqueada."
     unblocked: "ya no espera eso."
     archived: "se archivó."
@@ -689,6 +706,20 @@ es:
       latest_first: "lo más reciente primero"
       declared_model: " · modelo declarado: %{model}"
       by_your_order: "Por tu orden, según el agente: «%{order}»"
+    tasks:
+      tasks: "Tareas"
+      count: "%{done} de %{total}"
+      add: "Agregar"
+      add_lines: "Agregar tareas, una por línea"
+      placeholder: "Una tarea por línea. Una lista con - o [x] también sirve."
+      new_tasks: "Tareas nuevas de #%{number}, una por línea"
+      save: "Agregar tareas"
+      correct: "Corregir"
+      correct_task: "Corregir la tarea: %{task}"
+      task: "Tarea"
+      save_correction: "Guardar"
+      remove: "Quitar"
+      remove_task: "Quitar la tarea: %{task}"
     type:
       release: "Entrega"
       type_of: "Tipo de #%{number}"

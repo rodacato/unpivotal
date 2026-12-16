@@ -26,6 +26,8 @@ RSpec.describe "Exporting", type: :request do
   it "holds every row of every table, also what was archived or has ended" do
     story = take(add_story(cafe), "start")
     run(:WriteNote, story.id, body: "Falta el caso de un producto agotado.")
+    run(:AddTasks, story.id, text: "[x] Copiar el pedido\nAvisar si se agotó")
+    run(:RemoveTask, story.tasks.first.id)
     blocker = run(:Block, story.id, reason: "Espera los precios").value!.data["blocker_id"]
     run(:Unblock, blocker)
     run(:Archive, add_story(cafe, "Vieja").id)

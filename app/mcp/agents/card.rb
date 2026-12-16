@@ -18,8 +18,13 @@ module Agents
       brief(story, token:).merge(
         blocks: blocks(story, token).presence,
         project: story.project.name, space: story.project.space.name, description: story.description,
-        text_version: text_version(story), last_change: last_change(story), notes: notes(story.notes, of: story)
+        text_version: text_version(story), last_change: last_change(story), tasks: tasks(story), notes: notes(story.notes, of: story)
       ).compact
+    end
+
+    # task is the place that check_task takes.
+    def tasks(story)
+      story.tasks.each_with_index.map { |task, index| { task: index + 1, text: task.body, done: task.done } }
     end
 
     def waits_for(blocker, story, token)

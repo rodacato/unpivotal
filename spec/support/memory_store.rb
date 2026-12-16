@@ -6,12 +6,14 @@ class MemoryStore
 
   Event = Data.define(:id, :story_id, :kind, :data, :actor, :created_at)
 
-  attr_reader :events, :texts, :notes
+  attr_reader :events, :texts, :notes, :tasks
 
   def initialize(*stories)
     @stories = stories.to_h { |story| [ story.id, story ] }
     @texts = Hash.new { |texts, id| texts[id] = { "title" => "Título", "description" => "" } }
     @notes = {}
+    @tasks = {}
+    @last_task = 0
     @blockers = {}
     @waits = {}
     @events = []
@@ -65,6 +67,33 @@ class MemoryStore
 
     note.merge!(body: edit.text, lesson: edit.lesson)
     tell(note[:story_id], "note_corrected", { note_id: id }, actor:, now:)
+  end
+
+  def add_tasks(story_id, tasks, actor:, now:)
+    return Stories::Domain::Refusal.new(:archived) if find(story_id).archived
+
+    ids = tasks.map { |task| (@last_task += 1).tap { |id| @tasks[id] = { story_id:, item: task } } }
+    tell(story_id, "tasks_added", { task_ids: ids }, actor:, now:)
+  end
+
+  def change_task(id, actor:, now:)
+    task = @tasks.fetch(id)
+    return Stories::Domain::Refusal.new(:archived) if find(task[:story_id]).archived
+
+    edit = yield task[:item]
+    return edit if edit.is_a?(Stories::Domain::Refusal)
+    return unless edit.event
+
+    task[:item] = edit.item
+    tell(task[:story_id], edit.event, { task_id: id }, actor:, now:)
+  end
+
+  def remove_task(id, actor:, now:)
+    task = @tasks.fetch(id)
+    return Stories::Domain::Refusal.new(:archived) if find(task[:story_id]).archived
+
+    @tasks.delete(id)
+    tell(task[:story_id], "task_removed", { task_id: id, body: task[:item].body }, actor:, now:)
   end
 
   def block_story(id, actor:, now:)
