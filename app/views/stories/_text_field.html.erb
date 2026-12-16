@@ -1,6 +1,8 @@
 <%# Saves on its own. data-keeps-draft stops a refresh of the page from replacing what is being written. %>
+<% target_controller, target_name = local_assigns[:target]&.split(".") %>
 <textarea id="<%= field %>-<%= record.id %>" class="text text-<%= field %>" aria-label="<%= label %>" placeholder="<%= placeholder %>" rows="<%= rows %>"
-          autocomplete="off" data-keeps-draft data-controller="autosave" data-action="input->autosave#changed change->autosave#save <%= "keydown.enter->autosave#enter" if field == "title" %>"
+          autocomplete="off" data-keeps-draft data-controller="autosave" data-action="input->autosave#changed change->autosave#save <%= "keydown.enter->autosave#enter" if field == "title" %> <%= local_assigns[:keys] %>"
           data-autosave-url-value="<%= story_path(record) %>" data-autosave-field-value="<%= field %>" data-autosave-status-value="#saved-<%= record.id %>"
-          <% if local_assigns[:preview] %>data-autosave-preview-value="<%= preview %>"<% end %>>
+          <% if local_assigns[:preview] %>data-autosave-preview-value="<%= preview %>"<% end %>
+          <% if target_controller %>data-<%= target_controller %>-target="<%= target_name %>"<% end %>>
 <%= record[field] %></textarea>
