@@ -214,6 +214,17 @@ RSpec.describe "What an agent writes", type: :request do
       expect(write("undo", story: story.number, change: delivered.events.last.id, order: "x")[:problem]).to include("has no change")
     end
 
+    it "leaves the owner to take a story back to the project it left, even with their words" do
+      shop = create_project(name: "Tienda en línea")
+      story = add_story(shop)
+      run(:ChangeProject, story.id, project_id: cafe.id)
+      before = everything
+
+      answer = write("undo", story: story.reload.number, change: last_change(story), order: "regrésala a la tienda")
+      expect(answer[:problem]).to include("Only the owner takes a story back")
+      expect(everything).to eq(before)
+    end
+
     it "is refused without their words, and writes nothing" do
       delivered
       before = everything

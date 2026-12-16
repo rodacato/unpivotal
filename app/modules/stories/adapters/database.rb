@@ -28,6 +28,32 @@ module Stories
         end
       end
 
+      # Both projects are locked in the order of their ids. Its old number stays as an alias, which an undo takes back.
+      def change_project(id, project_id:, actor:, now:)
+        story = Story.find(id)
+        ActiveRecord::Base.transaction do
+          projects = Project.where(id: [ story.project_id, project_id ]).order(:id).lock.index_by(&:id)
+          from, to = projects[story.reload.project_id], projects[project_id]
+          next Domain::Refusal.new(:project_gone) unless to
+          next Domain::Refusal.new(:place_is_gone) unless from
+
+          facts, left, lists = story.facts, lists_of(from), lists_of(to)
+          change = yield facts, lists, home_of(from), home_of(to)
+          next change if change.is_a?(Domain::Refusal)
+
+          back = change.event == "undone"
+          numbers = { before: story.number, after: back ? take_alias(story, to) : take_number(to) }
+          story.update!(project: to, number: numbers[:after], **columns_of(change.story, archived_at: nil))
+          StoryAlias.create!(project: from, number: numbers[:before], story:, created_at: now) unless back
+          carry_labels(story, from:, to:, now:)
+          arrived = lists.put(change.story, change.place)
+          save_place(story, arrived.in(change.story.list))
+          told = change.data(from: facts, lists: left)
+          told[:place][:after] = arrived.before(change.story).first
+          tell(story, change.event, told.merge(project: { before: from.id, after: to.id }, number: numbers), actor:, now:)
+        end
+      end
+
       def edit_text(id, field:, actor:, now:)
         story = Story.find(id)
         story.project.with_lock do
@@ -183,6 +209,28 @@ module Stories
       # Under the lock of the project. A number taken is never given again, even if the story is archived or purged.
       def take_number(project)
         project.next_number.tap { |number| project.update_columns(next_number: number + 1) }
+      end
+
+      # An undo gives the story back the number it had there. The one it took in the project it leaves stays used.
+      def take_alias(story, project)
+        left = StoryAlias.find_by!(story:, project:)
+        left.delete
+        left.number
+      end
+
+      # Its labels go by name. One that no story of the project it leaves has any more goes with it.
+      def carry_labels(story, from:, to:, now:)
+        names = story.labels.pluck(:name)
+        StoryLabel.where(story:).delete_all
+        from.labels.where.missing(:story_labels).delete_all
+        names.each do |name|
+          label = to.labels.find_or_create_by!(name:) { |made| made.created_at = now }
+          story.story_labels.create!(label:, created_at: now)
+        end
+      end
+
+      def home_of(project)
+        Domain::Rules::Home.new(project_id: project.id, space_id: project.space_id)
       end
 
       def lists_of(project)

@@ -5,13 +5,16 @@ module Stories
       # Where a story goes in each list when it is added there.
       ENTRANCES = { "icebox" => :top, "current" => :top, "backlog" => :end }.freeze
 
-      UNDOABLE = %w[started finished delivered accepted rejected estimated type_changed moved archived restored].freeze
+      UNDOABLE = %w[started finished delivered accepted rejected estimated type_changed moved changed_project archived restored].freeze
 
       # What only the owner says, so only the owner takes it back. An agent says it for them when it brings their words.
       DECISIONS = %w[accepted rejected].freeze
 
       # A story named in a blocker: project is nil for the project of the story that waits.
       Reference = Data.define(:project, :number)
+
+      # The project of a story and the space of that project.
+      Home = Data.define(:project_id, :space_id)
 
       module_function
 
@@ -123,6 +126,16 @@ module Stories
         return Refusal.new(:already_there) if story.list == to && lists.put(moved, place) == lists
 
         Change.new(story: moved, event: "moved", place:)
+      end
+
+      # Another project of the same space takes it as an idea at the top of its Icebox, outside its order (rule 10).
+      def change_project(story, from:, to:)
+        return Refusal.new(:archived) if story.archived
+        return Refusal.new(:accepted_stays) if story.accepted?
+        return Refusal.new(:other_space) unless from.space_id == to.space_id
+        return Refusal.new(:already_there) if from.project_id == to.project_id
+
+        Change.new(story: story.with(list: "icebox", state: "unstarted"), event: "changed_project", place: :top)
       end
 
       # A release may have a date, which says when it is late (rule 17). on is nil to take it away.

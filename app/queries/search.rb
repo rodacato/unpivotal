@@ -13,6 +13,8 @@ class Search
     OR EXISTS (SELECT 1 FROM story_labels JOIN labels ON labels.id = story_labels.label_id
                WHERE story_labels.story_id = stories.id AND unaccent(labels.name) ILIKE unaccent(:part))
     OR stories.number::text = :number
+    OR EXISTS (SELECT 1 FROM story_aliases WHERE story_aliases.story_id = stories.id AND story_aliases.number::text = :number
+               AND story_aliases.project_id IN (:alias_projects))
   SQL
   IN_ORDER = <<~SQL
     stories.state = 'accepted', array_position(ARRAY['current', 'backlog', 'icebox'], stories.list::text),
@@ -30,9 +32,11 @@ class Search
     name.include?(" ") ? %(etiqueta:"#{name}") : "etiqueta:#{name}"
   end
 
-  def initialize(text, within:)
+  # A number that a story left in one of aliases_in also finds it, wherever it went. An agent never reads one (ADR 0006).
+  def initialize(text, within:, aliases_in: Project.none)
     @text = self.class.clean(text)
     @within = within
+    @alias_projects = aliases_in.ids.presence || [ nil ]
   end
 
   # The stories of each panel, by its name.
@@ -56,9 +60,16 @@ class Search
 
   def found
     words = text.gsub(LABEL, " ")
-    words.split.reduce(labelled(@within.kept)) do |scope, word|
-      scope.where(HOLDS, part: "%#{Story.sanitize_sql_like(word)}%", number: word.delete_prefix("#"))
+    words.split.reduce(labelled(reached(words.split))) do |scope, word|
+      scope.where(HOLDS, part: "%#{Story.sanitize_sql_like(word)}%", number: word.delete_prefix("#"), alias_projects: @alias_projects)
     end
+  end
+
+  # The stories searched, and those that left one of the numbers written in a project whose aliases count.
+  def reached(words)
+    numbers = words.filter_map { |word| word.delete_prefix("#")[/\A\d{1,9}\z/]&.to_i }
+    left = StoryAlias.where(project_id: @alias_projects, number: numbers).select(:story_id)
+    @within.kept.or(Story.kept.where(id: left))
   end
 
   # Every label has to be there, as every word. One that cannot be written finds nothing, as a word that no story holds.

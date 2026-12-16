@@ -26,6 +26,7 @@ Rails.application.routes.draw do
       patch :type
       patch :release_date
       patch :move
+      patch :project
       patch :archive
       patch :restore
     end

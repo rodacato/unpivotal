@@ -1,6 +1,6 @@
 # ADR 0006: Story numbers belong to their project
 
-Status: accepted on 2026-12-15; numbers built the same day, aliases wait for moving between projects. It changes the word **Story**, rules 10, 30 and 37, the tables
+Status: accepted on 2026-12-15; numbers built the same day, aliases with moving between projects on 2026-12-16. It changes the word **Story**, rules 10, 30 and 37, the tables
 and the privacy of addresses in the [spec](../SPEC.md), and the line of [ADR 0005](0005-agents.md) that says the number of a
 story of another project opens nothing.
 

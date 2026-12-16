@@ -10,6 +10,8 @@ module Agents
     def change(story:, change:, **where)
       story = find_story(story, **where)
       event = story.events.find_by(id: change) || problem("Story ##{story.number} has no change #{change}.")
+      # Undoing it would write in a project that the token may not reach, and only the owner moves between projects.
+      problem("Only the owner takes a story back to the project it left, on the screen.") if event.kind == "changed_project"
       outcome(UseCases::Undo.new.call(event.id, actor:), story:)
     end
   end

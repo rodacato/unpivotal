@@ -67,6 +67,7 @@ module StoriesHelper
     case event.kind
     when "created" then t("history.created.#{after["list"]}")
     when "moved" then move_text(after)
+    when "changed_project" then t("history.changed_project", **project_change(event))
     when "blocked", "unblocked" then blocker_text(event)
     when "estimated" then t("history.estimated", count: after["estimate"])
     when "type_changed" then t("history.type_changed", type: TYPE_NAMES.fetch(after["type"], after["type"]))
@@ -85,6 +86,12 @@ module StoriesHelper
     task_id = event.data["task_id"]
     Task.find_by(id: task_id)&.body ||
       Event.where(story_id: event.story_id, kind: "task_removed").find_by("data @> ?", { task_id: }.to_json).data["body"]
+  end
+
+  # The project it went to, and the number it had in the one it left, by the names they have now.
+  def project_change(event)
+    names = Project.where(id: event.data["project"].values).pluck(:id, :name).to_h
+    { project: names[event.data.dig("project", "after")], was: "#{names[event.data.dig("project", "before")]} ##{event.data.dig("number", "before")}" }
   end
 
   def blocker_text(event)
@@ -128,7 +135,8 @@ module StoriesHelper
     after = event.data.fetch("after", {})
     key = event.kind == "moved" ? [ "moved", ("stopped" if after["state"]), after["list"] || "place" ].compact.join(".") : event.kind
     key = "created.#{after["list"]}" if event.kind == "created"
-    text = t("done.#{key}", count: after["estimate"].to_i, type: TYPE_NAMES[after["type"]])
+    words = event.kind == "changed_project" ? project_change(event) : {}
+    text = t("done.#{key}", count: after["estimate"].to_i, type: TYPE_NAMES[after["type"]], **words)
     safe_join([ story_number(event.story.number), " ", text ])
   end
 end

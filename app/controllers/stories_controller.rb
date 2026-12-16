@@ -82,6 +82,11 @@ class StoriesController < ApplicationController
     answer telling_what_moved { UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: Current.actor) }
   end
 
+  # The rule checks the space of the project, so a number written in the form reaches no other space.
+  def project
+    answer UseCases::ChangeProject.new.call(id, project_id: params[:project_id].to_i, actor: Current.actor)
+  end
+
   def archive
     answer UseCases::Archive.new.call(id, actor: Current.actor)
   end

@@ -78,6 +78,8 @@ es:
     too_late_for_that_type: "Ya no puede ser de ese tipo en su estado actual."
     accepted_stays: "Ya está aceptada: se queda en su semana."
     already_there: "Ya está en ese lugar."
+    other_space: "Ese proyecto es de otro espacio, y una historia nunca cambia de espacio."
+    project_gone: "Ese proyecto ya no existe."
     already_so: "Ya estaba así."
     place_is_gone: "El plan cambió en otra ventana. Vuelve a moverla."
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
@@ -228,6 +230,7 @@ es:
       with_points:
         one: "%{move}, con 1 punto"
         other: "%{move}, con %{count} puntos"
+    changed_project: "Pasa a %{project}, al Icebox. Antes era %{was}"
     edited:
       title: "Título editado"
       description: "Descripción editada"
@@ -285,6 +288,7 @@ es:
         backlog: "regresó al Backlog, sin empezar."
         icebox: "regresó al Icebox, sin empezar."
       place: "cambió de lugar."
+    changed_project: "pasó a %{project}, arriba del Icebox. Antes era %{was}."
     fitted:
       one: "Entró 1 historia a Current."
       other: "Entraron %{count} historias a Current."
@@ -709,6 +713,11 @@ es:
       to_backlog: "Mandar al Backlog"
       to_icebox: "Regresar al Icebox"
       stops_outside_current: "Fuera de Current queda sin empezar."
+    project:
+      project: "Proyecto"
+      to: "Pasar a %{project}"
+      to_number: "Pasar #%{number} a %{project}"
+      arrives: "Llega arriba de su Icebox, sin empezar."
     points:
       points_of: "Puntos de #%{number}"
       points:

@@ -3,6 +3,7 @@ require "rails_helper"
 RSpec.describe "N4: state and history agree" do
   let(:now) { BoardHelper::THURSDAY }
   let(:project) { create_project }
+  let!(:neighbour) { create_project(name: "Vecino") }
   let!(:story) { add_story(project, "Primera") }
   let!(:other) { add_story(project, "Segunda") }
   let!(:idea) { add_story(project, "Idea", panel: "icebox") }
@@ -29,6 +30,7 @@ RSpec.describe "N4: state and history agree" do
       Estimate: -> { run(:Estimate, story.id, points: 8, now:) },
       ChangeType: -> { run(:ChangeType, story.id, type: "bug", now:) },
       Move: -> { run(:Move, other.id, to: "backlog", place: :top, now:) },
+      ChangeProject: -> { run(:ChangeProject, other.id, project_id: neighbour.id, now:) },
       Archive: -> { run(:Archive, story.id, now:) },
       Restore: -> { run(:Restore, archived.id, now:) },
       Undo: -> { run(:Undo, started.events.last.id, now:) },
@@ -48,7 +50,7 @@ RSpec.describe "N4: state and history agree" do
     }
   end
 
-  def everything = [ Story, Note, Task, Label, StoryLabel, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Story, StoryAlias, Note, Task, Label, StoryLabel, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
 
   def break_the_history
     ActiveRecord::Base.connection.execute(<<~SQL)

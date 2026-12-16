@@ -54,6 +54,7 @@
           <div class="fact"><span class="label"><%= t(".place") %></span><div><%= t(".out_of_panels") %></div></div>
         <% else %>
           <%= render "stories/place", story:, record: @story, board: @board unless story.accepted? %>
+          <%= render "stories/project", story:, record: @story unless story.accepted? %>
           <div class="fact"><span class="label"><%= t(".archive") %></span><div><%= story_button t(".remove_from_panels"), archive_story_path(@story), story: story.id, class: "link" %></div></div>
         <% end %>
       </div>

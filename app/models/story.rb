@@ -4,6 +4,7 @@ class Story < ApplicationRecord
   has_many :tasks, -> { order(:position, :id) }, dependent: :restrict_with_error
   has_many :story_labels, dependent: :restrict_with_error
   has_many :labels, -> { order(:name) }, through: :story_labels
+  has_many :story_aliases, dependent: :restrict_with_error
   has_many :blockers, -> { blocking_now.order(:id) }, dependent: :restrict_with_error
   has_many :standing_blockers, -> { not_ended.order(:id) }, class_name: "Blocker"
   has_many :holding_blockers, -> { blocking_now.order(:id) }, class_name: "Blocker", foreign_key: :blocking_story_id, inverse_of: :blocking_story
