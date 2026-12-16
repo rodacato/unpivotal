@@ -17,7 +17,7 @@ module Stories
       def changing(event, actor:, now:, &rule)
         return store.change_story(event.story_id, actor:, now:, &rule) unless event.kind == "changed_project"
 
-        store.change_project(event.story_id, project_id: event.data.dig("project", "before"), actor:, now:, &rule)
+        store.change_project(event.story_id, project_id: event.data.dig("project", "before"), back_to: event.data.dig("number", "before"), actor:, now:, &rule)
       end
     end
   end

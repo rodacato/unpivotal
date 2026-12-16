@@ -57,6 +57,7 @@ RSpec.describe "Moving a story to another project", type: :request do
 
     search("##{old}", from: project_path(cafe))
     expect(found).to eq([ story.title ])
+    expect(page.css(".row-found .row-project").map(&:text)).to eq([ "Tienda en línea" ])
     search("##{old}", from: root_path(space_id: cafe.space_id))
     expect(found).to contain_exactly(story.title, "Catálogo")
     search("#2 tarjeta", from: project_path(cafe))
@@ -87,6 +88,27 @@ RSpec.describe "Moving a story to another project", type: :request do
     expect(StoryAlias.count).to eq(0)
     expect(shop.labels).to be_empty
     expect(shop.reload.next_number).to eq(3)
+  end
+
+  it "takes back on undo the number of the last trip, after going and coming more than once" do
+    first = story.number
+    run(:ChangeProject, story.id, project_id: shop.id)
+    run(:ChangeProject, story.id, project_id: cafe.id)
+    second = story.reload.number
+    run(:ChangeProject, story.id, project_id: shop.id)
+    run(:Undo, story.events.last.id)
+
+    expect(story.reload).to have_attributes(project: cafe, number: second)
+    expect(StoryAlias.where(project: cafe).pluck(:number)).to eq([ first ])
+  end
+
+  it "leaves the old project's strip once the story works in another one" do
+    run(:WriteNote, story.id, body: "Probada con tarjeta vencida")
+    run(:ChangeProject, story.id, project_id: shop.id)
+    run(:Start, story.id)
+    get project_path(cafe)
+
+    expect(page.at_css(".left-off")).to be_nil
   end
 
   it "refuses a project of another space, whatever the form says, and changes nothing" do

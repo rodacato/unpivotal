@@ -1,4 +1,6 @@
 <% facts = story.facts %>
+<%# A board finds a story that left it by its old number, so the project is named. %>
+<% elsewhere = @board.nil? || story.project_id != @board.project.id %>
 <div class="row row-found <%= row_tone(facts) %>">
   <%= icon facts.type, size: 14, label: facts.type %>
   <% unless facts.icebox? %><span class="row-points"><%= facts.estimate || "–" %></span><% end %>
@@ -11,13 +13,13 @@
         <span class="row-state"><%= facts.state.capitalize %></span>
       <% elsif facts.icebox? && facts.estimate %>
         <span class="row-state"><%= points_count(facts.estimate) %></span>
-      <% elsif facts.list == "backlog" && !facts.release? && @board&.forecast? && (week = @board.week_of(facts)) %>
+      <% elsif facts.list == "backlog" && !facts.release? && !elsewhere && @board.forecast? && (week = @board.week_of(facts)) %>
         <span class="row-state"><%= t(".iteration", number: @board.iteration(week).number) %></span>
       <% end %>
       <%= render "stories/blocked", story: facts, record: story %>
       <%= render "stories/row_labels", record: story %>
     </div>
   </div>
-  <% unless @board %><%= link_to story.project.name, story.project, class: "row-project" %><% end %>
-  <div class="<%= "row-end" unless @board %> found-steps"><%= render "stories/next_step", story: facts, record: story, reject_path: story_path(story, rejecting: story.id) %></div>
+  <% if elsewhere %><%= link_to story.project.name, story.project, class: "row-project" %><% end %>
+  <div class="<%= "row-end" if elsewhere %> found-steps"><%= render "stories/next_step", story: facts, record: story, reject_path: story_path(story, rejecting: story.id) %></div>
 </div>

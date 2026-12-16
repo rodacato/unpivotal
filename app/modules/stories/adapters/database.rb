@@ -17,7 +17,7 @@ module Stories
 
       def change_story(id, actor:, now:)
         story = Story.find(id)
-        story.project.with_lock do
+        in_project_of(story) do
           facts, lists = story.reload.facts, lists_of(story.project)
           change = yield facts, lists
           next change if change.is_a?(Domain::Refusal)
@@ -29,7 +29,7 @@ module Stories
       end
 
       # Both projects are locked in the order of their ids. Its old number stays as an alias, which an undo takes back.
-      def change_project(id, project_id:, actor:, now:)
+      def change_project(id, project_id:, actor:, now:, back_to: nil)
         story = Story.find(id)
         ActiveRecord::Base.transaction do
           projects = Project.where(id: [ story.project_id, project_id ]).order(:id).lock.index_by(&:id)
@@ -41,10 +41,9 @@ module Stories
           change = yield facts, lists, home_of(from), home_of(to)
           next change if change.is_a?(Domain::Refusal)
 
-          back = change.event == "undone"
-          numbers = { before: story.number, after: back ? take_alias(story, to) : take_number(to) }
+          numbers = { before: story.number, after: back_to ? take_alias(story, to, back_to) : take_number(to) }
           story.update!(project: to, number: numbers[:after], **columns_of(change.story, archived_at: nil))
-          StoryAlias.create!(project: from, number: numbers[:before], story:, created_at: now) unless back
+          StoryAlias.create!(project: from, number: numbers[:before], story:, created_at: now) unless back_to
           carry_labels(story, from:, to:, now:)
           arrived = lists.put(change.story, change.place)
           save_place(story, arrived.in(change.story.list))
@@ -56,7 +55,7 @@ module Stories
 
       def edit_text(id, field:, actor:, now:)
         story = Story.find(id)
-        story.project.with_lock do
+        in_project_of(story) do
           told = story.events.where(kind: "edited").where("data->>'field' = ?", field)
           edit = yield story.reload[field], told.order(:id).last
           next edit if edit.is_a?(Domain::Refusal)
@@ -69,7 +68,7 @@ module Stories
 
       def add_note(story_id, note, actor:, now:)
         story = Story.find(story_id)
-        story.project.with_lock do
+        in_project_of(story) do
           saved = story.notes.create!(body: note.text, lesson: note.lesson, created_at: now)
           tell(story, "note_added", { note_id: saved.id }, actor:, now:)
         end
@@ -77,7 +76,7 @@ module Stories
 
       def change_note(id, actor:, now:)
         note = Note.find(id)
-        note.story.project.with_lock do
+        in_project_of(note.story) do
           edit = yield note.reload.body, note.lesson
           next edit if edit.is_a?(Domain::Refusal)
           next unless edit.told
@@ -89,7 +88,7 @@ module Stories
 
       def add_label(story_id, name, actor:, now:)
         story = Story.find(story_id)
-        story.project.with_lock do
+        in_project_of(story) do
           next Domain::Refusal.new(:archived) if story.reload.archived_at
           next if story.labels.exists?(name:)
 
@@ -101,7 +100,7 @@ module Stories
 
       def remove_label(story_id, name, actor:, now:)
         story = Story.find(story_id)
-        story.project.with_lock do
+        in_project_of(story) do
           next Domain::Refusal.new(:archived) if story.reload.archived_at
           next unless (label = story.labels.find_by(name:))
 
@@ -117,7 +116,7 @@ module Stories
 
       def add_tasks(story_id, tasks, actor:, now:)
         story = Story.find(story_id)
-        story.project.with_lock do
+        in_project_of(story) do
           next Domain::Refusal.new(:archived) if story.reload.archived_at
 
           last = story.tasks.maximum(:position) || 0
@@ -132,7 +131,7 @@ module Stories
         task = Task.find_by(id:)
         return Domain::Refusal.new(:task_gone) unless task
 
-        task.story.project.with_lock do
+        in_project_of(task.story) do
           next Domain::Refusal.new(:task_gone) unless (task = Task.find_by(id:))
           next Domain::Refusal.new(:archived) if task.story.archived_at
 
@@ -149,7 +148,7 @@ module Stories
         task = Task.find_by(id:)
         return Domain::Refusal.new(:task_gone) unless task
 
-        task.story.project.with_lock do
+        in_project_of(task.story) do
           next Domain::Refusal.new(:task_gone) unless (task = Task.find_by(id:))
           next Domain::Refusal.new(:archived) if task.story.archived_at
 
@@ -160,7 +159,7 @@ module Stories
 
       def block_story(id, actor:, now:)
         story = Story.find(id)
-        story.project.with_lock do
+        in_project_of(story) do
           reason = yield story.reload.facts
           next reason if reason.is_a?(Domain::Refusal)
 
@@ -188,7 +187,7 @@ module Stories
 
       def unblock_story(blocker_id, actor:, now:)
         blocker = Blocker.find(blocker_id)
-        blocker.story.project.with_lock do
+        in_project_of(blocker.story) do
           next Domain::Refusal.new(:already_so) if blocker.reload.ended_at
 
           blocker.update!(ended_at: now)
@@ -206,23 +205,36 @@ module Stories
 
       private
 
+      # A story may change project while it waits for the lock, so then it waits again for the project it went to.
+      def in_project_of(story)
+        loop do
+          project_id, moved = story.project_id, false
+          kept = Project.find(project_id).with_lock do
+            next moved = true unless story.reload.project_id == project_id
+
+            yield
+          end
+          return kept unless moved
+        end
+      end
+
       # Under the lock of the project. A number taken is never given again, even if the story is archived or purged.
       def take_number(project)
         project.next_number.tap { |number| project.update_columns(next_number: number + 1) }
       end
 
       # An undo gives the story back the number it had there. The one it took in the project it leaves stays used.
-      def take_alias(story, project)
-        left = StoryAlias.find_by!(story:, project:)
-        left.delete
-        left.number
+      def take_alias(story, project, number)
+        StoryAlias.find_by!(story:, project:, number:).delete
+        number
       end
 
       # Its labels go by name. One that no story of the project it leaves has any more goes with it.
       def carry_labels(story, from:, to:, now:)
-        names = story.labels.pluck(:name)
+        left = story.labels.to_a
+        names = left.map(&:name)
         StoryLabel.where(story:).delete_all
-        from.labels.where.missing(:story_labels).delete_all
+        from.labels.where(id: left.map(&:id)).where.missing(:story_labels).delete_all
         names.each do |name|
           label = to.labels.find_or_create_by!(name:) { |made| made.created_at = now }
           story.story_labels.create!(label:, created_at: now)
