@@ -50,6 +50,13 @@ RSpec.describe "Finish with open tasks", type: :request do
     expect(dialog.at_css("a")["href"]).to eq(project_path(project, open: story.id))
   end
 
+  it "asks on the story's own page when the browser does not say where it came from" do
+    run(:AddTasks, story.id, text: "Uno")
+    patch finish_story_path(story)
+
+    expect(response).to redirect_to(story_path(story, finishing: story.id))
+  end
+
   it "finishes at once when every task is done, or there are none" do
     run(:AddTasks, story.id, text: "[x] Uno")
     finish(from: story_path(story))

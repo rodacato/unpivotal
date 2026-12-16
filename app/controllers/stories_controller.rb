@@ -40,7 +40,7 @@ class StoriesController < ApplicationController
   # With open tasks, the same screen asks once which ones are left (rule 8).
   def finish
     case UseCases::Finish.new.call(id, actor: Current.actor, despite_open_tasks: params[:despite_open_tasks] == "1")
-    in Failure(reason: :tasks_open) then redirect_to same_view(add: { finishing: id }), status: :see_other
+    in Failure(reason: :tasks_open) then redirect_to asking_to_finish, status: :see_other
     in result then answer result, drop: [ "finishing" ]
     end
   end
@@ -102,6 +102,12 @@ class StoriesController < ApplicationController
 
   def points
     Integer(params[:points], exception: false)
+  end
+
+  # Without the screen it came from, the story's own page asks, so the question is never lost.
+  def asking_to_finish
+    back = same_view(add: { finishing: id })
+    back == root_path ? story_path(id, finishing: id) : back
   end
 
   # Runs a change of the plan, and keeps for the next screen which stories it took to another week (rules 14 and 16).
