@@ -283,6 +283,15 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .left-off .icon { margin-right: 4px; vertical-align: -2px; }
 .left-off .number { font-size: 12px; }
 .path + .left-off { flex-shrink: 0; margin-left: auto; }
+.select-start { flex-shrink: 0; }
+
+/* Several stories at once: the bar takes the strip, and only then do the rows have boxes. */
+.selection { display: flex; flex: 1; align-items: center; gap: 10px; }
+.selection strong { min-width: 110px; }
+.button-small { height: 26px; padding: 0 10px; font-size: 12px; }
+.button:disabled { opacity: .45; cursor: default; }
+.selection-clear { margin-left: auto; }
+.row-check { flex-shrink: 0; width: 16px; height: 16px; margin: 0 0 0 6px; accent-color: var(--frame); cursor: pointer; }
 .path + .left-off + .today { margin-left: 0; }
 .path { display: flex; gap: 8px; }
 .path [aria-current] { font-weight: 600; }

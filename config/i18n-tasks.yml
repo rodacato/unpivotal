@@ -23,6 +23,8 @@ ignore_unused:
   - "time.*"
   - "activerecord.*"
   - "errors.*"
+  - "support.*" # Array#to_sentence
+  - "layouts.notice.changed.*" # layouts/_notice, t(".changed.#{to}") with the list a selection went to
   - "done.created.*" # StoriesHelper#done_text, t("done.#{key}") with a key of two or three parts
   - "done.moved.*"
   - "spaces.{created,renamed}" # SpacesController#save, given as said:

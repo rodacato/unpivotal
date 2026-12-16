@@ -1,0 +1,9 @@
+<%= form_with url: project_selection_path(@project), method: :patch, id: "selection", class: "selection",
+      data: { controller: "selection", action: "change@window->selection#count", turbo_action: "replace",
+              selection_none_value: t(".none"), selection_one_value: t(".one"), selection_other_value: t(".other") } do |form| %>
+  <strong data-selection-target="count" aria-live="polite"><%= t(".none") %></strong>
+  <% %w[backlog icebox archive].each do |to| %>
+    <%= form.button t(".#{to}"), name: "to", value: to, class: "button button-outline button-small", disabled: true, data: { selection_target: "action" } %>
+  <% end %>
+  <%= link_to t(".clear"), board_path(@state, selecting: false), class: "button button-small selection-clear", data: { turbo_action: "replace" } %>
+<% end %>

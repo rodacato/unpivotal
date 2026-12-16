@@ -1,4 +1,9 @@
 es:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " y "
+      last_word_connector: " y "
   date:
     abbr_day_names: [dom, lun, mar, mié, jue, vie, sáb]
     abbr_month_names: [~, ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic]
@@ -103,6 +108,16 @@ es:
     added: "Listo: la semana del %{week} es libre en todos los proyectos."
     removed: "Listo: la semana del %{week} vuelve a contar."
     no_day: "Elige un día de la semana que no vas a trabajar."
+  selections:
+    left:
+      one: "%{numbers} se quedó en el Icebox: le faltan puntos."
+      other: "%{numbers} se quedaron en el Icebox: les faltan puntos."
+  events:
+    undo_all:
+      undone:
+        one: "Volvió 1 historia a como estaba."
+        other: "Volvieron %{count} historias a como estaban."
+      some_undone: "Volvieron %{count} de %{of}. Las demás cambiaron después y se quedan así."
   spaces:
     created: "Listo: ya existe el espacio %{name}. Agrégale su primer proyecto."
     renamed: "Listo: ahora se llama %{name}."
@@ -397,6 +412,16 @@ es:
     notice:
       close: "Cerrar aviso"
       undo: "Deshacer"
+      changed:
+        backlog:
+          one: "1 historia pasó al final del Backlog."
+          other: "%{count} historias pasaron al final del Backlog, en su orden."
+        icebox:
+          one: "1 historia regresó arriba del Icebox."
+          other: "%{count} historias regresaron arriba del Icebox, en su orden."
+        archive:
+          one: "1 historia archivada."
+          other: "%{count} historias archivadas."
     search:
       in_project: "en el proyecto"
       in_space: "en %{space}"
@@ -440,6 +465,14 @@ es:
       new_story: "+ Nueva historia"
       sign_out: "Cerrar sesión"
   projects:
+    selection:
+      none: "Ninguna seleccionada"
+      one: "1 seleccionada"
+      other: "%{count} seleccionadas"
+      backlog: "Mandar al Backlog"
+      icebox: "Mandar al Icebox"
+      archive: "Archivar"
+      clear: "Quitar selección"
     backlog:
       empty: "Aquí va lo que sigue después de esta semana, en orden. Arrastra una idea del Icebox."
     band:
@@ -533,6 +566,7 @@ es:
       close_search: "Cerrar la búsqueda"
       search_space: "Buscar en todo %{space}"
       no_panels: "Abre un panel en la barra lateral."
+      select: "Seleccionar"
       points:
         one: "%{count} punto"
         other: "%{count} puntos"
@@ -735,6 +769,7 @@ es:
       open_here: "Abrir #%{number} aquí"
       release: "Entrega: %{title}"
       no_date: "sin fecha"
+      select: "Seleccionar #%{number}"
       points:
         one: "%{count} punto"
         other: "%{count} puntos"

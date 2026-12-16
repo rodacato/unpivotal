@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     resource :week, only: :update
     resource :pause, only: %i[create destroy]
     resources :stories, only: :create
+    resource :selection, only: :update
   end
 
   resources :stories, only: %i[show update] do
@@ -55,6 +56,7 @@ Rails.application.routes.draw do
 
   resources :events, only: [] do
     patch :undo, on: :member
+    patch :undo_all, on: :collection
   end
 
   # The only door of the agents. It answers no page, and no page leads here.

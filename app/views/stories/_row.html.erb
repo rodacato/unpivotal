@@ -32,5 +32,8 @@
   <% unless @state.rejecting?(story) %>
     <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
   <% end %>
+  <% if @state.selecting && !story.accepted? %>
+    <input type="checkbox" name="ids[]" value="<%= story.id %>" form="selection" class="row-check" aria-label="<%= t(".select", number: record.number) %>">
+  <% end %>
 </div>
 <%= render "stories/open", story:, record:, board: @board if open %>
