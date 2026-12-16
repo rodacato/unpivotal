@@ -38,12 +38,12 @@ address="$(docker port "$name-app" 3000/tcp)"
 for _ in $(seq 60); do [ "$(answer anything /up)" = 200 ] && break; sleep 1; done
 
 [ "$(answer anything /up)" = 200 ] || fail "/up does not answer"
-[ "$(answer "$host" /sesion/entrar)" = 302 ] || fail "A new installation does not lead to its first setup"
-[ "$(answer "$host" /configurar)" = 200 ] || fail "The first setup does not open"
+[ "$(answer "$host" /session/new)" = 302 ] || fail "A new installation does not lead to its first setup"
+[ "$(answer "$host" /setup)" = 200 ] || fail "The first setup does not open"
 grep -q 'rel="stylesheet"' "$work/page" || fail "The first setup has no styles"
 style="$(grep -oE '/assets/application-[^"]+\.css' "$work/page" | head -1)"
 [ "$(answer "$host" "$style")" = 200 ] || fail "The styles are not served"
-[ "$(answer another.example.test /sesion/entrar)" = 403 ] || fail "It answers to a host that is not its own"
+[ "$(answer another.example.test /session/new)" = 403 ] || fail "It answers to a host that is not its own"
 docker exec "$name-app" ./bin/rails runner 'abort "not empty" unless Owner.none? && Story.none?' || fail "A new installation is not empty"
 if docker exec "$name-db" psql --quiet --username unpivotal unpivotal_production --command "truncate events" 2>/dev/null; then fail "The history is not protected"; fi
 docker exec "$name-app" ./bin/rails runner 'Owner.create_without_password!' || fail "The owner cannot be created"

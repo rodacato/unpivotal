@@ -9,8 +9,8 @@ class NotesController < ApplicationController
   # A mark that was not touched is not sent, because it can have changed in another window.
   def update
     case Stories::UseCases::CorrectNote.new.call(params[:id], body: params[:body].to_s, was: params[:was].to_s, lesson: (lesson? unless lesson? == (params[:was_lesson] == "1")), actor: Current.actor)
-    in Failure(reason: :changed_elsewhere) => failure then refuse failure.failure, add: { nota: params[:version].to_s }
-    in result then answer result, drop: [ "nota" ]
+    in Failure(reason: :changed_elsewhere) => failure then refuse failure.failure, add: { correcting: params[:version].to_s }
+    in result then answer result, drop: [ "correcting" ]
     end
   end
 

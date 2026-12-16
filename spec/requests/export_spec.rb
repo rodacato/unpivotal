@@ -10,7 +10,7 @@ RSpec.describe "Exporting", type: :request do
   end
 
   def export(*spaces)
-    post export_path, params: { espacios: spaces.map(&:id) }
+    post export_path, params: { space_ids: spaces.map(&:id) }
     JSON.parse(response.body)
   end
 
@@ -87,14 +87,14 @@ RSpec.describe "Exporting", type: :request do
   end
 
   it "answers to no link, so another page cannot make the browser save it" do
-    get "#{export_path}?espacios[]=#{cafe.space_id}"
+    get "#{export_path}?space_ids[]=#{cafe.space_id}"
 
     expect(response).to have_http_status(:not_found)
   end
 
   it "needs a login" do
     delete session_path
-    post export_path, params: { espacios: [ cafe.space_id ] }
+    post export_path, params: { space_ids: [ cafe.space_id ] }
 
     expect(response).not_to have_http_status(:ok)
     expect(response.body).not_to include("Cafetería Nube")

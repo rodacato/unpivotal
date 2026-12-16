@@ -87,7 +87,7 @@ RSpec.describe "A story that waits for another", type: :request do
 
   describe "a story added already blocked" do
     def add(blocker, **fields)
-      get project_path(project, agregar: "backlog")
+      get project_path(project, adding: "backlog")
       submit(page.at_css("form.add"), { panel: "backlog", type: "feature", title: "Repetir el pedido", points: 3, blocker: }.merge(fields))
     end
 
@@ -136,7 +136,7 @@ RSpec.describe "A story that waits for another", type: :request do
       block("Cafetería Nube ##{blocking.number}", waiting: other)
 
       expect(holds).to eq("##{story.number}, Tienda en línea ##{other.number}")
-      get project_path(project, abiertas: blocking.id)
+      get project_path(project, open: blocking.id)
       expect(page.at_css("#open-#{blocking.id} .holds").text.squish).to eq("##{story.number}, Tienda en línea ##{other.number}")
     end
 

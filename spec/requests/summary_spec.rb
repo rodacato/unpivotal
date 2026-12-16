@@ -55,7 +55,7 @@ RSpec.describe "The summary", type: :request do
     take(add_story(tasks, "Actualizar el manual"), "start", "finish", "deliver", "accept", now: last_week)
     take(add_story(garden, "Regar", points: 2), "start", "finish", "deliver", "accept", now: last_week + 5.days)
     take(add_story(tasks, "Ordenar los permisos"), "start", now: last_week)
-    get summary_path(semana: "2026-12-02")
+    get summary_path(week: "2026-12-02")
 
     expect(main).to start_with("Semana pasada 30 nov–6 dic · 2 aceptadas · 5 puntos")
     expect(main).to match(/Huerto 1 aceptada · 2 puntos .*Regar Accepted el domingo 6 Mis pendientes 1 aceptada · 3 puntos .*Accepted el martes 1 Con avance 1 .*Ordenar los permisos/)
@@ -67,12 +67,12 @@ RSpec.describe "The summary", type: :request do
     blocker = run(:Block, story.id, reason: "Espera a Infraestructura", now: thursday - 2.days).value!.data["blocker_id"]
     run(:Unblock, blocker, now: thursday)
 
-    get summary_path(dia: "2026-12-09")
+    get summary_path(day: "2026-12-09")
     expect(main).to match(/Sigue bloqueada 1 .*Pedir accesos al ambiente de pruebas Espera a Infraestructura · desde el martes Mis pendientes Sin cambios este día/)
     expect(copied).to include("- ##{story.number} Pedir accesos al ambiente de pruebas (Mis pendientes): Espera a Infraestructura, desde el martes")
     expect(periods).to include("Martes 8" => "1 bloqueada", "Ayer, miércoles 9" => "sin cambios", "Hoy, jueves 10" => "1 con avance")
 
-    get summary_path(dia: "2026-12-10")
+    get summary_path(day: "2026-12-10")
     expect(main).to include("Desbloqueada")
     expect(main).not_to include("Sigue bloqueada")
   end
@@ -83,10 +83,10 @@ RSpec.describe "The summary", type: :request do
     run(:BlockBy, story.id, blocking_id: blocking.id, now: thursday - 2.days)
     run(:Accept, blocking.id, now: wednesday)
 
-    get summary_path(dia: "2026-12-08")
+    get summary_path(day: "2026-12-08")
     expect(main).to match(/Sigue bloqueada 1 .*Pedir accesos al ambiente de pruebas ##{blocking.number} · desde el martes/)
 
-    get summary_path(dia: "2026-12-09")
+    get summary_path(day: "2026-12-09")
     expect(main).not_to include("Sigue bloqueada")
   end
 
@@ -94,7 +94,7 @@ RSpec.describe "The summary", type: :request do
     take(add_story(tasks, "Documentar el flujo de altas"), "start", "finish", "deliver", "accept", now: wednesday)
     watering = take(add_story(garden, "Regar"), "start", now: wednesday)
     run(:WriteNote, watering.id, body: "Falta la manguera.\nY la llave.", now: wednesday)
-    get summary_path(espacio: garden.space_id, dia: "2026-12-09")
+    get summary_path(space_id: garden.space_id, day: "2026-12-09")
 
     expect(response.body).not_to include("Documentar el flujo de altas")
     expect(periods).to include("Toda la semana" => "0 puntos")
@@ -106,7 +106,7 @@ RSpec.describe "The summary", type: :request do
         10:00 Falta la manguera.
         Y la llave.
     TEXT
-    expect(page.at_css("a.sidebar-space:contains('Empleo')")["href"]).to include("dia=2026-12-09", "espacio=#{tasks.space_id}")
+    expect(page.at_css("a.sidebar-space:contains('Empleo')")["href"]).to include("day=2026-12-09", "space_id=#{tasks.space_id}")
   end
 
   it "keeps the notes of a story on the day it was accepted" do
@@ -148,7 +148,7 @@ RSpec.describe "The summary", type: :request do
   it "does not show every space when the one it names is gone" do
     take(add_story(tasks), "start", now: wednesday)
 
-    [ summary_path(espacio: 0), root_path(espacio: 0) ].each do |path|
+    [ summary_path(space_id: 0), root_path(space_id: 0) ].each do |path|
       get path
       expect(response).to have_http_status(:not_found)
     end
@@ -162,7 +162,7 @@ RSpec.describe "The summary", type: :request do
   end
 
   it "ignores a date that is not one or has not come" do
-    [ { dia: "ayer" }, { dia: "2026-12-11" }, { semana: "2027-01-01" }, { semana: "2026-99-99" }, { dia: "9" * 200 }, { dia: "-9999-01-01" } ].each do |dates|
+    [ { day: "ayer" }, { day: "2026-12-11" }, { week: "2027-01-01" }, { week: "2026-99-99" }, { day: "9" * 200 }, { day: "-9999-01-01" } ].each do |dates|
       get summary_path(dates)
 
       expect(response).to have_http_status(:ok)

@@ -76,7 +76,7 @@ RSpec.describe "Spaces and projects", type: :request do
   end
 
   it "closes a panel that was adding a story" do
-    get project_path(create_project, agregar: "icebox")
+    get project_path(create_project, adding: "icebox")
     press("Cerrar Icebox")
 
     expect(panel("Icebox")).to be_nil

@@ -78,7 +78,7 @@ module Agents
         offer_the_owner: [
           "Link it to a project that already exists, if they name it: link_repository.",
           "Create a project for it, asking for its name and space: create_project with this repository.",
-          "If it has a GitHub Project, it can become a new project. Export it with the command that the page Importar (/importar/archivo) shows, into a file outside the repository, and tell the owner where it is: only they import it. Then link_repository.",
+          "If it has a GitHub Project, it can become a new project. Export it with the command that the page Importar (/imports/new) shows, into a file outside the repository, and tell the owner where it is: only they import it. Then link_repository.",
           "Bring the pending items that they choose into the Icebox of its project, with create_story. Never all of them without asking: such a list is often out of date.",
           "Go on without the board, and do not ask again in this session."
         ]

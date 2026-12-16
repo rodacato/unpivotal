@@ -14,7 +14,7 @@
       <%= render "stories/saved", record: @story %>
       <span class="row-state"><%= story.archived ? t(".archived") : story.state.capitalize %></span>
       <% unless @state.rejecting?(story) %>
-        <%= render "stories/next_step", story:, record: @story, reject_path: story_path(@story, rechazar: story.id) %>
+        <%= render "stories/next_step", story:, record: @story, reject_path: story_path(@story, rejecting: story.id) %>
       <% end %>
       <%= story_button t(".restore"), restore_story_path(@story), story: story.id, class: "step" if story.archived %>
     </div>

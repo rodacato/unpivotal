@@ -50,7 +50,7 @@ class StoriesController < ApplicationController
   end
 
   def reject
-    answer UseCases::Reject.new.call(id, reason: params[:reason].to_s, actor: Current.actor), drop: [ "rechazar" ]
+    answer UseCases::Reject.new.call(id, reason: params[:reason].to_s, actor: Current.actor), drop: [ "rejecting" ]
   end
 
   def estimate
@@ -59,8 +59,8 @@ class StoriesController < ApplicationController
 
   def type
     case UseCases::ChangeType.new.call(id, type: params[:type].to_s, points:, actor: Current.actor)
-    in Failure(reason: :needs_estimate) => failure then refuse failure.failure, add: { puntos: id }
-    in result then answer result, drop: [ "puntos" ]
+    in Failure(reason: :needs_estimate) => failure then refuse failure.failure, add: { choosing_points: id }
+    in result then answer result, drop: [ "choosing_points" ]
     end
   end
 

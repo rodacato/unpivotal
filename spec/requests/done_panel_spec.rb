@@ -47,7 +47,7 @@ RSpec.describe "The Done panel", type: :request do
 
     expect(panel_text("Done")).to include("En la duodécima")
     expect(panel_text("Done")).not_to include("Antes de ellas")
-    expect(panel("Done").at_css("a[href*='resumen']")["href"]).to include("semana=2026-09-07")
+    expect(panel("Done").at_css("a[href*='summary']")["href"]).to include("week=2026-09-07")
   end
 
   it "counts stories when what was accepted had no points" do

@@ -1,55 +1,55 @@
 Rails.application.routes.draw do
-  resource :session, only: %i[new create destroy], path_names: { new: "entrar" }, path: "sesion"
-  resource :setup, only: %i[show create], path: "configurar"
+  resource :session, only: %i[new create destroy]
+  resource :setup, only: %i[show create]
   get "auth/github/callback", to: "git_hub_logins#create"
   get "auth/failure", to: "git_hub_logins#failure"
-  resource :sidebar, only: :update, path: "barra-lateral"
+  resource :sidebar, only: :update
 
-  resource :search, only: %i[show create], path: "buscar"
-  resource :summary, only: :show, path: "resumen"
+  resource :search, only: %i[show create]
+  resource :summary, only: :show
 
-  resources :projects, except: %i[index destroy], path: "proyectos", path_names: { new: "nuevo", edit: "ajustes" } do
-    resources :panels, only: :update, path: "paneles"
-    resource :week, only: :update, path: "semana"
-    resource :pause, only: %i[create destroy], path: "pausa"
-    resources :stories, only: :create, path: "historias"
+  resources :projects, except: %i[index destroy] do
+    resources :panels, only: :update
+    resource :week, only: :update
+    resource :pause, only: %i[create destroy]
+    resources :stories, only: :create
   end
 
-  resources :stories, only: %i[show update], path: "historias" do
+  resources :stories, only: %i[show update] do
     member do
-      patch :start, path: "empezar"
-      patch :finish, path: "terminar"
-      patch :deliver, path: "entregar"
-      patch :accept, path: "aceptar"
-      patch :reject, path: "rechazar"
-      patch :estimate, path: "puntos"
-      patch :type, path: "tipo"
-      patch :release_date, path: "fecha"
-      patch :move, path: "lugar"
-      patch :archive, path: "archivar"
-      patch :restore, path: "restaurar"
+      patch :start
+      patch :finish
+      patch :deliver
+      patch :accept
+      patch :reject
+      patch :estimate
+      patch :type
+      patch :release_date
+      patch :move
+      patch :archive
+      patch :restore
     end
-    resources :notes, only: %i[create update], path: "notas", shallow: true
-    resources :blockers, only: %i[create destroy], path: "bloqueos", shallow: true
+    resources :notes, only: %i[create update], shallow: true
+    resources :blockers, only: %i[create destroy], shallow: true
   end
 
-  resources :imports, except: %i[index edit], path: "importar", path_names: { new: "archivo" }
+  resources :imports, except: %i[index edit]
 
-  resource :settings, only: :show, path: "ajustes"
-  resources :spaces, only: %i[create update], path: "espacios"
-  post "semanas-libres", to: "weeks_off#create", as: :weeks_off
-  delete "semanas-libres/:id", to: "weeks_off#destroy", as: :week_off
-  resources :agents, only: %i[create show update], path: "equipo" do
+  resource :settings, only: :show
+  resources :spaces, only: %i[create update]
+  post "weeks_off", to: "weeks_off#create", as: :weeks_off
+  delete "weeks_off/:id", to: "weeks_off#destroy", as: :week_off
+  resources :agents, only: %i[create show update] do
     member do
-      patch :turn_off, path: "apagar"
-      patch :turn_on, path: "encender"
+      patch :turn_off
+      patch :turn_on
     end
     resources :tokens, only: %i[create destroy], controller: "agent_tokens", shallow: true
   end
-  resource :export, only: :create, path: "exportar"
+  resource :export, only: :create
 
-  resources :events, only: [], path: "eventos" do
-    patch :undo, on: :member, path: "deshacer"
+  resources :events, only: [] do
+    patch :undo, on: :member
   end
 
   # The only door of the agents. It answers no page, and no page leads here.
@@ -59,6 +59,22 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
-  get "lado-a-lado" => "side_by_sides#show", as: :side_by_side
+  get "side_by_side" => "side_by_sides#show", as: :side_by_side
+
+  # Addresses were in Spanish until December 2026. A page that the owner may have saved still opens, without its query.
+  constraints id: /\d+/ do
+    get "historias/:id", to: redirect("/stories/%{id}")
+    get "proyectos/:id", to: redirect("/projects/%{id}")
+    get "proyectos/:id/ajustes", to: redirect("/projects/%{id}/edit")
+    get "equipo/:id", to: redirect("/agents/%{id}")
+  end
+  get "proyectos/nuevo", to: redirect("/projects/new"), as: nil
+  get "lado-a-lado", to: redirect("/side_by_side"), as: nil
+  get "resumen", to: redirect("/summary"), as: nil
+  get "ajustes", to: redirect("/settings"), as: nil
+  get "buscar", to: redirect("/search"), as: nil
+  get "sesion/entrar", to: redirect("/session/new"), as: nil
+  get "importar/archivo", to: redirect("/imports/new"), as: nil
+
   root "home#show"
 end

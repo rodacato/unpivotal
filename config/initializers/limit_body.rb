@@ -20,7 +20,7 @@ class LimitBody
 
   # Without a boundary it is not a file, and Rack would read it all as the fields of a form.
   def most_for(env)
-    env["PATH_INFO"] == "/importar" && env["CONTENT_TYPE"].to_s.match?(%r{\Amultipart/form-data;.*boundary=}i) ? MOST_IN_AN_IMPORT : MOST
+    env["PATH_INFO"] == "/imports" && env["CONTENT_TYPE"].to_s.match?(%r{\Amultipart/form-data;.*boundary=}i) ? MOST_IN_AN_IMPORT : MOST
   end
 end
 

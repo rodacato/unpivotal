@@ -10,7 +10,7 @@ RSpec.describe "The board", type: :request do
   end
 
   def fill_story(panel:, **fields)
-    get project_path(project, agregar: panel)
+    get project_path(project, adding: panel)
     submit(page.at_css("form.add"), { panel:, type: "feature" }.merge(fields))
   end
 
@@ -48,7 +48,7 @@ RSpec.describe "The board", type: :request do
 
     it "keeps what is open when a story is added from the top bar" do
       story = add_story(project)
-      get project_path(project, abiertas: story.id)
+      get project_path(project, open: story.id)
       get page.at_css("a:contains('Nueva historia')")["href"]
 
       expect(page.at_css("#open-#{story.id}")).to be_present
@@ -96,7 +96,7 @@ RSpec.describe "The board", type: :request do
 
     it "reorders what is in progress, and says it" do
       first, second = %w[Uno Dos].map { |title| take(add_story(project, title), "start") }
-      get project_path(project, abiertas: first.id)
+      get project_path(project, open: first.id)
       press("Subir ##{first.number}")
 
       expect(titles(project, "current")).to eq([ first.title, second.title ])
@@ -143,7 +143,7 @@ RSpec.describe "The board", type: :request do
     let!(:story) { add_story(project, "Pagar con tarjeta guardada", panel: "icebox", points: nil) }
 
     it "go from an idea to Accepted without leaving the panel" do
-      get project_path(project, abiertas: story.id)
+      get project_path(project, open: story.id)
       press("3 puntos")
       expect(notice).to include("##{story.number} quedó en 3 puntos.", "Deshacer")
       press("Mandar al Backlog")
@@ -165,7 +165,7 @@ RSpec.describe "The board", type: :request do
 
     it "has no button on the ideas of the Icebox, with or without points, closed or open" do
       estimated = add_story(project, "Con puntos", panel: "icebox")
-      [ project_path(project), project_path(project, abiertas: "#{story.id},#{estimated.id}") ].each do |path|
+      [ project_path(project), project_path(project, open: "#{story.id},#{estimated.id}") ].each do |path|
         get path
         expect([ story, estimated ].flat_map { |idea| row(idea).css("button").to_a }).to be_empty
       end
@@ -214,7 +214,7 @@ RSpec.describe "The board", type: :request do
     end
 
     it "undoes the last change from its notice" do
-      get project_path(project, abiertas: story.id)
+      get project_path(project, open: story.id)
       press("5 puntos")
       press("Deshacer")
 
@@ -236,11 +236,11 @@ RSpec.describe "The board", type: :request do
   describe "an open story" do
     let!(:story) { add_story(project, "Repetir el último pedido") }
 
-    before { get project_path(project, abiertas: story.id) }
+    before { get project_path(project, open: story.id) }
 
     it "opens and closes with its arrow, beside others" do
       other = add_story(project, "Otra")
-      get project_path(project, abiertas: story.id)
+      get project_path(project, open: story.id)
       get row(other).at_css(".row-arrow")["href"]
       expect(page.css(".story").size).to eq(2)
 
@@ -294,7 +294,7 @@ RSpec.describe "The board", type: :request do
 
     it "keeps the same form open when a note was corrected in another window" do
       run(:WriteNote, story.id, body: "original")
-      get project_path(project, abiertas: story.id)
+      get project_path(project, open: story.id)
       form = page.at_css(".note-correct form")
       id = page.at_css(".note-correct")["id"]
       travel 1.second
@@ -325,7 +325,7 @@ RSpec.describe "The board", type: :request do
       run(:WriteNote, other.id, body: "Antes", now: BoardHelper::THURSDAY - 1.hour)
       take(story, "start")
       run(:WriteNote, story.id, body: "Falta el caso vacío.", now: BoardHelper::THURSDAY + 1.hour)
-      get project_path(project, abiertas: "#{story.id},#{other.id}")
+      get project_path(project, open: "#{story.id},#{other.id}")
 
       expect(page.at_css("#open-#{story.id} .note").text.squish).to start_with("Dónde me quedé hoy 11:00 Falta el caso vacío.")
       expect(page.at_css("#open-#{other.id} .note").text).not_to include("Dónde me quedé")
@@ -361,7 +361,7 @@ RSpec.describe "The board", type: :request do
 
     it "goes to the top in one step, which is offered only when it is more than one place away" do
       second, third = %w[Segunda Tercera].map { |title| add_story(project, title) }
-      get project_path(project, abiertas: [ second.id, third.id ].join(","))
+      get project_path(project, open: [ second.id, third.id ].join(","))
       expect(page.at_css("#open-#{second.id}").text).not_to include("Hasta arriba")
 
       press("Hasta arriba ##{third.number}")
@@ -377,7 +377,7 @@ RSpec.describe "The board", type: :request do
 
     it "goes up and down one place, and back to the Icebox" do
       last = add_story(project, "Al final")
-      get project_path(project, abiertas: last.id)
+      get project_path(project, open: last.id)
       press("Subir ##{last.number}")
       expect(titles(project, "backlog")).to eq([ "Al final", "Repetir el último pedido" ])
       press("Bajar ##{last.number}")
@@ -403,9 +403,9 @@ RSpec.describe "The board", type: :request do
   it "replaces the page in place after every form" do
     delivered, planned = take(add_story(project), "start", "finish", "deliver"), add_story(project)
     run(:WriteNote, planned.id, body: "Una nota")
-    open = { abiertas: "#{delivered.id},#{planned.id}", rechazar: delivered.id }
+    open = { open: "#{delivered.id},#{planned.id}", rejecting: delivered.id }
 
-    [ project_path(project, agregar: "icebox", **open), root_path(open), story_path(planned) ].each do |path|
+    [ project_path(project, adding: "icebox", **open), root_path(open), story_path(planned) ].each do |path|
       get path
       forms = page.css("main form")
       expect(forms.size).to be > 5
@@ -415,7 +415,7 @@ RSpec.describe "The board", type: :request do
 
   it "names the story that each button changes, so an unsaved note can stop it" do
     story = add_story(project)
-    get project_path(project, abiertas: story.id)
+    get project_path(project, open: story.id)
 
     [ start_story_path(story), archive_story_path(story), move_story_path(story) ].each do |path|
       form = page.at_css("form[action='#{path}']")
@@ -466,7 +466,7 @@ RSpec.describe "The board", type: :request do
   it "writes what the owner typed as text, never as markup" do
     story = add_story(project, "<script>alert(1)</script>", description: "</textarea><img src=x onerror=alert(1)>")
     run(:WriteNote, story.id, body: "<b>nota</b>")
-    get project_path(project, abiertas: story.id)
+    get project_path(project, open: story.id)
 
     expect(page.at_css("#open-#{story.id}").css("script, img, b")).to be_empty
     expect(page.at_css("#description-#{story.id}").text).to include("</textarea><img src=x")

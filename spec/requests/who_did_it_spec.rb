@@ -66,7 +66,7 @@ RSpec.describe "Who did it", type: :request do
 
   it "is in the summary, and not in the text to copy" do
     run(:Finish, story.id, actor: codex)
-    get summary_path(dia: "2026-12-10")
+    get summary_path(day: "2026-12-10")
 
     expect(page.at_css(".row-agent").text).to eq("Claude · Implementación, Codex · Revisión")
     expect(page.at_css(".row-note").text).to start_with("Nota de Claude a las 10:00:")

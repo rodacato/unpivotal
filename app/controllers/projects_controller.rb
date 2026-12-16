@@ -9,7 +9,7 @@ class ProjectsController < ApplicationController
   end
 
   def new
-    @project = Project.new(space_id: params[:espacio])
+    @project = Project.new(space_id: params[:space_id])
   end
 
   def create

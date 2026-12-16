@@ -15,7 +15,7 @@ module StoriesHelper
     open = state.to_params.merge(also)
     return project_path(@project, open) if @project
 
-    space = { espacio: @space&.id }.compact.merge(open)
+    space = { space_id: @space&.id }.compact.merge(open)
     controller_name == "side_by_sides" ? side_by_side_path(space) : root_path(space)
   end
 

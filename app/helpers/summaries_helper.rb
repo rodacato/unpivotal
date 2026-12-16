@@ -1,7 +1,7 @@
 module SummariesHelper
   def period_path(period)
-    key = period.day? ? :dia : :semana
-    summary_path({ espacio: @space&.id, key => period.starts_on.iso8601 }.compact)
+    key = period.day? ? :day : :week
+    summary_path({ space_id: @space&.id, key => period.starts_on.iso8601 }.compact)
   end
 
   def period_title(period, today)

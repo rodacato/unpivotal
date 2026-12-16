@@ -4,7 +4,8 @@ RSpec.describe "Login", type: :request do
   before { create_owner }
 
   it "sends every page to the login when there is no session" do
-    pages = Rails.application.routes.routes.reject(&:internal).filter_map do |route|
+    # An old address only sends to a page, which is checked here on its own.
+    pages = Rails.application.routes.routes.reject { |route| route.internal || route.app.try(:app).try(:redirect?) }.filter_map do |route|
       path = route.path.spec.to_s.delete_suffix("(.:format)")
       path if route.verb == "GET" && route.defaults[:controller] != "rails/health"
     end - [ new_session_path ]

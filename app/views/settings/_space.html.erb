@@ -2,7 +2,7 @@
 <div class="space-row">
   <span class="space-name"><%= problem ? space.name_was : space.name %></span>
   <span class="secondary"><%= space.projects.empty? ? t(".no_projects") : t(".projects", count: space.projects.size) %></span>
-  <%= link_to t(".add_project"), new_project_path(espacio: space.id), class: "link", "aria-label": t(".add_project_in", space: space.name) %>
+  <%= link_to t(".add_project"), new_project_path(space_id: space.id), class: "link", "aria-label": t(".add_project_in", space: space.name) %>
   <details class="space-rename" <%= "open" if problem %>>
     <summary aria-label="<%= t(".rename_label", space: space.name) %>"><%= t(".rename") %></summary>
     <%= form_with url: space_path(space), method: :patch, class: "space-form" do |form| %>
