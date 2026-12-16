@@ -106,8 +106,8 @@ What is built differs from the images on purpose in this:
 - A feature dropped on the plan without points asks for them in that place.
 - **Seleccionar** in the strip turns on the boxes, and the bar takes the strip until **Quitar selección**. The image
   shows no way in. Its buttons wait for a box. An accepted story has none. Sent to the Backlog, a feature without points
-  stays in the Icebox and the notice names it, where the image asks for its points in place. Etiquetar, Elegir epic and
-  Mover a otro proyecto come with the second part of rule 32.
+  stays in the Icebox and the notice names it, where the image asks for its points in place. **Etiquetar** opens a field
+  and **Mover a otro proyecto** the other projects of the space, each under its button. Elegir epic comes with epics.
 - The band says "6 en curso" when nothing in progress has points, because the pace bar would look empty.
 - The description is a field while it is empty. Written, it reads as markdown; **Editar** puts the field in its place, and
   **Listo** or Esc show the markdown again once it is saved. An image in markdown becomes a link to it, so the page fetches
