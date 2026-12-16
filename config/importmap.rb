@@ -2,6 +2,7 @@
 
 pin "application"
 pin "drafts"
+pin "failed_saves"
 pin "notice"
 pin "saving"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"

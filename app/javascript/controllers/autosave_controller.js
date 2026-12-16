@@ -70,7 +70,7 @@ export default class extends Controller {
       this.showSaved(answer.html)
       this.say("Guardado")
     } catch {
-      this.fail("No se guardó. Tu texto sigue aquí.", true)
+      this.fail("No se pudo guardar. Tu texto sigue aquí.", true)
     }
   }
 

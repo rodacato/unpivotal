@@ -3,6 +3,7 @@ import "controllers"
 import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { stopForDraft } from "drafts"
+import { failSave, unsentText, stopLeaving } from "failed_saves"
 
 // A refresh changes the page in place. It never replaces a text that someone may be writing.
 document.addEventListener("turbo:before-morph-element", (event) => {
@@ -38,6 +39,37 @@ document.addEventListener("submit", (event) => {
   const { changesStory } = event.target.dataset
   if (changesStory && changesStory.split(",").some(stopForDraft)) event.preventDefault()
 }, true)
+
+// The button that sent a form, so a failed one can offer to send it again from the same button.
+document.addEventListener("turbo:submit-start", (event) => {
+  event.target.lastSubmitter = event.detail.formSubmission.submitter
+})
+
+// Without a connection a form is not sent; when the server fails, its page would replace the text. Both keep it.
+document.addEventListener("turbo:fetch-request-error", (event) => {
+  const form = event.target.closest?.("form")
+  if (form) failSave(form)
+})
+
+document.addEventListener("turbo:before-fetch-response", (event) => {
+  const form = event.target.closest?.("form")
+  if (!form || event.detail.fetchResponse.response.status < 500) return
+
+  event.preventDefault()
+  failSave(form)
+})
+
+// A text that was not sent is never left behind without a word: the browser asks before closing, and the app stays.
+window.addEventListener("beforeunload", (event) => {
+  if (unsentText()) event.preventDefault()
+})
+
+document.addEventListener("turbo:before-visit", (event) => {
+  if (!unsentText()) return
+
+  event.preventDefault()
+  stopLeaving()
+})
 
 // What is too large never reaches a page that could explain it. What was written stays.
 document.addEventListener("turbo:before-fetch-response", (event) => {
