@@ -142,6 +142,15 @@ RSpec.shared_examples "a story store" do
       expect(store.remove_task(task, **by)).to have_attributes(story_id: id, kind: "task_removed", data: include("task_id" => task, "body" => "Uno"))
     end
 
+    it "refuses to change or remove a task that is gone, without asking the rule" do
+      task = add_tasks(item("Uno")).first
+      store.remove_task(task, **by)
+      gone = Stories::Domain::Refusal.new(:task_gone)
+
+      expect(store.change_task(task, **by) { raise "asked the rule" }).to eq(gone)
+      expect(store.remove_task(task, **by)).to eq(gone)
+    end
+
     it "touches no task of an archived story" do
       task = add_tasks(item("Uno")).first
       store.change_story(id, **by) { |story| Stories::Domain::Rules.archive(story) }

@@ -77,7 +77,7 @@ class MemoryStore
   end
 
   def change_task(id, actor:, now:)
-    task = @tasks.fetch(id)
+    task = @tasks[id] or return Stories::Domain::Refusal.new(:task_gone)
     return Stories::Domain::Refusal.new(:archived) if find(task[:story_id]).archived
 
     edit = yield task[:item]
@@ -89,7 +89,7 @@ class MemoryStore
   end
 
   def remove_task(id, actor:, now:)
-    task = @tasks.fetch(id)
+    task = @tasks[id] or return Stories::Domain::Refusal.new(:task_gone)
     return Stories::Domain::Refusal.new(:archived) if find(task[:story_id]).archived
 
     @tasks.delete(id)

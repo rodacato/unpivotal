@@ -75,9 +75,11 @@ module Stories
       end
 
       def change_task(id, actor:, now:)
-        task = Task.find(id)
+        task = Task.find_by(id:)
+        return Domain::Refusal.new(:task_gone) unless task
+
         task.story.project.with_lock do
-          task.reload
+          next Domain::Refusal.new(:task_gone) unless (task = Task.find_by(id:))
           next Domain::Refusal.new(:archived) if task.story.archived_at
 
           edit = yield Domain::Tasks::Item.new(body: task.body, done: task.done)
@@ -90,9 +92,11 @@ module Stories
       end
 
       def remove_task(id, actor:, now:)
-        task = Task.find(id)
+        task = Task.find_by(id:)
+        return Domain::Refusal.new(:task_gone) unless task
+
         task.story.project.with_lock do
-          task.reload
+          next Domain::Refusal.new(:task_gone) unless (task = Task.find_by(id:))
           next Domain::Refusal.new(:archived) if task.story.archived_at
 
           task.destroy!

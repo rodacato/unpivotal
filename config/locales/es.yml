@@ -49,6 +49,7 @@ es:
     task_missing: "Escribe al menos una tarea."
     too_many_tasks: "Son más de 50 tareas. Agrégalas en partes."
     task_too_long: "Una tarea pasa de 250 caracteres. Acórtala o pártela en dos."
+    task_gone: "Esa tarea ya no está. Así quedó la historia."
     blocked: "Está bloqueada. Quita lo que espera para empezarla."
     blocker_missing: "Escribe qué espera."
     accepted_is_done: "Ya está aceptada: no espera nada."

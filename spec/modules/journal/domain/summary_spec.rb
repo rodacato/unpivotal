@@ -81,9 +81,22 @@ RSpec.describe Journal::Domain::Summary do
     end
 
     it "counts a finished task, and nothing else that happens to tasks" do
-      tasks = %w[tasks_added task_done task_reopened task_corrected task_removed].map.with_index(1) { |kind, id| fact(id, kind) }
+      tasks = %w[tasks_added task_done task_reopened task_corrected task_removed].map.with_index(1) { |kind, id| fact(id, kind).with(task_id: id) }
 
       expect(standing(*tasks).map(&:kind)).to eq(%w[task_done])
+    end
+
+    it "leaves out a task ticked by mistake and unticked the same day" do
+      facts = [ fact(1, "task_done").with(task_id: 3), fact(2, "task_done").with(task_id: 4), fact(3, "task_reopened").with(task_id: 3) ]
+
+      expect(standing(*facts).map(&:id)).to eq([ 2 ])
+      expect(summary(day, facts: standing(fact(1, "task_done").with(task_id: 3), fact(2, "task_reopened").with(task_id: 3))).progressed).to be_empty
+    end
+
+    it "counts a task done again after it was reopened" do
+      facts = [ fact(1, "task_done").with(task_id: 3), fact(2, "task_reopened").with(task_id: 3), fact(3, "task_done").with(task_id: 3) ]
+
+      expect(standing(*facts).map(&:id)).to eq([ 3 ])
     end
 
     it "leaves out what was undone, also when a task came between, and never a task" do
