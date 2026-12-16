@@ -6,7 +6,7 @@ const PAUSE = 800
 // The field's default value is always the text as the server has it. It survives in the copy of the page
 // that Turbo keeps for the Back button, so an unsaved text is never taken for a saved one.
 export default class extends Controller {
-  static values = { url: String, field: String, status: String }
+  static values = { url: String, field: String, status: String, preview: String }
 
   connect() {
     this.queue = Promise.resolve()
@@ -67,6 +67,7 @@ export default class extends Controller {
       // The server may tidy the text. The field shows it as it was saved, but never in the middle of writing.
       if (tidy && this.element.value === text) this.element.value = answer.text
       this.element.defaultValue = answer.text
+      this.showSaved(answer.html)
       this.say("Guardado")
     } catch {
       this.fail("No se guardó. Tu texto sigue aquí.", true)
@@ -93,6 +94,12 @@ export default class extends Controller {
     retry.textContent = "Reintentar"
     retry.addEventListener("click", () => this.save())
     this.status.append(" ", retry)
+  }
+
+  // The server renders the markdown and leaves out what the page must not run, so its HTML goes in as it comes.
+  showSaved(html) {
+    const preview = this.previewValue && document.querySelector(this.previewValue)
+    if (preview && html !== undefined) preview.innerHTML = html
   }
 
   get status() {

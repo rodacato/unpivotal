@@ -18,7 +18,7 @@
   </div>
   <div class="story-part">
     <h4 class="story-heading"><%= t(".description") %></h4>
-    <%= render "stories/text_field", record:, field: "description", label: t(".description"), placeholder: t(".description_placeholder"), rows: 2 %>
+    <%= render "stories/description", record:, rows: 2 %>
   </div>
   <div class="story-end">
     <%= story_button t(".archive"), archive_story_path(record), story: story.id, class: "link", "aria-label": t(".archive_number", number: record.number) %>

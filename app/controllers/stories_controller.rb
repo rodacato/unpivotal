@@ -28,7 +28,7 @@ class StoriesController < ApplicationController
   # Saves one text while the owner writes. The page stays as it is.
   def update
     case UseCases::EditText.new.call(id, field: params[:field].to_s, text: params[:text].to_s, was: params[:was].to_s, actor: Current.actor)
-    in Success(edit) then render json: { text: edit.text }
+    in Success(edit) then render json: { text: edit.text, html: (helpers.markdown(edit.text) if params[:field] == "description") }.compact
     in Failure(refusal) then render json: { message: t("refusals.#{refusal.reason}") }, status: :unprocessable_content
     end
   end

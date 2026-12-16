@@ -496,7 +496,21 @@ p.panel-empty { display: block; }
 .note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding-left: 10px; border-left: 3px solid var(--line); font-size: 13px; }
 .note[data-resumes-here] { border-left-color: var(--frame); }
 .note .label strong { color: var(--text); font-size: 13px; font-weight: 700; }
-.note-body { order: 1; flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.note-body { order: 1; flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
+
+/* Text written in markdown: the size of the story around it, so a heading never outshouts the title */
+.markdown { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown :is(p, ul, ol, pre, blockquote, table) { margin: 0 0 8px; }
+.markdown :is(ul, ol) { padding-left: 20px; }
+.markdown :is(h1, h2, h3, h4, h5, h6) { margin: 10px 0 4px; font-size: 13px; font-weight: 700; }
+.markdown :is(code, pre) { font: 12px var(--mono); }
+.markdown pre { padding: 8px 10px; overflow-x: auto; background: var(--page); }
+.markdown blockquote { padding-left: 10px; border-left: 3px solid var(--line); color: var(--text-secondary); }
+.markdown :is(th, td) { padding: 3px 8px; border: 1px solid var(--line); text-align: left; }
+.markdown a { color: inherit; }
+.description-edit[open] summary { margin-bottom: 6px; }
 .older-notes .notes { margin-top: 6px; }
 summary { width: fit-content; font-size: 12px; font-weight: 500; text-decoration: underline; list-style: none; }
 summary::-webkit-details-marker { display: none; }

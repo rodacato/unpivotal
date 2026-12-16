@@ -1,4 +1,4 @@
 <% @page.notes_of(story).each do |note| %>
   <% author = @page.author_of(note) %>
-  <div class="row-note"><strong><%= author&.agent? ? t(".note_by_agent", name: author.name, time: note.created_at.strftime("%H:%M")) : t(".note", time: note.created_at.strftime("%H:%M")) %></strong> <%= note.body %></div>
+  <div class="row-note"><strong><%= author&.agent? ? t(".note_by_agent", name: author.name, time: note.created_at.strftime("%H:%M")) : t(".note", time: note.created_at.strftime("%H:%M")) %></strong> <%= markdown_words(note.body) %></div>
 <% end %>
