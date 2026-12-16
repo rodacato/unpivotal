@@ -29,6 +29,7 @@
             <%= yield :strip %>
             <span class="secondary today"><%= t(".today") %> <strong><%= l Date.current, format: :today %></strong></span>
           </div>
+          <%= render "home/spaces" if in_my_work? && !in_settings? && project_list.all_spaces.any? %>
           <%= yield %>
         </div>
       </div>

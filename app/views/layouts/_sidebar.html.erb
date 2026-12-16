@@ -1,7 +1,7 @@
 <aside class="sidebar" <%= "data-folded" if sidebar_folded? %>>
   <%= render "layouts/sidebar_fold" %>
   <%# On the board these open and close its panels. Anywhere else they go to the board. %>
-  <nav aria-label="<%= t(".panels") %>">
+  <nav aria-label="<%= t(".panels") %>" class="<%= "sidebar-toggles" if on_board? %>">
     <p class="sidebar-label"><%= on_board? ? t(".panels_in_view") : t(".go_to_board") %></p>
     <% Project::PANELS.each do |panel| %>
       <% shown = on_board? && @state.panels(@project.open_panels).include?(panel) %>
@@ -13,6 +13,19 @@
       <% end %>
     <% end %>
   </nav>
+  <% if on_board? %>
+    <%# A narrow window shows one panel at a time: here each one takes the place of the one in view, and closes a search. %>
+    <% panels = @state.panels(@project.open_panels) %>
+    <% focused = @state.focused(panels, search: @search.present?) %>
+    <nav aria-label="<%= t(".panels") %>" class="sidebar-one">
+      <% Project::PANELS.each do |panel| %>
+        <%= link_to board_path(@state, focus: panel, searching: false, adding: nil), class: "sidebar-item", data: { turbo_action: "replace" },
+              "aria-current": ("true" if panel == focused), "aria-label": t(".panel", name: Project.panel_name(panel)), title: Project.panel_name(panel) do %>
+          <%= icon panel %><span class="sidebar-name"><%= Project.panel_name(panel) %></span>
+        <% end %>
+      <% end %>
+    </nav>
+  <% end %>
   <div class="sidebar-end">
     <%= link_to edit_project_path(@project), class: "sidebar-item", title: t(".settings"), "aria-label": t(".project_settings"),
           "aria-current": ("page" if current_page?(edit_project_path(@project))) do %>

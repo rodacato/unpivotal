@@ -132,6 +132,7 @@ what would enter before saving it.
 | Resume first | The last story open as the main view | The owner did not like it; "where I left off" became a link | Losing the thread between sessions anyway |
 | Teal brand colour | A colour of its own in the frame | Accept was hard to tell from the other buttons | A frame that no longer holds buttons |
 | Plum brand colour | The same, warmer | Too close to the red of problems | Nothing foreseen |
+| Tabs in a narrow window | The full width for the panel, with tabs under the strip | Seven tabs do not fit 375 px, and Ajustes needed another place | A row that no longer fits 327 px with its button and its box |
 
 ## Replaced
 
@@ -140,5 +141,13 @@ more width. After using a Pivotal successor, the owner preferred the sidebar; fo
 
 ## Open
 
-Phone and narrow layouts, long titles, many stories, loading, project settings, search help and a dark version of the
-rows. None of them is decided by these images.
+Long titles, many stories, loading, project settings, search help and a dark version of the rows. None of them is
+decided by these images.
+
+## A narrow window
+
+No image either. Under 900 px the sidebar is a rail of icons, and on the board each icon shows that panel alone, in place
+of the one in view, without changing the panels kept for a wide window. A search or a story being added takes the place of
+the panel in view; closing the search brings it back, and an icon of the rail closes it. The search gets a row of its own
+under the top bar, the strip and the selection bar wrap, and a row's buttons go under its title when it would have less
+than 120 px. The spaces of My work move to a row above the page. Checked at 375 and 800 px.

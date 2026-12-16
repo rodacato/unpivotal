@@ -709,3 +709,51 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .login-form { display: flex; flex-direction: column; gap: 12px; padding: 22px 20px; border-top: 4px solid var(--frame); background: #fff; }
 .login-form label { margin-bottom: -6px; font-size: 13px; font-weight: 700; }
 .login-form .button { height: 38px; font-size: 14px; }
+
+/* A narrow window: the sidebar is a rail of icons, the board shows one panel, and the search takes a row of its own. */
+
+.sidebar-one, .spaces-row { display: none; }
+
+@media (max-width: 900px) {
+  body:has(> .shell) { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+  .shell { flex: 1; height: auto; min-height: 0; }
+
+  .top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; height: auto; padding: 0 8px; }
+  .top-bar-start { flex: 1; gap: 2px; }
+  .top-bar .brand { gap: 0; margin-right: 4px; font-size: 0; }
+  .top-bar > .button { height: 30px; padding: 0 10px; }
+  .top-bar .search { flex-basis: 100%; order: 3; margin-bottom: 8px; }
+  :is(.top-bar-place, .switcher-tab) { height: 44px; }
+  :is(.top-bar-place, .switcher-button, .switcher-back) { padding: 0 8px; }
+  .switcher-space { display: none; }
+  .switcher { inset: 44px 0 auto 0; width: auto; }
+
+  .sidebar { width: 48px; }
+  .sidebar :is(.sidebar-name, .sidebar-label, .sidebar-shown, .sidebar-spaces, .sidebar-fold) { display: none; }
+  .sidebar .sidebar-item { justify-content: center; padding: 0; }
+  .sidebar-toggles { display: none; }
+  .sidebar-one { display: block; padding-top: 8px; }
+
+  .strip { flex-wrap: wrap; gap: 6px 12px; height: auto; min-height: 40px; padding: 6px 8px; white-space: normal; }
+  .strip > .selection { flex-basis: 100%; }
+  .selection { flex-wrap: wrap; gap: 6px; }
+  .selection strong { min-width: 0; }
+  .selection-clear { margin-left: 0; }
+
+  .board { grid-auto-columns: minmax(0, 1fr); padding: 8px; overflow-x: hidden; }
+  .board > .panel:not([data-focused]) { display: none; }
+  .panel-buttons .button_to:has(> .panel-close) { display: none; }
+  /* When the title would have less than this, its buttons go under it. */
+  .row { flex-wrap: wrap; padding-bottom: 0; }
+  .row-text { flex-basis: 0; min-width: 120px; }
+  .row > .button_to:first-of-type > .step { margin-left: auto; }
+  .row :is(.step, .row-check) { margin-bottom: 6px; }
+
+  :is(.work, .story-page, .page, .side-by-side) { padding: 8px; }
+  .story-page-head { flex-wrap: wrap; padding: 10px 12px; }
+  .story-page-title { flex-basis: calc(100% - 60px); }
+  .story-page-head .row-state { margin-left: auto; }
+  .spaces-row { display: flex; gap: 16px; padding: 8px 12px; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--strip); font-size: 13px; white-space: nowrap; }
+  .spaces-row a { color: var(--text); }
+  .spaces-row [aria-current] { font-weight: 700; }
+}
