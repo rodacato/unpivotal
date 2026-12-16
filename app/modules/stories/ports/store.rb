@@ -13,8 +13,8 @@ module Stories
       def change_story(id, actor:, now:, &rule) = raise(NotImplementedError)
 
       # Gives the block the Facts, the Lists of the project it goes to and both Rules::Homes, and saves the Change there.
-      # It takes that project's next number, or back its alias on an undo. Only the database keeps two projects.
-      def change_project(id, project_id:, actor:, now:, &rule) = raise(NotImplementedError)
+      # It takes that project's next number, or back_to the alias it left there. Only the database keeps two projects.
+      def change_project(id, project_id:, actor:, now:, back_to: nil, &rule) = raise(NotImplementedError)
 
       # Gives the block the text and the event that last told an edit of it, or nil, and saves the Texts::Edit. Returns it.
       def edit_text(id, field:, actor:, now:, &rule) = raise(NotImplementedError)
