@@ -5,4 +5,12 @@
   <%= hidden_field_tag(:space_id, @space.id, id: nil) if @space && !@project %>
   <%= icon "search", size: 14 %>
   <%= form.search_field :text, id: "search-text", value: (@search.text if searching), maxlength: Search::LONGEST, autocomplete: "off", placeholder: t(".search", where:), "aria-label": t(".search", where:) %>
+  <details class="search-help">
+    <summary aria-label="<%= t(".how") %>" title="<%= t(".how") %>"><%= t(".question_mark") %></summary>
+    <dl class="search-help-text">
+      <% %w[words number label spaced_label].each do |way| %>
+        <dt><%= t(".#{way}") %></dt><dd><%= t(".#{way}_help") %></dd>
+      <% end %>
+    </dl>
+  </details>
 <% end %>

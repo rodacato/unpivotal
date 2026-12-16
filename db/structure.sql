@@ -98,7 +98,7 @@ CREATE TABLE public.agents (
     turned_off_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    CONSTRAINT agents_role CHECK (((role)::text = ANY ((ARRAY['implementation'::character varying, 'review'::character varying])::text[])))
+    CONSTRAINT agents_role CHECK (((role)::text = ANY (ARRAY[('implementation'::character varying)::text, ('review'::character varying)::text])))
 );
 
 
@@ -237,6 +237,39 @@ CREATE SEQUENCE public.identities_id_seq
 --
 
 ALTER SEQUENCE public.identities_id_seq OWNED BY public.identities.id;
+
+
+--
+-- Name: labels; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.labels (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    name text NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT labels_are_short CHECK ((char_length(name) <= 40)),
+    CONSTRAINT labels_are_written_once CHECK (((name ~ '[^[:space:]]'::text) AND (name = lower(name)) AND (name !~ '[,:"]'::text)))
+);
+
+
+--
+-- Name: labels_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.labels_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: labels_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.labels_id_seq OWNED BY public.labels.id;
 
 
 --
@@ -475,7 +508,7 @@ CREATE TABLE public.stories (
     CONSTRAINT stories_estimate CHECK ((estimate = ANY (ARRAY[0, 1, 2, 3, 5, 8]))),
     CONSTRAINT stories_have_a_title CHECK (((title)::text ~ '[^[:space:]]'::text)),
     CONSTRAINT stories_in_progress_are_in_current CHECK ((((list)::text = 'current'::text) OR ((state)::text = 'unstarted'::text))),
-    CONSTRAINT stories_list CHECK (((list)::text = ANY ((ARRAY['icebox'::character varying, 'current'::character varying, 'backlog'::character varying])::text[]))),
+    CONSTRAINT stories_list CHECK (((list)::text = ANY (ARRAY[('icebox'::character varying)::text, ('current'::character varying)::text, ('backlog'::character varying)::text]))),
     CONSTRAINT stories_only_features_have_points CHECK ((((story_type)::text = 'feature'::text) OR (estimate IS NULL))),
     CONSTRAINT stories_only_releases_have_a_date CHECK (((release_on IS NULL) OR ((story_type)::text = 'release'::text))),
     CONSTRAINT stories_plan_is_estimated CHECK ((((list)::text = 'icebox'::text) OR ((story_type)::text <> 'feature'::text) OR (estimate IS NOT NULL))),
@@ -501,6 +534,37 @@ CREATE SEQUENCE public.stories_id_seq
 --
 
 ALTER SEQUENCE public.stories_id_seq OWNED BY public.stories.id;
+
+
+--
+-- Name: story_labels; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.story_labels (
+    id bigint NOT NULL,
+    story_id bigint NOT NULL,
+    label_id bigint NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: story_labels_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.story_labels_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: story_labels_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.story_labels_id_seq OWNED BY public.story_labels.id;
 
 
 --
@@ -607,6 +671,13 @@ ALTER TABLE ONLY public.identities ALTER COLUMN id SET DEFAULT nextval('public.i
 
 
 --
+-- Name: labels id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.labels ALTER COLUMN id SET DEFAULT nextval('public.labels_id_seq'::regclass);
+
+
+--
 -- Name: notes id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -653,6 +724,13 @@ ALTER TABLE ONLY public.spaces ALTER COLUMN id SET DEFAULT nextval('public.space
 --
 
 ALTER TABLE ONLY public.stories ALTER COLUMN id SET DEFAULT nextval('public.stories_id_seq'::regclass);
+
+
+--
+-- Name: story_labels id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_labels ALTER COLUMN id SET DEFAULT nextval('public.story_labels_id_seq'::regclass);
 
 
 --
@@ -718,6 +796,14 @@ ALTER TABLE ONLY public.identities
 
 
 --
+-- Name: labels labels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.labels
+    ADD CONSTRAINT labels_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: notes notes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -779,6 +865,14 @@ ALTER TABLE ONLY public.spaces
 
 ALTER TABLE ONLY public.stories
     ADD CONSTRAINT stories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: story_labels story_labels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_labels
+    ADD CONSTRAINT story_labels_pkey PRIMARY KEY (id);
 
 
 --
@@ -882,6 +976,13 @@ CREATE UNIQUE INDEX index_identities_on_provider_and_uid ON public.identities US
 
 
 --
+-- Name: index_labels_on_project_id_and_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_labels_on_project_id_and_name ON public.labels USING btree (project_id, name);
+
+
+--
 -- Name: index_notes_on_story_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -952,6 +1053,20 @@ CREATE UNIQUE INDEX index_stories_on_project_id_and_number ON public.stories USI
 
 
 --
+-- Name: index_story_labels_on_label_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_story_labels_on_label_id ON public.story_labels USING btree (label_id);
+
+
+--
+-- Name: index_story_labels_on_story_id_and_label_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_story_labels_on_story_id_and_label_id ON public.story_labels USING btree (story_id, label_id);
+
+
+--
 -- Name: index_tasks_on_story_id_and_position; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1019,11 +1134,27 @@ ALTER TABLE ONLY public.agent_tokens
 
 
 --
+-- Name: labels fk_rails_7de4989a69; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.labels
+    ADD CONSTRAINT fk_rails_7de4989a69 FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
 -- Name: identities fk_rails_8b9a5e1f3d; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.identities
     ADD CONSTRAINT fk_rails_8b9a5e1f3d FOREIGN KEY (owner_id) REFERENCES public.owners(id);
+
+
+--
+-- Name: story_labels fk_rails_8d8e270710; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_labels
+    ADD CONSTRAINT fk_rails_8d8e270710 FOREIGN KEY (story_id) REFERENCES public.stories(id);
 
 
 --
@@ -1107,12 +1238,21 @@ ALTER TABLE ONLY public.blockers
 
 
 --
+-- Name: story_labels fk_rails_f21e32ccbb; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_labels
+    ADD CONSTRAINT fk_rails_f21e32ccbb FOREIGN KEY (label_id) REFERENCES public.labels(id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261216180000'),
 ('20261215200000'),
 ('20261215180000'),
 ('20261215160000'),

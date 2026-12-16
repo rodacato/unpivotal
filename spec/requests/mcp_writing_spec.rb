@@ -6,7 +6,7 @@ RSpec.describe "What an agent writes", type: :request do
   let!(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
 
   def write(tool, as: token, model: "modelo-inventado", project: cafe.name, **arguments) = use(tool, token: as, model:, **{ project: }.compact, **arguments)
-  def everything = [ Story, Note, Task, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Story, Note, Task, Label, StoryLabel, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
 
   it "takes a story from an idea to Delivered, and every event says who did it" do
     created = write("create_story", project: nil.to_s, repository: "https://github.com/nube/cafeteria", title: "Pagar con tarjeta", type: "feature", list: "icebox")
@@ -307,6 +307,27 @@ RSpec.describe "What an agent writes", type: :request do
     write("add_note", story: add_story(cafe).number, text: "La pasarela cobra dos veces si se reintenta.", lesson: true)
 
     expect(use("context", token:, project: cafe.name)[:lessons].first[:text]).to include("cobra dos veces")
+  end
+
+  describe "labels" do
+    let!(:story) { add_story(cafe, "Pagar con tarjeta guardada") }
+
+    it "labels a story and takes a label away, as the screen does, and reads its labels" do
+      expect(write("label_story", story: story.number, label: "Necesita Diseño")).to include(labels: [ "necesita diseño" ])
+      write("label_story", story: story.number, label: "pagos")
+      expect(use("read_story", token:, project: cafe.name, story: story.number)[:labels]).to eq([ "necesita diseño", "pagos" ])
+
+      expect(write("label_story", story: story.number, label: "pagos", remove: true)).to include(labels: [ "necesita diseño" ])
+      expect(story.events.last).to have_attributes(kind: "label_removed", actor: "agent:claude")
+    end
+
+    it "is refused a label that cannot be written, and writes nothing" do
+      before = everything
+
+      expect(write("label_story", story: story.number, label: "a" * 41)).to include(refused: "label_too_long")
+      expect(write("label_story", story: story.number, label: "etiqueta:pagos")).to include(refused: "label_unwritable")
+      expect(everything).to eq(before)
+    end
   end
 
   describe "tasks" do

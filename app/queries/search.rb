@@ -3,6 +3,8 @@
 class Search
   LONGEST = 100
   MOST = 200
+  # etiqueta:pagos, or etiqueta:"con espacios", keeps only the stories with that label.
+  LABEL = /(?<=\A|\s)etiqueta:(?:"([^"]*)"?|(\S*))/i
 
   HOLDS = <<~SQL
     unaccent(stories.title || ' ' || stories.description) ILIKE unaccent(:part)
@@ -20,6 +22,11 @@ class Search
     text.to_s.squish.first(LONGEST)
   end
 
+  # What a search writes to find the stories of a label.
+  def self.for_label(name)
+    name.include?(" ") ? %(etiqueta:"#{name}") : "etiqueta:#{name}"
+  end
+
   def initialize(text, within:)
     @text = self.class.clean(text)
     @within = within
@@ -31,7 +38,7 @@ class Search
   end
 
   def stories
-    @stories ||= text.empty? ? [] : found.includes({ blockers: { blocking_story: :project } }, project: :space).order(Arel.sql(IN_ORDER)).limit(MOST).to_a
+    @stories ||= text.empty? ? [] : found.includes(:labels, { blockers: { blocking_story: :project } }, project: :space).order(Arel.sql(IN_ORDER)).limit(MOST).to_a
   end
 
   def points
@@ -45,8 +52,19 @@ class Search
   private
 
   def found
-    text.split.reduce(@within.kept) do |scope, word|
+    words = text.gsub(LABEL, " ")
+    words.split.reduce(labelled(@within.kept)) do |scope, word|
       scope.where(HOLDS, part: "%#{Story.sanitize_sql_like(word)}%", number: word.delete_prefix("#"))
     end
+  end
+
+  # A label that cannot be written finds nothing, as a word that no story holds.
+  def labelled(scope)
+    match = text.match(LABEL) or return scope
+
+    name = Stories::Domain::Labels.name(match[1] || match[2])
+    return scope.none if name.is_a?(Stories::Domain::Refusal)
+
+    scope.where(id: StoryLabel.joins(:label).where(labels: { name: }).select(:story_id))
   end
 end

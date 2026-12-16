@@ -168,6 +168,13 @@ select:is(.select, .field) { padding-right: 30px; background: #fff url("down.svg
 .search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #fff; font-size: 13px; }
 .search ::placeholder { color: #fff; }
 .search input::-webkit-search-cancel-button { filter: invert(1); }
+.search { position: relative; }
+.search-help summary { display: grid; place-items: center; width: 32px; height: 32px; margin-right: -12px; color: #fff; font-size: 14px; text-decoration: none; cursor: pointer; list-style: none; }
+.search-help summary::-webkit-details-marker { display: none; }
+.search-help-text { position: absolute; top: 36px; right: 0; z-index: 3; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; width: min(420px, 90vw);
+  margin: 0; padding: 14px 16px; border: 1px solid var(--frame); border-top-width: 4px; background: #fff; color: var(--text); font-size: 13px; line-height: 1.45; }
+.search-help-text dt { font: 600 12px/1.6 var(--mono); white-space: nowrap; }
+.search-help-text dd { margin: 0; }
 .top-bar-start { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .top-bar .brand { margin-right: 6px; }
 .top-bar-button { height: 32px; padding: 0 12px; color: #fff; font-size: 13px; font-weight: 500; }
@@ -426,6 +433,22 @@ p.panel-empty { display: block; }
 .blocker-paused { color: var(--text-secondary); font-size: 12px; }
 .blocker-add summary { width: fit-content; cursor: pointer; font-size: 13px; text-decoration: underline; }
 .blocker-form { margin: 6px 0; }
+.labels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 2px 1px 7px; border: 1px solid var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.chip form { display: contents; }
+.chip-remove { min-width: 20px; min-height: 20px; border: 0; background: none; color: var(--text-secondary); font-size: 14px; line-height: 1; cursor: pointer; }
+.chip-remove:hover { color: var(--text); }
+.label-add summary { width: fit-content; cursor: pointer; font-size: 13px; text-decoration: underline; }
+.label-add[open] { flex-basis: 100%; }
+.label-form { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; }
+.label-form .field { height: 36px; font-size: 13px; }
+.label-form .button { height: 36px; padding: 0 10px; font-size: 12px; }
+.row-label-form { display: contents; }
+.label-list { margin: 0; padding: 0; list-style: none; }
+.label-line { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+.label-name { flex: 1; min-width: 0; padding: 0; border: 0; background: none; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.label-count { color: var(--text-secondary); font: 600 12px var(--mono); }
+.row-label { min-height: 0; padding: 0; border: 0; background: none; color: var(--text); font-size: 12px; cursor: pointer; }
 .row-rejected { flex-basis: 100%; color: var(--problem); font-size: 12px; }
 
 /* Only Accept is solid: it is the decision that nobody else can take. */

@@ -20,11 +20,11 @@ class Export
   end
 
   def project_row(project)
-    project.attributes.merge(pauses: rows(:pauses, project.id), stories: rows(:stories, project.id) { |story| story_row(story) })
+    project.attributes.merge(pauses: rows(:pauses, project.id), labels: rows(:labels, project.id), stories: rows(:stories, project.id) { |story| story_row(story) })
   end
 
   def story_row(story)
-    story.attributes.merge(%i[tasks notes blockers events].index_with { |name| rows(name, story.id) })
+    story.attributes.merge(%i[tasks notes blockers events story_labels].index_with { |name| rows(name, story.id) })
   end
 
   def rows(name, owner_id, &row)
@@ -40,6 +40,8 @@ class Export
         projects: projects.order(:id).group_by(&:space_id),
         pauses: ProjectPause.where(project: projects).order(:id).group_by(&:project_id),
         stories: stories.order(:id).group_by(&:project_id),
+        labels: Label.where(project: projects).order(:id).group_by(&:project_id),
+        story_labels: StoryLabel.where(story: stories).order(:id).group_by(&:story_id),
         tasks: Task.where(story: stories).order(:id).group_by(&:story_id),
         notes: Note.where(story: stories).order(:id).group_by(&:story_id),
         blockers: Blocker.where(story: stories).order(:id).group_by(&:story_id),

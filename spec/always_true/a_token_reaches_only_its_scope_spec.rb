@@ -8,7 +8,7 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
   let!(:blocker) { run(:Block, outside.id, reason: "Espera accesos").value!.data["blocker_id"] }
   let!(:task) { run(:AddTasks, outside.id, text: "Pedir los accesos").value!.data["task_ids"].first }
 
-  def everything = [ Space, Project, Story, Note, Task, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Space, Project, Story, Note, Task, Label, StoryLabel, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
   def tools = ask_mcp("tools/list", token: token_of(create_agent(handle: "lista", name: "Lista")))["result"]["tools"].map { |tool| tool["name"] }
 
   # A way to reach the project outside with each tool. A new tool without one makes the first example fail.
@@ -26,6 +26,7 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
       "add_note" => { **on_story, text: "Una nota" },
       "add_tasks" => { **on_story, text: "Una tarea" },
       "check_task" => { **on_story, task:, done: true },
+      "label_story" => { **on_story, label: "pagos" },
       "block" => { **on_story, reason: "Otra cosa" },
       "unblock" => { **on_story, blocker: },
       "start" => on_story, "finish" => on_story, "deliver" => on_story,

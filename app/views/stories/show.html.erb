@@ -47,6 +47,7 @@
           <% iteration = @board.iteration(week) %>
           <div class="fact"><span class="label"><%= t(".iteration") %></span><div><%= iteration.number %> · <%= week_dates(iteration) %></div></div>
         <% end %>
+        <%= render "stories/labels", story:, record: @story %>
         <%= render "stories/blockers", story:, record: @story %>
         <%= render "stories/holds", record: @story %>
         <% if story.archived %>

@@ -89,6 +89,8 @@ What is built differs from the images on purpose in this:
   moved and was not accepted. The days of an earlier week appear when it is open.
 - A story in a search has its next action but no arrow: its title opens it. It can be in view in its own panel too, and
   the same text cannot be open twice. The search help and `etiqueta:` come with labels.
+- **Etiquetas** has no image: it lists the labels of the project by name, each with how many stories in the panels have it,
+  and a name searches its stories as a label in a row does. A label with spaces is searched in quotes: `etiqueta:"necesita diseño"`.
 - **Corregir** is beside the time of each note. The images had no way to correct one.
 - **Ajustes** lists the archived stories, to bring them back.
 - My work is the first page. The menu of projects also leads to a new project and to the import.

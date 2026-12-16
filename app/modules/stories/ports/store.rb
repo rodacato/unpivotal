@@ -24,6 +24,14 @@ module Stories
       # Saves Tasks::Items after the tasks that the story has. Returns their event, or a Refusal when the story is archived.
       def add_tasks(story_id, tasks, actor:, now:) = raise(NotImplementedError)
 
+      # Gives the story the label of its project with that name, made if no story had it. Returns its event, or nil when the
+      # story had it already, or a Refusal when the story is archived.
+      def add_label(story_id, name, actor:, now:) = raise(NotImplementedError)
+
+      # Takes the label from the story, and from the project when no other story has it. Returns its event, or nil when the
+      # story did not have it, or a Refusal when the story is archived.
+      def remove_label(story_id, name, actor:, now:) = raise(NotImplementedError)
+
       # How many tasks of the story are not done. Inside the block of change_story, no task changes before the change is saved.
       def open_tasks(story_id) = raise(NotImplementedError)
 

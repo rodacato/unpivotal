@@ -16,6 +16,7 @@ RSpec.describe "N4: state and history agree" do
 
   let!(:blocker) { run(:Block, other.id, reason: "Espera accesos", now:).value!.then { |event| Blocker.find(event.data["blocker_id"]) } }
   let!(:task) { run(:AddTasks, other.id, text: "Primera tarea", now:).value!.then { |event| Task.find(event.data["task_ids"].first) } }
+  let!(:label) { run(:AddLabel, other.id, text: "pagos", now:) }
 
   def use_cases
     {
@@ -41,11 +42,13 @@ RSpec.describe "N4: state and history agree" do
       AddTasks: -> { run(:AddTasks, started.id, text: "- Una\n- [x] Otra", now:) },
       CheckTask: -> { run(:CheckTask, task.id, done: true, now:) },
       CorrectTask: -> { run(:CorrectTask, task.id, body: "Corregida", was: "Primera tarea", now:) },
-      RemoveTask: -> { run(:RemoveTask, task.id, now:) }
+      RemoveTask: -> { run(:RemoveTask, task.id, now:) },
+      AddLabel: -> { run(:AddLabel, idea.id, text: "Necesita diseño", now:) },
+      RemoveLabel: -> { run(:RemoveLabel, other.id, text: "pagos", now:) }
     }
   end
 
-  def everything = [ Story, Note, Task, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Story, Note, Task, Label, StoryLabel, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
 
   def break_the_history
     ActiveRecord::Base.connection.execute(<<~SQL)

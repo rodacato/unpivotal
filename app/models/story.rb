@@ -2,10 +2,14 @@ class Story < ApplicationRecord
   belongs_to :project
   has_many :notes, -> { order(created_at: :desc, id: :desc) }, dependent: :restrict_with_error
   has_many :tasks, -> { order(:position, :id) }, dependent: :restrict_with_error
+  has_many :story_labels, dependent: :restrict_with_error
+  has_many :labels, -> { order(:name) }, through: :story_labels
   has_many :blockers, -> { blocking_now.order(:id) }, dependent: :restrict_with_error
   has_many :standing_blockers, -> { not_ended.order(:id) }, class_name: "Blocker"
   has_many :holding_blockers, -> { blocking_now.order(:id) }, class_name: "Blocker", foreign_key: :blocking_story_id, inverse_of: :blocking_story
   has_many :events, -> { order(:id) }, dependent: :restrict_with_error
+
+  LABELS_IN_A_ROW = 3
 
   scope :kept, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil).order(archived_at: :desc) }
