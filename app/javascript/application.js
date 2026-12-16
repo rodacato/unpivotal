@@ -33,9 +33,10 @@ document.addEventListener("turbo:before-fetch-request", async (event) => {
   else event.target.dispatchEvent(new CustomEvent("unpivotal:stopped"))
 })
 
+// A selection changes several stories, so it names them all, separated by commas.
 document.addEventListener("submit", (event) => {
   const { changesStory } = event.target.dataset
-  if (changesStory && stopForDraft(changesStory)) event.preventDefault()
+  if (changesStory && changesStory.split(",").some(stopForDraft)) event.preventDefault()
 }, true)
 
 // What is too large never reaches a page that could explain it. What was written stays.

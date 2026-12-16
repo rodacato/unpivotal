@@ -9,17 +9,18 @@ class SelectionsController < ApplicationController
     to = params[:to].to_s
     return refuse(Stories::Domain::Refusal.new(:unknown_list)) unless CHANGES.include?(to)
 
-    results = in_turn(selected, to).map { |story| [ story, change(story, to) ] }
-    left = results.filter_map { |story, result| story.number if result.failure? && result.failure.reason == :needs_estimate }
-    tell(to, results.filter_map { |_, result| result.value!.id if result.success? }, left)
+    chosen = Array(params[:ids]).map(&:to_i).uniq
+    stories = selected(chosen)
+    results = in_turn(stories, to).map { |story| [ story, change(story, to) ] }
+    tell(to, results, gone: chosen.size - stories.size)
     redirect_to same_view(drop: [ "selecting" ]), status: :see_other
   end
 
   private
 
-  def selected
+  def selected(ids)
     project = Project.find(params[:project_id])
-    project.stories.kept.where(id: Array(params[:ids])).where.not(state: "accepted").to_a
+    project.stories.kept.where(id: ids).where.not(state: "accepted").to_a
   end
 
   # Backlog takes each at its end and the Icebox each on top, so the last on top is the first in the plan.
@@ -35,10 +36,19 @@ class SelectionsController < ApplicationController
     end
   end
 
-  def tell(to, events, left)
-    said_left = t("selections.left", numbers: left.map { |number| "##{number}" }.to_sentence, count: left.size) if left.any?
-    return flash[:alert] = said_left if events.empty? && said_left
+  # gone counts the chosen stories that were archived, accepted or moved away after the page showed them.
+  def tell(to, results, gone:)
+    events = results.filter_map { |_, result| result.value!.id if result.success? }
+    refused = results.select { |_, result| result.failure? }
+    unpointed = refused.filter_map { |story, result| story.number if result.failure.reason == :needs_estimate }
+    unchanged = gone + refused.size - unpointed.size
+    said = [ left(unpointed), (t("selections.unchanged", count: unchanged) if unchanged.positive?) ].compact.join(" ").presence
+    return flash[:alert] = said if events.empty? && said
 
-    flash[:changed] = { "to" => to, "events" => events, "left" => said_left } if events.any?
+    flash[:changed] = { "to" => to, "events" => events, "left" => said } if events.any?
+  end
+
+  def left(numbers)
+    t("selections.left", numbers: numbers.map { |number| "##{number}" }.to_sentence, count: numbers.size) if numbers.any?
   end
 end

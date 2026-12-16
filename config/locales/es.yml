@@ -112,6 +112,9 @@ es:
     left:
       one: "%{numbers} se quedó en el Icebox: le faltan puntos."
       other: "%{numbers} se quedaron en el Icebox: les faltan puntos."
+    unchanged:
+      one: "1 historia se quedó como estaba: cambió desde que la elegiste."
+      other: "%{count} historias se quedaron como estaban: cambiaron desde que las elegiste."
   events:
     undo_all:
       undone:

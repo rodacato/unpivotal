@@ -10,7 +10,9 @@ export default class extends Controller {
   }
 
   count() {
-    const chosen = document.querySelectorAll(`input[form="${this.element.id}"]:checked`).length
+    const boxes = [...document.querySelectorAll(`input[form="${this.element.id}"]:checked`)]
+    const chosen = boxes.length
+    this.element.dataset.changesStory = boxes.map(box => box.value).join(",")
     this.countTarget.textContent = chosen === 0 ? this.noneValue : chosen === 1 ? this.oneValue : this.otherValue.replace("%{count}", chosen)
     this.actionTargets.forEach(button => { button.disabled = chosen === 0 })
   }
