@@ -21,7 +21,7 @@ export default class extends Controller {
   }
 
   press(event) {
-    if (event.button !== 0 || event.pointerType === "touch" || event.target.closest("button, input, select, textarea, .row-arrow")) return
+    if (event.button !== 0 || event.pointerType === "touch" || event.target.closest("button, input, select, textarea, .row-arrow, .dialog-backdrop")) return
 
     this.cancel()
     this.row = event.currentTarget

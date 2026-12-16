@@ -69,6 +69,10 @@ class MemoryStore
     tell(note[:story_id], "note_corrected", { note_id: id }, actor:, now:)
   end
 
+  def open_tasks(story_id)
+    @tasks.values.count { |task| task[:story_id] == story_id && !task[:item].done }
+  end
+
   def add_tasks(story_id, tasks, actor:, now:)
     return Stories::Domain::Refusal.new(:archived) if find(story_id).archived
 

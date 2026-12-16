@@ -56,6 +56,24 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.start(release)).to refused(:wrong_state)
     end
 
+    it "asks before finishing a story with open tasks, of any type" do
+      [ story(state: "started"), bug(state: "started"), chore(state: "started") ].each do |started|
+        expect(described_class.finish(started, actor: Actor::OWNER, today:, open_tasks: 1)).to refused(:tasks_open)
+      end
+    end
+
+    it "finishes with open tasks once the owner says so" do
+      finished = described_class.finish(story(state: "started"), actor: Actor::OWNER, today:, open_tasks: 2, despite_open_tasks: true)
+
+      expect(finished.story.state).to eq("finished")
+    end
+
+    it "never lets an agent finish with open tasks, even with the words of the owner" do
+      [ Actor.agent("claude"), Actor.agent("claude", order: "termínala") ].each do |actor|
+        expect(described_class.finish(story(state: "started"), actor:, today:, open_tasks: 1, despite_open_tasks: true)).to refused(:tasks_open)
+      end
+    end
+
     it "lets only the owner accept, whatever the type" do
       [ Actor.agent("claude"), Actor::IMPORT, Actor.new(id: nil), Actor.new(id: "") ].each do |actor|
         expect(described_class.accept(story(state: "delivered"), actor:, today:)).to refused(:only_the_owner_accepts)

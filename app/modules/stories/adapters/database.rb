@@ -61,6 +61,10 @@ module Stories
         end
       end
 
+      def open_tasks(story_id)
+        Task.where(story_id:, done: false).count
+      end
+
       def add_tasks(story_id, tasks, actor:, now:)
         story = Story.find(story_id)
         story.project.with_lock do

@@ -45,9 +45,11 @@ module Stories
         Change.new(story: story.with(state: "started", list: "current"), event: "started", place: (:top unless story.list == "current"))
       end
 
-      def finish(story, actor:, today:)
+      # Open tasks ask once (rule 8). Only the owner answers, so an agent is told why and finishes nothing.
+      def finish(story, actor:, today:, open_tasks: 0, despite_open_tasks: false)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:wrong_state) unless story.state == "started"
+        return Refusal.new(:tasks_open) if open_tasks.positive? && !(despite_open_tasks && actor.owner?)
         return finished_chore(story, actor:, today:) if story.chore?
 
         Change.new(story: story.with(state: "finished", rejection_reason: nil), event: "finished")

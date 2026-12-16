@@ -1,0 +1,19 @@
+<% left = record.tasks.reject(&:done) %>
+<% if left.any? %>
+  <div class="dialog-backdrop">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="finish-pending-<%= record.id %>">
+      <h2 class="dialog-title" id="finish-pending-<%= record.id %>"><%= t(".title", count: left.size) %></h2>
+      <% if left.one? %>
+        <p><%= t(".one_left_html", task: left.first.body, number: record.number, title: record.title) %></p>
+      <% else %>
+        <p><%= t(".many_left_html", number: record.number, title: record.title) %></p>
+        <ul class="dialog-tasks"><% left.each do |task| %><li><%= task.body %></li><% end %></ul>
+      <% end %>
+      <div class="dialog-buttons">
+        <%= story_button t(".finish_anyway", count: left.size), finish_story_path(record), story: record.id, params: { despite_open_tasks: "1" },
+              class: "button button-outline" %>
+        <%= link_to t(".keep_working"), without_finishing_path, class: "button", data: { turbo_action: "replace", controller: "focus" } %>
+      </div>
+    </div>
+  </div>
+<% end %>

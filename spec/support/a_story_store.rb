@@ -136,6 +136,15 @@ RSpec.shared_examples "a story store" do
       expect(store.change_task(task, **by) { refusal }).to eq(refusal)
     end
 
+    it "counts the tasks of the story that are not done" do
+      other = add("Otra").story_id
+      store.add_tasks(other, [ item("Ajena") ], **by)
+      task = add_tasks(item("Uno"), item("Dos", done: true), item("Tres")).first
+      store.change_task(task, **by) { |saved| Stories::Domain::Tasks.check(saved, done: true) }
+
+      expect(store.open_tasks(id)).to eq(1)
+    end
+
     it "removes a task, and keeps its text in the event" do
       task = add_tasks(item("Uno")).first
 

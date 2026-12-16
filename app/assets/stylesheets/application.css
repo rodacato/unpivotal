@@ -543,6 +543,15 @@ summary::-webkit-details-marker { display: none; }
 .reject label { font-weight: 700; }
 .reject-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 
+.dialog-backdrop { position: fixed; inset: 0; z-index: 4; display: flex; justify-content: center; align-items: flex-start; padding: 170px 16px 0; background: rgb(20 24 28 / 50%); }
+.dialog { display: flex; flex-direction: column; gap: 16px; width: min(520px, 100%); padding: 20px 22px 22px; border-top: 4px solid var(--frame); background: #fff; color: var(--text); font-size: 14px; line-height: 1.5; text-align: left; }
+.dialog p { margin: 0; }
+.dialog .number { margin: 0; color: inherit; font-size: 13px; }
+.dialog-title { margin: 0; font-size: 17px; font-weight: 700; }
+.dialog-tasks { margin: -8px 0 0; padding-left: 20px; }
+.dialog-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.dialog-buttons form { display: contents; }
+
 .add { display: flex; flex-direction: column; gap: 13px; padding: 12px; border-bottom: 2px solid var(--frame); background: #fff; }
 .add-title { font-weight: 600; }
 .add-keys { margin-top: 7px; }
