@@ -1,11 +1,11 @@
 import { sayProblem } from "notice"
 
 // A form that could not be sent keeps its text where it was written, and its button sends it again (rule 25).
-// Nothing is kept outside the page: closing it with the text still unsent is warned about, not saved elsewhere.
+// Nothing is kept outside the page: leaving it with that text still unsent asks first.
 
 const FAILED = "No se pudo guardar. Tu texto sigue aquí."
 const NOT_DONE = "No se pudo hacer: no hay conexión o el servidor falló. Inténtalo de nuevo."
-const LEAVING = "Tienes texto sin guardar. Reinténtalo o bórralo, y sigue."
+const LEAVING = "Tienes texto sin guardar. ¿Salir de todos modos y perderlo?"
 const TEXT = "textarea, input[type=text]"
 
 // A button alone has no text to keep, so it only says what happened.
@@ -25,14 +25,27 @@ export function failSave(form) {
   said.textContent = FAILED
 }
 
-// The text that was not sent, if any is still written.
-export function unsentText() {
-  return [...document.querySelectorAll("form[data-failed]")]
-    .some((form) => [...form.querySelectorAll(TEXT)].some((field) => field.value.trim()))
+// Sending it again starts clean, so an answer that works is never taken for one more failure.
+export function retrying(form) {
+  if (!("failed" in form.dataset)) return
+
+  delete form.dataset.failed
+  form.querySelector(".save-failed")?.remove()
+  const button = form.querySelector("[data-label]")
+  if (button) {
+    setLabel(button, button.dataset.label)
+    delete button.dataset.label
+  }
 }
 
-export function stopLeaving() {
-  sayProblem(LEAVING)
+// Only what was written and not sent counts: a field that still holds what the page brought is not lost.
+export function unsentText() {
+  return [...document.querySelectorAll("form[data-failed]")]
+    .some((form) => [...form.querySelectorAll(TEXT)].some((field) => field.value.trim() && field.value !== field.defaultValue))
+}
+
+export function leaveAnyway() {
+  return window.confirm(LEAVING)
 }
 
 function labelOf(button) {

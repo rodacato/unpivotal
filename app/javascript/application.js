@@ -3,7 +3,7 @@ import "controllers"
 import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { stopForDraft } from "drafts"
-import { failSave, unsentText, stopLeaving } from "failed_saves"
+import { failSave, retrying, unsentText, leaveAnyway } from "failed_saves"
 
 // A refresh changes the page in place. It never replaces a text that someone may be writing.
 document.addEventListener("turbo:before-morph-element", (event) => {
@@ -40,9 +40,18 @@ document.addEventListener("submit", (event) => {
   if (changesStory && changesStory.split(",").some(stopForDraft)) event.preventDefault()
 }, true)
 
-// The button that sent a form, so a failed one can offer to send it again from the same button.
+// The button that sent a form, so a failed one can offer to send it again from the same button. While a form is
+// being sent, the page it answers with is the one asked for, so it is never stopped as leaving.
+let sending = 0
+
 document.addEventListener("turbo:submit-start", (event) => {
   event.target.lastSubmitter = event.detail.formSubmission.submitter
+  retrying(event.target)
+  sending += 1
+})
+
+document.addEventListener("turbo:submit-end", () => {
+  sending = Math.max(0, sending - 1)
 })
 
 // Without a connection a form is not sent; when the server fails, its page would replace the text. Both keep it.
@@ -59,16 +68,14 @@ document.addEventListener("turbo:before-fetch-response", (event) => {
   failSave(form)
 })
 
-// A text that was not sent is never left behind without a word: the browser asks before closing, and the app stays.
+// A text that was not sent is never left behind without asking, whether the browser closes or a link goes elsewhere.
+// Back and Forward are the exception: Turbo restores those pages without an event that can stop them.
 window.addEventListener("beforeunload", (event) => {
   if (unsentText()) event.preventDefault()
 })
 
 document.addEventListener("turbo:before-visit", (event) => {
-  if (!unsentText()) return
-
-  event.preventDefault()
-  stopLeaving()
+  if (sending === 0 && unsentText() && !leaveAnyway()) event.preventDefault()
 })
 
 // What is too large never reaches a page that could explain it. What was written stays.
