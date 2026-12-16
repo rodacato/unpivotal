@@ -19,9 +19,9 @@ export default class extends Controller {
   }
 
   edit() {
-    const height = this.textTarget.offsetHeight
+    // A floor, not a height, so the field still grows with its text (field-sizing in application.css).
+    this.fieldTarget.style.minHeight = `${this.textTarget.offsetHeight}px`
     this.editorTarget.open = true
-    this.fieldTarget.style.height = `${Math.max(height, this.fieldTarget.scrollHeight)}px`
     this.fieldTarget.focus()
   }
 
