@@ -305,29 +305,33 @@ RSpec.describe "What an agent writes", type: :request do
 
     def read = use("read_story", token:, project: cafe.name, story: story.number)
 
-    it "adds one task per line, and reads them in order with their place" do
+    it "adds one task per line, and reads them in order with their id" do
       write("add_tasks", story: story.number, text: "- Mostrar el último pedido\n- [x] Copiar el pedido al carrito")
+      first, second = story.tasks.ids
 
-      expect(read[:tasks]).to eq([ { task: 1, text: "Mostrar el último pedido", done: false }, { task: 2, text: "Copiar el pedido al carrito", done: true } ])
+      expect(read[:tasks]).to eq([ { task: first, text: "Mostrar el último pedido", done: false }, { task: second, text: "Copiar el pedido al carrito", done: true } ])
       expect(story.events.last).to have_attributes(kind: "tasks_added", actor: "agent:claude")
     end
 
-    it "checks a task by its place, and opens it again" do
-      run(:AddTasks, story.id, text: "Uno\nDos")
-      write("check_task", story: story.number, task: 2, done: true)
-      expect(read[:tasks].map { |task| task[:done] }).to eq([ false, true ])
+    it "checks the task that read_story named, also after one before it was removed, and opens it again" do
+      run(:AddTasks, story.id, text: "Uno\nDos\nTres")
+      named = read[:tasks].find { |task| task[:text] == "Tres" }[:task]
+      run(:RemoveTask, story.tasks.first.id)
 
-      write("check_task", story: story.number, task: 2, done: false)
+      write("check_task", story: story.number, task: named, done: true)
+      expect(read[:tasks].map { |task| [ task[:text], task[:done] ] }).to eq([ [ "Dos", false ], [ "Tres", true ] ])
+
+      write("check_task", story: story.number, task: named, done: false)
       expect(story.events.last(2).map(&:kind)).to eq(%w[task_done task_reopened])
     end
 
-    it "says why a list was refused, and that a place has no task, and writes nothing" do
+    it "says why a list was refused, and that a task of another story is not in this one, and writes nothing" do
       run(:AddTasks, story.id, text: "Uno")
+      other = add_story(cafe, "Otra").tap { |with_tasks| run(:AddTasks, with_tasks.id, text: "Ajena") }
       before = everything
 
       expect(write("add_tasks", story: story.number, text: "a" * 251)).to include(refused: "task_too_long")
-      expect(write("check_task", story: story.number, task: 2, done: true)).to eq(problem: "Story ##{story.number} has no task 2.")
-      expect(write("check_task", story: story.number, task: 0, done: true)).to include("less than: 1")
+      expect(write("check_task", story: story.number, task: other.tasks.first.id, done: true)).to eq(problem: "Story ##{story.number} has no task #{other.tasks.first.id}.")
       expect(everything).to eq(before)
     end
   end

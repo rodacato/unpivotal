@@ -1,10 +1,10 @@
 module Agents
   class CheckTask < WritingTool
-    description "Marks a task of a story as done, or opens it again. read_story lists the tasks in order."
+    description "Marks a task of a story as done, or opens it again. read_story gives each task with its id."
     takes(
       required: %i[story task done],
       **STORY,
-      task: { type: "integer", minimum: 1, description: "Place of the task in the story, as read_story gives it: 1 for the first." },
+      task: { type: "integer", description: "The task value of the task, as read_story gives it. It is an id, not its place in the list." },
       done: { type: "boolean", description: "true when it is done, false to open it again." }
     )
     only_adds
@@ -13,7 +13,7 @@ module Agents
 
     def change(story:, task:, done:, **where)
       story = find_story(story, **where)
-      found = story.tasks.offset(task - 1).first || problem("Story ##{story.number} has no task #{task}.")
+      found = story.tasks.find_by(id: task) || problem("Story ##{story.number} has no task #{task}.")
       outcome(UseCases::CheckTask.new.call(found.id, done:, actor:), story:)
     end
   end

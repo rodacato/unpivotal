@@ -95,6 +95,32 @@ RSpec.describe "The tasks of a story", type: :request do
     expect(story.tasks.map(&:body)).to eq([ "de la otra ventana" ])
   end
 
+  it "keeps a correction that is open, with what it holds, when its task is checked" do
+    run(:AddTasks, story.id, text: "Copiar el pedido")
+    get story_path(story)
+    correction = page.at_css(".task-correct")
+    field = correction.at_css("input[name=body]")["id"]
+    travel 1.second
+    submit(check_form("Copiar el pedido"), { _method: "patch", done: "1" })
+
+    expect(tasks).to eq([ [ true, "Copiar el pedido" ] ])
+    expect(page.at_css(".task-correct")["id"]).to eq(correction["id"])
+    expect(page.at_css(".task-correct input[name=body]")["id"]).to eq(field)
+  end
+
+  it "says that a task removed in another window is gone, and stays on the board" do
+    run(:AddTasks, story.id, text: "Uno\nDos")
+    get project_path(project, open: story.id)
+    form = check_form("Uno")
+    run(:RemoveTask, story.tasks.first.id)
+    submit(form, { _method: "patch", done: "1" })
+
+    expect(response).to have_http_status(:ok)
+    expect(request.path).to eq(project_path(project))
+    expect(notice).to include("Esa tarea ya no está.")
+    expect(tasks).to eq([ [ false, "Dos" ] ])
+  end
+
   it "removes a task, and the history keeps its text" do
     run(:AddTasks, story.id, text: "Uno\nDos")
     get story_path(story)

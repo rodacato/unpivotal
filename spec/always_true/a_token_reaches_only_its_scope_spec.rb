@@ -6,7 +6,7 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
   let!(:pendientes) { create_project(name: "Mis pendientes", space: "Empleo", repository: "github.com/empleo/pendientes") }
   let!(:outside) { add_story(pendientes, "Documentar las altas") }
   let!(:blocker) { run(:Block, outside.id, reason: "Espera accesos").value!.data["blocker_id"] }
-  let!(:task) { run(:AddTasks, outside.id, text: "Pedir los accesos") }
+  let!(:task) { run(:AddTasks, outside.id, text: "Pedir los accesos").value!.data["task_ids"].first }
 
   def everything = [ Space, Project, Story, Note, Task, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
   def tools = ask_mcp("tools/list", token: token_of(create_agent(handle: "lista", name: "Lista")))["result"]["tools"].map { |tool| tool["name"] }
@@ -25,7 +25,7 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
       "estimate" => { **on_story, points: 5 },
       "add_note" => { **on_story, text: "Una nota" },
       "add_tasks" => { **on_story, text: "Una tarea" },
-      "check_task" => { **on_story, task: 1, done: true },
+      "check_task" => { **on_story, task:, done: true },
       "block" => { **on_story, reason: "Otra cosa" },
       "unblock" => { **on_story, blocker: },
       "start" => on_story, "finish" => on_story, "deliver" => on_story,
@@ -67,6 +67,15 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
       said = use("block", token:, model: "x", project: cafe.name, story: inside.number, blocked_by: story.number, blocked_by_project: project.name)
       expect(said).to eq(problem: "There is no project with that name.")
     end
+    expect(everything).to eq(before)
+  end
+
+  it "answers a task of a story outside the token, named from a story inside, as one that the story does not have" do
+    inside = add_story(cafe, "Pagar con tarjeta")
+    before = everything
+
+    said = use("check_task", token: token_of(claude, project: cafe), model: "x", project: cafe.name, story: inside.number, task:, done: true)
+    expect(said).to eq(problem: "Story ##{inside.number} has no task #{task}.")
     expect(everything).to eq(before)
   end
 

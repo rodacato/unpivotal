@@ -12,11 +12,21 @@ module Journal
 
       module_function
 
-      # The progress that is left in some events, in order, without what was undone later.
+      # The progress that is left in some events, in order, without what was undone or reopened later.
       def standing(events)
-        taken_back = events.group_by(&:story_id).values.flat_map { |story_events| undone_in(story_events) }
+        taken_back = events.group_by(&:story_id).values.flat_map { |story_events| undone_in(story_events) } + reopened_in(events)
         (events - taken_back).select { |event| KINDS.include?(event.kind) && event.actor.counts? }
       end
+
+      # A task done and then opened again was not finished. Done once more after that, it counts.
+      def reopened_in(events)
+        reopened = Set.new
+        events.reverse.select do |event|
+          reopened.add(event.task_id) if event.kind == "task_reopened"
+          event.kind == "task_done" && reopened.delete?(event.task_id)
+        end
+      end
+      private_class_method :reopened_in
 
       def undone_in(events)
         events.reject { |event| NEVER_UNDONE.include?(event.kind) }

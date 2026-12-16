@@ -7,7 +7,7 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
       accepted_shown: params[:accepted_shown] == "1",
       rejecting: params[:rejecting].to_i,
       choosing_points: params[:choosing_points].to_i,
-      correcting: params[:correcting].to_s[/\A(?:task-)?\d+-\d+\z/],
+      correcting: params[:correcting].to_s[/\A(?:\d+-\d+|task-\d+-\h{12})\z/],
       searching: params[:searching] == "1"
     )
   end
@@ -27,12 +27,12 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   # Names the text that a correction started from. After a conflict it keeps the old name, so the page
   # keeps what the owner wrote.
   def version_of(note)
-    version(note.id.to_s, note)
+    version(note.id.to_s, note.updated_at.strftime("%s%6N"))
   end
 
-  # The same for a task, whose id may also be that of a note.
+  # The same for a task, whose id may also be that of a note. It comes from its text, so ticking it keeps a correction open.
   def task_version_of(task)
-    version("task-#{task.id}", task)
+    version("task-#{task.id}", Digest::SHA256.hexdigest(task.body).first(12))
   end
 
   # The panels in view, from those that the project keeps open. With three, a search takes the place of the last one, which
@@ -56,9 +56,9 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
 
   private
 
-  def version(name, record)
+  def version(name, mark)
     return correcting if correcting&.start_with?("#{name}-")
 
-    "#{name}-#{record.updated_at.strftime("%s%6N")}"
+    "#{name}-#{mark}"
   end
 end

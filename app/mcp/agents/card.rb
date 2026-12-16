@@ -22,9 +22,9 @@ module Agents
       ).compact
     end
 
-    # task is the place that check_task takes.
+    # In order. task is the id that check_task takes, which stays the same when another task is removed.
     def tasks(story)
-      story.tasks.each_with_index.map { |task, index| { task: index + 1, text: task.body, done: task.done } }
+      story.tasks.map { |task| { task: task.id, text: task.body, done: task.done } }
     end
 
     def waits_for(blocker, story, token)
