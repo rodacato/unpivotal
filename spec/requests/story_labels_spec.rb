@@ -87,6 +87,20 @@ RSpec.describe "The labels of a story", type: :request do
     expect(page.css("#panel-search .row-title").map { |title| title.text.sub(/\A#\d+/, "") }).to eq([ "Pagar con tarjeta guardada" ])
   end
 
+  it "keeps only the stories that have every label searched, and the words too" do
+    both = add_story(cafe, "Propina sugerida")
+    run(:AddLabel, both.id, text: "pagos")
+    run(:AddLabel, both.id, text: "necesita diseño")
+    run(:AddLabel, story.id, text: "pagos")
+    get project_path(cafe)
+
+    submit(page.at_css("form.search"), { text: "etiqueta:pagos etiqueta:\"Necesita Diseño\"", project_id: cafe.id })
+    expect(page.css("#panel-search .row-title").map { |title| title.text.sub(/\A#\d+/, "") }).to eq([ "Propina sugerida" ])
+
+    submit(page.at_css("form.search"), { text: "etiqueta:pagos tarjeta", project_id: cafe.id })
+    expect(page.css("#panel-search .row-title").map { |title| title.text.sub(/\A#\d+/, "") }).to eq([ "Pagar con tarjeta guardada" ])
+  end
+
   it "lists the labels of the project by name in their panel, with their stories in the panels" do
     archived = add_story(cafe, "Vieja")
     run(:AddLabel, archived.id, text: "pagos")
