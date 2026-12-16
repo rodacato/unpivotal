@@ -49,7 +49,7 @@
     <ul class="archived">
       <% lessons.each do |note| %>
         <li>
-          <%= link_to story_path(note.story, anchor: "note-#{note.id}") do %><%= story_number(note.story.number) %><%= note.body %><% end %>
+          <%= link_to story_path(note.story, anchor: "note-#{note.id}") do %><%= story_number(note.story.number) %><%= markdown_words(note.body) %><% end %>
         </li>
       <% end %>
     </ul>

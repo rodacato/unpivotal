@@ -29,7 +29,7 @@
       </div>
       <div class="story-part">
         <h2 class="story-heading"><%= t(".description") %></h2>
-        <%= render "stories/text_field", record: @story, field: "description", label: t(".description"), placeholder: t(".description_placeholder"), rows: 6 %>
+        <%= render "stories/description", record: @story, rows: 6 %>
       </div>
     </div>
   </section>

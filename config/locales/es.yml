@@ -628,13 +628,16 @@ es:
       older:
         one: "Ver %{count} anterior"
         other: "Ver %{count} anteriores"
+    description:
+      description: "Descripción"
+      placeholder: "Qué hace y cuándo está lista"
+      edit: "Editar"
     open:
       open_big: "Abrir en grande"
       history: "Historial"
       title: "Título"
       notes: "Notas"
       description: "Descripción"
-      description_placeholder: "Qué hace y cuándo está lista"
       archive: "Archivar"
       archive_number: "Archivar #%{number}"
     place:
@@ -676,7 +679,6 @@ es:
       rejected: "Rechazada:"
       notes: "Notas"
       description: "Descripción"
-      description_placeholder: "Qué hace y cuándo está lista"
       details: "Detalles"
       arrival: "Llegada"
       iteration: "Iteración"

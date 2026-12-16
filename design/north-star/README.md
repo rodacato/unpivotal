@@ -102,7 +102,8 @@ What is built differs from the images on purpose in this:
   cannot be the only way. It also has **Archivar**.
 - A feature dropped on the plan without points asks for them in that place.
 - The band says "6 en curso" when nothing in progress has points, because the pace bar would look empty.
-- The description is always a text field while it is plain text. "Editar" comes with markdown.
+- The description is a field while it is empty. Written, it reads as markdown, and **Editar** under it opens the field,
+  where the image has it beside the heading. An image in markdown becomes a link to it, so the page fetches nothing.
 - Rejecting from a panel asks for the reason inside that panel, not on the full page.
 - The project menu says how many stories are in progress until releases give it a date to show.
 - A release in the plan has its number, its Accept, and "1 semana tarde" first under its title, where the images have the

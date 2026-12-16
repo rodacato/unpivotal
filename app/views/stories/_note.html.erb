@@ -1,6 +1,6 @@
 <li class="note" id="note-<%= note.id %>" <%= "data-resumes-here" if note == resumes_at %>>
   <span class="label"><% if note.lesson %><strong><%= t(".lesson") %></strong> <% end %><% if note == resumes_at %><strong><%= t(".left_off") %></strong> <% end %><%= [ moment(note.created_at), signature(signed[note.id]) ].compact.join(" · ") %></span>
-  <div class="note-body"><%= note.body %></div>
+  <div class="note-body markdown"><%= markdown(note.body) %></div>
   <% version = @state.version_of(note) %>
   <details class="note-correct" id="correct-<%= version %>" <%= "open" if @state.correcting == version %>>
     <summary aria-label="<%= t(".correct_note_of", moment: moment(note.created_at)) %>"><%= t(".correct") %></summary>

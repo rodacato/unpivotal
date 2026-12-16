@@ -1,0 +1,11 @@
+<%# While empty it is a field. Written, it reads as markdown, and Editar opens the field, which updates the text on each save. %>
+<% if record.description.blank? %>
+  <%= render "stories/text_field", record:, field: "description", label: t(".description"), placeholder: t(".placeholder"), rows: %>
+<% else %>
+  <div class="markdown" id="description-text-<%= record.id %>"><%= markdown(record.description) %></div>
+  <details class="description-edit">
+    <summary><%= t(".edit") %></summary>
+    <%= render "stories/text_field", record:, field: "description", label: t(".description"), placeholder: t(".placeholder"), rows:,
+               preview: "#description-text-#{record.id}" %>
+  </details>
+<% end %>

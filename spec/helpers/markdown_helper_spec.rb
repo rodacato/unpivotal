@@ -1,0 +1,44 @@
+require "rails_helper"
+
+RSpec.describe MarkdownHelper, type: :helper do
+  def html(text) = Nokogiri::HTML5.fragment(helper.markdown(text))
+
+  it "gives emphasis, lists, code and a line break as written" do
+    out = html("**Está lista cuando:**\n- El inicio muestra el pedido\n- Un toque lo copia\n\nUna línea\ny la siguiente con `código`")
+
+    expect(out.at_css("strong").text).to eq("Está lista cuando:")
+    expect(out.css("li").map(&:text)).to eq([ "El inicio muestra el pedido", "Un toque lo copia" ])
+    expect(out.at_css("br")).to be_present
+    expect(out.at_css("code").text).to eq("código")
+  end
+
+  it "renders no raw HTML, so a script is never on the page" do
+    out = helper.markdown("Antes <script>alert(1)</script> <b onclick=\"x()\">y</b> después")
+
+    expect(out).not_to include("<script", "onclick", "<b")
+    expect(out).to include("Antes", "después")
+  end
+
+  it "keeps a link only to http(s), with no referrer, and leaves the words of any other" do
+    out = html("[web](https://ejemplo.mx/a) [js](javascript:alert(1)) [vb](vbscript:msgbox) [datos](data:text/html,hola) [local](/ajustes)")
+
+    expect(out.css("a").map { |link| [ link.text, link["href"], link["rel"] ] }).to eq([ [ "web", "https://ejemplo.mx/a", "noopener noreferrer" ] ])
+    expect(out.text.squish).to eq("web js vb datos local")
+  end
+
+  it "turns an image into a link that the owner can choose to open, so the browser fetches nothing (N1)" do
+    out = html("![boceto](https://ejemplo.mx/boceto.png) ![otra](data:image/png;base64,AAAA)")
+
+    expect(out.css("img")).to be_empty
+    expect(out.css("a").map { |link| [ link.text, link["href"] ] }).to eq([ [ "boceto", "https://ejemplo.mx/boceto.png" ] ])
+    expect(out.text.squish).to eq("boceto otra")
+  end
+
+  it "gives code blocks no colours, which would come as styles" do
+    expect(helper.markdown("```ruby\nputs 1\n```")).to eq("<pre><code>puts 1\n</code></pre>\n")
+  end
+
+  it "gives the words without marks for a line with no room for them" do
+    expect(helper.markdown_words("**Falta** el caso\n- uno\n- [dos](https://ejemplo.mx)")).to eq("Falta el caso uno dos")
+  end
+end

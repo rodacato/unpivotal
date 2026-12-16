@@ -17,6 +17,9 @@ gem "stimulus-rails"
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
 
+# Renders descriptions and notes written in markdown; Rails has no renderer [https://github.com/gjtorikian/commonmarker]
+gem "commonmarker", "~> 3.0"
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
