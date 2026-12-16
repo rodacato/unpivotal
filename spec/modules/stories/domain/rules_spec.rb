@@ -211,6 +211,26 @@ RSpec.describe Stories::Domain::Rules do
     end
   end
 
+  describe "changing project" do
+    let(:home) { described_class::Home.new(project_id: 1, space_id: 10) }
+    let(:other) { described_class::Home.new(project_id: 2, space_id: 10) }
+
+    it "arrives Unstarted at the top of the Icebox of another project of its space, and can be undone" do
+      change = described_class.change_project(story(state: "started", list: "current"), from: home, to: other)
+
+      expect(change).to have_attributes(event: "changed_project", place: :top)
+      expect(change.story).to have_attributes(list: "icebox", state: "unstarted", estimate: 3)
+      expect(described_class::UNDOABLE).to include("changed_project")
+    end
+
+    it "never leaves its space, its project, an accept or the archive" do
+      expect(described_class.change_project(story, from: home, to: other.with(space_id: 11))).to refused(:other_space)
+      expect(described_class.change_project(story, from: home, to: home)).to refused(:already_there)
+      expect(described_class.change_project(story(state: "accepted", list: "current"), from: home, to: other)).to refused(:accepted_stays)
+      expect(described_class.change_project(story(archived: true), from: home, to: other)).to refused(:archived)
+    end
+  end
+
   it "lets an agent give the first points and not change them" do
     claude = Actor.agent("claude")
     unestimated = story(list: "icebox", estimate: nil)

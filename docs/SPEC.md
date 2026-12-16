@@ -57,7 +57,8 @@ Status and panel names stay in English in the interface.
 8. Finish with open tasks asks once, and can go on.
 9. Stories are archived and can be restored. Purging is separate (see Privacy).
 10. A story can move to another project of the same space. Nothing ever changes space. It takes the next number of its new
-    project, and its old number still leads to it.
+    project, and its old number still leads to it. It arrives Unstarted at the top of that Icebox, with its labels by
+    name. An accepted or archived story stays. Only the owner moves one, on the screen.
 
 ### Plan
 11. Velocity is the mean of the last three closed iterations, rounded down, at least 1. Missing ones

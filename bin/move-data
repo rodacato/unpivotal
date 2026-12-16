@@ -10,7 +10,7 @@ direction="${1:-}"
 database="${2:-unpivotal_production}"
 export PGHOST="${DATABASE_HOST:-}" PGUSER="${DATABASE_USERNAME:-}" PGPASSWORD="${DATABASE_PASSWORD:-}"
 
-tables=(spaces projects project_pauses labels stories story_labels tasks notes blockers events weeks_off)
+tables=(spaces projects project_pauses labels stories story_aliases story_labels tasks notes blockers events weeks_off)
 end_mark="-- unpivotal: everything is above this line"
 
 ask() { psql --no-psqlrc --dbname "$database" --tuples-only --no-align --command "$1"; }

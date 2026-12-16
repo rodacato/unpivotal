@@ -8,7 +8,8 @@ class SearchesController < ApplicationController
 
   def show
     @space = chosen_space
-    @search = Search.new(session[:search], within: @space ? Story.where(project: @space.projects) : Story.all)
+    projects = @space ? @space.projects : Project.all
+    @search = Search.new(session[:search], within: Story.where(project: projects), aliases_in: projects)
   end
 
   private

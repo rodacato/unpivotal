@@ -537,6 +537,38 @@ ALTER SEQUENCE public.stories_id_seq OWNED BY public.stories.id;
 
 
 --
+-- Name: story_aliases; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.story_aliases (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    number integer NOT NULL,
+    story_id bigint NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: story_aliases_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.story_aliases_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: story_aliases_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.story_aliases_id_seq OWNED BY public.story_aliases.id;
+
+
+--
 -- Name: story_labels; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -727,6 +759,13 @@ ALTER TABLE ONLY public.stories ALTER COLUMN id SET DEFAULT nextval('public.stor
 
 
 --
+-- Name: story_aliases id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_aliases ALTER COLUMN id SET DEFAULT nextval('public.story_aliases_id_seq'::regclass);
+
+
+--
 -- Name: story_labels id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -865,6 +904,14 @@ ALTER TABLE ONLY public.spaces
 
 ALTER TABLE ONLY public.stories
     ADD CONSTRAINT stories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: story_aliases story_aliases_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_aliases
+    ADD CONSTRAINT story_aliases_pkey PRIMARY KEY (id);
 
 
 --
@@ -1053,6 +1100,20 @@ CREATE UNIQUE INDEX index_stories_on_project_id_and_number ON public.stories USI
 
 
 --
+-- Name: index_story_aliases_on_project_id_and_number; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_story_aliases_on_project_id_and_number ON public.story_aliases USING btree (project_id, number);
+
+
+--
+-- Name: index_story_aliases_on_story_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_story_aliases_on_story_id ON public.story_aliases USING btree (story_id);
+
+
+--
 -- Name: index_story_labels_on_label_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1166,6 +1227,14 @@ ALTER TABLE ONLY public.agent_tokens
 
 
 --
+-- Name: story_aliases fk_rails_971cd02a4f; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_aliases
+    ADD CONSTRAINT fk_rails_971cd02a4f FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
 -- Name: events fk_rails_986bef1da6; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1238,6 +1307,14 @@ ALTER TABLE ONLY public.blockers
 
 
 --
+-- Name: story_aliases fk_rails_deca525cba; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.story_aliases
+    ADD CONSTRAINT fk_rails_deca525cba FOREIGN KEY (story_id) REFERENCES public.stories(id);
+
+
+--
 -- Name: story_labels fk_rails_f21e32ccbb; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1252,6 +1329,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261216200000'),
 ('20261216180000'),
 ('20261215200000'),
 ('20261215180000'),

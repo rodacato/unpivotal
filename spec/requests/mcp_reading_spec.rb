@@ -107,6 +107,18 @@ RSpec.describe "What an agent reads", type: :request do
     expect(said_an_error?).to be(true)
   end
 
+  it "never finds a story by a number that it left in another project" do
+    scoped = token_of(create_agent(handle: "otro", name: "Otro", role: "review"), project: cafe)
+    shop = create_project(name: "Tienda en línea")
+    add_story(cafe, "Repetir el pedido")
+    moved = add_story(cafe, "Pagar con tarjeta")
+    old = moved.number
+    run(:ChangeProject, moved.id, project_id: shop.id)
+
+    expect(use("search", token: scoped, text: "##{old}", project: cafe.name)[:stories]).to be_empty
+    expect(use("search", token:, text: "##{old}", project: shop.name)[:stories]).to be_empty
+  end
+
   it "reads a story whole, with who wrote each note" do
     story = add_story(cafe, "Pagar con tarjeta", description: "Sin volver a escribirla.")
     run(:WriteNote, story.id, body: "Mía")

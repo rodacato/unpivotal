@@ -5,7 +5,7 @@ class ProjectsController < ApplicationController
     session[:project_id] = @project.id
     @board = Board.new(@project, today: Date.current)
     @state = BoardState.from(params)
-    @search = Search.new(session[:search], within: @project.stories) if @state.searching
+    @search = Search.new(session[:search], within: @project.stories, aliases_in: Project.where(id: @project.id)) if @state.searching
   end
 
   def new

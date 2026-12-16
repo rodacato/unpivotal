@@ -101,7 +101,8 @@ What is built differs from the images on purpose in this:
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
 - An open story has a **Lugar** line to move it up, down, to the Backlog or to the Icebox, because dragging
-  cannot be the only way. It also has **Archivar**.
+  cannot be the only way. It also has **Archivar**, and a **Proyecto** line with "Pasar a …" for each other project of
+  its space, drawn as the Lugar line is.
 - A feature dropped on the plan without points asks for them in that place.
 - The band says "6 en curso" when nothing in progress has points, because the pace bar would look empty.
 - The description is a field while it is empty. Written, it reads as markdown; **Editar** puts the field in its place, and
