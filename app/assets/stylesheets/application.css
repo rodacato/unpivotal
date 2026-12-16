@@ -291,6 +291,26 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .button-small { height: 26px; padding: 0 10px; font-size: 12px; }
 .button:disabled { opacity: .45; cursor: default; }
 .selection-clear { margin-left: auto; }
+.strip > .selection { overflow: visible; }
+.selection-more { position: relative; }
+.selection-more summary { list-style: none; cursor: pointer; }
+.selection-more summary::-webkit-details-marker { display: none; }
+.selection[data-empty] .selection-more summary { opacity: .45; pointer-events: none; }
+.selection-menu {
+  position: absolute;
+  z-index: 4;
+  top: 32px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--frame);
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 15%);
+}
+.selection-menu .field { width: 220px; height: 28px; font-size: 13px; }
+.selection-projects { flex-direction: column; align-items: flex-start; }
 .row-check { flex-shrink: 0; width: 16px; height: 16px; margin: 0 0 0 6px; accent-color: var(--frame); cursor: pointer; }
 .path + .left-off + .today { margin-left: 0; }
 .path { display: flex; gap: 8px; }

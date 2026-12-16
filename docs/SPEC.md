@@ -131,8 +131,9 @@ Status and panel names stay in English in the interface.
     planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
     apart.
 32. Several stories can be selected to label, put in an epic, send to the Backlog or the Icebox, move to another project or archive.
-    They keep their order: at the end of the Backlog, on top of the Icebox. A feature without points stays in the Icebox,
-    and the notice says which. One Deshacer takes all of them back.
+    Each one goes through what one story does, and they keep their order: at the end of the Backlog, on top of an Icebox.
+    A feature without points stays in the Icebox, and the notice says which. One Deshacer takes all of them back,
+    except a label, which comes off as on one story.
 33. Pasting a list into tasks makes one task per line.
 
 ### Moving in

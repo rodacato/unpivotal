@@ -12,11 +12,11 @@ RSpec.describe "Changing several stories at once", type: :request do
   def hidden(form) = form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }
   def boxes = page.css("input.row-check[form=selection]")
 
-  def send_chosen(to, *stories, project: cafe)
+  def send_chosen(to, *stories, project: cafe, **fields)
     get project_path(project, selecting: 1)
     form = page.at_css("form#selection")
-    expect(form.at_css("button[name=to][value=#{to}]")).to be_present
-    submit(form, hidden(form).merge("to" => to, "ids" => stories.map(&:id)))
+    expect(form.at_css("button[name=to][value='#{to}']")).to be_present
+    submit(form, hidden(form).merge("to" => to, "ids" => stories.map(&:id), **fields.stringify_keys))
   end
 
   def undo_all
@@ -131,6 +131,68 @@ RSpec.describe "Changing several stories at once", type: :request do
     send_chosen("archive", one, two)
 
     expect(page.at_css("#notice form")["data-changes-story"].split(",")).to contain_exactly(one.id.to_s, two.id.to_s)
+  end
+
+  it "gives every chosen story the label, as a story does, and one that had it keeps it once" do
+    one = add_story(cafe, "Una")
+    two = add_story(cafe, "Otra", panel: "icebox")
+    run(:AddLabel, two.id, text: "pagos")
+
+    send_chosen("label", one, two, label: "Pagos")
+
+    expect([ one, two ].map { |story| story.reload.labels.pluck(:name) }).to all(eq([ "pagos" ]))
+    expect(cafe.labels.pluck(:name)).to eq([ "pagos" ])
+    expect(notice).to start_with("2 historias tienen la etiqueta pagos.")
+    expect(page.at_css("#notice form")).to be_nil
+  end
+
+  it "labels nothing when the label cannot be written, and says why" do
+    one = add_story(cafe, "Una")
+
+    send_chosen("label", one, label: "pagos: tarjeta")
+
+    expect(one.reload.labels).to be_empty
+    expect(notice).to start_with("Una etiqueta va sin comas, dos puntos ni comillas.")
+  end
+
+  it "offers only the other projects of the space to move to" do
+    create_project(name: "Tienda en línea")
+    create_project(name: "Mis pendientes", space: "Empleo")
+
+    get project_path(cafe, selecting: 1)
+
+    expect(page.css("form#selection .selection-projects button").map(&:text)).to eq([ "Pasar a Tienda en línea" ])
+  end
+
+  it "moves the chosen stories on top of the other project's Icebox in their order, and one Deshacer brings them back" do
+    shop = create_project(name: "Tienda en línea")
+    add_story(shop, "Catálogo", panel: "icebox", points: nil)
+    started = take(add_story(cafe, "En curso"), "start")
+    planned = add_story(cafe, "Planeada")
+    numbers = [ started.number, planned.number ]
+
+    send_chosen("project:#{shop.id}", planned, started)
+
+    expect(titles(shop, "icebox")).to eq([ "En curso", "Planeada", "Catálogo" ])
+    expect(started.reload).to have_attributes(project: shop, state: "unstarted")
+    expect(notice).to start_with("2 historias pasaron a Tienda en línea, arriba del Icebox, en su orden.")
+
+    undo_all
+
+    expect([ started.reload, planned.reload ].map { |story| [ story.project, story.number ] }).to eq([ [ cafe, numbers[0] ], [ cafe, numbers[1] ] ])
+    expect(started).to have_attributes(list: "current", state: "started")
+  end
+
+  it "moves nothing to a project of another space" do
+    job = create_project(name: "Mis pendientes", space: "Empleo")
+    one = add_story(cafe, "Una")
+    get project_path(cafe, selecting: 1)
+    form = page.at_css("form#selection")
+
+    submit(form, hidden(form).merge("to" => "project:#{job.id}", "ids" => [ one.id ]))
+
+    expect(one.reload.project).to eq(cafe)
+    expect(notice).to start_with(I18n.t("refusals.project_gone"))
   end
 
   it "leaves alone a story of another project sent with the chosen ones" do

@@ -1,9 +1,33 @@
-<%= form_with url: project_selection_path(@project), method: :patch, id: "selection", class: "selection",
+<% others = @project.space.projects.where.not(id: @project.id).order(:name) %>
+<%= form_with url: project_selection_path(@project), method: :patch, id: "selection", class: "selection", "data-empty": "",
       data: { controller: "selection", action: "change@window->selection#count", turbo_action: "replace",
               selection_none_value: t(".none"), selection_one_value: t(".one"), selection_other_value: t(".other") } do |form| %>
   <strong data-selection-target="count" aria-live="polite"><%= t(".none") %></strong>
-  <% %w[backlog icebox archive].each do |to| %>
+  <details class="selection-more" name="selection-menu">
+    <summary class="button button-outline button-small"><%= t(".label") %></summary>
+    <div class="selection-menu">
+      <%= form.text_field :label, id: "selection-label", class: "field", maxlength: Stories::Domain::Labels::LONGEST, list: "selection-labels",
+            autocomplete: "off", "aria-label": t(".label_field"), data: { action: "keydown.enter->selection#label:prevent" } %>
+      <datalist id="selection-labels">
+        <% @project.labels.order(:name).each do |label| %><option value="<%= label.name %>"></option><% end %>
+      </datalist>
+      <%= form.button t(".put"), name: "to", value: "label", class: "button button-small", disabled: true, data: { selection_target: "action label" } %>
+    </div>
+  </details>
+  <% %w[backlog icebox].each do |to| %>
     <%= form.button t(".#{to}"), name: "to", value: to, class: "button button-outline button-small", disabled: true, data: { selection_target: "action" } %>
   <% end %>
+  <% if others.any? %>
+    <details class="selection-more" name="selection-menu">
+      <summary class="button button-outline button-small"><%= t(".project") %></summary>
+      <div class="selection-menu selection-projects">
+        <% others.each do |project| %>
+          <%= form.button t(".to", project: project.name), name: "to", value: "project:#{project.id}", class: "link", disabled: true, data: { selection_target: "action" } %>
+        <% end %>
+        <span class="secondary"><%= t(".arrives") %></span>
+      </div>
+    </details>
+  <% end %>
+  <%= form.button t(".archive"), name: "to", value: "archive", class: "button button-outline button-small", disabled: true, data: { selection_target: "action" } %>
   <%= link_to t(".clear"), board_path(@state, selecting: false), class: "button button-small selection-clear", data: { turbo_action: "replace" } %>
 <% end %>

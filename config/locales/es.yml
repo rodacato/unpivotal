@@ -112,6 +112,9 @@ es:
     left:
       one: "%{numbers} se quedó en el Icebox: le faltan puntos."
       other: "%{numbers} se quedaron en el Icebox: les faltan puntos."
+    labelled:
+      one: "1 historia tiene la etiqueta %{label}."
+      other: "%{count} historias tienen la etiqueta %{label}."
     unchanged:
       one: "1 historia se quedó como estaba: cambió desde que la elegiste."
       other: "%{count} historias se quedaron como estaban: cambiaron desde que las elegiste."
@@ -425,6 +428,9 @@ es:
         archive:
           one: "1 historia archivada."
           other: "%{count} historias archivadas."
+        project:
+          one: "1 historia pasó a %{project}, arriba del Icebox."
+          other: "%{count} historias pasaron a %{project}, arriba del Icebox, en su orden."
     search:
       in_project: "en el proyecto"
       in_space: "en %{space}"
@@ -476,6 +482,12 @@ es:
       icebox: "Mandar al Icebox"
       archive: "Archivar"
       clear: "Quitar selección"
+      label: "Etiquetar"
+      label_field: "Etiqueta para las seleccionadas"
+      put: "Poner"
+      project: "Mover a otro proyecto"
+      to: "Pasar a %{project}"
+      arrives: "Llegan arriba de su Icebox, sin empezar."
     backlog:
       empty: "Aquí va lo que sigue después de esta semana, en orden. Arrastra una idea del Icebox."
     band:

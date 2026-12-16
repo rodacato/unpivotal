@@ -13,7 +13,7 @@
   <% elsif (changed = flash[:changed]) %>
     <div class="notice" role="status" data-controller="notice" data-turbo-temporary>
       <%= icon "check", size: 12 %>
-      <span><%= t(".changed.#{changed["to"]}", count: changed["events"].size) %><% if changed["left"] %> <%= changed["left"] %><% end %></span>
+      <span><%= t(".changed.#{changed["to"]}", count: changed["events"].size, project: changed["project"]) %><% if changed["left"] %> <%= changed["left"] %><% end %></span>
       <%= button_to t(".undo"), undo_all_events_path, method: :patch, params: { ids: changed["events"] }, form: { data: { turbo_action: "replace", changes_story: Event.where(id: changed["events"]).pluck(:story_id).join(",") } }, class: "notice-undo" %>
       <button type="button" data-action="notice#close" aria-label="<%= t(".close") %>">×</button>
     </div>
