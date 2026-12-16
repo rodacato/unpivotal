@@ -41,4 +41,11 @@ RSpec.describe MarkdownHelper, type: :helper do
   it "gives the words without marks for a line with no room for them" do
     expect(helper.markdown_words("**Falta** el caso\n- uno\n- [dos](https://ejemplo.mx)")).to eq("Falta el caso uno dos")
   end
+
+  it "gives those words as written, so the view escapes them only once" do
+    words = helper.markdown_words("Pagos & cobros <menores> a 5")
+
+    expect(words).to eq("Pagos & cobros a 5")
+    expect(words).not_to be_html_safe
+  end
 end
