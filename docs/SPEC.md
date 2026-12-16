@@ -112,7 +112,7 @@ Status and panel names stay in English in the interface.
 25. A description saves on its own and says so; a note is saved with its button. A failed save keeps the text on the page and offers a retry. If
     that field changed in another window, it says so and overwrites nothing. The same holds for tasks, a new story and every
     other form with text, without a connection or when the server fails. The text is kept nowhere but the page, and
-    leaving it with text not sent asks first.
+    leaving it with text not sent asks first, except with the browser's Back and Forward.
 
 ### Panels
 26. A project is a set of panels side by side: Current, Backlog, Icebox, Done, Bloqueadas, Epics and Etiquetas. The
