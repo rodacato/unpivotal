@@ -4,7 +4,7 @@
 // Each story is one stop of Tab: from a row, Tab goes to the next row, or into the story opened under it. Enter opens a
 // story in place and Esc closes it. What each other key does is named on the page itself, in data-shortcut.
 
-const WRITING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select, [contenteditable]"
+const WRITING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=hidden]), textarea, select, [contenteditable]"
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])"
 const PANEL_KEYS = { C: "current", B: "backlog", I: "icebox", D: "done", E: "epics" }
 
@@ -26,6 +26,7 @@ document.addEventListener("turbo:load", () => {
 document.addEventListener("keydown", (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
   if (event.key === "Tab") return tab(event)
+  if (event.key === "Escape" && dismiss(event)) return
   if (event.target.closest?.(WRITING) || document.querySelector("dialog[open], [aria-modal=true]")) return
 
   const row = event.target.closest?.(".row")
@@ -64,6 +65,50 @@ function openOrClose(row) {
 
   if (opener.matches(".row-arrow")) focusAfterVisit(() => document.getElementById(row.id))
   opener.click()
+}
+
+// The description is left out: it opens and closes on its own, after its save.
+const FOLDED_FORM = "details:has(> form):not([data-description-target])"
+
+// A folded form takes the focus in its field once opened, so what is typed next never reaches a key of the page.
+document.addEventListener("click", (event) => {
+  const folded = event.target.closest?.("summary")?.parentElement
+  if (event.defaultPrevented || !folded?.matches(FOLDED_FORM)) return
+
+  setTimeout(() => {
+    if (folded.open) [...folded.querySelectorAll(WRITING)].find(visible)?.focus()
+  })
+})
+
+// Esc folds the form the focus is in, or that its summary opened, and keeps what was written there.
+function dismiss(event) {
+  const target = event.target
+  const form = target.closest?.("form")
+  const folded = form ? form.parentElement : target.closest?.("summary")?.parentElement
+  if (folded?.matches(`${FOLDED_FORM}[open]`)) {
+    act(event, () => {
+      folded.open = false
+      folded.querySelector(":scope > summary").focus()
+    })
+    return true
+  }
+
+  return leave(event, form)
+}
+
+// A form with a way out, such as a reason to reject, takes it only while nothing is written: leaving would lose the text.
+function leave(event, form) {
+  const way = form?.querySelector("[data-dismiss]")
+  if (!way) return false
+
+  const written = [...form.querySelectorAll(WRITING)].some((field) => field.value?.trim())
+  const row = form.closest(".story")?.previousElementSibling
+  act(event, () => {
+    if (written) return
+    if (row) focusAfterVisit(() => document.getElementById(row.id))
+    way.click()
+  })
+  return true
 }
 
 // Esc closes the story that is open where the focus is. Dialogs and forms close themselves before this.

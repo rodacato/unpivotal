@@ -49,6 +49,29 @@ RSpec.describe "Keyboard shortcuts", type: :request do
     expect(page.at_css("#story-#{story.id}")["tabindex"]).to eq("0")
   end
 
+  it "folds every form opened inside a story, so Esc can close it from its field" do
+    story = add_story(cafe)
+    run(:WriteNote, story.id, body: "Una nota")
+    run(:AddTasks, story.id, text: "Una tarea")
+    get project_path(cafe, open: story.id)
+
+    opened = page.at_css("#open-#{story.id}").css("form").select { |form| form.at_css("input[type=text], textarea") }
+    folded = opened.map { |form| form.ancestors("details").first&.[]("class") }
+    expect(folded.compact).to include("label-add", "blocker-add", "task-add", "note-correct", "task-correct")
+    expect(opened.zip(folded).filter_map { |form, fold| form["action"] unless fold }).to eq([ story_notes_path(story) ])
+  end
+
+  it "gives the reason to reject a way out that Esc takes" do
+    story = add_story(cafe)
+    %i[Start Finish Deliver].each { |step| run(step, story.id) }
+    get project_path(cafe, open: story.id, rejecting: story.id)
+
+    way = page.at_css("form#reject-#{story.id} [data-dismiss]")
+    expect(way.text).to eq("Cancelar")
+    expect(way["href"]).to include("open=#{story.id}")
+    expect(way["href"]).not_to include("rejecting")
+  end
+
   it "names each panel that Shift and a letter open, in the sidebar and in the rail" do
     get project_path(cafe)
 

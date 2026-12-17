@@ -3,7 +3,7 @@
   <%= form.text_area :reason, id: "reason-#{record.id}", class: "text", rows: 2, required: true, autocomplete: "off", data: { keeps_draft: true, controller: "focus" } %>
   <div class="reject-buttons">
     <%= form.submit t(".reject"), class: "button" %>
-    <%= link_to t(".cancel"), cancel_path, class: "button button-outline", data: { turbo_action: "replace" } %>
+    <%= link_to t(".cancel"), cancel_path, class: "button button-outline", data: { turbo_action: "replace", dismiss: true } %>
     <span class="label"><%= t(".reason_kept") %></span>
   </div>
 <% end %>
