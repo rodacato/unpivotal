@@ -2,9 +2,9 @@ import "@hotwired/turbo-rails"
 import "controllers"
 import { saveEverything } from "saving"
 import { sayProblem } from "notice"
-import { stopForDraft } from "drafts"
+import { stopForDraft, stopForWriting } from "drafts"
 import { failSave, retrying, unsentText, leaveAnyway } from "failed_saves"
-import "keyboard"
+import { focusAfterVisit } from "keyboard"
 
 // A refresh changes the page in place. It never replaces a text that someone may be writing.
 document.addEventListener("turbo:before-morph-element", (event) => {
@@ -39,6 +39,16 @@ document.addEventListener("turbo:before-fetch-request", async (event) => {
 document.addEventListener("submit", (event) => {
   const { changesStory } = event.target.dataset
   if (changesStory && changesStory.split(",").some(stopForDraft)) event.preventDefault()
+}, true)
+
+// Closing a story takes what is being written in it off the page too, whether by its arrow or by Esc.
+document.addEventListener("click", (event) => {
+  const arrow = event.target.closest?.(".row-arrow[aria-expanded=true]")
+  const story = arrow?.closest(".row")?.id.replace("story-", "")
+  if (!story || !stopForWriting(story)) return
+
+  event.preventDefault()
+  focusAfterVisit(null)
 }, true)
 
 // The button that sent a form, so a failed one can offer to send it again from the same button. While a form is
