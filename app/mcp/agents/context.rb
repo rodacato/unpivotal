@@ -12,7 +12,7 @@ module Agents
 
     def answer(**where)
       project = find_project(**where)
-      stories = project.stories.kept.where.not(state: "accepted").includes(blockers: { blocking_story: :project }).in_order
+      stories = project.stories.kept.where.not(state: "accepted").includes(:labels, :epic, blockers: { blocking_story: :project }).in_order
       current, backlog = %w[current backlog].map { |list| stories.where(list:).to_a }
       {
         project: { name: project.name, space: project.space.name, repository: project.repository, paused: (true if project.paused?) }.compact,

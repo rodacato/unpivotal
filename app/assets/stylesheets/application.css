@@ -403,6 +403,7 @@ p.panel-empty { display: block; }
 .epic-head { padding: 8px 12px 9px; background: var(--band); color: #fff; font-size: 12px; }
 .epic-line { display: flex; align-items: center; gap: 10px; }
 .epic-name { color: #fff; font-size: 13px; font-weight: 700; }
+.epic-arrow { width: 18px; height: 18px; margin-left: -4px; color: #fff; }
 .epic-ends { margin-left: auto; white-space: nowrap; }
 .epic-head .pace:empty { display: none; }
 .epic-facts { margin: 0; padding: 10px 12px; font-size: 13px; }

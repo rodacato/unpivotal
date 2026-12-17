@@ -9,7 +9,7 @@ module Agents
     def brief(story, token:)
       {
         story: story.number, title: story.title, type: story.story_type, state: story.state, list: story.list, points: story.estimate,
-        labels: story.labels.map(&:name).presence, waits_for: story.blockers.map { |blocker| waits_for(blocker, story, token) }.presence,
+        labels: story.labels.map(&:name).presence, epic: story.epic&.name, waits_for: story.blockers.map { |blocker| waits_for(blocker, story, token) }.presence,
         rejected_because: story.rejection_reason, archived: (true if story.archived_at)
       }.compact
     end

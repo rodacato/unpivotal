@@ -55,6 +55,31 @@ RSpec.describe "Epics", type: :request do
     expect(notice).to start_with("El nombre del epic no puede quedar vacío")
   end
 
+  it "opens its stories in a panel named as the epic when its name is pressed, and its details with the arrow" do
+    epic = cafe.epics.create!(name: "Pagos con tarjeta", position: 1, description: "Sin volver a escribirla.")
+    story = add_story(cafe, "Guardar una tarjeta")
+    add_story(cafe, "Fuera del epic")
+    run(:ChangeEpic, story.id, epic_id: epic.id)
+
+    get project_path(cafe)
+    press("Historias del epic Pagos con tarjeta")
+
+    search_panel = page.at_css("#panel-search")
+    expect(search_panel.at_css(".panel-head").text.squish).to start_with("Pagos con tarjeta epic")
+    expect(search_panel.css(".row-found .row-title").map { |title| title.text.sub(/\A#\d+/, "") }).to eq([ "Guardar una tarjeta" ])
+
+    get project_path(cafe)
+    get epics_panel.at_css("a[aria-label='Abrir Pagos con tarjeta']")["href"]
+    expect(epics_panel.at_css(".epic-open").text).to include("Sin volver a escribirla.")
+  end
+
+  it "refuses a name with quotes, which a search could not write" do
+    create_epic(%(Pagos "rápidos"))
+
+    expect(notice).to start_with("El nombre del epic va sin comillas")
+    expect(cafe.epics).to be_empty
+  end
+
   it "edits the name and what it is for" do
     create_epic("Pagos")
     epic = cafe.epics.first

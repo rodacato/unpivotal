@@ -107,6 +107,15 @@ RSpec.describe "What an agent reads", type: :request do
     expect(said_an_error?).to be(true)
   end
 
+  it "reads the epic of a story, and finds the stories of one with epic:" do
+    story = add_story(cafe, "Pagar con tarjeta")
+    run(:ChangeEpic, story.id, epic_id: cafe.epics.create!(name: "Pagos", position: 1).id)
+    add_story(cafe, "Fuera del epic")
+
+    expect(use("read_story", token:, story: story.number, project: cafe.name)).to include(epic: "Pagos")
+    expect(titles_in(use("search", token:, text: "epic:pagos", project: cafe.name)[:stories])).to eq([ story.title ])
+  end
+
   it "never finds a story by a number that it left in another project" do
     scoped = token_of(create_agent(handle: "otro", name: "Otro", role: "review"), project: cafe)
     shop = create_project(name: "Tienda en línea")

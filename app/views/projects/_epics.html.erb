@@ -12,7 +12,12 @@
   <section class="epic" id="epic-<%= epic.id %>" aria-label="<%= epic.name %>">
     <div class="epic-head">
       <div class="epic-line">
-        <%= link_to epic.name, board_path(@state, epic: (epic.id.to_s unless open)), class: "epic-name", "aria-expanded": open, data: { turbo_action: "replace" } %>
+        <%= link_to board_path(@state, epic: (epic.id.to_s unless open)), class: "row-arrow epic-arrow", "aria-expanded": open, data: { turbo_action: "replace" },
+              "aria-label": open ? t(".close", epic: epic.name) : t(".open", epic: epic.name) do %>
+          <%= icon open ? "down" : "right", size: 12 %>
+        <% end %>
+        <%= button_to epic.name, search_path, params: { text: Search.for_epic(epic.name), project_id: @project.id },
+              class: "link epic-name", form: { class: "row-label-form", data: { turbo_action: "replace" } }, "aria-label": t(".stories_of", epic: epic.name) %>
         <% if summary.ends_on %><span class="epic-ends"><%= t(".ends_on", day: l(summary.ends_on, format: "%-d %b")) %></span><% end %>
       </div>
       <div class="pace" aria-hidden="true"><%= epic_pace(summary) %></div>

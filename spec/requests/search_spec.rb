@@ -137,4 +137,21 @@ RSpec.describe "Searching", type: :request do
 
     expect(panel("Búsqueda")).to be_nil
   end
+
+  it "keeps only the stories of an epic with epic:, by its name whatever the capitals, with or without quotes" do
+    pagos = cafe.epics.create!(name: "Pagos con tarjeta", position: 1)
+    run(:ChangeEpic, card.id, epic_id: pagos.id)
+    other = add_story(cafe, "Guardar la tarjeta")
+    shop = create_project(name: "Tienda en línea")
+    elsewhere = add_story(shop, "Pagar con tarjeta en la tienda")
+    run(:ChangeEpic, elsewhere.id, epic_id: shop.epics.create!(name: "Pagos con tarjeta", position: 1).id)
+
+    search(%(epic:"pagos con TARJETA"))
+    expect(found).to eq([ card.title ])
+    search(%(tarjeta epic:"Pagos con tarjeta"))
+    expect(found).to eq([ card.title ])
+    search("epic:Nada")
+    expect(found).to be_empty
+    expect(other.epic).to be_nil
+  end
 end

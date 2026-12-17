@@ -5,13 +5,14 @@ class SelectionsController < ApplicationController
 
   PLAN = %w[current backlog icebox].freeze
   LISTS = %w[backlog icebox].freeze
-  CHANGES = [ *LISTS, "archive", "label", "project" ].freeze
+  CHANGES = [ *LISTS, "archive", "label", "project", "epic" ].freeze
 
-  # to names the change; a move to another project also names it, as project:<id>.
+  # to names the change; a move to another project also names it, as project:<id>, and an epic as epic:<id> or epic:none.
   def update
     to, destination_id = params[:to].to_s.split(":", 2)
     return refuse(Refusal.new(:unknown_list)) unless CHANGES.include?(to)
     return refuse(Refusal.new(:project_gone)) if to == "project" && !(@destination = destination(destination_id))
+    return refuse(Refusal.new(:epic_gone)) if to == "epic" && destination_id != "none" && !(@epic = project.epics.find_by(id: destination_id))
     return refuse(label_name) if to == "label" && label_name.is_a?(Refusal)
 
     chosen = Array(params[:ids]).map(&:to_i).uniq
@@ -41,7 +42,7 @@ class SelectionsController < ApplicationController
 
   # Each lands at the end of the Backlog, or on top of an Icebox, so those on top go last to keep the order of the plan.
   def in_turn(stories, to)
-    ordered = stories.reject { |story| story.list == to }.sort_by { |story| [ PLAN.index(story.list), story.position, story.id ] }
+    ordered = stories.reject { |story| story.list == to || (to == "epic" && story.epic_id == @epic&.id) }.sort_by { |story| [ PLAN.index(story.list), story.position, story.id ] }
     %w[icebox project].include?(to) ? ordered.reverse : ordered
   end
 
@@ -50,6 +51,7 @@ class SelectionsController < ApplicationController
     when "archive" then UseCases::Archive.new.call(story.id, actor: Current.actor)
     when "label" then UseCases::AddLabel.new.call(story.id, text: label_name, actor: Current.actor)
     when "project" then UseCases::ChangeProject.new.call(story.id, project_id: @destination.id, actor: Current.actor)
+    when "epic" then UseCases::ChangeEpic.new.call(story.id, epic_id: @epic&.id, actor: Current.actor)
     else UseCases::Move.new.call(story.id, to:, place: to == "icebox" ? :top : :end, actor: Current.actor)
     end
   end
@@ -67,7 +69,8 @@ class SelectionsController < ApplicationController
     # A label is not undone, as with one story: it is taken off where it shows.
     return flash[:said] = [ t("selections.labelled", count: done.size, label: label_name), said ].compact.join(" ") if to == "label"
 
-    flash[:changed] = { "to" => to, "events" => done.map { |_, result| result.value!.id }, "left" => said, "project" => @destination&.name }
+    flash[:changed] = { "to" => (to == "epic" && @epic.nil? ? "no_epic" : to), "events" => done.map { |_, result| result.value!.id }, "left" => said,
+                        "project" => @destination&.name, "epic" => @epic&.name }
   end
 
   def left(numbers)
