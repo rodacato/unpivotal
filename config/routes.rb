@@ -40,6 +40,7 @@ Rails.application.routes.draw do
       patch :check, on: :member
     end
     resources :blockers, only: %i[create destroy], shallow: true
+    resources :images, only: %i[create show destroy], shallow: true
     resource :label, only: %i[create destroy]
   end
 

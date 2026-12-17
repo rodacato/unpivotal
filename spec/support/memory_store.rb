@@ -14,6 +14,8 @@ class MemoryStore
     @notes = {}
     @tasks = {}
     @last_task = 0
+    @images = {}
+    @last_image = 0
     @labels = Hash.new { |labels, id| labels[id] = [] }
     @blockers = {}
     @waits = {}
@@ -113,6 +115,21 @@ class MemoryStore
 
     task[:item] = edit.item
     tell(task[:story_id], edit.event, { task_id: id }, actor:, now:)
+  end
+
+  def add_image(story_id, image, actor:, now:)
+    return Stories::Domain::Refusal.new(:archived) if find(story_id).archived
+
+    @images[id = (@last_image += 1)] = { story_id:, item: image }
+    tell(story_id, "image_added", { image_id: id, filename: image.filename }, actor:, now:)
+  end
+
+  def remove_image(id, actor:, now:)
+    image = @images[id] or return Stories::Domain::Refusal.new(:image_gone)
+    return Stories::Domain::Refusal.new(:archived) if find(image[:story_id]).archived
+
+    @images.delete(id)
+    tell(image[:story_id], "image_removed", { image_id: id, filename: image[:item].filename }, actor:, now:)
   end
 
   def remove_task(id, actor:, now:)

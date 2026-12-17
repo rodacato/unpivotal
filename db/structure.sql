@@ -274,6 +274,40 @@ ALTER SEQUENCE public.identities_id_seq OWNED BY public.identities.id;
 
 
 --
+-- Name: images; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.images (
+    id bigint NOT NULL,
+    story_id bigint NOT NULL,
+    filename character varying NOT NULL,
+    content_type character varying NOT NULL,
+    byte_size integer NOT NULL,
+    data bytea NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: images_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.images_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: images_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.images_id_seq OWNED BY public.images.id;
+
+
+--
 -- Name: labels; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -745,6 +779,13 @@ ALTER TABLE ONLY public.identities ALTER COLUMN id SET DEFAULT nextval('public.i
 
 
 --
+-- Name: images id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.images ALTER COLUMN id SET DEFAULT nextval('public.images_id_seq'::regclass);
+
+
+--
 -- Name: labels id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -882,6 +923,14 @@ ALTER TABLE ONLY public.events
 
 ALTER TABLE ONLY public.identities
     ADD CONSTRAINT identities_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: images images_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.images
+    ADD CONSTRAINT images_pkey PRIMARY KEY (id);
 
 
 --
@@ -1080,6 +1129,13 @@ CREATE UNIQUE INDEX index_identities_on_provider_and_uid ON public.identities US
 
 
 --
+-- Name: index_images_on_story_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_images_on_story_id ON public.images USING btree (story_id);
+
+
+--
 -- Name: index_labels_on_project_id_and_name; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1232,6 +1288,14 @@ CREATE TRIGGER events_are_never_truncated BEFORE TRUNCATE ON public.events FOR E
 
 ALTER TABLE ONLY public.events
     ADD CONSTRAINT fk_rails_0434b48643 FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
+-- Name: images fk_rails_3b43b86f02; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.images
+    ADD CONSTRAINT fk_rails_3b43b86f02 FOREIGN KEY (story_id) REFERENCES public.stories(id);
 
 
 --
@@ -1409,6 +1473,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261218000000'),
 ('20261217000000'),
 ('20261216200000'),
 ('20261216180000'),

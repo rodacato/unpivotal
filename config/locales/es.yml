@@ -19,7 +19,7 @@ es:
   time:
     am: a. m.
     pm: p. m.
-  too_large: "No se guardó: es demasiado grande. El límite es 1 MB, y 10 MB para un tablero."
+  too_large: "No se guardó: es demasiado grande. El límite es 1 MB, y 10 MB para un tablero o unas imágenes."
   sessions:
     create:
       wrong_password: "Esa no es la contraseña. Inténtalo de nuevo."
@@ -55,6 +55,10 @@ es:
     too_many_tasks: "Son más de 50 tareas. Agrégalas en partes."
     task_too_long: "Una tarea pasa de 250 caracteres. Acórtala o pártela en dos."
     task_gone: "Esa tarea ya no está. Así quedó la historia."
+    image_gone: "Esa imagen ya no está. Así quedó la historia."
+    image_missing: "Elige una imagen."
+    image_too_big: "Una imagen llega hasta 10 MB."
+    image_kind: "Solo se aceptan imágenes PNG, JPEG, WebP o GIF."
     label_missing: "Escribe la etiqueta."
     label_too_long: "Una etiqueta llega hasta 40 caracteres."
     label_unwritable: "Una etiqueta va sin comas, dos puntos ni comillas."
@@ -96,6 +100,7 @@ es:
     blockers: { one: "1 bloqueo", other: "%{count} bloqueos" }
     notes: { one: "1 nota", other: "%{count} notas" }
     tasks: { one: "1 tarea", other: "%{count} tareas" }
+    images: { one: "1 imagen", other: "%{count} imágenes" }
     story_labels: { one: "1 etiqueta puesta", other: "%{count} etiquetas puestas" }
     story_aliases: { one: "1 número viejo", other: "%{count} números viejos" }
     epics: { one: "1 epic", other: "%{count} epics" }
@@ -281,6 +286,8 @@ es:
     task_reopened: "Tarea reabierta: %{task}"
     task_corrected: "Tarea corregida: %{task}"
     task_removed: "Tarea quitada: %{task}"
+    image_added: "Imagen nueva: %{image}"
+    image_removed: "Imagen quitada: %{image}"
     label_added: "Etiqueta: %{label}"
     label_removed: "Sin la etiqueta %{label}"
     blocked: "Bloqueada: %{reason}"
@@ -340,6 +347,8 @@ es:
     task_reopened: "tiene una tarea abierta otra vez."
     task_corrected: "tiene una tarea corregida."
     task_removed: "tiene una tarea menos."
+    image_added: "tiene una imagen nueva."
+    image_removed: "tiene una imagen menos."
     label_added: "tiene una etiqueta nueva."
     label_removed: "tiene una etiqueta menos."
     blocked: "quedó bloqueada."
@@ -671,7 +680,7 @@ es:
       create_space: "Crear espacio"
       export: "Exportar"
       nothing_to_export: "Todavía no hay nada que exportar."
-      export_help: "Descarga un archivo JSON con todo lo de los espacios que elijas: proyectos, historias, notas, bloqueos e historial, también lo archivado. También van tus semanas libres."
+      export_help: "Descarga un archivo .tar con todo lo de los espacios que elijas: un JSON con proyectos, historias, notas, bloqueos e historial, también lo archivado, y junto a él sus imágenes. También van tus semanas libres."
       not_encrypted: "El archivo no va cifrado: cualquiera que lo abra puede leerlo. Todavía no se puede volver a importar."
       download: "Descargar"
       import: "Importar"
@@ -868,6 +877,13 @@ es:
       latest_first: "lo más reciente primero"
       declared_model: " · modelo declarado: %{model}"
       by_your_order: "Por tu orden, según el agente: «%{order}»"
+    images:
+      images: "Imágenes"
+      open: "Abrir %{image}"
+      remove: "Quitar"
+      remove_named: "Quitar la imagen %{image}"
+      add: "Arrastra, pega o elige una imagen"
+      kinds: "PNG, JPEG, WebP o GIF, hasta 10 MB"
     tasks:
       tasks: "Tareas"
       count: "%{done} de %{total}"

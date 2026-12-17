@@ -229,8 +229,12 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 - One story or a whole space can be purged with a command on the server that asks for its name. It
   removes everything that belongs to it, history included, and leaves no trace. Inside that command the database lets go
   only of the history of what was named. Backups keep it until they expire.
-- Export gives JSON, plus images from phase 5. It holds only the spaces that the owner names each time, so Empleo is never
-  included by default, and the weeks off, which belong to no space. The file is not encrypted, and the page says so.
+- Export gives one `.tar`: `export.json`, and each image beside it under the name that the JSON gives it. It holds only
+  the spaces that the owner names each time, so Empleo is never included by default, and the weeks off, which belong to
+  no space. The file is not encrypted, and the page says so.
+- An image's kind is read from its first bytes, never from its name or what the browser says, so an SVG or a page is
+  refused. It lives in the database with everything else ([ADR 0007](adr/0007-images-in-the-database.md)), is served
+  with a policy that lets nothing in it run and that no cache keeps, and the logs never name it.
 - Empleo holds the owner's notes and links, never copied tickets, code or internal data. The app
   cannot check this; it is the owner's rule.
 - A public demo is another installation with its own database and invented data. It is not part of V1.

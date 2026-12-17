@@ -77,6 +77,7 @@ module StoriesHelper
     when "tasks_added" then t("history.tasks_added", count: event.data["task_ids"].size)
     when "task_done", "task_reopened", "task_corrected", "task_removed" then t("history.#{event.kind}", task: task_words(event))
     when "label_added", "label_removed" then t("history.#{event.kind}", label: event.data["name"])
+    when "image_added", "image_removed" then t("history.#{event.kind}", image: event.data["filename"])
     when "epic_changed" then epic_text("history", after)
     else t("history.#{event.kind}")
     end

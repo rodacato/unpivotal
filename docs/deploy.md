@@ -19,7 +19,8 @@ This repository cannot do these for you. Have the first three before real data g
    neither. Whatever is in front must not
    add scripts to the pages: the app refuses them.
 3. **A copy of the database every night, encrypted and kept outside the server.** The database is the container
-   `unpivotal-postgres`, and everything is in it: the app writes no other file worth keeping. Restore one copy before
+   `unpivotal-postgres`, and everything is in it, the images of the stories too: the app writes no other file worth
+   keeping. Images make the copy grow, so watch how long it takes and how much it weighs. Restore one copy before
    trusting it. A story deleted for good stays in the copies until they expire, so how long you keep them decides how
    long that is.
 4. **A `deploy` user** that accepts your SSH key and may use Docker.

@@ -148,6 +148,30 @@ module Stories
         end
       end
 
+      def add_image(story_id, image, actor:, now:)
+        story = Story.find(story_id)
+        in_project_of(story) do
+          next Domain::Refusal.new(:archived) if story.reload.archived_at
+
+          saved = story.images.create!(filename: image.filename, content_type: image.content_type, byte_size: image.data.bytesize,
+                                       data: image.data, created_at: now)
+          tell(story, "image_added", { image_id: saved.id, filename: saved.filename }, actor:, now:)
+        end
+      end
+
+      def remove_image(id, actor:, now:)
+        image = Image.without_data.find_by(id:)
+        return Domain::Refusal.new(:image_gone) unless image
+
+        in_project_of(image.story) do
+          next Domain::Refusal.new(:image_gone) unless (image = Image.without_data.find_by(id:))
+          next Domain::Refusal.new(:archived) if image.story.archived_at
+
+          Image.where(id:).delete_all
+          tell(image.story, "image_removed", { image_id: image.id, filename: image.filename }, actor:, now:)
+        end
+      end
+
       def remove_task(id, actor:, now:)
         task = Task.find_by(id:)
         return Domain::Refusal.new(:task_gone) unless task

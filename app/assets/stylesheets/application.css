@@ -399,6 +399,16 @@ p.panel-empty { display: block; }
 .pace-planned { background: var(--pace-planned); }
 .pace-room { box-shadow: inset 0 0 0 1px var(--pace-planned); }
 
+/* Images of a story: thumbnails with their names, then the box that takes more. */
+.images { display: flex; flex-wrap: wrap; gap: 12px; }
+.image { display: flex; flex-direction: column; gap: 5px; width: 150px; margin: 0; }
+.image-open { display: block; height: 139px; background: var(--page); }
+.image-thumb { display: block; width: 100%; height: 100%; object-fit: contain; }
+.image-name { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 12px; overflow-wrap: anywhere; }
+.image-drop { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 150px; height: 139px; padding: 12px; border: 1px dashed var(--field-edge); background: #fff; color: var(--text-secondary); font-size: 13px; line-height: 1.4; text-align: center; cursor: pointer; }
+.image-add[data-over] .image-drop { border-style: solid; border-color: var(--frame); color: var(--text); }
+.image-add:focus-within .image-drop { outline: 2px solid var(--frame); outline-offset: 2px; }
+
 /* Epics: each one a band with its pace, then what it holds. */
 .epic-head { padding: 8px 12px 9px; background: var(--band); color: #fff; font-size: 12px; }
 .epic-line { display: flex; align-items: center; gap: 10px; }

@@ -56,6 +56,12 @@ Stories::UseCases::AddTasks.new.call(repeat, actor: Actor::OWNER, text: <<~TEXT)
   - [ ] Avisar si un producto está agotado
 TEXT
 label.call(repeat, "pedidos")
+
+# A gray sketch drawn here, so the seeds bring an image of their own and the drills carry its bytes.
+chunk = ->(kind, data) { [ data.bytesize ].pack("N") + kind + data + [ Zlib.crc32(kind + data) ].pack("N") }
+rows = Array.new(190) { |y| "\0" + Array.new(150) { |x| (30..120).cover?(x) && (12..178).cover?(y) ? "\xFF".b : "\xE0".b }.join }.join
+sketch = "\x89PNG\r\n\x1A\n".b + chunk.("IHDR", [ 150, 190, 8, 0, 0, 0, 0 ].pack("NNCCCCC")) + chunk.("IDAT", Zlib::Deflate.deflate(rows)) + chunk.("IEND", "")
+Stories::UseCases::AddImage.new.call(repeat, filename: "boceto-inicio.png", data: sketch, actor: Actor::OWNER)
 label.call(add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5), "pedidos")
 label.call(add.call(cafe, "Cancelar un pedido antes de prepararlo", "backlog", points: 3), "pedidos")
 label.call(add.call(cafe, "Historial de pedidos", "backlog", points: 3), "pedidos")

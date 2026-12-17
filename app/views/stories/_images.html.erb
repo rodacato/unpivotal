@@ -1,0 +1,30 @@
+<% images = record.images.without_data.to_a %>
+<% editable = !story.archived %>
+<h2 class="story-heading"><%= t(".images") %></h2>
+<div class="images" id="images-of-<%= record.id %>">
+  <% images.each do |image| %>
+    <figure class="image" id="image-<%= image.id %>">
+      <%= link_to image_path(image), class: "image-open", target: "_blank", rel: "noopener", "aria-label": t(".open", image: image.filename) do %>
+        <%= tag.img src: image_path(image), alt: image.filename, loading: "lazy", class: "image-thumb" %>
+      <% end %>
+      <figcaption class="image-name">
+        <span><%= image.filename %></span>
+        <% if editable %>
+          <%= button_to t(".remove"), image_path(image), method: :delete, class: "link", form: { class: "button_to", data: { turbo_action: "replace" } },
+                "aria-label": t(".remove_named", image: image.filename) %>
+        <% end %>
+      </figcaption>
+    </figure>
+  <% end %>
+  <% if editable %>
+    <%= form_with url: story_images_path(record), class: "image-add", multipart: true,
+          data: { turbo_action: "replace", controller: "image-drop", action: "dragover->image-drop#over dragleave->image-drop#leave drop->image-drop#drop paste@window->image-drop#paste" } do |form| %>
+      <label class="image-drop" for="images-<%= record.id %>">
+        <%= t(".add") %>
+        <span class="secondary"><%= t(".kinds") %></span>
+      </label>
+      <%= form.file_field :images, multiple: true, id: "images-#{record.id}", class: "only-read", accept: "image/png,image/jpeg,image/webp,image/gif",
+            data: { image_drop_target: "input", action: "change->image-drop#send" } %>
+    <% end %>
+  <% end %>
+</div>

@@ -3,8 +3,9 @@
 class LimitBody
   # A long description travels twice when it is saved: as it is now and as it was.
   MOST = 1.megabyte
-  # A board to import is up to 10 MB, and the form around it needs a little more.
-  MOST_IN_AN_IMPORT = 11.megabytes
+  # A board to import, or the images of a story sent together, are up to 10 MB, and the form around them needs a little more.
+  MOST_IN_A_FILE = 11.megabytes
+  TAKES_FILES = %r{\A/(?:imports|stories/\d+/images)\z}
 
   def initialize(app)
     @app = app
@@ -20,7 +21,7 @@ class LimitBody
 
   # Without a boundary it is not a file, and Rack would read it all as the fields of a form.
   def most_for(env)
-    env["PATH_INFO"] == "/imports" && env["CONTENT_TYPE"].to_s.match?(%r{\Amultipart/form-data;.*boundary=}i) ? MOST_IN_AN_IMPORT : MOST
+    env["PATH_INFO"].to_s.match?(TAKES_FILES) && env["CONTENT_TYPE"].to_s.match?(%r{\Amultipart/form-data;.*boundary=}i) ? MOST_IN_A_FILE : MOST
   end
 end
 

@@ -8,8 +8,12 @@ class ExportsController < ApplicationController
       return redirect_to settings_path, status: :see_other
     end
 
+    file = ExportArchive.new(Export.new(spaces, now: Time.current)).file
     response.headers["Cache-Control"] = "no-store"
-    send_data JSON.pretty_generate(Export.new(spaces, now: Time.current).as_json),
-              filename: "unpivotal-#{Date.current.iso8601}.json", type: :json
+    response.headers["Content-Type"] = "application/x-tar"
+    response.headers["Content-Length"] = file.size.to_s
+    response.headers["Content-Disposition"] = ActionDispatch::Http::ContentDisposition.format(disposition: "attachment",
+                                                                                               filename: "unpivotal-#{Date.current.iso8601}.tar")
+    self.response_body = ExportArchive.chunks(file)
   end
 end
