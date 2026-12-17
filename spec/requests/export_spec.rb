@@ -11,7 +11,13 @@ RSpec.describe "Exporting", type: :request do
 
   def export(*spaces)
     post export_path, params: { space_ids: spaces.map(&:id) }
-    JSON.parse(response.body)
+    JSON.parse(files.fetch("export.json"))
+  end
+
+  # The files in the .tar that was downloaded, by their names.
+  def files
+    tar = Gem::Package::TarReader.new(StringIO.new(response.body.b))
+    tar.each.to_h { |entry| [ entry.full_name, entry.read.to_s.b ] }
   end
 
   # Every row of a kind in the file, wherever it is nested.
@@ -25,6 +31,11 @@ RSpec.describe "Exporting", type: :request do
       .fetch(kind) { stories.flat_map { |story| story.fetch(kind) } }
   end
 
+  # An image row names its file in the .tar; its bytes are read from there, as the database gives them to JSON.
+  def bytes_beside(row)
+    row["file"] ? row.merge("data" => files.fetch(row["file"]).as_json) : row
+  end
+
   it "holds every row of every table, also what was archived or has ended" do
     story = take(add_story(cafe), "start")
     run(:WriteNote, story.id, body: "Falta el caso de un producto agotado.")
@@ -32,6 +43,7 @@ RSpec.describe "Exporting", type: :request do
     run(:RemoveTask, story.tasks.first.id)
     run(:AddLabel, story.id, text: "pagos")
     run(:ChangeEpic, story.id, epic_id: cafe.epics.create!(name: "Pagos", position: 1).id)
+    run(:AddImage, story.id, filename: "boceto.png", data: TestImages::PNG)
     blocker = run(:Block, story.id, reason: "Espera los precios").value!.data["blocker_id"]
     run(:Unblock, blocker)
     run(:Archive, add_story(cafe, "Vieja").id)
@@ -44,7 +56,7 @@ RSpec.describe "Exporting", type: :request do
     tables.each do |table|
       model = { "weeks_off" => WeekOff }.fetch(table) { table.classify.constantize }
       saved = model.order(:id).map { |row| row.attributes.as_json }
-      exported = rows(file, table).map { |row| row.slice(*saved.first.keys) }.sort_by { |row| row["id"] }
+      exported = rows(file, table).map { |row| bytes_beside(row).slice(*saved.first.keys) }.sort_by { |row| row["id"] }
       expect(exported).to eq(saved), "#{table} is not whole in the export"
     end
   end
@@ -81,7 +93,7 @@ RSpec.describe "Exporting", type: :request do
     log_in
     export(cafe.space)
 
-    expect(response.headers["content-disposition"]).to include("attachment", "unpivotal-2026-12-10.json")
+    expect(response.headers["content-disposition"]).to include("attachment", "unpivotal-2026-12-10.tar")
     expect(response.headers["cache-control"]).to eq("no-store")
   end
 

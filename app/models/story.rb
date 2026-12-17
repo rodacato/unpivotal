@@ -3,6 +3,7 @@ class Story < ApplicationRecord
   belongs_to :epic, optional: true
   has_many :notes, -> { order(created_at: :desc, id: :desc) }, dependent: :restrict_with_error
   has_many :tasks, -> { order(:position, :id) }, dependent: :restrict_with_error
+  has_many :images, -> { in_order }, dependent: :restrict_with_error
   has_many :story_labels, dependent: :restrict_with_error
   has_many :labels, -> { order(:name) }, through: :story_labels
   has_many :story_aliases, dependent: :restrict_with_error

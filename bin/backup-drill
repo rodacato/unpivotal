@@ -36,7 +36,7 @@ age --decrypt -i "$dir/key" "$dir/copy.age" | pg_restore --exit-on-error --no-ow
 original="$(fingerprint "$source_db")"
 restored="$(fingerprint "$copy_db")"
 echo "$original"
-if ! grep -q '^owners|1|' <<<"$original" || grep -qE '^(events|stories|notes|projects)\|0\|' <<<"$original"; then
+if ! grep -q '^owners|1|' <<<"$original" || grep -qE '^(events|stories|notes|images|projects)\|0\|' <<<"$original"; then
   echo "The drill had no data to compare" >&2
   exit 1
 fi

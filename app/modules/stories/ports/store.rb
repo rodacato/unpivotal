@@ -28,6 +28,13 @@ module Stories
       # Saves Tasks::Items after the tasks that the story has. Returns their event, or a Refusal when the story is archived.
       def add_tasks(story_id, tasks, actor:, now:) = raise(NotImplementedError)
 
+      # Saves an Images::Item in the story. Returns its event, or a Refusal when the story is archived.
+      def add_image(story_id, image, actor:, now:) = raise(NotImplementedError)
+
+      # Removes an image and its bytes. Its event keeps only the name. Returns the event, or a Refusal when the image is gone
+      # or the story is archived.
+      def remove_image(id, actor:, now:) = raise(NotImplementedError)
+
       # Gives the story the label of its project with that name, made if no story had it. Returns its event, or nil when the
       # story had it already, or a Refusal when the story is archived.
       def add_label(story_id, name, actor:, now:) = raise(NotImplementedError)

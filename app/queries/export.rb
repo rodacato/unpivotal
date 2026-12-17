@@ -13,6 +13,11 @@ class Export
     { format: FORMAT, exported_at: @now, spaces: @spaces.map { |space| space_row(space) }, weeks_off: WeekOff.order(:id).map(&:attributes) }.as_json
   end
 
+  # The ids of the images that the file names, whose bytes go beside it.
+  def image_ids
+    tables.fetch(:images).values.flatten.map(&:id)
+  end
+
   private
 
   def space_row(space)
@@ -25,7 +30,8 @@ class Export
   end
 
   def story_row(story)
-    story.attributes.merge(%i[tasks notes blockers events story_labels story_aliases].index_with { |name| rows(name, story.id) })
+    story.attributes.merge(%i[tasks notes blockers events story_labels story_aliases].index_with { |name| rows(name, story.id) },
+                           images: rows(:images, story.id) { |image| image.attributes.merge("file" => image.path) })
   end
 
   def rows(name, owner_id, &row)
@@ -46,6 +52,7 @@ class Export
         story_labels: StoryLabel.where(story: stories).order(:id).group_by(&:story_id),
         story_aliases: StoryAlias.where(story: stories).order(:id).group_by(&:story_id),
         tasks: Task.where(story: stories).order(:id).group_by(&:story_id),
+        images: Image.without_data.where(story: stories).order(:id).group_by(&:story_id),
         notes: Note.where(story: stories).order(:id).group_by(&:story_id),
         blockers: Blocker.where(story: stories).order(:id).group_by(&:story_id),
         events: Event.where(story: stories).order(:id).group_by(&:story_id)
