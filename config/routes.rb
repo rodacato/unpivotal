@@ -3,6 +3,8 @@ Rails.application.routes.draw do
   resource :setup, only: %i[show create]
   get "auth/github/callback", to: "git_hub_logins#create"
   get "auth/failure", to: "git_hub_logins#failure"
+  # OmniAuth answers this path before the routes when the login is on; a page from before a restart without it lands here.
+  match "auth/github", to: "git_hub_logins#off", via: %i[get post]
   resource :sidebar, only: :update
 
   resource :search, only: %i[show create]

@@ -1,6 +1,8 @@
 # Where GitHub sends the browser back. OmniAuth has already checked the answer, and env holds whose account it is.
 class GitHubLoginsController < ApplicationController
   skip_before_action :require_session
+  # It only says the login is off, and the page that asks can be older than its session.
+  skip_forgery_protection only: :off
 
   def create
     account = request.env["omniauth.auth"]
@@ -13,6 +15,12 @@ class GitHubLoginsController < ApplicationController
 
   def failure
     refuse_login(:failed)
+  end
+
+  def off
+    return head(:not_found) if git_hub_login?
+
+    refuse_login(:off)
   end
 
   private
