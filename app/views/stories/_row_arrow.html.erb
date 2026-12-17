@@ -1,0 +1,7 @@
+<%# Closed, the title is what opens the story, so the arrow is only a bigger target for the mouse. Open, it is what closes it. %>
+<%= link_to board_path(@state.toggle(story)), class: "row-arrow", draggable: false,
+      data: { turbo_action: "replace" },
+      "aria-expanded": (open if open), "aria-label": (t(".close", number: record.number) if open),
+      "aria-hidden": ("true" unless open), tabindex: ("-1" unless open) do %>
+  <%= icon open ? "down" : "right", size: 12 %>
+<% end %>

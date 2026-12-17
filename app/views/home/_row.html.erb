@@ -1,17 +1,15 @@
 <% story, record, project = entry.story, entry.record, entry.project %>
 <% open = @state.open?(story) %>
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>" tabindex="0">
-  <%= link_to board_path(@state.toggle(story)), class: "row-arrow", data: { turbo_action: "replace" },
-        "aria-expanded": open, "aria-label": open ? t(".close", number: record.number) : t(".open_here", number: record.number) do %>
-    <%= icon open ? "down" : "right", size: 12 %>
-  <% end %>
+  <%= render "stories/row_arrow", story:, record:, open: %>
   <%= icon story.type, size: 14, label: story.type %>
   <span class="row-points"><%= story.estimate || "–" %></span>
   <div class="row-text">
     <% if open %>
       <%= story_number(record.number) %>
     <% else %>
-      <%= link_to record, class: "row-title" do %><%= story_number(record.number) %><%= record.title %><% end %>
+      <%= link_to board_path(@state.toggle(story)), class: "row-title", "aria-expanded": false,
+            data: { turbo_action: "replace" } do %><%= story_number(record.number) %><%= record.title %><% end %>
     <% end %>
     <% if story.in_progress? && (agent = agent_name(entry.board.working_on(story))) %><div class="row-agent"><%= agent %></div><% end %>
     <% unless open %><%= render "stories/blocked", story:, record: %><% end %>
