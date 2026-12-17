@@ -1,7 +1,9 @@
-<%# With a type, choosing the points also changes the story to that type. %>
+<%# With a type, choosing the points also changes the story to that type. In a row, it is how a feature without points gets them. %>
 <% type = local_assigns[:type] %>
-<%= form_with url: type ? type_story_path(record) : estimate_story_path(record), method: :patch, class: "points",
+<% in_row = local_assigns[:in_row] %>
+<%= form_with url: type ? type_story_path(record) : estimate_story_path(record), method: :patch, class: token_list("points", "row-estimate": in_row),
       data: { turbo_action: "replace" }, role: "group", "aria-label": t(".points_of", number: record.number) do |form| %>
+  <% if in_row %><span class="label" aria-hidden="true"><%= t(".label") %></span><% end %>
   <%= hidden_field_tag :type, type, id: nil if type %>
   <% Stories::Domain::Facts::ESTIMATES.each do |points| %>
     <%= button_tag points, name: "points", value: points, type: "submit", class: "point", "aria-pressed": story.estimate == points,

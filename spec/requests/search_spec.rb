@@ -81,7 +81,7 @@ RSpec.describe "Searching", type: :request do
     run(:Archive, add_story(cafe, "Tarjeta vieja").id)
     search("tarjeta")
 
-    expect(panel_text("Búsqueda")).to match(/\Atarjeta × 4 historias · 10 puntos Buscar en todo Freelance Current1 .*vencida Started Finish Backlog1 .*crédito Iteración 2 Start Icebox1 .*guardada Done1 .*nueva Accepted\z/)
+    expect(panel_text("Búsqueda")).to match(/\Atarjeta × 4 historias · 10 puntos Buscar en todo Freelance Current1 .*vencida Started Finish Backlog1 .*crédito Iteración 2 Start Icebox1 .*guardada Puntos 0 1 2 3 5 8 Done1 .*nueva Accepted\z/)
   end
 
   it "takes the place of the last panel, which comes back on closing" do

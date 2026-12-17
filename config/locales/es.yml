@@ -874,6 +874,7 @@ es:
       to_number: "Pasar #%{number} a %{project}"
       arrives: "Llega arriba de su Icebox, sin empezar."
     points:
+      label: "Puntos"
       points_of: "Puntos de #%{number}"
       points:
         one: "%{count} punto"
@@ -891,9 +892,6 @@ es:
       release: "Entrega: %{title}"
       no_date: "sin fecha"
       select: "Seleccionar #%{number}"
-      points:
-        one: "%{count} punto"
-        other: "%{count} puntos"
       rejected: "Rechazada:"
     show:
       story: "Historia %{number}"
