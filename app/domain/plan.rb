@@ -33,7 +33,7 @@ Plan = Data.define(:weeks, :arrivals) do
   def self.this_week(accepted, chosen)
     bars = chosen.reject { |story| story.points.zero? }
                  .map { |story| Plan::Bar.new(state: story.in_progress? ? :in_progress : :planned, points: story.points) }
-    Plan::Week.new(offset: 0, accepted:, stories: chosen, bars: accepted_bars(accepted) + bars, off: false)
+    Plan::Week.new(offset: 0, accepted:, stories: chosen, bars: accepted_bars(accepted) + bars, off: false, gap: nil)
   end
 
   # A week off is shown when a later week is: it explains the gap. After the last one it says nothing. A release sits in
@@ -42,9 +42,26 @@ Plan = Data.define(:weeks, :arrivals) do
     ending = backlog.group_by { |story| story.release? ? [ arrivals.fetch(story.id).week.to_i, 1 ].max : laid.fetch(story.id).week }
     last = ending.keys.max.to_i
     off = weeks_off.select { |offset| offset.positive? && offset < last }.to_h { |offset| [ offset, [] ] }
+    after = 0
     off.merge(ending).sort.map do |offset, stories|
-      Plan::Week.new(offset:, accepted: [], stories:, bars: laid.values.filter_map { |item| item.bar_in(offset) }, off: off.key?(offset))
+      unless off.key?(offset)
+        gap = gap_before(offset, after:, laid:, backlog:, weeks_off:)
+        after = offset
+      end
+      Plan::Week.new(offset:, accepted: [], stories:, bars: laid.values.filter_map { |item| item.bar_in(offset) }, off: off.key?(offset), gap:)
     end
+  end
+
+  # The weeks above a shown one, back to the shown one before, that rule 16 hides, and whose points fill them. Those
+  # points end in the shown week, because stories are laid end to end, or are what Current holds above the velocity.
+  def self.gap_before(offset, after:, laid:, backlog:, weeks_off:)
+    hidden = ((after + 1)...offset).to_a - weeks_off
+    return if hidden.empty?
+
+    filling = laid.values.select { |item| item.point_weeks.intersect?(hidden) }
+    planned = backlog.map(&:id)
+    Plan::Gap.new(offsets: hidden, current: filling.any? { |item| !planned.include?(item.story.id) },
+                  stories: filling.map(&:story).select { |story| planned.include?(story.id) })
   end
 
   def self.accepted_bars(accepted)
@@ -60,7 +77,7 @@ Plan = Data.define(:weeks, :arrivals) do
     end
   end
 
-  private_class_method :lay, :this_week, :later_weeks_from, :accepted_bars, :arrivals_of
+  private_class_method :lay, :this_week, :later_weeks_from, :gap_before, :accepted_bars, :arrivals_of
 
   def current
     weeks.first
@@ -111,7 +128,11 @@ Plan::Calendar = Data.define(:weeks_off) do
   end
 end
 
-Plan::Week = Data.define(:offset, :accepted, :stories, :bars, :off) do
+# Weeks that no story ends in (rule 16), by offset, and what fills them: Current above the velocity, stories of the Backlog.
+Plan::Gap = Data.define(:offsets, :current, :stories)
+
+# gap: the hidden weeks just above this one, or nil.
+Plan::Week = Data.define(:offset, :accepted, :stories, :bars, :off, :gap) do
   def accepted_points
     accepted.sum(&:points)
   end

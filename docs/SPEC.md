@@ -78,7 +78,8 @@ Status and panel names stay in English in the interface.
 15. Current shows all its points out of the velocity, also when they are more. Those above it push the Backlog later.
     Accepted points above the velocity do not. With room left, one button brings the top of the Backlog that fits, up to
     the last story with points.
-16. Iterations where no story ends are not shown. Any Backlog story can be started early. The bar of a later
+16. Iterations where no story ends are not shown; the next one shown names them and whose points fill them: Current
+    above the velocity, or the stories that end in it. Any Backlog story can be started early. The bar of a later
     iteration shows the points laid in it, so a story split between two weeks paints part in each. Without
     dates (a paused project, or no recent rhythm) the Backlog is one list.
 17. A release arrives with the last open story above it, at the end of that iteration. It is late when

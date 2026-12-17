@@ -2,7 +2,7 @@
 <% @board.done.each do |offset, stories| %>
   <% iteration = @board.iteration(offset) %>
   <% points = stories.sum { |story| story.estimate.to_i } %>
-  <% week = Plan::Week.new(offset:, accepted: [], stories: [], bars: [ Plan::Bar.new(state: :accepted, points:) ], off: false) %>
+  <% week = Plan::Week.new(offset:, accepted: [], stories: [], bars: [ Plan::Bar.new(state: :accepted, points:) ], off: false, gap: nil) %>
   <div class="band">
     <div class="band-facts">
       <h3 class="band-title"><%= t(".iteration", number: iteration.number) %></h3>

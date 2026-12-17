@@ -94,6 +94,32 @@ RSpec.describe Plan do
     expect(weeks([], [ story(1, 8), story(2, 1) ], 3)).to eq(0 => [], 3 => [ 1, 2 ])
   end
 
+  describe "the weeks it hides" do
+    def gaps(current, backlog, velocity)
+      described_class.build(current:, backlog:, velocity:).later_weeks.to_h do |week|
+        [ week.offset, week.gap && [ week.gap.offsets, week.gap.current, week.gap.stories.map(&:id) ] ]
+      end
+    end
+
+    it "says that Current above the velocity fills the next one, with the first story of the Backlog" do
+      current = [ accepted(1, 3), started(2, 3), story(3, 3) ]
+      expect(gaps(current, [ story(4, 3) ], 5)).to eq(2 => [ [ 1 ], true, [ 4 ] ])
+    end
+
+    it "says that a large story fills them on its own" do
+      expect(gaps([], [ story(1, 8), story(2, 1) ], 3)).to eq(3 => [ [ 1, 2 ], false, [ 1 ] ])
+    end
+
+    it "names the hidden weeks on both sides of a week off, and not the week off" do
+      plan = described_class.build(current: [], backlog: [ story(1, 8) ], velocity: 3, weeks_off: [ 2 ])
+      expect(plan.later_weeks.to_h { |week| [ week.offset, week.gap&.offsets ] }).to eq(2 => nil, 4 => [ 1, 3 ])
+    end
+
+    it "has nothing to say when every week shows a story" do
+      expect(gaps(current, backlog, 8).values).to all(be_nil)
+    end
+  end
+
   it "keeps in Current all that was chosen, in its order, and pushes the Backlog by what does not fit" do
     expect(weeks([ story(1, 8), started(2, 5) ], [ story(3, 3), story(4, 1) ], 8)).to eq(0 => [ 1, 2 ], 1 => [ 3 ], 2 => [ 4 ])
   end

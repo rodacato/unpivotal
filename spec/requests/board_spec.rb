@@ -379,6 +379,20 @@ RSpec.describe "The board", type: :request do
       expect(panel_text("Current")).to include("11 de 8 planeados, 3 de más")
     end
 
+    it "says why the iteration after an overfull Current has no story of its own" do
+      other = create_project(name: "Otro", starting_velocity: 8)
+      add_story(other, "Grande", panel: "current", points: 8)
+      add_story(other, "Otra", panel: "current", points: 5)
+      add_story(other, "Una más", panel: "current", points: 2)
+      next_one = add_story(other, "Siguiente", panel: "backlog", points: 3)
+      get project_path(other)
+
+      expect(panel_text("Backlog")).to start_with("Backlog Velocidad 8 + Agregar × Iteración 3")
+      expect(panel_text("Backlog")).to include(
+        "La Iteración 2 no tiene historias que terminen ahí: sus puntos son de lo que Current lleva de más y de ##{next_one.number}."
+      )
+    end
+
     it "only warns when a story in progress is blocked" do
       take(story, "start")
       run(:Block, story.id, reason: "Falta la contraseña")

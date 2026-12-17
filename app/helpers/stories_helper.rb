@@ -49,6 +49,18 @@ module StoriesHelper
   end
 
   # One segment per point, grouped by story. Empty ones are room left in the week.
+  # Why the iterations above this one are not shown: no story ends in them, and these points fill them.
+  def gap_text(gap)
+    numbers = gap.offsets.map { |offset| @board.iteration(offset).number }
+    sources = [ (t("plan_gap.current") if gap.current), *gap.stories.map { |story| "##{@board.record(story).number}" } ].compact
+    t("plan_gap.text", iterations: t("plan_gap.iterations", count: numbers.size, numbers: in_words(numbers)),
+                       sources: in_words(sources.map { |source| t("plan_gap.from", source:) }))
+  end
+
+  def in_words(items)
+    items.to_sentence(words_connector: ", ", two_words_connector: " y ", last_word_connector: " y ")
+  end
+
   def pace(week, velocity)
     bars = week.bars.map { |bar| [ bar.state, bar.points ] }
     room = velocity - week.planned_points

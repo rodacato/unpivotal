@@ -96,6 +96,13 @@ es:
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
     nothing_to_undo: "Ya no se puede deshacer: la historia cambió después."
     changed_elsewhere: "Este texto cambió en otra ventana. Copia el tuyo y recarga."
+  plan_gap:
+    text: "%{iterations}: sus puntos son %{sources}."
+    iterations:
+      one: "La Iteración %{numbers} no tiene historias que terminen ahí"
+      other: "Las iteraciones %{numbers} no tienen historias que terminen ahí"
+    current: "lo que Current lleva de más"
+    from: "de %{source}"
   purge:
     events: { one: "1 cambio del historial", other: "%{count} cambios del historial" }
     blockers: { one: "1 bloqueo", other: "%{count} bloqueos" }
