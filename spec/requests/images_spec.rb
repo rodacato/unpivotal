@@ -37,6 +37,13 @@ RSpec.describe "Images of a story", type: :request do
     expect(page.at_css(".image-drop").text.squish).to eq("Arrastra, pega o elige una imagen PNG, JPEG, WebP o GIF, hasta 10 MB")
   end
 
+  it "saves none of the images sent together when one of them is refused" do
+    send_images(upload("boceto.png", TestImages::PNG), upload("dibujo.svg", TestImages::SVG, "image/svg+xml"))
+
+    expect(notice).to start_with("Solo se aceptan imágenes PNG, JPEG, WebP o GIF.")
+    expect(Image.count).to eq(0)
+  end
+
   it "takes the kind from the bytes, and refuses an SVG or a page that says it is a PNG" do
     send_images(upload("dibujo.png", TestImages::SVG))
     expect(notice).to start_with("Solo se aceptan imágenes PNG, JPEG, WebP o GIF.")

@@ -10,12 +10,17 @@ class ImagesController < ApplicationController
     policy.sandbox
   end
 
-  # Several can arrive at once, dropped or chosen together. Each is its own change; one refused stops the rest.
+  # Several can arrive at once, dropped or chosen together. Each is its own change, and all are checked before any is saved,
+  # so one refused leaves the story as it was.
   def create
     files = Array(params[:images]).select { |file| file.respond_to?(:read) }
     return refuse(Refusal.new(:image_missing)) if files.empty?
 
-    results = files.map { |file| add(file) }
+    images = files.map { |file| image_of(file) }
+    refused = images.find { |image| image.is_a?(Refusal) }
+    return refuse(refused) if refused
+
+    results = images.map { |image| UseCases::AddImage.new.call(params[:story_id].to_i, filename: image.filename, data: image.data, actor: Current.actor) }
     answer(results.find(&:failure?) || results.last)
   end
 
@@ -33,9 +38,9 @@ class ImagesController < ApplicationController
   private
 
   # The size is read from the file on disk before its bytes enter memory.
-  def add(file)
-    return Dry::Monads::Failure(Refusal.new(:image_too_big)) if file.size > Images::LARGEST
+  def image_of(file)
+    return Refusal.new(:image_too_big) if file.size > Images::LARGEST
 
-    UseCases::AddImage.new.call(params[:story_id].to_i, filename: file.original_filename.to_s, data: file.read.b, actor: Current.actor)
+    Images.image(filename: file.original_filename.to_s, data: file.read.b)
   end
 end
