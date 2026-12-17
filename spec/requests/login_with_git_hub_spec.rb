@@ -94,6 +94,19 @@ RSpec.describe "Login with GitHub", :git_hub_login, type: :request do
     expect(Session.count).to eq(0)
   end
 
+  it "says what the server lacks when a page from before it lost the login goes to GitHub", git_hub_login: false do
+    get "/auth/github"
+    follow_redirect!
+
+    expect(request.path).to eq(new_session_path)
+    expect(response.body).to include("Entrar con GitHub está apagado", "LOGIN_GITHUB_ID y LOGIN_GITHUB_SECRET")
+    expect(page.at_css("input[type=password]")).to be_present
+  end
+
+  it "takes the button of that page to the same answer" do
+    expect(Rails.application.routes.recognize_path("/auth/github", method: :post)).to eq(controller: "git_hub_logins", action: "off")
+  end
+
   it "offers only the password when it is off", git_hub_login: false do
     get new_session_path
 

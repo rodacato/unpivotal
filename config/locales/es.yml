@@ -23,7 +23,7 @@ es:
   sessions:
     create:
       wrong_password: "Esa no es la contraseña. Inténtalo de nuevo."
-      needs_git_hub: "Aquí se entra con GitHub, y ahora está apagado. Revisa la configuración del servidor."
+      needs_git_hub: "Aquí se entra con GitHub, y el servidor arrancó sin LOGIN_GITHUB_ID y LOGIN_GITHUB_SECRET. Arráncalo con los dos."
       too_many_attempts: "Demasiados intentos. Espera tres minutos y vuelve a intentar."
     new:
       title: "Entrar"
@@ -45,6 +45,7 @@ es:
   git_hub_logins:
     unknown_account: "Esa cuenta de GitHub no puede entrar aquí."
     failed: "No se pudo entrar con GitHub. Inténtalo de nuevo."
+    "off": "Entrar con GitHub está apagado: el servidor arrancó sin LOGIN_GITHUB_ID y LOGIN_GITHUB_SECRET. Arráncalo con los dos para usarlo."
   refusals:
     wrong_state: "Esta historia ya cambió. Así quedó."
     archived: "Está archivada. Restáurala para seguir con ella."
