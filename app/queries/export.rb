@@ -20,7 +20,8 @@ class Export
   end
 
   def project_row(project)
-    project.attributes.merge(pauses: rows(:pauses, project.id), labels: rows(:labels, project.id), stories: rows(:stories, project.id) { |story| story_row(story) })
+    project.attributes.merge(pauses: rows(:pauses, project.id), labels: rows(:labels, project.id), epics: rows(:epics, project.id),
+                             stories: rows(:stories, project.id) { |story| story_row(story) })
   end
 
   def story_row(story)
@@ -41,6 +42,7 @@ class Export
         pauses: ProjectPause.where(project: projects).order(:id).group_by(&:project_id),
         stories: stories.order(:id).group_by(&:project_id),
         labels: Label.where(project: projects).order(:id).group_by(&:project_id),
+        epics: Epic.where(project: projects).order(:id).group_by(&:project_id),
         story_labels: StoryLabel.where(story: stories).order(:id).group_by(&:story_id),
         story_aliases: StoryAlias.where(story: stories).order(:id).group_by(&:story_id),
         tasks: Task.where(story: stories).order(:id).group_by(&:story_id),

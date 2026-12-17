@@ -229,6 +229,33 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.change_project(story(state: "accepted", list: "current"), from: home, to: other)).to refused(:accepted_stays)
       expect(described_class.change_project(story(archived: true), from: home, to: other)).to refused(:archived)
     end
+
+    it "leaves the epic behind, which belongs to the project it left" do
+      change = described_class.change_project(story(epic_id: 7), from: home, to: other)
+
+      expect(change.story.epic_id).to be_nil
+    end
+  end
+
+  describe "changing epic" do
+    it "puts a story in an epic of its project, or in none, and can be undone" do
+      change = described_class.change_epic(story, epic_id: 7, epics: [ 7, 8 ])
+
+      expect(change).to have_attributes(event: "epic_changed", place: nil)
+      expect(change.story.epic_id).to eq(7)
+      expect(described_class.change_epic(story(epic_id: 7), epic_id: nil, epics: [ 7 ]).story.epic_id).to be_nil
+      expect(described_class::UNDOABLE).to include("epic_changed")
+    end
+
+    it "takes no epic of another project, none it already has, and touches no archived story" do
+      expect(described_class.change_epic(story, epic_id: 9, epics: [ 7 ])).to refused(:epic_gone)
+      expect(described_class.change_epic(story(epic_id: 7), epic_id: 7, epics: [ 7 ])).to refused(:already_so)
+      expect(described_class.change_epic(story(archived: true), epic_id: 7, epics: [ 7 ])).to refused(:archived)
+    end
+
+    it "lets an accepted story change its epic, since only its type and points are frozen" do
+      expect(described_class.change_epic(story(state: "accepted", list: "current"), epic_id: 7, epics: [ 7 ])).to have_attributes(event: "epic_changed")
+    end
   end
 
   it "lets an agent give the first points and not change them" do

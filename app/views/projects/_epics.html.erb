@@ -1,0 +1,40 @@
+<% summaries = @board.epics %>
+<%= render "projects/epic_form", epic: @project.epics.new if @state.epic == "new" %>
+<% if summaries.empty? && @state.epic != "new" %>
+  <div class="panel-empty">
+    <p><%= t(".empty") %></p>
+    <%= link_to t(".first"), board_path(@state, epic: "new"), class: "button", data: { turbo_action: "replace" } %>
+  </div>
+<% end %>
+<% summaries.each_with_index do |summary, index| %>
+  <% epic = summary.epic %>
+  <% open = @state.epic == epic.id.to_s %>
+  <section class="epic" id="epic-<%= epic.id %>" aria-label="<%= epic.name %>">
+    <div class="epic-head">
+      <div class="epic-line">
+        <%= link_to epic.name, board_path(@state, epic: (epic.id.to_s unless open)), class: "epic-name", "aria-expanded": open, data: { turbo_action: "replace" } %>
+        <% if summary.ends_on %><span class="epic-ends"><%= t(".ends_on", day: l(summary.ends_on, format: "%-d %b")) %></span><% end %>
+      </div>
+      <div class="pace" aria-hidden="true"><%= epic_pace(summary) %></div>
+    </div>
+    <p class="epic-facts"><%= epic_facts(summary) %></p>
+    <% if @state.epic == "edit-#{epic.id}" %>
+      <%= render "projects/epic_form", epic: %>
+    <% elsif open %>
+      <div class="epic-open">
+        <% if epic.description.present? %><div class="markdown"><%= markdown(epic.description) %></div><% end %>
+        <div class="fact-links">
+          <%= link_to t(".edit"), board_path(@state, epic: "edit-#{epic.id}"), class: "link", data: { turbo_action: "replace" } %>
+          <% if index.positive? %>
+            <%= button_to t(".up"), move_project_epic_path(@project, epic), method: :patch, params: { direction: "up" }, class: "link",
+                  form: { class: "button_to", data: { turbo_action: "replace" } }, "aria-label": t(".up_named", epic: epic.name) %>
+          <% end %>
+          <% if index < summaries.size - 1 %>
+            <%= button_to t(".down"), move_project_epic_path(@project, epic), method: :patch, params: { direction: "down" }, class: "link",
+                  form: { class: "button_to", data: { turbo_action: "replace" } }, "aria-label": t(".down_named", epic: epic.name) %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </section>
+<% end %>

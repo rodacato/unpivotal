@@ -1,5 +1,5 @@
 class Project < ApplicationRecord
-  PANELS = %w[current backlog icebox done blocked labels].freeze
+  PANELS = %w[current backlog icebox done blocked epics labels].freeze
   # Status and panel names stay in English, except those that the spec names in Spanish.
   PANEL_NAMES = { "blocked" => "Bloqueadas", "labels" => "Etiquetas" }.freeze
 
@@ -9,6 +9,7 @@ class Project < ApplicationRecord
   has_many :stories, dependent: :restrict_with_error
   has_many :notes, through: :stories
   has_many :labels, -> { order(:name) }, dependent: :restrict_with_error
+  has_many :epics, -> { in_order }, dependent: :restrict_with_error
   has_many :pauses, class_name: "ProjectPause", dependent: :delete_all
 
   normalizes :name, with: ->(name) { name.squish }

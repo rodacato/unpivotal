@@ -87,6 +87,11 @@ class StoriesController < ApplicationController
     answer UseCases::ChangeProject.new.call(id, project_id: params[:project_id].to_i, actor: Current.actor)
   end
 
+  # An empty choice takes the story out of its epic. The rule checks that the epic is of the story's project.
+  def epic
+    answer UseCases::ChangeEpic.new.call(id, epic_id: params[:epic_id].presence&.to_i, actor: Current.actor)
+  end
+
   def archive
     answer UseCases::Archive.new.call(id, actor: Current.actor)
   end

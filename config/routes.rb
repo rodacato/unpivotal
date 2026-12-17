@@ -14,6 +14,9 @@ Rails.application.routes.draw do
     resource :pause, only: %i[create destroy]
     resources :stories, only: :create
     resource :selection, only: :update
+    resources :epics, only: %i[create update] do
+      patch :move, on: :member
+    end
   end
 
   resources :stories, only: %i[show update] do
@@ -28,6 +31,7 @@ Rails.application.routes.draw do
       patch :release_date
       patch :move
       patch :project
+      patch :epic
       patch :archive
       patch :restore
     end

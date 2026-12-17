@@ -8,6 +8,7 @@
   <span class="label"><%= t(".type") %></span>
   <div><%= render "stories/type", story:, record: %></div>
 </div>
+<%= render "stories/epic", story:, record: %>
 <% if story.release? %>
   <div class="fact">
     <%= label_tag "release-on-#{story.id}", t(".date"), class: "label" %>

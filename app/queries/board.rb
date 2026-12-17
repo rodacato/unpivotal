@@ -53,6 +53,17 @@ class Board
     project.labels.map { |label| [ label, counts.fetch(label.id, 0) ] }
   end
 
+  # Each epic in its order, with the points of its stories by how far along they are (rule 31). Ideas in the Icebox are
+  # counted apart, and ends_on is the last day of the week of its last story in the plan, without dates nil.
+  EpicSummary = Data.define(:epic, :accepted, :in_progress, :planned, :ideas, :blocked, :ends_on) do
+    def total = accepted + in_progress + planned
+  end
+
+  def epics
+    stories = project.stories.kept.where.not(epic_id: nil).includes(:blockers).group_by(&:epic_id)
+    project.epics.map { |epic| summary_of(epic, stories.fetch(epic.id, [])) }
+  end
+
   def later_weeks
     plan.later_weeks
   end
@@ -128,6 +139,20 @@ class Board
   end
 
   private
+
+  def summary_of(epic, stories)
+    accepted, open = stories.partition { |story| story.state == "accepted" }
+    ideas, in_plan = open.partition { |story| story.list == "icebox" }
+    started, waiting = in_plan.partition { |story| story.state != "unstarted" }
+    weeks = in_plan.map { |story| offsets[story.id] }
+
+    EpicSummary.new(
+      epic:, accepted: points(accepted), in_progress: points(started), planned: points(waiting), ideas: ideas.size,
+      blocked: waiting.count { |story| story.blockers.any? }, ends_on: (iteration(weeks.max).ends_on if weeks.any? && weeks.none?(&:nil?))
+    )
+  end
+
+  def points(stories) = stories.sum { |story| story.estimate.to_i }
 
   def plan
     @plan ||= Plan.build(current: facts_in("current"), backlog: forecast? ? backlog : [], velocity: velocity.points, weeks_off: later_weeks_off)

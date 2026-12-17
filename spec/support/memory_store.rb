@@ -91,6 +91,11 @@ class MemoryStore
     @tasks.values.count { |task| task[:story_id] == story_id && !task[:item].done }
   end
 
+  # Every story here is of one project, whose epics a spec gives.
+  attr_writer :epics
+
+  def epics_of(_story_id) = @epics || []
+
   def add_tasks(story_id, tasks, actor:, now:)
     return Stories::Domain::Refusal.new(:archived) if find(story_id).archived
 

@@ -23,6 +23,7 @@ RSpec.describe "purge tasks" do
       run(:AddTasks, story.id, text: "Cobrar\nAvisar").value!
       run(:AddLabel, story.id, text: "pagos").value!
       run(:AddLabel, story.id, text: title).value!
+      run(:ChangeEpic, story.id, epic_id: project.epics.find_or_create_by!(name: "Pagos") { |epic| epic.position = 1 }.id).value!
     end
   end
 
@@ -37,7 +38,7 @@ RSpec.describe "purge tasks" do
 
   # The counter of numbers stays where it was: the gap that a purge leaves is the only trace, by ADR 0006.
   def everything
-    [ Space, Project, ProjectPause, Story, Note, Task, Label, StoryLabel, Blocker, Event ].to_h { |table| [ table, table.order(:id).map { |row| row.attributes.except("next_number") } ] }
+    [ Space, Project, ProjectPause, Epic, Story, Note, Task, Label, StoryLabel, Blocker, Event ].to_h { |table| [ table, table.order(:id).map { |row| row.attributes.except("next_number") } ] }
   end
 
   it "deletes a story with all that is its own, and nothing else" do

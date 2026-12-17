@@ -85,6 +85,7 @@ es:
     already_there: "Ya está en ese lugar."
     other_space: "Ese proyecto es de otro espacio, y una historia nunca cambia de espacio."
     project_gone: "Ese proyecto ya no existe."
+    epic_gone: "Ese epic no es de este proyecto, o ya no existe."
     already_so: "Ya estaba así."
     place_is_gone: "El plan cambió en otra ventana. Vuelve a moverla."
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
@@ -96,6 +97,8 @@ es:
     notes: { one: "1 nota", other: "%{count} notas" }
     tasks: { one: "1 tarea", other: "%{count} tareas" }
     story_labels: { one: "1 etiqueta puesta", other: "%{count} etiquetas puestas" }
+    story_aliases: { one: "1 número viejo", other: "%{count} números viejos" }
+    epics: { one: "1 epic", other: "%{count} epics" }
     stories: { one: "1 historia", other: "%{count} historias" }
     labels: { one: "1 etiqueta que ya nadie usa", other: "%{count} etiquetas que ya nadie usa" }
     project_pauses: { one: "1 pausa", other: "%{count} pausas" }
@@ -108,6 +111,17 @@ es:
     added: "Listo: la semana del %{week} es libre en todos los proyectos."
     removed: "Listo: la semana del %{week} vuelve a contar."
     no_day: "Elige un día de la semana que no vas a trabajar."
+  epics:
+    facts:
+      accepted:
+        one: "%{accepted} de 1 punto aceptado"
+        other: "%{accepted} de %{count} puntos aceptados"
+      blocked:
+        one: "1 bloqueada"
+        other: "%{count} bloqueadas"
+      ideas:
+        one: "1 idea en el Icebox"
+        other: "%{count} ideas en el Icebox"
   selections:
     left:
       one: "%{numbers} se quedó en el Icebox: le faltan puntos."
@@ -252,6 +266,9 @@ es:
         one: "%{move}, con 1 punto"
         other: "%{move}, con %{count} puntos"
     changed_project: "Pasa a %{project}, al Icebox. Antes era %{was}"
+    epic_changed:
+      in: "Epic: %{epic}"
+      out: "Sin epic"
     edited:
       title: "Título editado"
       description: "Descripción editada"
@@ -310,6 +327,9 @@ es:
         icebox: "regresó al Icebox, sin empezar."
       place: "cambió de lugar."
     changed_project: "pasó a %{project}, arriba del Icebox. Antes era %{was}."
+    epic_changed:
+      in: "quedó en el epic %{epic}."
+      out: "quedó sin epic."
     fitted:
       one: "Entró 1 historia a Current."
       other: "Entraron %{count} historias a Current."
@@ -336,6 +356,9 @@ es:
         repository: "El repositorio"
       space:
         name: "El nombre del espacio"
+      epic:
+        name: "El nombre del epic"
+        description: "Para qué es"
       agent:
         handle: "El identificador"
         name: "El nombre"
@@ -519,6 +542,22 @@ es:
       earlier_in: "Lo anterior está en el"
       weekly_summary: "resumen de cada semana"
       empty: "Aquí queda lo aceptado en iteraciones anteriores, de la más reciente hacia atrás."
+    epics:
+      empty: "Un epic junta historias que van juntas, y dice cuánto llevan y cuándo terminarían."
+      first: "Crear el primer epic"
+      ends_on: "Terminaría el %{day}"
+      edit: "Editar epic"
+      up: "Subir"
+      down: "Bajar"
+      up_named: "Subir %{epic}"
+      down_named: "Bajar %{epic}"
+    epic_form:
+      name: "Nombre"
+      description: "Para qué es"
+      description_placeholder: "Opcional, en markdown"
+      cancel: "Cancelar"
+      create: "Crear epic"
+      save: "Guardar"
     labels:
       stories_with: "Historias con la etiqueta %{label}"
       empty: "Sin etiquetas todavía. Agrégalas en los detalles de una historia."
@@ -582,6 +621,7 @@ es:
       search_space: "Buscar en todo %{space}"
       no_panels: "Abre un panel en la barra lateral."
       select: "Seleccionar"
+      new_epic: "+ Nuevo epic"
       points:
         one: "%{count} punto"
         other: "%{count} puntos"
@@ -762,6 +802,9 @@ es:
       to_backlog: "Mandar al Backlog"
       to_icebox: "Regresar al Icebox"
       stops_outside_current: "Fuera de Current queda sin empezar."
+    epic:
+      epic: "Epic"
+      none: "Ninguno"
     project:
       project: "Proyecto"
       to: "Pasar a %{project}"

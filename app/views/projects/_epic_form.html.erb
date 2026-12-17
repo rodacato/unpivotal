@@ -1,0 +1,15 @@
+<% editing = epic.persisted? %>
+<% key = editing ? epic.id : "new" %>
+<%= form_with url: editing ? project_epic_path(@project, epic) : project_epics_path(@project), method: editing ? :patch : :post,
+      id: "epic-form-#{key}", class: "epic-form", data: { turbo_action: "replace" } do |form| %>
+  <%= form.label :name, t(".name"), class: "label", for: "epic-name-#{key}" %>
+  <%= form.text_field :name, value: epic.name, id: "epic-name-#{key}", class: "field", required: true, maxlength: 80, autocomplete: "off",
+        data: { keeps_draft: true, controller: "focus" } %>
+  <%= form.label :description, t(".description"), class: "label", for: "epic-description-#{key}" %>
+  <%= form.text_area :description, value: epic.description, id: "epic-description-#{key}", class: "text", rows: 3, maxlength: 2_000,
+        placeholder: t(".description_placeholder"), autocomplete: "off", data: { keeps_draft: true } %>
+  <div class="epic-form-end">
+    <%= link_to t(".cancel"), board_path(@state, epic: (epic.id.to_s if editing)), class: "button button-outline", data: { turbo_action: "replace" } %>
+    <%= form.submit editing ? t(".save") : t(".create"), class: "button" %>
+  </div>
+<% end %>

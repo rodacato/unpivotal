@@ -114,6 +114,10 @@ module Stories
         Task.where(story_id:, done: false).count
       end
 
+      def epics_of(story_id)
+        Epic.where(project_id: Story.where(id: story_id).select(:project_id)).ids
+      end
+
       def add_tasks(story_id, tasks, actor:, now:)
         story = Story.find(story_id)
         in_project_of(story) do
