@@ -2,6 +2,15 @@
 <div class="fact">
   <span class="label"><%= t(".place") %></span>
   <div class="fact-links">
+    <%# The lists keep their order and their place, first in the line: a second click where the last one went never moves it again. %>
+    <% if story.unestimated? %><span class="secondary"><%= t(".needs_points") %></span><% end %>
+    <% %w[current backlog icebox].each do |list| %>
+      <% if list == story.list %>
+        <span class="place-here" aria-current="true"><%= t(".in_#{list}") %></span>
+      <% elsif !story.unestimated? || list == "icebox" %>
+        <%= story_button t(".to_#{list}"), move_story_path(record), story: story.id, params: { list:, place: Stories::Domain::Rules::ENTRANCES[list] }, class: "link" %>
+      <% end %>
+    <% end %>
     <% if places[:up] && places[:up] != :top %>
       <%= story_button t(".top"), move_story_path(record), story: story.id, params: { list: story.list, place: "top" }, class: "link", "aria-label": t(".top_number", number: record.number) %>
     <% end %>
@@ -9,16 +18,6 @@
       <% if places[way] %>
         <%= story_button text, move_story_path(record), story: story.id, params: { list: story.list, place: places[way] }, class: "link", "aria-label": t(".move_number", move: text, number: record.number) %>
       <% end %>
-    <% end %>
-    <% if story.unestimated? %>
-      <span class="secondary"><%= t(".needs_points") %></span>
-    <% else %>
-      <% { "current" => t(".to_current"), "backlog" => t(".to_backlog") }.except(story.list).each do |list, text| %>
-        <%= story_button text, move_story_path(record), story: story.id, params: { list:, place: Stories::Domain::Rules::ENTRANCES[list] }, class: "link" %>
-      <% end %>
-    <% end %>
-    <% unless story.icebox? %>
-      <%= story_button t(".to_icebox"), move_story_path(record), story: story.id, params: { list: "icebox", place: "top" }, class: "link" %>
     <% end %>
     <% if story.in_progress? %><span class="label"><%= t(".stops_outside_current") %></span><% end %>
   </div>

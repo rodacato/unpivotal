@@ -404,6 +404,26 @@ RSpec.describe "The board", type: :request do
       expect(titles(project, "icebox")).to eq([ "Al final" ])
     end
 
+    it "keeps each list in its place, so a second click where the first went does not move it again" do
+      idea = add_story(project, "Idea", panel: "icebox", points: 2)
+      get story_path(idea)
+      lists = -> { page.at_css(".fact-links").children.select(&:element?).first(3).map { it.text.squish } }
+      expect(lists.call).to eq([ "Pasar a Current", "Mandar al Backlog", "En el Icebox" ])
+
+      press("Pasar a Current")
+      expect(lists.call).to eq([ "En Current", "Mandar al Backlog", "Regresar al Icebox" ])
+      expect(page.at_css(".place-here")["aria-current"]).to eq("true")
+      expect(page.at_css(".fact-links").css("button").map { it.text.squish }).not_to include("En Current")
+    end
+
+    it "offers only the Icebox to a feature without points, and says what it needs" do
+      idea = add_story(project, "Sin puntos", panel: "icebox", points: nil)
+      get story_path(idea)
+
+      expect(page.at_css(".fact-links").text.squish).to start_with("Elige sus puntos para pasarla al plan. En el Icebox")
+      expect(page.at_css(".fact-links").css("button").map { it.text.squish }).to be_empty
+    end
+
     it "leaves the panels when it is archived, and comes back" do
       press("Archivar ##{story.number}")
       expect(row(story)).to be_nil

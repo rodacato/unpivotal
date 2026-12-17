@@ -860,6 +860,9 @@ es:
       to_current: "Pasar a Current"
       to_backlog: "Mandar al Backlog"
       to_icebox: "Regresar al Icebox"
+      in_current: "En Current"
+      in_backlog: "En el Backlog"
+      in_icebox: "En el Icebox"
       stops_outside_current: "Fuera de Current queda sin empezar."
     epic:
       epic: "Epic"
