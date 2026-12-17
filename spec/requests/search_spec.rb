@@ -154,4 +154,11 @@ RSpec.describe "Searching", type: :request do
     expect(found).to be_empty
     expect(other.epic).to be_nil
   end
+
+  it "reads a quoted epic whole, even when its name holds etiqueta:" do
+    run(:ChangeEpic, card.id, epic_id: cafe.epics.create!(name: "Diseño etiqueta:ui", position: 1).id)
+
+    search(Search.for_epic("Diseño etiqueta:ui"))
+    expect(found).to eq([ card.title ])
+  end
 end

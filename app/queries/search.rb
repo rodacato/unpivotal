@@ -3,10 +3,9 @@
 class Search
   LONGEST = 100
   MOST = 200
-  # etiqueta:pagos, or etiqueta:"con espacios", keeps only the stories with that label.
-  LABEL = /(?<=\A|\s)etiqueta:(?:"([^"]*)"?|(\S*))/i
-  # epic:pagos, or epic:"con espacios", keeps only the stories of an epic with that name, in each project searched.
-  EPIC = /(?<=\A|\s)epic:(?:"([^"]*)"?|(\S*))/i
+  # etiqueta:pagos, or etiqueta:"con espacios", keeps only the stories with that label, and epic:pagos those of an epic with
+  # that name in each project searched. One pattern reads both, so a quoted name may hold the other's word.
+  FILTER = /(?<=\A|\s)(etiqueta|epic):(?:"([^"]*)"?|(\S*))/i
 
   HOLDS = <<~SQL
     unaccent(stories.title || ' ' || stories.description) ILIKE unaccent(:part)
@@ -41,8 +40,8 @@ class Search
 
   # The name of the epic when the search is that and nothing else, so its panel can be named as the epic.
   def epic_only
-    match = text.match(/\A#{EPIC}\z/)
-    match && (match[1] || match[2]).presence
+    match = text.match(/\A#{FILTER}\z/)
+    match && match[1].casecmp?("epic") ? (match[2] || match[3]).presence : nil
   end
 
   # A number that a story left in one of aliases_in also finds it, wherever it went. An agent never reads one (ADR 0006).
@@ -72,8 +71,8 @@ class Search
   private
 
   def found
-    words = text.gsub(LABEL, " ").gsub(EPIC, " ")
-    words.split.reduce(in_epics(labelled(reached(words.split)))) do |scope, word|
+    words = text.gsub(FILTER, " ")
+    words.split.reduce(filtered(reached(words.split))) do |scope, word|
       scope.where(HOLDS, part: "%#{Story.sanitize_sql_like(word)}%", number: word.delete_prefix("#"), alias_projects: @alias_projects)
     end
   end
@@ -85,23 +84,26 @@ class Search
     @within.kept.or(Story.kept.where(id: left))
   end
 
-  # Every label has to be there, as every word. One that cannot be written finds nothing, as a word that no story holds.
-  def labelled(scope)
-    text.scan(LABEL).reduce(scope) do |narrowed, (quoted, bare)|
-      name = Stories::Domain::Labels.name(quoted || bare)
-      next narrowed.none if name.is_a?(Stories::Domain::Refusal)
-
-      narrowed.where(id: StoryLabel.joins(:label).where(labels: { name: }).select(:story_id))
+  # Every label and epic named has to be the story's, as every word.
+  def filtered(scope)
+    text.scan(FILTER).reduce(scope) do |narrowed, (kind, quoted, bare)|
+      kind.casecmp?("epic") ? in_epic(narrowed, quoted || bare) : labelled(narrowed, quoted || bare)
     end
   end
 
-  # As a label: every epic named has to be the story's, by its name whatever its capitals.
-  def in_epics(scope)
-    text.scan(EPIC).reduce(scope) do |narrowed, (quoted, bare)|
-      name = (quoted || bare).squish
-      next narrowed.none if name.empty?
+  # A label that cannot be written finds nothing, as a word that no story holds.
+  def labelled(scope, written)
+    name = Stories::Domain::Labels.name(written)
+    return scope.none if name.is_a?(Stories::Domain::Refusal)
 
-      narrowed.where(epic_id: Epic.where("lower(epics.name) = lower(?)", name).select(:id))
-    end
+    scope.where(id: StoryLabel.joins(:label).where(labels: { name: }).select(:story_id))
+  end
+
+  # By its name, whatever its capitals.
+  def in_epic(scope, written)
+    name = written.squish
+    return scope.none if name.empty?
+
+    scope.where(epic_id: Epic.where("lower(epics.name) = lower(?)", name).select(:id))
   end
 end
