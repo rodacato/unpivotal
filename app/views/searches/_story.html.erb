@@ -1,7 +1,7 @@
 <% facts = story.facts %>
 <%# A board finds a story that left it by its old number, so the project is named. %>
 <% elsewhere = @board.nil? || story.project_id != @board.project.id %>
-<div class="row row-found <%= row_tone(facts) %>">
+<div class="row row-found <%= row_tone(facts) %>" tabindex="0">
   <%= icon facts.type, size: 14, label: facts.type %>
   <% unless facts.icebox? %><span class="row-points"><%= facts.estimate || "–" %></span><% end %>
   <div class="row-text">

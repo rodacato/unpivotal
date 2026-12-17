@@ -1,6 +1,6 @@
 <% story, record, project = entry.story, entry.record, entry.project %>
 <% open = @state.open?(story) %>
-<div class="row <%= row_tone(story) %>" id="story-<%= story.id %>">
+<div class="row <%= row_tone(story) %>" id="story-<%= story.id %>" tabindex="0">
   <%= link_to board_path(@state.toggle(story)), class: "row-arrow", data: { turbo_action: "replace" },
         "aria-expanded": open, "aria-label": open ? t(".close", number: record.number) : t(".open_here", number: record.number) do %>
     <%= icon open ? "down" : "right", size: 12 %>

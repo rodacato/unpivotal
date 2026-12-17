@@ -156,6 +156,10 @@ Status and panel names stay in English in the interface.
     another one. A number is read in the project that the agent names, so a number meant for another project reaches the
     story that has it in this one. A repository belongs to one project at most. A token can be limited to
     one space or one project, and then nothing outside it exists for that token.
+38. Everything is done from the keyboard. Each story is one stop of Tab; Enter opens it in place, where Tab reaches its
+    step, and Esc closes it. Espacio takes a story, ↑ and ↓ carry it inside its panel, and Espacio lets it go. `a` adds a
+    story, `/` searches, Shift and a letter go to My work or a panel, and `?` shows them all. A key never acts while
+    something is being written, nor with Ctrl, Cmd or Alt.
 
 ## Data
 

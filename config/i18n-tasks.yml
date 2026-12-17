@@ -24,6 +24,7 @@ ignore_unused:
   - "activerecord.*"
   - "errors.*"
   - "support.*" # Array#to_sentence
+  - "layouts.shortcuts.*" # one line per shortcut, named in a list in the partial
   - "{history,done}.epic_changed.*" # StoriesHelper#epic_text, a key picked by whether the story has an epic
   - "layouts.notice.changed.*" # layouts/_notice, t(".changed.#{to}") with the list a selection went to
   - "done.created.*" # StoriesHelper#done_text, t("done.#{key}") with a key of two or three parts

@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { stopForDraft } from "drafts"
+import { focusAfterVisit } from "keyboard"
 
 const LIFT = 5 // pixels that tell a drag from a click
 const EDGE = 48 // pixels from the edge of a panel where it starts to scroll
@@ -7,7 +8,7 @@ const EDGE = 48 // pixels from the edge of a panel where it starts to scroll
 // Moves a story with the mouse. A copy follows the pointer while the row itself opens the gap where it would land, and
 // there it stays while the server answers. The Lugar line does the same from the keyboard.
 export default class extends Controller {
-  static targets = ["form", "question"]
+  static targets = ["form", "question", "said"]
 
   connect() {
     this.follow = this.follow.bind(this)
@@ -94,9 +95,74 @@ export default class extends Controller {
     if (!this.copy) return this.letGo()
 
     const { row, home } = this
-    const { panel, after } = this.placeOf(row)
     this.letGo()
     this.skipClick()
+    this.land(row, home)
+  }
+
+  // Espacio takes the story in focus, ↑ and ↓ carry it inside its panel, and Espacio lets it go there. Esc puts it back.
+  // While stories are being selected, Espacio marks the box of the row instead.
+  key(event) {
+    const row = event.target
+    if (!row.matches?.(".row") || event.ctrlKey || event.metaKey || event.altKey) return
+
+    if (this.taken && event.key === "Enter") {
+      event.preventDefault()
+      this.letDown()
+    } else if (event.key === " ") {
+      event.preventDefault()
+      const box = row.querySelector(".row-check")
+      if (box) return box.click()
+      if (this.taken) return this.letDown()
+      if (row.dataset.story && !row.querySelector(".row-arrow[aria-expanded=true]")) this.take(row)
+    } else if (this.taken === row && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault()
+      this.carry(row, event.key === "ArrowUp" ? -1 : 1)
+    } else if (this.taken === row && event.key === "Escape") {
+      event.preventDefault()
+      this.putBack()
+      this.release(row)
+    }
+  }
+
+  take(row) {
+    this.cancel()
+    this.row = this.taken = row
+    this.home = { parent: row.parentElement, next: row.nextSibling, ...this.placeOf(row) }
+    row.dataset.taken = ""
+    this.say(`Tomaste #${row.dataset.number}. Muévela con las flechas y suéltala con Espacio.`)
+  }
+
+  carry(row, step) {
+    const rows = this.rowsOf(row.closest("[data-list]"))
+    const other = rows[rows.indexOf(row) + step]
+    if (!other) return
+
+    if (step < 0) other.before(row)
+    else this.endOf(other).after(row)
+    row.focus()
+    row.scrollIntoView({ block: "nearest" })
+  }
+
+  letDown() {
+    const row = this.taken
+    this.release(row)
+    focusAfterVisit(() => document.getElementById(row.id))
+    this.land(row, this.home)
+  }
+
+  release(row) {
+    this.taken = null
+    delete row.dataset.taken
+    row.focus()
+  }
+
+  say(text) {
+    if (this.hasSaidTarget) this.saidTarget.textContent = text
+  }
+
+  land(row, home) {
+    const { panel, after } = this.placeOf(row)
     if (panel === home.panel && after === home.after) return this.putBack()
     if (stopForDraft(row.dataset.story)) return this.putBack()
 

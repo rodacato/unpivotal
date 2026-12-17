@@ -1,0 +1,20 @@
+<%# Opened with ?, from anywhere a key is not being typed into a field. %>
+<dialog id="shortcuts" class="shortcuts" aria-labelledby="shortcuts-title">
+  <h2 id="shortcuts-title" class="shortcuts-title"><%= t(".title") %></h2>
+  <div class="shortcuts-columns">
+    <% { stories: %w[new_story search next_story take move open close], places: %w[my_work current backlog icebox done epics help] }.each do |group, names| %>
+      <section>
+        <h3 class="shortcuts-group"><%= t(".#{group}") %></h3>
+        <dl class="shortcuts-list">
+          <% names.each do |name| %>
+            <div class="shortcut">
+              <dt><%= t(".#{name}") %></dt>
+              <dd><% t(".keys.#{name}").split.each do |key| %><kbd><%= key %></kbd><% end %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </section>
+    <% end %>
+  </div>
+  <form method="dialog" class="shortcuts-end"><button class="button" autofocus><%= t(".close_button") %></button></form>
+</dialog>

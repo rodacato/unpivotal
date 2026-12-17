@@ -4,6 +4,7 @@ import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { stopForDraft } from "drafts"
 import { failSave, retrying, unsentText, leaveAnyway } from "failed_saves"
+import "keyboard"
 
 // A refresh changes the page in place. It never replaces a text that someone may be writing.
 document.addEventListener("turbo:before-morph-element", (event) => {
@@ -84,7 +85,7 @@ document.addEventListener("turbo:before-fetch-response", (event) => {
   if (response.status !== 413) return
 
   event.preventDefault()
-  sayProblem("No se guardó: es demasiado grande. El límite es 1 MB, y 10 MB para un tablero.")
+  sayProblem("No se guardó: es demasiado grande. El límite es 1 MB, y 10 MB para un tablero o unas imágenes.")
 })
 
 // When the session ended, the answer to a form is the login page. Drawing it would lose what was written.
