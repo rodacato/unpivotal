@@ -48,6 +48,9 @@ To ask is to say it: "acepta la 142", "manda eso al Icebox". The agent copies yo
 They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `accept`,
 `reject`, `undo`, `move`, `archive`, `restore`, `create_project` and `link_repository` out of those that your agent may use without permission.
 
+An agent sees the images of a story too: `read_story` lists them, and `read_image` shows one when it asks. Like every text it
+reads, an image reaches whoever runs its model, so keep out of the board a screenshot that should not leave your computer.
+
 The board, the notes and the summary name the agent. The model is in the history of each story, as declared, because only the
 agent knows it and nobody can check it.
 

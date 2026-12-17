@@ -7,8 +7,9 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
   let!(:outside) { add_story(pendientes, "Documentar las altas") }
   let!(:blocker) { run(:Block, outside.id, reason: "Espera accesos").value!.data["blocker_id"] }
   let!(:task) { run(:AddTasks, outside.id, text: "Pedir los accesos").value!.data["task_ids"].first }
+  let!(:image) { run(:AddImage, outside.id, filename: "accesos-Empleo.png", data: TestImages::PNG) }
 
-  def everything = [ Space, Project, Story, Note, Task, Label, StoryLabel, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Space, Project, Story, Note, Task, Image, Label, StoryLabel, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
   def tools = ask_mcp("tools/list", token: token_of(create_agent(handle: "lista", name: "Lista")))["result"]["tools"].map { |tool| tool["name"] }
 
   # A way to reach the project outside with each tool. A new tool without one makes the first example fail.
@@ -20,6 +21,7 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
       "search" => { project: pendientes.name, text: "altas" },
       "list_stories" => { project: pendientes.name, list: "backlog" },
       "read_story" => on_story,
+      "read_image" => { **on_story, image: 1 },
       "create_story" => { project: pendientes.name, title: "Otra", type: "chore", list: "icebox" },
       "edit_story" => { **on_story, text_version: Agents::Card.text_version(outside), title: "Otra" },
       "estimate" => { **on_story, points: 5 },

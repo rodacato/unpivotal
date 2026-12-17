@@ -17,6 +17,9 @@ module Agents
     }.freeze
     STORY = { story: { type: "integer", description: "Number of the story, as in #142. It has to be of the project that you name." }, **PROJECT }.freeze
 
+    # An answer that the model looks at instead of reading: the bytes of one image, and what it is.
+    Picture = Data.define(:data, :content_type, :about)
+
     class << self
       # Anything else is refused, so an agent cannot say that it is another one.
       def takes(required: [], **properties)
@@ -36,7 +39,16 @@ module Agents
       private
 
       def say(answer, error: false)
+        return picture(answer) if answer.is_a?(Picture)
+
         MCP::Tool::Response.new([ { type: "text", text: JSON.generate(answer) } ], error:)
+      end
+
+      def picture(answer)
+        MCP::Tool::Response.new([
+          { type: "image", data: Base64.strict_encode64(answer.data), mimeType: answer.content_type },
+          { type: "text", text: JSON.generate(answer.about) }
+        ])
       end
     end
 

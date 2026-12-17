@@ -25,4 +25,9 @@ module McpHelper
   end
 
   def said_an_error? = @said_an_error
+
+  # Every part of the answer, as the protocol gives it: an image comes as one part and its text as another.
+  def parts_of(tool, token:, **arguments)
+    ask_mcp("tools/call", token:, name: tool, arguments:).fetch("result").fetch("content")
+  end
 end

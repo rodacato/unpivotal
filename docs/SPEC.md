@@ -227,7 +227,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   project and the story number, and addresses its internal id ([ADR 0006](adr/0006-story-numbers-per-project.md)), never
   its text. What is searched for is in neither.
 - Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,
-  WebP or GIF up to 10 MB, served only to a logged-in session.
+  WebP or GIF up to 10 MB, served only to a logged-in session, or to an agent whose token reaches its story, one at a
+  time when it asks with `read_image`.
 - Every night the server makes an encrypted copy of the database and keeps it somewhere else. Each installation chooses
   with what and for how long, and [the guide](deploy.md) says what that copy must fulfil.
 - One story or a whole space can be purged with a command on the server that asks for its name. It
