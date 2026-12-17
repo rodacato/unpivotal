@@ -73,11 +73,11 @@ RSpec.describe "What an agent writes", type: :request do
     version = Agents::Card.text_version(other)
     before = everything
 
-    { "read_story" => {}, "start" => {}, "finish" => {}, "deliver" => {}, **%w[accept archive restore].to_h { |tool| [ tool, { order: "x" } ] },
+    { "read_story" => {}, "read_image" => { image: 1 }, "start" => {}, "finish" => {}, "deliver" => {}, **%w[accept archive restore].to_h { |tool| [ tool, { order: "x" } ] },
       "undo" => { change: other.events.last.id, order: "x" },
       "reject" => { reason: "x", order: "x" }, "move" => { list: "icebox", order: "x" }, "estimate" => { points: 3 }, "block" => { reason: "x" }, "unblock" => { blocker: },
       "add_note" => { text: "x", lesson: true }, "edit_story" => { text_version: version, title: "x" } }.each do |tool, rest|
-      rest = rest.merge(model: "x") unless tool == "read_story"
+      rest = rest.merge(model: "x") unless tool.start_with?("read_")
       said = use(tool, token:, project: cafe.name, story: other.number, **rest)
       expect(said).to eq(problem: "There is no story #3 in Cafetería Nube.")
       expect(use(tool, token:, story: other.number, **rest)[:problem]).to include("Say which project")

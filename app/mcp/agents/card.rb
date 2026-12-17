@@ -18,8 +18,18 @@ module Agents
       brief(story, token:).merge(
         blocks: blocks(story, token).presence,
         project: story.project.name, space: story.project.space.name, description: story.description,
-        text_version: text_version(story), last_change: last_change(story), tasks: tasks(story), notes: notes(story.notes, of: story)
+        text_version: text_version(story), last_change: last_change(story), tasks: tasks(story), notes: notes(story.notes, of: story),
+        images: images(story).each_with_index.map { |image, index| image_line(image, index + 1) }.presence
       ).compact
+    end
+
+    # Numbered in their order inside the story, so no id leaves the app (ADR 0006). Bytes are read only by read_image.
+    def images(story)
+      story.images.without_data.to_a
+    end
+
+    def image_line(image, number)
+      { image: number, name: image.filename, type: image.content_type, kilobytes: (image.byte_size / 1024.0).ceil }
     end
 
     # In order. task is the id that check_task takes, which stays the same when another task is removed.

@@ -116,6 +116,55 @@ RSpec.describe "What an agent reads", type: :request do
     expect(titles_in(use("search", token:, text: "epic:pagos", project: cafe.name)[:stories])).to eq([ story.title ])
   end
 
+  describe "images" do
+    let(:story) { add_story(cafe, "Repetir el último pedido") }
+
+    before do
+      run(:AddImage, story.id, filename: "boceto-inicio.png", data: TestImages::PNG)
+      run(:AddImage, story.id, filename: "error.jpg", data: TestImages::JPEG)
+    end
+
+    it "lists the images of a story by their number, without their bytes" do
+      said = use("read_story", token:, project: cafe.name, story: story.number)
+
+      expect(said[:images]).to eq([
+        { image: 1, name: "boceto-inicio.png", type: "image/png", kilobytes: 1 },
+        { image: 2, name: "error.jpg", type: "image/jpeg", kilobytes: 1 }
+      ])
+      expect(response.body).not_to include(Base64.strict_encode64(TestImages::PNG))
+    end
+
+    it "shows one image to look at, and says which it is" do
+      image, about = parts_of("read_image", token:, project: cafe.name, story: story.number, image: 2)
+
+      expect(image).to eq("type" => "image", "data" => Base64.strict_encode64(TestImages::JPEG), "mimeType" => "image/jpeg")
+      expect(JSON.parse(about["text"])).to eq("story" => story.number, "image" => 2, "name" => "error.jpg")
+    end
+
+    it "says when a story has no image of that number" do
+      expect(use("read_image", token:, project: cafe.name, story: story.number, image: 3)).to eq(problem: "Story ##{story.number} has no image 3.")
+      expect(use("read_image", token:, project: cafe.name, story: story.number, image: 0)[:problem]).to include("no image 0")
+    end
+
+    it "reaches no image of a project outside its token, as if it did not exist" do
+      scoped = token_of(create_agent(handle: "otro", name: "Otro", role: "review"), project: tasks)
+
+      said = use("read_image", token: scoped, project: cafe.name, story: story.number, image: 1)
+
+      expect(said).to eq(problem: "There is no project with that name.")
+      expect(response.body).not_to include(Base64.strict_encode64(TestImages::PNG))
+    end
+
+    it "keeps the image's name and bytes out of the logs" do
+      log = StringIO.new
+      Rails.logger.broadcast_to(logger = ActiveSupport::Logger.new(log, level: :info))
+      parts_of("read_image", token:, project: cafe.name, story: story.number, image: 1)
+      Rails.logger.stop_broadcasting_to(logger)
+
+      expect(log.string).not_to include("boceto-inicio", Base64.strict_encode64(TestImages::PNG))
+    end
+  end
+
   it "never finds a story by a number that it left in another project" do
     scoped = token_of(create_agent(handle: "otro", name: "Otro", role: "review"), project: cafe)
     shop = create_project(name: "Tienda en línea")
