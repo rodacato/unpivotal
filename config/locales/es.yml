@@ -374,6 +374,10 @@ es:
           attributes:
             handle:
               invalid: "solo lleva minúsculas, números y guiones"
+        epic:
+          attributes:
+            name:
+              invalid: "va sin comillas"
         agent_token:
           attributes:
             computer:
@@ -454,6 +458,12 @@ es:
         project:
           one: "1 historia pasó a %{project}, arriba del Icebox."
           other: "%{count} historias pasaron a %{project}, arriba del Icebox, en su orden."
+        epic:
+          one: "1 historia quedó en el epic %{epic}."
+          other: "%{count} historias quedaron en el epic %{epic}."
+        no_epic:
+          one: "1 historia quedó sin epic."
+          other: "%{count} historias quedaron sin epic."
     search:
       in_project: "en el proyecto"
       in_space: "en %{space}"
@@ -464,11 +474,13 @@ es:
       number: "#142"
       label: "etiqueta:pagos"
       spaced_label: "etiqueta:\"necesita diseño\""
+      epic: "epic:pagos"
       words: "Palabras"
       words_help: "Cada una tiene que estar en el título, la descripción, una nota, una tarea o una etiqueta. Mayúsculas y acentos no importan."
       number_help: "La historia con ese número, en cada proyecto donde buscas."
       label_help: "Solo las historias con esa etiqueta. Se junta con palabras."
       spaced_label_help: "Una etiqueta con espacios va entre comillas."
+      epic_help: "Solo las historias de ese epic. Con espacios, también entre comillas."
     sidebar:
       panels: "Paneles del proyecto"
       panels_in_view: "Paneles a la vista"
@@ -508,6 +520,8 @@ es:
       label: "Etiquetar"
       label_field: "Etiqueta para las seleccionadas"
       put: "Poner"
+      epic: "Elegir epic"
+      no_epic: "Sin epic"
       project: "Mover a otro proyecto"
       to: "Pasar a %{project}"
       arrives: "Llegan arriba de su Icebox, sin empezar."
@@ -546,6 +560,9 @@ es:
       empty: "Un epic junta historias que van juntas, y dice cuánto llevan y cuándo terminarían."
       first: "Crear el primer epic"
       ends_on: "Terminaría el %{day}"
+      open: "Abrir %{epic}"
+      close: "Cerrar %{epic}"
+      stories_of: "Historias del epic %{epic}"
       edit: "Editar epic"
       up: "Subir"
       down: "Bajar"
@@ -622,6 +639,7 @@ es:
       no_panels: "Abre un panel en la barra lateral."
       select: "Seleccionar"
       new_epic: "+ Nuevo epic"
+      epic: "epic"
       points:
         one: "%{count} punto"
         other: "%{count} puntos"

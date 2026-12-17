@@ -18,6 +18,17 @@
   <% %w[backlog icebox].each do |to| %>
     <%= form.button t(".#{to}"), name: "to", value: to, class: "button button-outline button-small", disabled: true, data: { selection_target: "action" } %>
   <% end %>
+  <% if @project.epics.any? %>
+    <details class="selection-more" name="selection-menu">
+      <summary class="button button-outline button-small"><%= t(".epic") %></summary>
+      <div class="selection-menu selection-projects">
+        <% @project.epics.each do |epic| %>
+          <%= form.button epic.name, name: "to", value: "epic:#{epic.id}", class: "link", disabled: true, data: { selection_target: "action" } %>
+        <% end %>
+        <%= form.button t(".no_epic"), name: "to", value: "epic:none", class: "link", disabled: true, data: { selection_target: "action" } %>
+      </div>
+    </details>
+  <% end %>
   <% if others.any? %>
     <details class="selection-more" name="selection-menu">
       <summary class="button button-outline button-small"><%= t(".project") %></summary>

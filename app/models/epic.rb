@@ -4,7 +4,8 @@ class Epic < ApplicationRecord
   has_many :stories, dependent: :restrict_with_error
 
   normalizes :name, with: ->(name) { name.squish }
-  validates :name, presence: true, length: { maximum: 80 }, uniqueness: { scope: :project_id, case_sensitive: false }
+  # A quote would end epic:"…" in a search, which is how an epic opens its stories.
+  validates :name, presence: true, length: { maximum: 80 }, uniqueness: { scope: :project_id, case_sensitive: false }, format: { without: /"/ }
   validates :description, length: { maximum: 2_000 }
 
   scope :in_order, -> { order(:position, :id) }

@@ -54,7 +54,12 @@
   <% if @search %>
     <section class="panel" aria-label="<%= t(".search_panel") %>" id="panel-search"<%= " data-focused" if focused == "search" %>>
       <div class="panel-head">
-        <h2 class="panel-title"><%= @search.text.presence || t(".search") %></h2>
+        <% if (epic = @search.epic_only) %>
+          <h2 class="panel-title"><%= epic %></h2>
+          <span class="panel-fact"><%= t(".epic") %></span>
+        <% else %>
+          <h2 class="panel-title"><%= @search.text.presence || t(".search") %></h2>
+        <% end %>
         <span class="panel-buttons"><%= link_to "×", board_path(@state, searching: false), class: "panel-button panel-close", data: { turbo_action: "replace" }, "aria-label": t(".close_search") %></span>
       </div>
       <div class="panel-body">

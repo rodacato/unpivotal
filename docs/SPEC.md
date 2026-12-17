@@ -129,7 +129,8 @@ Status and panel names stay in English in the interface.
 ### Finding and grouping
 30. Search covers titles, descriptions, notes, tasks and labels, in one project, one space or all, in plan
     order. Every word has to be there, whatever its capitals and accents, and a number finds every story that has it, each with its project. `etiqueta:` narrows
-    it to a label. Tasks and labels join it in phase 4, when they exist.
+    it to a label, and `epic:` to an epic by its name, which has no quotes so that it can always be written. Tasks and
+    labels join it in phase 4, when they exist.
 31. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
     planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
     apart. An epic belongs to one project, and a story is in one epic of its project or in none; changing it is in its

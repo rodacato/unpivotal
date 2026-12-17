@@ -213,4 +213,47 @@ RSpec.describe "Changing several stories at once", type: :request do
     expect(theirs.reload.archived_at).to be_nil
     expect(notice).to start_with("1 historia archivada.")
   end
+
+  it "puts the chosen stories in an epic, tells how many, and Deshacer takes them all out" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    already = add_story(cafe, "Ya en Pagos")
+    run(:ChangeEpic, already.id, epic_id: epic.id)
+    stories = [ add_story(cafe, "Primera"), add_story(cafe, "Segunda") ]
+
+    send_chosen("epic:#{epic.id}", already, *stories)
+
+    expect(stories.map { |story| story.reload.epic }).to eq([ epic, epic ])
+    expect(notice).to start_with("2 historias quedaron en el epic Pagos.")
+
+    undo_all
+
+    expect(stories.map { |story| story.reload.epic }).to eq([ nil, nil ])
+    expect(already.reload.epic).to eq(epic)
+  end
+
+  it "takes the chosen stories out of their epic, and offers no epic menu while the project has none" do
+    get project_path(cafe, selecting: 1)
+    expect(page.at_css("form#selection").text).not_to include("Elegir epic")
+
+    story = add_story(cafe)
+    run(:ChangeEpic, story.id, epic_id: cafe.epics.create!(name: "Pagos", position: 1).id)
+
+    send_chosen("epic:none", story)
+
+    expect(story.reload.epic).to be_nil
+    expect(notice).to start_with("1 historia quedó sin epic.")
+  end
+
+  it "puts no story in an epic of another project" do
+    other = create_project(name: "Tienda en línea").epics.create!(name: "Catálogo", position: 1)
+    cafe.epics.create!(name: "Pagos", position: 1)
+    story = add_story(cafe)
+
+    get project_path(cafe, selecting: 1)
+    form = page.at_css("form#selection")
+    submit(form, hidden(form).merge("to" => "epic:#{other.id}", "ids" => [ story.id ]))
+
+    expect(story.reload.epic).to be_nil
+    expect(notice).to start_with("Ese epic no es de este proyecto")
+  end
 end

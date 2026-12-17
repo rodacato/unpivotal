@@ -5,6 +5,8 @@ class Search
   MOST = 200
   # etiqueta:pagos, or etiqueta:"con espacios", keeps only the stories with that label.
   LABEL = /(?<=\A|\s)etiqueta:(?:"([^"]*)"?|(\S*))/i
+  # epic:pagos, or epic:"con espacios", keeps only the stories of an epic with that name, in each project searched.
+  EPIC = /(?<=\A|\s)epic:(?:"([^"]*)"?|(\S*))/i
 
   HOLDS = <<~SQL
     unaccent(stories.title || ' ' || stories.description) ILIKE unaccent(:part)
@@ -32,6 +34,17 @@ class Search
     name.include?(" ") ? %(etiqueta:"#{name}") : "etiqueta:#{name}"
   end
 
+  # The same for an epic, whose name has no quotes.
+  def self.for_epic(name)
+    name.include?(" ") ? %(epic:"#{name}") : "epic:#{name}"
+  end
+
+  # The name of the epic when the search is that and nothing else, so its panel can be named as the epic.
+  def epic_only
+    match = text.match(/\A#{EPIC}\z/)
+    match && (match[1] || match[2]).presence
+  end
+
   # A number that a story left in one of aliases_in also finds it, wherever it went. An agent never reads one (ADR 0006).
   def initialize(text, within:, aliases_in: Project.none)
     @text = self.class.clean(text)
@@ -45,7 +58,7 @@ class Search
   end
 
   def stories
-    @stories ||= text.empty? ? [] : found.includes(:labels, { blockers: { blocking_story: :project } }, project: :space).order(Arel.sql(IN_ORDER)).limit(MOST).to_a
+    @stories ||= text.empty? ? [] : found.includes(:labels, :epic, { blockers: { blocking_story: :project } }, project: :space).order(Arel.sql(IN_ORDER)).limit(MOST).to_a
   end
 
   def points
@@ -59,8 +72,8 @@ class Search
   private
 
   def found
-    words = text.gsub(LABEL, " ")
-    words.split.reduce(labelled(reached(words.split))) do |scope, word|
+    words = text.gsub(LABEL, " ").gsub(EPIC, " ")
+    words.split.reduce(in_epics(labelled(reached(words.split)))) do |scope, word|
       scope.where(HOLDS, part: "%#{Story.sanitize_sql_like(word)}%", number: word.delete_prefix("#"), alias_projects: @alias_projects)
     end
   end
@@ -79,6 +92,16 @@ class Search
       next narrowed.none if name.is_a?(Stories::Domain::Refusal)
 
       narrowed.where(id: StoryLabel.joins(:label).where(labels: { name: }).select(:story_id))
+    end
+  end
+
+  # As a label: every epic named has to be the story's, by its name whatever its capitals.
+  def in_epics(scope)
+    text.scan(EPIC).reduce(scope) do |narrowed, (quoted, bare)|
+      name = (quoted || bare).squish
+      next narrowed.none if name.empty?
+
+      narrowed.where(epic_id: Epic.where("lower(epics.name) = lower(?)", name).select(:id))
     end
   end
 end
