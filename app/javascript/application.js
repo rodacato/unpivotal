@@ -20,6 +20,15 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
   if (event.target.matches("details") && event.detail.attributeName === "open") event.preventDefault()
 })
 
+// A ⋯ menu closes once it is used or the click lands elsewhere. A refresh would keep it open, as it keeps a correction.
+document.addEventListener("click", (event) => {
+  document.querySelectorAll("details.menu[open]").forEach((menu) => { if (!menu.contains(event.target)) menu.open = false })
+})
+document.addEventListener("submit", (event) => {
+  const menu = event.target.closest("details.menu")
+  if (menu) menu.open = false
+})
+
 // The button of a step becomes the next step in the same place, so the second click of a double click is ignored.
 document.addEventListener("click", (event) => {
   if (event.detail > 1 && event.target.closest(".step")) event.preventDefault()

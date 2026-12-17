@@ -406,7 +406,8 @@ RSpec.describe "The board", type: :request do
     it "goes to the top in one step, which is offered only when it is more than one place away" do
       second, third = %w[Segunda Tercera].map { |title| add_story(project, title) }
       get project_path(project, open: [ second.id, third.id ].join(","))
-      expect(page.at_css("#open-#{second.id}").text).not_to include("Hasta arriba")
+      expect(page.at_css("#open-#{second.id}").css("button").map { it["aria-label"] }).not_to include("Hasta arriba ##{second.number}")
+      expect(page.at_css("#open-#{third.id}").css("button").map { it["aria-label"] }).to include("Hasta arriba ##{third.number}")
 
       press("Hasta arriba ##{third.number}")
       expect(titles(project, "backlog")).to eq([ "Tercera", "Repetir el último pedido", "Segunda" ])
@@ -434,21 +435,43 @@ RSpec.describe "The board", type: :request do
     it "keeps each list in its place, so a second click where the first went does not move it again" do
       idea = add_story(project, "Idea", panel: "icebox", points: 2)
       get story_path(idea)
-      lists = -> { page.at_css(".fact-links").children.select(&:element?).first(3).map { it.text.squish } }
-      expect(lists.call).to eq([ "Pasar a Current", "Mandar al Backlog", "En el Icebox" ])
+      slots = -> { page.at_css(".toolbar").css(".tool").first(6).map { it["aria-label"] } }
+      expect(slots.call).to eq([ "Pasar a Current", "Mandar al Backlog", "En el Icebox", nil, nil, nil ])
 
       press("Pasar a Current")
-      expect(lists.call).to eq([ "En Current", "Mandar al Backlog", "Regresar al Icebox" ])
-      expect(page.at_css(".place-here")["aria-current"]).to eq("true")
-      expect(page.at_css(".fact-links").css("button").map { it.text.squish }).not_to include("En Current")
+      expect(slots.call).to eq([ "En Current", "Mandar al Backlog", "Regresar al Icebox", nil, nil, nil ])
+      expect(page.at_css(".toolbar [aria-current]")["aria-label"]).to eq("En Current")
+      expect(page.at_css(".toolbar").css("button").map { it["aria-label"] }).not_to include("En Current")
+    end
+
+    it "keeps the ways up and down in their places, so a second click on Hasta arriba never moves it down" do
+      add_story(project, "Segunda")
+      third = add_story(project, "Tercera")
+      get project_path(project, open: third.id)
+      ways = -> { page.at_css("#open-#{third.id} .toolbar").css(".tool")[3, 3].map { it.name } }
+      expect(ways.call).to eq(%w[button button span])
+
+      press("Hasta arriba ##{third.number}")
+      expect(ways.call).to eq(%w[span span button])
     end
 
     it "offers only the Icebox to a feature without points, and says what it needs" do
       idea = add_story(project, "Sin puntos", panel: "icebox", points: nil)
       get story_path(idea)
 
-      expect(page.at_css(".fact-links").text.squish).to start_with("Elige sus puntos para pasarla al plan. En el Icebox")
-      expect(page.at_css(".fact-links").css("button").map { it.text.squish }).to be_empty
+      expect(page.at_css(".toolbar").css("button:not(.menu-item)").map { it["aria-label"] }).to eq([])
+      said = page.at_css(".toolbar").css(".tool-off[role=img]")
+      expect(said.map { it["aria-label"] }).to eq([ "Pasar a Current: elige sus puntos antes", "Mandar al Backlog: elige sus puntos antes" ])
+      expect(said.map { it["tabindex"] }).to all(eq("0"))
+    end
+
+    it "keeps Archivar and the other projects apart from the moves, in the ⋯" do
+      create_project(name: "Tienda en línea")
+      get project_path(project, open: story.id)
+
+      menu = page.at_css("#open-#{story.id} details.menu")
+      expect(menu.css("button").map { it.text.squish }).to eq([ "Archivar", "Pasar a Tienda en línea" ])
+      expect(page.at_css("#open-#{story.id} .toolbar > form button[aria-label^='Archivar']")).to be_nil
     end
 
     it "leaves the panels when it is archived, and comes back" do

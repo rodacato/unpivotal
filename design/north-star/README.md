@@ -100,9 +100,13 @@ What is built differs from the images on purpose in this:
   Icebox is estimated by going down the list. Its points sit in the same column as in the other panels.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
-- An open story has a **Lugar** line to move it up, down, to the Backlog or to the Icebox, because dragging
-  cannot be the only way. It also has **Archivar**, and a **Proyecto** line with "Pasar a …" for each other project of
-  its space, drawn as the Lugar line is.
+- An open story, in its panel and on its page, starts with a bar of icons, as in Tracker. The moves that apply come
+  first: to the top, up, down, and to each other list with the icon of its panel. Dragging cannot be the only way, and
+  on a touch screen these are the way between panels. Each icon says its name on hover and on focus. Then the history
+  and the full page, and last a ⋯ that holds **Archivar** and "Pasar a …" for each other project of its space, apart
+  from the moves because neither is harmless. A story in progress that leaves Current says in the notice that it
+  stays unstarted. The panel decided this on 17 Dec, two to two, by rule 7 of the spec: the dissent preferred one ⋯.
+- Under the title, one line holds the data: the type as one control, the points and the epic.
 - A feature dropped on the plan without points asks for them in that place.
 - In **Shortcuts**, there is no key for a story's step: Enter opens the story, and Tab reaches its Start or Finish there.
   The screen opens with `?` and closes with Esc or **Cerrar**; the search bar's own `?` still explains how to search.

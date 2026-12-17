@@ -34,7 +34,7 @@ RSpec.describe "Moving a story to another project", type: :request do
   it "offers only the other projects of its space" do
     get story_path(story)
 
-    expect(page.css(".fact-links button").map(&:text)).to include("Pasar a Tienda en línea")
+    expect(page.css("details.menu button").map(&:text)).to include("Pasar a Tienda en línea")
     expect(page.text).not_to include("Pasar a Mis pendientes")
     expect(page.text).not_to include("Pasar a Cafetería Nube")
   end

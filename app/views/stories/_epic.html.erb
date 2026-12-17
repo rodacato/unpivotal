@@ -1,12 +1,9 @@
 <% epics = record.project.epics %>
 <% if epics.any? %>
-  <div class="fact">
-    <%= label_tag "epic-#{story.id}", t(".epic"), class: "label" %>
-    <div>
-      <%= form_with url: epic_story_path(record), method: :patch, data: { turbo_action: "replace", controller: "submit-on-change", action: "change->submit-on-change#submit" } do %>
-        <%= select_tag :epic_id, options_from_collection_for_select(epics, :id, :name, story.epic_id), include_blank: t(".none"),
-              id: "epic-#{story.id}", class: "select", disabled: story.archived, autocomplete: "off" %>
-      <% end %>
-    </div>
-  </div>
+  <%= form_with url: epic_story_path(record), method: :patch, class: "story-epic",
+        data: { turbo_action: "replace", controller: "submit-on-change", action: "change->submit-on-change#submit" } do %>
+    <%= label_tag "epic-#{story.id}", t(".epic"), class: "only-read" %>
+    <%= select_tag :epic_id, options_from_collection_for_select(epics, :id, :name, story.epic_id), include_blank: t(".none"),
+          id: "epic-#{story.id}", class: "select", disabled: story.archived, autocomplete: "off" %>
+  <% end %>
 <% end %>
