@@ -113,7 +113,7 @@ RSpec.describe "Epics", type: :request do
     story = add_story(cafe)
 
     get story_path(story)
-    expect(page.css("select#epic-#{story.id} option").map(&:text)).to eq([ "Ninguno", "Pagos" ])
+    expect(page.css("select#epic-#{story.id} option").map(&:text)).to eq([ "Sin epic", "Pagos" ])
 
     choose_epic(story, epic)
 

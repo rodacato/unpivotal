@@ -566,7 +566,68 @@ p.panel-empty { display: block; }
 /* An open story */
 
 .story { display: flex; flex-direction: column; gap: 9px; padding: 6px 12px 10px; border-bottom: 1px solid var(--line); background: #fff; }
-.story-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 24px; font-size: 13px; font-weight: 500; }
+.toolbar { display: flex; align-items: center; gap: 2px; min-height: 30px; }
+.toolbar form { display: contents; }
+.toolbar-gap { flex: 1; }
+.tool {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.tool::-webkit-details-marker { display: none; }
+.tool:hover, .menu[open] > .tool { border-color: var(--line); background: var(--page); }
+.tool-here, .tool-here:hover { border-color: var(--frame); background: var(--frame); color: #fff; cursor: default; }
+.tool-off, .tool-off:hover { border-color: transparent; background: none; color: var(--text-secondary); opacity: .5; cursor: default; }
+span.tool:focus-visible { outline: 2px solid var(--frame); outline-offset: 1px; }
+/* Its name on hover and on focus, under it, because an icon alone may not say where a story goes. A tap focuses the
+   icons that only say something, so a touch screen gets their words too. */
+.tool[data-tip]:is(:hover, :focus-visible)::after, span.tool[data-tip]:focus::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 4;
+  padding: 3px 7px;
+  background: var(--frame);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.menu { position: relative; }
+.menu[open] > .tool::after { display: none; }
+.menu-list {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 4px 0;
+  border: 1px solid var(--frame);
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+.menu-list form { display: block; }
+.menu-item { width: 100%; padding: 7px 12px; border: 0; background: none; color: var(--text); font-size: 13px; text-align: left; cursor: pointer; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--page); }
+.menu-note { margin: 4px 12px; color: var(--text-secondary); font-size: 12px; }
+.story-data { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; }
+.story-data form { display: flex; flex-shrink: 0; align-items: center; gap: 4px; }
+.story-data .point { width: 26px; height: 26px; }
+.story-data .select { height: 26px; padding-left: 6px; }
+.facts-page .story-data { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .saved { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
 .saved-problem { color: var(--problem); font-weight: 600; }
 /* A form that could not be sent, as in story-save-error: its field in red, and the reason under it. */
@@ -575,12 +636,10 @@ form[data-failed] :is(textarea, input[type=text]):not(:placeholder-shown) { bord
 .save-failed { flex-basis: 100%; width: 100%; margin: 6px 0 0; color: var(--problem); font-size: 13px; font-weight: 600; }
 .story-part { display: flex; flex-direction: column; gap: 6px; }
 .story-heading { margin: 0; font-size: 13px; font-weight: 700; }
-.story-end { display: flex; justify-content: flex-end; }
 
 .facts { border-top: 1px solid var(--line); }
 .fact { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; min-height: 34px; padding: 3px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .fact-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
-.place-here { color: var(--text-secondary); }
 .facts-page { padding: 2px 14px 12px; border-top: 0; }
 .facts-page .fact { grid-template-columns: 104px minmax(0, 1fr); min-height: 38px; }
 
@@ -797,6 +856,9 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
   .row-text { flex-basis: 0; min-width: 120px; }
   .row > .button_to:first-of-type > .step { margin-left: auto; }
   .row :is(.step, .row-check) { margin-bottom: 6px; }
+  /* Nine tools of 28 fit the 287 that a 375 window leaves; what the save says goes under them. */
+  .toolbar { flex-wrap: wrap; }
+  .toolbar .tool { width: 28px; }
 
   :is(.work, .story-page, .page, .side-by-side) { padding: 8px; }
   .story-page-head { flex-wrap: wrap; padding: 10px 12px; }

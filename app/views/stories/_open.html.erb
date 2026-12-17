@@ -1,15 +1,9 @@
 <div class="story" id="open-<%= story.id %>">
-  <div class="story-links">
-    <%= link_to t(".open_big"), record %>
-    <%= link_to t(".history"), story_path(record, anchor: "history") %>
-    <%= render "stories/saved", record: %>
-  </div>
+  <%= render "stories/toolbar", story:, record:, board: %>
   <%= render "stories/reject", record:, cancel_path: board_path(@state, open: @state.open | [ story.id ], rejecting: 0) if @state.rejecting?(story) %>
   <%= render "stories/text_field", record:, field: "title", label: t(".title"), placeholder: "", rows: 1 %>
+  <%= render "stories/facts", story:, record: %>
   <div class="facts">
-    <%= render "stories/facts", story:, record: %>
-    <%= render("stories/place", story:, record:, board:) unless story.accepted? %>
-    <%= render("stories/project", story:, record:) unless story.accepted? %>
     <%= render "stories/labels", story:, record: %>
     <%= render "stories/blockers", story:, record: %>
     <%= render "stories/holds", record: %>
@@ -23,8 +17,5 @@
   </div>
   <div class="story-part">
     <%= render "stories/tasks", record:, story:, heading: :h4, short: true %>
-  </div>
-  <div class="story-end">
-    <%= story_button t(".archive"), archive_story_path(record), story: story.id, class: "link", "aria-label": t(".archive_number", number: record.number) %>
   </div>
 </div>

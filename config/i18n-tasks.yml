@@ -32,4 +32,4 @@ ignore_unused:
   - "spaces.{created,renamed}" # SpacesController#save, given as said:
   - "layouts.sidebar.{go_to,hide,show}" # layouts/_sidebar, a key picked by a condition
   - "stories.forecast.{iteration_full,iteration_off}" # stories/_forecast, a key picked by a condition
-  - "stories.place.{in,to}_*" # stories/_place, t(".in_#{list}") and t(".to_#{list}") for each list
+  - "stories.toolbar.{in,to}_*" # stories/_toolbar, t(".in_#{list}") and t(".to_#{list}") for each list
