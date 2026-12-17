@@ -238,14 +238,31 @@ RSpec.describe "The board", type: :request do
 
     before { get project_path(project, open: story.id) }
 
-    it "opens and closes with its arrow, beside others" do
+    it "opens with its title and closes with its arrow, beside others" do
       other = add_story(project, "Otra")
       get project_path(project, open: story.id)
-      get row(other).at_css(".row-arrow")["href"]
+      get row(other).at_css(".row-title")["href"]
       expect(page.css(".story").size).to eq(2)
 
       get row(story).at_css(".row-arrow")["href"]
       expect(page.css(".story").map { |open| open["id"] }).to eq([ "open-#{other.id}" ])
+    end
+
+    it "is one stop for the keyboard and a screen reader when closed: its title, which says it opens" do
+      other = add_story(project, "Otra")
+      get project_path(project)
+      title, arrow = row(other).at_css(".row-title"), row(other).at_css(".row-arrow")
+
+      expect(title.text.squish).to eq("##{other.number}Otra")
+      expect(title["aria-expanded"]).to eq("false")
+      expect(%w[aria-hidden tabindex].map { arrow[it] }).to eq([ "true", "-1" ])
+    end
+
+    it "is closed by an arrow that says so, and keeps the full page one click away" do
+      arrow = row(story).at_css(".row-arrow")
+
+      expect(%w[aria-expanded aria-label tabindex aria-hidden].map { arrow[it] }).to eq([ "true", "Cerrar ##{story.number}", nil, nil ])
+      expect(page.at_css("#open-#{story.id} a[href='#{story_path(story)}']")).to be_present
     end
 
     it "stays open after each change" do

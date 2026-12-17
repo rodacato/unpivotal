@@ -3,10 +3,7 @@
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>" tabindex="0"
      <% unless story.accepted? %>data-story="<%= story.id %>" data-number="<%= record.number %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
-  <%= link_to board_path(@state.toggle(story)), class: "row-arrow", data: { turbo_action: "replace" }, draggable: false,
-        "aria-expanded": open, "aria-label": open ? t(".close", number: record.number) : t(".open_here", number: record.number) do %>
-    <%= icon open ? "down" : "right", size: 12 %>
-  <% end %>
+  <%= render "stories/row_arrow", story:, record:, open: %>
   <%= icon story.type, size: 14, label: story.type %>
   <% unless story.icebox? %><span class="row-points"><%= story.estimate || ("–" unless story.feature?) %></span><% end %>
   <div class="row-text">
@@ -14,7 +11,8 @@
       <%= story_number(record.number) %><span class="row-state"><%= story.state.capitalize unless story.unstarted? %></span>
       <%= render("stories/lateness", story:) if story.release? %>
     <% else %>
-      <%= link_to record, class: "row-title", draggable: false do %>
+      <%= link_to board_path(@state.toggle(story)), class: "row-title", draggable: false, "aria-expanded": false,
+            data: { turbo_action: "replace" } do %>
         <%= story_number(record.number) %><% if story.release? %><strong><%= t(".release", title: record.title) %></strong> · <%= story.release_on ? l(story.release_on, format: "%-d %b") : t(".no_date") %><% else %><%= record.title %><% end %>
       <% end %>
       <div class="row-facts">

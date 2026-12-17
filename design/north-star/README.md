@@ -54,8 +54,8 @@ opens panels, and stories added and edited inside their panel. The look and the 
 
 ## Behaviour decisions
 
-- **The arrow opens the story in its panel, the title opens it in full.** Both can edit everything. A
-  project name always links to its project.
+- **A story opens in its panel, by its title or its arrow, as in Tracker.** The open story keeps a link to
+  its full page, and both can edit everything. A project name always links to its project.
 - **The top bar changes place, the sidebar changes what is open.** In a project the sidebar toggles
   panels; in My work it picks the view and the space. A bar on the left marks what is open.
 - **A new panel never hides Current on its own.** Without room, it takes the place of the last one, which

@@ -413,8 +413,6 @@ es:
     project:
       no_recent_pace: "Sin ritmo reciente"
     row:
-      close: "Cerrar #%{number}"
-      open_here: "Abrir #%{number} aquí"
       rejected: "Rechazada:"
     show:
       title: "Mi trabajo"
@@ -883,9 +881,9 @@ es:
       reason_kept: "La razón queda en el historial."
     row_labels:
       stories_with: "Historias con la etiqueta %{label}"
-    row:
+    row_arrow:
       close: "Cerrar #%{number}"
-      open_here: "Abrir #%{number} aquí"
+    row:
       release: "Entrega: %{title}"
       no_date: "sin fecha"
       select: "Seleccionar #%{number}"
