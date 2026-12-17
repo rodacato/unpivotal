@@ -22,6 +22,9 @@ holds them.
 - Only serving or exporting one image reads its bytes. Lists select every column but `data`.
 - Export becomes a `.tar` (`export.json` and `images/<id>.<ext>`), written with the standard library, one image in memory at a time.
 - The EXIF of a photo is kept as it came: the app is private, and screenshots have none.
+- **Amended on 2026-12-17, story #36:** an agent whose token reaches a story can see its images with `read_image`, one at
+  a time and up to 3.75 MB, the most a model takes. Those bytes reach whoever runs the agent's model, EXIF included, as
+  [the guide for agents](../agents.md) warns. The image's address and the page's session rules are unchanged.
 
 ## Rejected
 
