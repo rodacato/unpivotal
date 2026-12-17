@@ -24,6 +24,7 @@ export default class extends Controller {
   press(event) {
     if (event.button !== 0 || event.pointerType === "touch" || event.target.closest("button, input, select, textarea, .row-arrow, .dialog-backdrop")) return
 
+    this.giveBack()
     this.cancel()
     this.row = event.currentTarget
     this.pressed = true
@@ -102,27 +103,42 @@ export default class extends Controller {
 
   // Espacio takes the story in focus, ↑ and ↓ carry it inside its panel, and Espacio lets it go there. Esc puts it back.
   // While stories are being selected, Espacio marks the box of the row instead.
+  // Any other key, or one on another row, puts a taken story back first: only the row that holds it can let it go.
   key(event) {
     const row = event.target
-    if (!row.matches?.(".row") || event.ctrlKey || event.metaKey || event.altKey) return
+    if (event.ctrlKey || event.metaKey || event.altKey) return
 
-    if (this.taken && event.key === "Enter") {
+    const holding = this.taken === row
+    if (this.taken && !(holding && [" ", "Enter", "ArrowUp", "ArrowDown", "Escape"].includes(event.key))) this.giveBack()
+    if (!row.matches?.(".row")) return
+
+    if (holding && (event.key === " " || event.key === "Enter")) {
       event.preventDefault()
       this.letDown()
     } else if (event.key === " ") {
       event.preventDefault()
       const box = row.querySelector(".row-check")
       if (box) return box.click()
-      if (this.taken) return this.letDown()
       if (row.dataset.story && !row.querySelector(".row-arrow[aria-expanded=true]")) this.take(row)
-    } else if (this.taken === row && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+    } else if (holding && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       event.preventDefault()
       this.carry(row, event.key === "ArrowUp" ? -1 : 1)
-    } else if (this.taken === row && event.key === "Escape") {
+    } else if (holding && event.key === "Escape") {
       event.preventDefault()
-      this.putBack()
-      this.release(row)
+      this.giveBack()
+      row.focus()
     }
+  }
+
+  // The taken story goes back to where it was, untouched.
+  giveBack() {
+    const row = this.taken
+    if (!row) return
+
+    this.row = row
+    this.putBack()
+    this.taken = null
+    delete row.dataset.taken
   }
 
   take(row) {
@@ -146,15 +162,12 @@ export default class extends Controller {
 
   letDown() {
     const row = this.taken
-    this.release(row)
-    focusAfterVisit(() => document.getElementById(row.id))
-    this.land(row, this.home)
-  }
-
-  release(row) {
     this.taken = null
     delete row.dataset.taken
     row.focus()
+    this.byKeyboard = true
+    this.land(row, this.home)
+    this.byKeyboard = false
   }
 
   say(text) {
@@ -162,6 +175,7 @@ export default class extends Controller {
   }
 
   land(row, home) {
+    this.keeping = this.byKeyboard ? row.id : null
     const { panel, after } = this.placeOf(row)
     if (panel === home.panel && after === home.after) return this.putBack()
     if (stopForDraft(row.dataset.story)) return this.putBack()
@@ -173,7 +187,16 @@ export default class extends Controller {
     form.elements.points.value = ""
     form.elements.place.value = after ?? "top"
     if (row.dataset.needsPoints !== undefined && panel.dataset.list !== "icebox") this.ask(row)
-    else form.requestSubmit()
+    else this.send()
+  }
+
+  // A story let go from the keyboard keeps the focus once the board is drawn again, and only then.
+  send() {
+    if (this.keeping) {
+      const id = this.keeping
+      focusAfterVisit(() => document.getElementById(id))
+    }
+    this.formTarget.requestSubmit()
   }
 
   // A feature needs points to enter the plan, so the question waits under it, where it was dropped.
@@ -189,7 +212,7 @@ export default class extends Controller {
 
   choose({ params }) {
     this.formTarget.elements.points.value = params.points
-    this.formTarget.requestSubmit()
+    this.send()
   }
 
   cancel() {
@@ -203,6 +226,8 @@ export default class extends Controller {
 
   undoDrop() {
     this.element.querySelector(".landing")?.remove()
+    this.keeping = null
+    focusAfterVisit(null)
     this.putBack()
   }
 
