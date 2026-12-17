@@ -8,23 +8,25 @@ const WRITING = "input:not([type=checkbox]):not([type=radio]):not([type=button])
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])"
 const PANEL_KEYS = { C: "current", B: "backlog", I: "icebox", D: "done", E: "epics" }
 
-// What gets the focus once the page that a key asked for is drawn.
+// What gets the focus once the page that a key asked for is drawn. A visit that never came, stopped to keep a draft or
+// cut off, leaves nothing behind for a later page: the wish lasts a few seconds.
+const WAIT = 5000
 let focusNext = null
 
 export function focusAfterVisit(find) {
-  focusNext = find
+  focusNext = find && { find, until: Date.now() + WAIT }
 }
 
 document.addEventListener("turbo:load", () => {
-  const find = focusNext
+  const next = focusNext
   focusNext = null
-  find?.()?.focus({ preventScroll: false })
+  if (next && Date.now() <= next.until) next.find()?.focus()
 })
 
 document.addEventListener("keydown", (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
   if (event.key === "Tab") return tab(event)
-  if (event.target.closest?.(WRITING) || document.querySelector("dialog[open]")) return
+  if (event.target.closest?.(WRITING) || document.querySelector("dialog[open], [aria-modal=true]")) return
 
   const row = event.target.closest?.(".row")
   if (event.key === "Enter" && row === event.target) return act(event, () => openOrClose(row))
@@ -98,8 +100,9 @@ function focusPanel(panel) {
   first.scrollIntoView({ block: "nearest" })
 }
 
+// A question asked inside a row, such as finishing with tasks open, is open as the story is.
 function isOpen(row) {
-  return row.querySelector(".row-arrow[aria-expanded=true]") !== null
+  return row.querySelector(".row-arrow[aria-expanded=true], [aria-modal=true]") !== null
 }
 
 function help() {
