@@ -111,6 +111,12 @@ function leave(event, form) {
   return true
 }
 
+// The points of a row leave it once chosen, so the focus goes back to the row instead of the page.
+document.addEventListener("submit", (event) => {
+  const row = event.target.closest?.(".row-estimate")?.closest(".row[id]")
+  if (row && !event.defaultPrevented) focusAfterVisit(() => document.getElementById(row.id))
+})
+
 // Esc closes the story that is open where the focus is. Dialogs and forms close themselves before this.
 function closeOpen(event) {
   const story = event.target.closest?.(".story")

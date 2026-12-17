@@ -163,15 +163,36 @@ RSpec.describe "The board", type: :request do
       expect(row(story).text).to include(story.title)
     end
 
-    it "has no button on the ideas of the Icebox, with or without points, closed or open" do
+    it "has no next step on the ideas of the Icebox, with or without points, closed or open" do
       estimated = add_story(project, "Con puntos", panel: "icebox")
       [ project_path(project), project_path(project, open: "#{story.id},#{estimated.id}") ].each do |path|
         get path
-        expect([ story, estimated ].flat_map { |idea| row(idea).css("button").to_a }).to be_empty
+        expect([ story, estimated ].flat_map { |idea| row(idea).css("button:not(.point)").to_a }).to be_empty
       end
 
       expect(row(story)["data-needs-points"]).not_to be_nil
       expect(row(estimated)["data-needs-points"]).to be_nil
+    end
+
+    it "estimates a feature without points from its closed row, and shows the points in the same column as the plan" do
+      estimated = add_story(project, "Con puntos", panel: "icebox", points: 5)
+      get project_path(project)
+
+      expect(row(estimated).at_css(".row-points").text).to eq("5")
+      expect(row(estimated).css(".point")).to be_empty
+      expect(row(story).css(".point").map(&:text)).to eq(%w[0 1 2 3 5 8])
+
+      press("2 puntos", inside: row(story))
+      expect(notice).to include("##{story.number} quedó en 2 puntos.")
+      expect(row(story).at_css(".row-points").text).to eq("2")
+      expect(row(story).css(".point")).to be_empty
+    end
+
+    it "leaves the points of an open feature to its panel" do
+      get project_path(project, open: story.id)
+
+      expect(row(story).css(".point")).to be_empty
+      expect(page.at_css("#open-#{story.id}").css(".point").size).to eq(6)
     end
 
     it "takes an idea to its place with its points, and one undo returns both" do
@@ -348,14 +369,6 @@ RSpec.describe "The board", type: :request do
       expect(page.at_css("#open-#{other.id} .note").text).not_to include("Dónde me quedé")
       get story_path(other)
       expect(page.at_css(".strip .left-off").text.squish).to eq("Dónde me quedé: ##{story.number} · hoy 11:00")
-    end
-
-    it "says the points of an idea in words, because only the plan has a column for them" do
-      idea = add_story(project, "Idea", panel: "icebox", points: 3)
-      get project_path(project)
-
-      expect(row(idea).at_css(".row-points")).to be_nil
-      expect(row(idea).text.squish).to eq("##{idea.number}Idea 3 puntos")
     end
 
     it "says how many points are above the velocity" do

@@ -96,8 +96,8 @@ What is built differs from the images on purpose in this:
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images
   have it solid. Only Accept is solid, because it is the owner's decision. The order says which one is next. An Icebox
-  row has no button: it is dragged, or opened to estimate it. Its points are asked for when it enters the plan, and one that
-  has them says so in words, without a column that would be empty in the others.
+  row has no button. A feature without points shows 0 1 2 3 5 8 under its title in every panel, as drawn, so the
+  Icebox is estimated by going down the list. Its points sit in the same column as in the other panels.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
 - An open story has a **Lugar** line to move it up, down, to the Backlog or to the Icebox, because dragging

@@ -5,7 +5,7 @@
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
   <%= render "stories/row_arrow", story:, record:, open: %>
   <%= icon story.type, size: 14, label: story.type %>
-  <% unless story.icebox? %><span class="row-points"><%= story.estimate || ("–" unless story.feature?) %></span><% end %>
+  <span class="row-points"><%= story.estimate || ("–" unless story.feature?) %></span>
   <div class="row-text">
     <% if open %>
       <%= story_number(record.number) %><span class="row-state"><%= story.state.capitalize unless story.unstarted? %></span>
@@ -20,11 +20,11 @@
         <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
         <% if (mark = shift_mark(story)) %><span class="row-state row-shifted"><%= mark %></span><% end %>
         <% if story.in_progress? && (agent = agent_name(@board.working_on(story))) %><span class="row-agent"><%= agent %></span><% end %>
-        <% if story.icebox? && story.estimate %><span class="row-state"><%= t(".points", count: story.estimate) %></span><% end %>
         <%= render "stories/blocked", story:, record: %>
         <%= render "stories/row_labels", record: %>
         <% if story.rejection_reason %><span class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></span><% end %>
       </div>
+      <%= render "stories/points", story:, record:, in_row: true if story.unestimated? %>
     <% end %>
   </div>
   <% unless @state.rejecting?(story) %>
