@@ -141,6 +141,13 @@ RSpec.describe "What an agent reads", type: :request do
       expect(JSON.parse(about["text"])).to eq("story" => story.number, "image" => 2, "name" => "error.jpg")
     end
 
+    it "shows no image too large for a model to take, and says so instead" do
+      run(:AddImage, story.id, filename: "captura-enorme.png", data: TestImages::PNG + ("\0" * Agents::ReadImage::LARGEST))
+
+      expect(use("read_image", token:, project: cafe.name, story: story.number, image: 3)).to eq(problem: "Image 3 is too large for a model to look at. Ask the owner what it shows.")
+      expect(response.body.bytesize).to be < 10_000
+    end
+
     it "says when a story has no image of that number" do
       expect(use("read_image", token:, project: cafe.name, story: story.number, image: 3)).to eq(problem: "Story ##{story.number} has no image 3.")
       expect(use("read_image", token:, project: cafe.name, story: story.number, image: 0)[:problem]).to include("no image 0")
