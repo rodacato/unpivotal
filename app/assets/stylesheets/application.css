@@ -576,6 +576,7 @@ form[data-failed] :is(textarea, input[type=text]):not(:placeholder-shown) { bord
 .facts { border-top: 1px solid var(--line); }
 .fact { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; min-height: 34px; padding: 3px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .fact-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+.place-here { color: var(--text-secondary); }
 .facts-page { padding: 2px 14px 12px; border-top: 0; }
 .facts-page .fact { grid-template-columns: 104px minmax(0, 1fr); min-height: 38px; }
 
@@ -753,7 +754,9 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 
 /* A narrow window: the sidebar is a rail of icons, the board shows one panel, and the search takes a row of its own. */
 
-:is(.sidebar-one, .spaces-row, .panel[data-narrow-only]) { display: none; }
+/* Two rules, not one :is(): it would weigh as its heaviest selector and win over the narrow rules that show these again. */
+.sidebar-one, .spaces-row { display: none; }
+.panel[data-narrow-only] { display: none; }
 
 @media (max-width: 900px) {
   body:has(> .shell) { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
