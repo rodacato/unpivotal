@@ -58,7 +58,8 @@ Status and panel names stay in English in the interface.
 9. Stories are archived and can be restored. Purging is separate (see Privacy).
 10. A story can move to another project of the same space. Nothing ever changes space. It takes the next number of its new
     project, and its old number still leads to it. It arrives Unstarted at the top of that Icebox, with its labels by
-    name. An accepted or archived story stays. Only the owner moves one, on the screen.
+    name and without its epic, which belongs to the project it left. An accepted or archived story stays. Only the owner
+    moves one, on the screen.
 
 ### Plan
 11. Velocity is the mean of the last three closed iterations, rounded down, at least 1. Missing ones
@@ -131,7 +132,8 @@ Status and panel names stay in English in the interface.
     it to a label. Tasks and labels join it in phase 4, when they exist.
 31. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
     planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
-    apart.
+    apart. An epic belongs to one project, and a story is in one epic of its project or in none; changing it is in its
+    history and can be undone.
 32. Several stories can be selected to label, put in an epic, send to the Backlog or the Icebox, move to another project or archive.
     Each one goes through what one story does, and they keep their order: at the end of the Backlog, on top of an Icebox.
     A feature without points stays in the Icebox, and the notice says which. One Deshacer takes all of them back,

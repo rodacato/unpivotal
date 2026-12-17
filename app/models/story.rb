@@ -1,5 +1,6 @@
 class Story < ApplicationRecord
   belongs_to :project
+  belongs_to :epic, optional: true
   has_many :notes, -> { order(created_at: :desc, id: :desc) }, dependent: :restrict_with_error
   has_many :tasks, -> { order(:position, :id) }, dependent: :restrict_with_error
   has_many :story_labels, dependent: :restrict_with_error
@@ -29,7 +30,8 @@ class Story < ApplicationRecord
 
   def facts
     Stories::Domain::Facts.new(
-      id:, type: story_type, state:, list:, estimate:, rejection_reason:, accepted_on:, archived: archived_at.present?, blocked: blockers.any?, release_on:
+      id:, type: story_type, state:, list:, estimate:, rejection_reason:, accepted_on:, archived: archived_at.present?, blocked: blockers.any?, release_on:,
+      epic_id:
     )
   end
 end

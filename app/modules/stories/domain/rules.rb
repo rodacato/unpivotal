@@ -5,7 +5,7 @@ module Stories
       # Where a story goes in each list when it is added there.
       ENTRANCES = { "icebox" => :top, "current" => :top, "backlog" => :end }.freeze
 
-      UNDOABLE = %w[started finished delivered accepted rejected estimated type_changed moved changed_project archived restored].freeze
+      UNDOABLE = %w[started finished delivered accepted rejected estimated type_changed moved changed_project epic_changed archived restored].freeze
 
       # What only the owner says, so only the owner takes it back. An agent says it for them when it brings their words.
       DECISIONS = %w[accepted rejected].freeze
@@ -135,7 +135,16 @@ module Stories
         return Refusal.new(:other_space) unless from.space_id == to.space_id
         return Refusal.new(:already_there) if from.project_id == to.project_id
 
-        Change.new(story: story.with(list: "icebox", state: "unstarted"), event: "changed_project", place: :top)
+        Change.new(story: story.with(list: "icebox", state: "unstarted", epic_id: nil), event: "changed_project", place: :top)
+      end
+
+      # An epic of its own project, or none. epics are the ids of that project's epics.
+      def change_epic(story, epic_id:, epics:)
+        return Refusal.new(:archived) if story.archived
+        return Refusal.new(:epic_gone) unless epic_id.nil? || epics.include?(epic_id)
+        return Refusal.new(:already_so) if story.epic_id == epic_id
+
+        Change.new(story: story.with(epic_id:), event: "epic_changed")
       end
 
       # A release may have a date, which says when it is late (rule 17). on is nil to take it away.

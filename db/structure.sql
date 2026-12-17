@@ -172,6 +172,40 @@ ALTER SEQUENCE public.blockers_id_seq OWNED BY public.blockers.id;
 
 
 --
+-- Name: epics; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.epics (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    name character varying NOT NULL,
+    description text DEFAULT ''::text NOT NULL,
+    "position" integer NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: epics_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.epics_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: epics_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.epics_id_seq OWNED BY public.epics.id;
+
+
+--
 -- Name: events; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -504,6 +538,7 @@ CREATE TABLE public.stories (
     updated_at timestamp(6) without time zone NOT NULL,
     number integer NOT NULL,
     release_on date,
+    epic_id bigint,
     CONSTRAINT stories_accepted_on CHECK ((((state)::text = 'accepted'::text) = (accepted_on IS NOT NULL))),
     CONSTRAINT stories_estimate CHECK ((estimate = ANY (ARRAY[0, 1, 2, 3, 5, 8]))),
     CONSTRAINT stories_have_a_title CHECK (((title)::text ~ '[^[:space:]]'::text)),
@@ -689,6 +724,13 @@ ALTER TABLE ONLY public.blockers ALTER COLUMN id SET DEFAULT nextval('public.blo
 
 
 --
+-- Name: epics id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.epics ALTER COLUMN id SET DEFAULT nextval('public.epics_id_seq'::regclass);
+
+
+--
 -- Name: events id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -816,6 +858,14 @@ ALTER TABLE ONLY public.ar_internal_metadata
 
 ALTER TABLE ONLY public.blockers
     ADD CONSTRAINT blockers_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: epics epics_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.epics
+    ADD CONSTRAINT epics_pkey PRIMARY KEY (id);
 
 
 --
@@ -988,6 +1038,13 @@ CREATE INDEX index_blockers_on_story_id ON public.blockers USING btree (story_id
 
 
 --
+-- Name: index_epics_on_project_id_and_position; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_epics_on_project_id_and_position ON public.epics USING btree (project_id, "position");
+
+
+--
 -- Name: index_events_on_project_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1086,6 +1143,13 @@ CREATE UNIQUE INDEX index_spaces_on_lower_name ON public.spaces USING btree (low
 
 
 --
+-- Name: index_stories_on_epic_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_stories_on_epic_id ON public.stories USING btree (epic_id);
+
+
+--
 -- Name: index_stories_on_project_id_and_list_and_position; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1168,6 +1232,14 @@ CREATE TRIGGER events_are_never_truncated BEFORE TRUNCATE ON public.events FOR E
 
 ALTER TABLE ONLY public.events
     ADD CONSTRAINT fk_rails_0434b48643 FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
+-- Name: epics fk_rails_59316ce116; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.epics
+    ADD CONSTRAINT fk_rails_59316ce116 FOREIGN KEY (project_id) REFERENCES public.projects(id);
 
 
 --
@@ -1267,6 +1339,14 @@ ALTER TABLE ONLY public.project_pauses
 
 
 --
+-- Name: stories fk_rails_c38db7e5e2; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stories
+    ADD CONSTRAINT fk_rails_c38db7e5e2 FOREIGN KEY (epic_id) REFERENCES public.epics(id);
+
+
+--
 -- Name: blockers fk_rails_cc6dc7ff27; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1329,6 +1409,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261217000000'),
 ('20261216200000'),
 ('20261216180000'),
 ('20261215200000'),

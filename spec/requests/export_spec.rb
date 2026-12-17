@@ -20,7 +20,8 @@ RSpec.describe "Exporting", type: :request do
     projects = spaces.flat_map { |space| space["projects"] }
     stories = projects.flat_map { |project| project["stories"] }
     { "spaces" => spaces, "projects" => projects, "project_pauses" => projects.flat_map { |project| project["pauses"] },
-      "labels" => projects.flat_map { |project| project["labels"] }, "stories" => stories, "weeks_off" => file["weeks_off"] }
+      "labels" => projects.flat_map { |project| project["labels"] }, "epics" => projects.flat_map { |project| project["epics"] },
+      "stories" => stories, "weeks_off" => file["weeks_off"] }
       .fetch(kind) { stories.flat_map { |story| story.fetch(kind) } }
   end
 
@@ -30,6 +31,7 @@ RSpec.describe "Exporting", type: :request do
     run(:AddTasks, story.id, text: "[x] Copiar el pedido\nAvisar si se agotó")
     run(:RemoveTask, story.tasks.first.id)
     run(:AddLabel, story.id, text: "pagos")
+    run(:ChangeEpic, story.id, epic_id: cafe.epics.create!(name: "Pagos", position: 1).id)
     blocker = run(:Block, story.id, reason: "Espera los precios").value!.data["blocker_id"]
     run(:Unblock, blocker)
     run(:Archive, add_story(cafe, "Vieja").id)

@@ -77,6 +77,7 @@ module StoriesHelper
     when "tasks_added" then t("history.tasks_added", count: event.data["task_ids"].size)
     when "task_done", "task_reopened", "task_corrected", "task_removed" then t("history.#{event.kind}", task: task_words(event))
     when "label_added", "label_removed" then t("history.#{event.kind}", label: event.data["name"])
+    when "epic_changed" then epic_text("history", after)
     else t("history.#{event.kind}")
     end
   end
@@ -136,7 +137,13 @@ module StoriesHelper
     key = event.kind == "moved" ? [ "moved", ("stopped" if after["state"]), after["list"] || "place" ].compact.join(".") : event.kind
     key = "created.#{after["list"]}" if event.kind == "created"
     words = event.kind == "changed_project" ? project_change(event) : {}
-    text = t("done.#{key}", count: after["estimate"].to_i, type: TYPE_NAMES[after["type"]], **words)
+    text = event.kind == "epic_changed" ? epic_text("done", after) : t("done.#{key}", count: after["estimate"].to_i, type: TYPE_NAMES[after["type"]], **words)
     safe_join([ story_number(event.story.number), " ", text ])
+  end
+
+  # The epic by the name it has now. One that is gone reads as none.
+  def epic_text(where, after)
+    epic = Epic.find_by(id: after["epic_id"])
+    epic ? t("#{where}.epic_changed.in", epic: epic.name) : t("#{where}.epic_changed.out")
   end
 end

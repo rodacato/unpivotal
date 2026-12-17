@@ -104,6 +104,10 @@ What is built differs from the images on purpose in this:
   cannot be the only way. It also has **Archivar**, and a **Proyecto** line with "Pasar a …" for each other project of
   its space, drawn as the Lugar line is.
 - A feature dropped on the plan without points asks for them in that place.
+- In **Epics**, an epic's name opens it in place: what it is for, **Editar epic**, and **Subir** and **Bajar** to order it,
+  which the image does not show. **Ver historial** is left out: an epic keeps no history of its own. Opening an epic's
+  stories in a panel of their own comes with the next story. The **Epic** line of a story shows only when its project
+  has epics.
 - A form that could not be sent looks as `story-save-error` does: its field in red, its button says **Reintentar**, and
   "No se pudo guardar. Tu texto sigue aquí." goes at the end of the form, which for a note is under **Aprendizaje**. A
   button with no text, such as Start, only says in the notice that it could not be done.

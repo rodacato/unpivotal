@@ -1,5 +1,5 @@
 # What the owner has open on the project screen. It lives in the address, so a reload keeps it.
-BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_points, :correcting, :searching, :selecting, :focus) do
+BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_points, :correcting, :searching, :selecting, :focus, :epic) do
   def self.from(params)
     new(
       open: params[:open].to_s.split(",").map(&:to_i),
@@ -10,7 +10,8 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
       correcting: params[:correcting].to_s[/\A(?:\d+-\d+|task-\d+-\h{12})\z/],
       searching: params[:searching] == "1",
       selecting: params[:selecting] == "1",
-      focus: params[:focus].presence_in(Project::PANELS)
+      focus: params[:focus].presence_in(Project::PANELS),
+      epic: params[:epic].to_s[/\A(?:new|(?:edit-)?\d+)\z/]
     )
   end
 
@@ -68,7 +69,7 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   end
 
   def to_params
-    { open: open.join(",").presence, adding:, accepted_shown: ("1" if accepted_shown), searching: ("1" if searching), selecting: ("1" if selecting), focus: }.compact
+    { open: open.join(",").presence, adding:, accepted_shown: ("1" if accepted_shown), searching: ("1" if searching), selecting: ("1" if selecting), focus:, epic: }.compact
   end
 
   private
