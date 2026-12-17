@@ -1,0 +1,120 @@
+// The keys of the shortcuts screen (rule 38). A key never acts while something is being written, nor with Ctrl, Cmd or Alt,
+// so the browser's own shortcuts and every field keep working.
+//
+// Each story is one stop of Tab: from a row, Tab goes to the next row, or into the story opened under it. Enter opens a
+// story in place and Esc closes it. What each other key does is named on the page itself, in data-shortcut.
+
+const WRITING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select, [contenteditable]"
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])"
+const PANEL_KEYS = { C: "current", B: "backlog", I: "icebox", D: "done", E: "epics" }
+
+// What gets the focus once the page that a key asked for is drawn.
+let focusNext = null
+
+export function focusAfterVisit(find) {
+  focusNext = find
+}
+
+document.addEventListener("turbo:load", () => {
+  const find = focusNext
+  focusNext = null
+  find?.()?.focus({ preventScroll: false })
+})
+
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
+  if (event.key === "Tab") return tab(event)
+  if (event.target.closest?.(WRITING) || document.querySelector("dialog[open]")) return
+
+  const row = event.target.closest?.(".row")
+  if (event.key === "Enter" && row === event.target) return act(event, () => openOrClose(row))
+  if (event.key === "Escape") return closeOpen(event)
+  if (event.key === "?") return act(event, () => help().showModal())
+  if (PANEL_KEYS[event.key]) return act(event, () => goToPanel(PANEL_KEYS[event.key]))
+
+  const target = shown(`[data-shortcut="${CSS.escape(event.key)}"]`)
+  if (target) act(event, () => (target.matches(WRITING) ? target.focus() : target.click()))
+})
+
+// From inside a closed row, Tab skips its buttons; coming into a row from elsewhere, it stops on the row itself. An open
+// story is being worked on, so its row's buttons, its step among them, are stops of their own.
+function tab(event) {
+  const from = event.target.closest?.(".row")
+  const all = [...document.querySelectorAll(FOCUSABLE)].filter(visible)
+  const at = all.indexOf(event.target)
+  if (at === -1) return
+
+  const step = event.shiftKey ? -1 : 1
+  const skipping = from && !isOpen(from)
+  let next = all[at + step]
+  while (next && skipping && from.contains(next)) next = all[all.indexOf(next) + step]
+  const row = next?.closest(".row")
+  if (row && row !== next && row !== from && !isOpen(row)) next = row
+  if (!next || (!from && !row) || next === all[at + step]) return
+
+  event.preventDefault()
+  next.focus()
+}
+
+function openOrClose(row) {
+  const opener = row.querySelector(".row-arrow") ?? row.querySelector(".row-title")
+  if (!opener) return
+
+  if (opener.matches(".row-arrow")) focusAfterVisit(() => document.getElementById(row.id))
+  opener.click()
+}
+
+// Esc closes the story that is open where the focus is. Dialogs and forms close themselves before this.
+function closeOpen(event) {
+  const story = event.target.closest?.(".story")
+  const row = story ? story.previousElementSibling : event.target.closest?.(".row")
+  const arrow = row?.querySelector(".row-arrow[aria-expanded=true]")
+  if (!arrow) return
+
+  act(event, () => {
+    focusAfterVisit(() => document.getElementById(row.id))
+    arrow.click()
+  })
+}
+
+// A panel that is in view gets the focus; one that is not is opened first, from the sidebar or the rail.
+function goToPanel(name) {
+  const panel = document.getElementById(`panel-${name}`)
+  if (panel && visible(panel)) return focusPanel(panel)
+
+  const opener = shown(`[data-panel="${name}"]`)
+  if (!opener) return
+
+  focusAfterVisit(() => {
+    const opened = document.getElementById(`panel-${name}`)
+    return opened && (opened.querySelector(".row") ?? opened)
+  })
+  opener.click()
+}
+
+function focusPanel(panel) {
+  const first = [...panel.querySelectorAll(".row")].find(visible) ?? panel
+  first.focus()
+  first.scrollIntoView({ block: "nearest" })
+}
+
+function isOpen(row) {
+  return row.querySelector(".row-arrow[aria-expanded=true]") !== null
+}
+
+function help() {
+  return document.getElementById("shortcuts")
+}
+
+function act(event, action) {
+  event.preventDefault()
+  action()
+}
+
+function shown(selector) {
+  return [...document.querySelectorAll(selector)].find(visible)
+}
+
+function visible(element) {
+  return element.getClientRects().length > 0 && !element.closest("[inert], dialog:not([open])")
+}

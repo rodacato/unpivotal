@@ -7,7 +7,8 @@
       <% shown = on_board? && @state.panels(@project.open_panels).include?(panel) %>
       <% action = on_board? ? (shown ? ".hide" : ".show") : ".go_to" %>
       <%= button_to project_panel_path(@project, panel), method: :patch, params: { open: !shown, go: !on_board? }, class: "sidebar-item",
-            form: { data: { turbo_action: ("replace" if on_board?) } }, "aria-pressed": (shown if on_board?), "aria-label": t(".panel", name: Project.panel_name(panel)), title: t(action, name: Project.panel_name(panel)) do %>
+            form: { data: { turbo_action: ("replace" if on_board?) } }, "aria-pressed": (shown if on_board?), "aria-label": t(".panel", name: Project.panel_name(panel)), title: t(action, name: Project.panel_name(panel)),
+            data: { panel: } do %>
         <%= icon panel %><span class="sidebar-name"><%= Project.panel_name(panel) %></span>
         <% if shown %><span class="sidebar-shown"><%= icon "check", size: 12 %></span><% end %>
       <% end %>
@@ -18,7 +19,7 @@
     <% focused = @state.focused(@state.narrow_panels(@project.open_panels), search: @search.present?) %>
     <nav aria-label="<%= t(".panels") %>" class="sidebar-one">
       <% Project::PANELS.each do |panel| %>
-        <%= link_to board_path(@state, focus: panel, searching: false), class: "sidebar-item", data: { turbo_action: "replace" },
+        <%= link_to board_path(@state, focus: panel, searching: false), class: "sidebar-item", data: { turbo_action: "replace", panel: },
               "aria-current": ("true" if panel == focused), "aria-label": t(".panel", name: Project.panel_name(panel)), title: Project.panel_name(panel) do %>
           <%= icon panel %><span class="sidebar-name"><%= Project.panel_name(panel) %></span>
         <% end %>

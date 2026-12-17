@@ -1,0 +1,59 @@
+require "rails_helper"
+
+# The keys themselves run in the browser. These examples hold what they act on, so a change to a page cannot leave a key
+# pointing at nothing.
+RSpec.describe "Keyboard shortcuts", type: :request do
+  let(:cafe) { create_project }
+
+  before do
+    create_owner
+    travel_to BoardHelper::THURSDAY
+    log_in
+  end
+
+  def shortcuts = page.at_css("dialog#shortcuts")
+  def lines = shortcuts.css(".shortcut").map { |line| [ line.at_css("dt").text, line.css("kbd").map(&:text) ] }
+
+  it "lists every key on a screen of its own, as the reference draws it" do
+    get project_path(cafe)
+
+    expect(shortcuts.at_css("h2").text).to eq("Atajos de teclado")
+    expect(lines).to eq([
+      [ "Nueva historia", [ "a" ] ], [ "Buscar", [ "/" ] ], [ "Ir a la siguiente historia", [ "Tab" ] ],
+      [ "Tomar o soltar la historia", [ "Espacio" ] ], [ "Moverla de lugar", [ "↑", "↓" ] ], [ "Abrir la historia", [ "Enter" ] ],
+      [ "Cerrar lo que está abierto", [ "Esc" ] ],
+      [ "Mi trabajo", %w[Shift w] ], [ "Current", %w[Shift c] ], [ "Backlog", %w[Shift b] ], [ "Icebox", %w[Shift i] ],
+      [ "Done", %w[Shift d] ], [ "Epics", %w[Shift e] ], [ "Esta ayuda", [ "?" ] ]
+    ])
+    expect(shortcuts.at_css("form[method=dialog] button").text).to eq("Cerrar")
+  end
+
+  it "marks what a, / and Shift w act on, on the board and on a story" do
+    story = add_story(cafe)
+
+    [ project_path(cafe), story_path(story) ].each do |path|
+      get path
+      expect(page.at_css("[data-shortcut=a]").text).to eq("+ Nueva historia")
+      expect(page.at_css("[data-shortcut='/']")["name"]).to eq("text")
+      expect(page.at_css("[data-shortcut=W]").text).to eq("Mi trabajo")
+    end
+  end
+
+  it "makes each story one stop of Tab, wherever stories are listed" do
+    story = add_story(cafe)
+    run(:Start, story.id)
+
+    get project_path(cafe)
+    expect(page.at_css("#story-#{story.id}")["tabindex"]).to eq("0")
+    get root_path
+    expect(page.at_css("#story-#{story.id}")["tabindex"]).to eq("0")
+  end
+
+  it "names each panel that Shift and a letter open, in the sidebar and in the rail" do
+    get project_path(cafe)
+
+    expect(page.css(".sidebar-toggles [data-panel]").map { |item| item["data-panel"] }).to eq(Project::PANELS)
+    expect(page.css(".sidebar-one [data-panel]").map { |item| item["data-panel"] }).to eq(Project::PANELS)
+    expect(page.css("section.panel[tabindex='-1']").map { |panel| panel["id"] }).to eq(%w[panel-current panel-backlog panel-icebox])
+  end
+end

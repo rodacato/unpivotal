@@ -20,12 +20,12 @@
 <% panels = @state.panels(@project.open_panels) %>
 <% narrow_panels = @state.narrow_panels(@project.open_panels) %>
 <% focused = @state.focused(narrow_panels, search: @search.present?) %>
-<main class="board" data-controller="plan" data-action="dragstart->plan#refuseNative">
+<main class="board" data-controller="plan" data-action="dragstart->plan#refuseNative keydown->plan#key">
   <h1 class="only-read"><%= @project.name %></h1>
   <% narrow_panels.each do |panel| %>
     <% name = Project.panel_name(panel) %>
     <% plan = Stories::Domain::Facts::LISTS.include?(panel) %>
-    <section class="panel" aria-label="<%= name %>" id="panel-<%= panel %>"
+    <section class="panel" aria-label="<%= name %>" id="panel-<%= panel %>" tabindex="-1"
              <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %><%= " data-narrow-only" unless panels.include?(panel) %>>
       <div class="panel-head">
         <h2 class="panel-title"><%= name %></h2>
@@ -74,6 +74,7 @@
     <%= form.hidden_field :place, id: nil %>
     <%= form.hidden_field :points, id: nil %>
   <% end %>
+  <p class="only-read" aria-live="polite" data-plan-target="said"></p>
   <template data-plan-target="question">
     <div class="landing" role="group" data-action="keydown.esc->plan#cancel">
       <span class="landing-text"></span>

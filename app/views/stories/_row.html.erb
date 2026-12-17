@@ -1,6 +1,6 @@
 <% record = @board.record(story) %>
 <% open = @state.open?(story) %>
-<div class="row <%= row_tone(story) %>" id="story-<%= story.id %>"
+<div class="row <%= row_tone(story) %>" id="story-<%= story.id %>" tabindex="0"
      <% unless story.accepted? %>data-story="<%= story.id %>" data-number="<%= record.number %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
   <%= link_to board_path(@state.toggle(story)), class: "row-arrow", data: { turbo_action: "replace" }, draggable: false,

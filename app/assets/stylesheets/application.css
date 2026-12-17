@@ -399,6 +399,21 @@ p.panel-empty { display: block; }
 .pace-planned { background: var(--pace-planned); }
 .pace-room { box-shadow: inset 0 0 0 1px var(--pace-planned); }
 
+/* The keyboard: the story in focus, the one taken to move, and the screen of shortcuts. */
+.row:focus-visible { outline: 2px solid var(--frame); outline-offset: -2px; }
+.row[data-taken] { outline: 2px dashed var(--frame); outline-offset: -2px; background: var(--strip); }
+.panel:focus-visible { outline: 2px solid var(--frame); }
+.shortcuts { width: min(720px, calc(100vw - 32px)); padding: 22px; border: 0; color: var(--text); }
+.shortcuts::backdrop { background: rgb(0 0 0 / 45%); }
+.shortcuts-title { margin: 0 0 18px; font-size: 17px; }
+.shortcuts-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 28px; }
+.shortcuts-group { margin: 0 0 4px; font-size: 13px; }
+.shortcuts-list { margin: 0; }
+.shortcut { display: flex; justify-content: space-between; align-items: center; min-height: 34px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.shortcut dd { display: flex; gap: 4px; margin: 0; }
+.shortcut kbd { min-width: 22px; padding: 2px 6px; border: 1px solid var(--text); font-family: var(--mono); font-size: 12px; font-weight: 600; text-align: center; }
+.shortcuts-end { display: flex; justify-content: flex-end; margin-top: 16px; }
+
 /* Images of a story: thumbnails with their names, then the box that takes more. */
 .images { display: flex; flex-wrap: wrap; gap: 12px; }
 .image { display: flex; flex-direction: column; gap: 5px; width: 150px; margin: 0; }
