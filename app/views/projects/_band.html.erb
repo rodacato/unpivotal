@@ -12,4 +12,5 @@
     <% end %>
   </div>
   <div class="pace" aria-hidden="true"><%= pace(week, @board.forecast? ? @board.velocity.points : 0) %></div>
+  <% if week.gap %><p class="band-gap"><%= gap_text(week.gap) %></p><% end %>
 </div>

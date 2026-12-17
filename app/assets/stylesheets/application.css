@@ -391,6 +391,7 @@ p.panel-empty { display: block; }
 .band-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; white-space: nowrap; }
 .band-title { margin: 0; font-size: 13px; font-weight: 700; }
 .band-points { margin-left: auto; }
+.band-gap { margin: 6px 0 0; line-height: 1.35; }
 .pace { display: flex; gap: 1px; height: 6px; margin-top: 7px; }
 .pace span { flex: 1; min-width: 0; }
 .pace .pace-last:not(:last-child) { margin-right: 5px; }
