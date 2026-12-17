@@ -28,10 +28,12 @@ export default class extends Controller {
     this.sendFiles(event.dataTransfer.files)
   }
 
-  // Text pasted into a field stays text; only a pasted file becomes an image.
+  // Text pasted stays text, also when a spreadsheet sends a picture of it beside the text; only a file alone becomes an image.
   paste(event) {
-    const files = event.clipboardData?.files
+    const clipboard = event.clipboardData
+    const files = clipboard?.files
     if (!files || files.length === 0) return
+    if (Array.from(clipboard.types).some((type) => type.startsWith("text/"))) return
 
     event.preventDefault()
     this.sendFiles(files)

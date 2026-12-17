@@ -4,11 +4,11 @@ module Journal
     module Progress
       KINDS = %w[started finished delivered accepted rejected note_added blocked unblocked task_done].freeze
 
-      # An undo takes back the last change of its story. Texts, notes and tasks are corrected instead, and a blocker or a label
-      # is added or removed.
+      # An undo takes back the last change of its story. Texts, notes and tasks are corrected instead, and a blocker, a label
+      # or an image is added or removed.
       NEVER_UNDONE = %w[
         created edited note_added note_corrected blocked unblocked tasks_added task_done task_reopened task_corrected task_removed
-        label_added label_removed
+        label_added label_removed image_added image_removed
       ].freeze
 
       module_function

@@ -13,6 +13,11 @@ class Export
     { format: FORMAT, exported_at: @now, spaces: @spaces.map { |space| space_row(space) }, weeks_off: WeekOff.order(:id).map(&:attributes) }.as_json
   end
 
+  # Locks the images of these spaces until the transaction ends, before any of them is listed.
+  def hold_images
+    Image.where(story: Story.where(project: Project.where(space_id: @spaces.map(&:id)))).lock("FOR SHARE").ids
+  end
+
   # The ids of the images that the file names, whose bytes go beside it.
   def image_ids
     tables.fetch(:images).values.flatten.map(&:id)

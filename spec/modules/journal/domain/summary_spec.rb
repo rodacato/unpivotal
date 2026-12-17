@@ -72,6 +72,10 @@ RSpec.describe Journal::Domain::Summary do
       expect(standing(fact(1, "started", actor: Actor.agent("claude"))).map(&:id)).to eq([ 1 ])
     end
 
+    it "leaves out what was undone, also when an image was added or removed between" do
+      expect(standing(fact(1, "started"), fact(2, "image_added"), fact(3, "image_removed"), fact(4, "undone")).map(&:id)).to eq([])
+    end
+
     it "leaves out what was undone, also when a note came between" do
       expect(standing(fact(1, "started"), fact(2, "finished"), fact(3, "note_added"), fact(4, "undone")).map(&:id)).to eq([ 1, 3 ])
     end
