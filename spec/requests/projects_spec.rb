@@ -22,6 +22,14 @@ RSpec.describe "Spaces and projects", type: :request do
     expect(page.at_css(".strip").text).to include("La velocidad cuenta con la inicial hasta cerrar tres iteraciones.")
   end
 
+  it "says under the starting velocity what that number is" do
+    get new_project_path
+
+    field = page.at_css("input#project_starting_velocity")
+    expect(page.at_css("##{field['aria-describedby']}").text)
+      .to eq("Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar tres iteraciones que cuenten.")
+  end
+
   it "uses the space that already has that name" do
     fill_project(new_space: "Personal")
     fill_project(name: "Recetario", new_space: "personal")

@@ -16,5 +16,16 @@
       </section>
     <% end %>
   </div>
+  <section class="shortcuts-words">
+    <h3 class="shortcuts-group"><%= t(".words") %></h3>
+    <dl class="shortcuts-list">
+      <% %w[space icebox current backlog starting_velocity lesson blocked bring_what_fits archive].each do |word| %>
+        <div class="word">
+          <dt><%= t(".terms.#{word}") %></dt>
+          <dd><%= t(".meanings.#{word}") %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
   <form method="dialog" class="shortcuts-end"><button class="button" autofocus><%= t(".close_button") %></button></form>
 </dialog>

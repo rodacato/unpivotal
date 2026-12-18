@@ -426,6 +426,10 @@ p.panel-empty { display: block; }
 .shortcut { display: flex; justify-content: space-between; align-items: center; min-height: 34px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .shortcut dd { display: flex; gap: 4px; margin: 0; }
 .shortcut kbd { min-width: 22px; padding: 2px 6px; border: 1px solid var(--text); font-family: var(--mono); font-size: 12px; font-weight: 600; text-align: center; }
+.shortcuts-words { margin-top: 18px; }
+.word { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.word dt { font-weight: 600; }
+.word dd { margin: 0; color: var(--text-secondary); }
 .shortcuts-end { display: flex; justify-content: flex-end; margin-top: 16px; }
 
 /* Images of a story: thumbnails with their names, then the box that takes more. */

@@ -28,6 +28,16 @@ RSpec.describe "Keyboard shortcuts", type: :request do
     expect(shortcuts.at_css("form[method=dialog] button").text).to eq("Cerrar")
   end
 
+  it "explains in one line each word that a newcomer does not know" do
+    get project_path(cafe)
+
+    words = shortcuts.css(".shortcuts-words .word").to_h { |word| [ word.at_css("dt").text, word.at_css("dd").text.strip ] }
+    expect(shortcuts.at_css(".shortcuts-words h3").text).to eq("Palabras")
+    expect(words.keys).to eq([ "Espacio", "Icebox", "Current", "Backlog", "Velocidad inicial", "Aprendizaje", "Bloqueada",
+                               "Traer lo que cabe", "Archivar" ])
+    expect(words.values).to all(be_present)
+  end
+
   it "marks what a, / and Shift w act on, on the board and on a story" do
     story = add_story(cafe)
 

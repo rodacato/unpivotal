@@ -108,6 +108,9 @@ What is built differs from the images on purpose in this:
   stays unstarted. The panel decided this on 17 Dec, two to two, by rule 7 of the spec: the dissent preferred one ⋯.
 - Under the title, one line holds the data: the type as one control, the points and the epic.
 - A feature dropped on the plan without points asks for them in that place.
+- In **Shortcuts**, a **Palabras** section, which the image does not draw, goes under the two columns: one line for
+  each word a newcomer does not know (Espacio, Icebox, Current, Backlog, Velocidad inicial, Aprendizaje, Bloqueada,
+  Traer lo que cabe, Archivar). The words are not renamed, as the spec allows no synonyms; they are explained here.
 - In **Shortcuts**, there is no key for a story's step: Enter opens the story, and Tab reaches its Start or Finish there.
   The screen opens with `?` and closes with Esc or **Cerrar**; the search bar's own `?` still explains how to search.
   `x` marks the box of the row in focus, which starts a selection; while stories are selected, Espacio marks it too
