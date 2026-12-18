@@ -78,8 +78,13 @@ What is built differs from the images on purpose in this:
 
 - A panel, a field or a button appears in the phase that makes it work. Until then it is absent, not disabled.
 - **Cerrar sesión** is at the foot of the sidebar; the images did not place it.
-- A place and a switch do not look alike. A bar marks where the owner is (**Mi trabajo**, a space, **Ajustes**); a check marks
-  the panels in view, which the sidebar shows and hides. In the images both have the bar, and the owner took one for the other.
+- A place and a switch do not look alike. A bar on a tint marks where the owner is (**Mi trabajo**, a space, **Ajustes**). A
+  panel in view is white with a bar and no tint, as in Tracker, and keeps a check at its right, which says it is a switch;
+  folded, the bar alone. In the images both have the same bar, and the owner took one for the other.
+- Each panel header starts with the icon of its panel in the sidebar; a search has the magnifier, an epic's stories the epics
+  icon. The Backlog's velocity is a gauge, the word "Velocidad" and the number: unlike Tracker the word stays
+  visible, because a newcomer in a blind walk did not know what the number was. There is no
+  ⋯ in a header, as Tracker has, until something needs it.
 - The top bar always shows the two places, **Mi trabajo** and the last project, so one click leaves either of them.
 - A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. In a panel it
   takes one line and is cut, so the list keeps its rhythm; the open story and My work have it whole. The

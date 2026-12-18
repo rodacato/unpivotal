@@ -27,9 +27,11 @@
     <section class="panel" aria-label="<%= name %>" id="panel-<%= panel %>" tabindex="-1"
              <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %><%= " data-narrow-only" unless panels.include?(panel) %>>
       <div class="panel-head">
-        <h2 class="panel-title"><%= name %></h2>
+        <h2 class="panel-title"><%= icon panel %><%= name %></h2>
         <% if panel == "backlog" && @board.forecast? %>
-          <span class="panel-fact"><%= t(".velocity") %> <strong><%= @board.velocity.points %></strong></span>
+          <span class="panel-fact panel-velocity" title="<%= t(".velocity") %>">
+            <%= icon "velocity" %><span><%= t(".velocity") %></span> <strong><%= @board.velocity.points %></strong>
+          </span>
         <% end %>
         <% if panel == "blocked" && @board.blocked.any? %>
           <span class="panel-fact"><strong><%= @board.blocked.size %></strong></span>
@@ -56,10 +58,10 @@
     <section class="panel" aria-label="<%= t(".search_panel") %>" id="panel-search"<%= " data-focused" if focused == "search" %>>
       <div class="panel-head">
         <% if (epic = @search.epic_only) %>
-          <h2 class="panel-title"><%= epic %></h2>
+          <h2 class="panel-title"><%= icon "epics" %><%= epic %></h2>
           <span class="panel-fact"><%= t(".epic") %></span>
         <% else %>
-          <h2 class="panel-title"><%= @search.text.presence || t(".search") %></h2>
+          <h2 class="panel-title"><%= icon "search" %><%= @search.text.presence || t(".search") %></h2>
         <% end %>
         <span class="panel-buttons"><%= link_to "×", board_path(@state, searching: false), class: "panel-button panel-close", data: { turbo_action: "replace" }, "aria-label": t(".close_search") %></span>
       </div>
