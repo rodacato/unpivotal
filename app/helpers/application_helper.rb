@@ -5,6 +5,11 @@ module ApplicationHelper
     tag.svg(tag.use(href: "#icon-#{name}"), width: size, height: size, class: "icon", **meaning)
   end
 
+  # A box of fixed size above an empty panel's sentence: its drawing goes here later, without moving the text.
+  def empty_drawing(panel)
+    tag.div(safe_join(Array.new(3) { tag.span }), class: "empty-drawing", data: { drawing: panel }, "aria-hidden": true)
+  end
+
   # The address of a story's page: its project and the number it shows there (ADR 0006).
   def story_page_path(story, **options)
     project_story_page_path(story.project_id, story.number, **options)

@@ -1,10 +1,11 @@
 <%= render partial: "stories/row", collection: @board.icebox, as: :story %>
 <% if @board.empty? && @state.adding.nil? %>
   <div class="panel-empty">
+    <%= empty_drawing "icebox" %>
     <strong><%= t(".start_here") %></strong>
     <p><%= t(".first_idea") %></p>
     <%= link_to t(".add_story"), board_path(@state, adding: "icebox", focus: nil), class: "button", data: { turbo_action: "replace" } %>
   </div>
 <% elsif @board.icebox.empty? && @state.adding != "icebox" %>
-  <p class="panel-empty"><%= t(".empty") %></p>
+  <div class="panel-empty"><%= empty_drawing "icebox" %><p><%= t(".empty") %></p></div>
 <% end %>

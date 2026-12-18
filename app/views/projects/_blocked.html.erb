@@ -2,5 +2,5 @@
     the same story is also in its own panel. %>
 <%= render partial: "searches/story", collection: @board.blocked.map { |story| @board.record(story) }, as: :story %>
 <% if @board.blocked.empty? %>
-  <p class="panel-empty"><%= t(".empty") %></p>
+  <div class="panel-empty"><%= empty_drawing "blocked" %><p><%= t(".empty") %></p></div>
 <% end %>

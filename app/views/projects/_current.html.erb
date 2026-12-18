@@ -10,7 +10,7 @@
 <% end %>
 <%= render partial: "stories/row", collection: week.stories, as: :story %>
 <% if week.stories.empty? %>
-  <p class="panel-empty"><%= t(".empty") %></p>
+  <div class="panel-empty"><%= empty_drawing "current" %><p><%= t(".empty") %></p></div>
 <% end %>
 <% if (fitting = @board.fitting).any? %>
   <div class="week-fill">
