@@ -2,7 +2,7 @@
 <% open = @state.open?(story) %>
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>" tabindex="0">
   <%= render "stories/row_arrow", story:, record:, open: %>
-  <%= icon story.type, size: 14, label: story.type %>
+  <%= type_icon(story.type) %>
   <span class="row-points"><%= story.estimate || "–" %></span>
   <div class="row-text">
     <% if open %>

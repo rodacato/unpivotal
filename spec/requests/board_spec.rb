@@ -14,6 +14,15 @@ RSpec.describe "The board", type: :request do
     submit(page.at_css("form.add"), { panel:, type: "feature" }.merge(fields))
   end
 
+  it "names the type of a row for a reader, but not on hover, where the type turns into the box" do
+    feature = add_story(project, "Pagar con tarjeta")
+    chore = add_story(project, "Actualizar gemas", panel: "icebox", type: "chore", points: nil)
+    get project_path(project)
+
+    expect([ feature, chore ].map { |story| row(story).at_css(".row-kind svg")["aria-label"] }).to eq(%w[Feature Chore])
+    expect(page.css(".row-kind[title]")).to be_empty
+  end
+
   describe "adding" do
     it "needs only a title in the Icebox, and leaves a new form ready" do
       fill_story(panel: "icebox", title: "Pedir a domicilio")
