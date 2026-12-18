@@ -110,7 +110,9 @@ What is built differs from the images on purpose in this:
 - A feature dropped on the plan without points asks for them in that place.
 - In **Shortcuts**, there is no key for a story's step: Enter opens the story, and Tab reaches its Start or Finish there.
   The screen opens with `?` and closes with Esc or **Cerrar**; the search bar's own `?` still explains how to search.
-  While stories are selected, Espacio marks the box of the row in focus instead of taking it.
+  `x` marks the box of the row in focus, which starts a selection; while stories are selected, Espacio marks it too
+  instead of taking the story. Selecting is no mode: a row's box takes the place of its type on hover or focus, and the
+  bar takes the strip with the first box ticked. The box is no stop of Tab, so each story stays one.
 - In **Epics**, an epic's name opens its stories in one more panel, the search `epic:<name>` titled with the epic's
   name. An arrow before the name opens it in place: what it is for, **Editar epic**, and **Subir** and **Bajar** to order
   it, which the image does not show. **Ver historial** is left out: an epic keeps no history of its own. The **Epic** line

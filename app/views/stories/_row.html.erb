@@ -4,7 +4,14 @@
      <% unless story.accepted? %>data-story="<%= story.id %>" data-number="<%= record.number %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
   <%= render "stories/row_arrow", story:, record:, open: %>
-  <%= icon story.type, size: 14, label: story.type %>
+  <%# The box takes the place of the type on hover or focus, not of the arrow: a click meant to open must not tick it.
+      It is no stop of Tab, as the row is one: x ticks it from the keyboard. %>
+  <span class="row-kind">
+    <%= icon story.type, size: 14, label: story.type %>
+    <% if @selectable && !story.accepted? %>
+      <input type="checkbox" name="ids[]" value="<%= story.id %>" form="selection" class="row-check" tabindex="-1" aria-label="<%= t(".select", number: record.number) %>">
+    <% end %>
+  </span>
   <span class="row-points"><%= story.estimate || ("–" unless story.feature?) %></span>
   <div class="row-text">
     <% if open %>
@@ -29,9 +36,6 @@
   </div>
   <% unless @state.rejecting?(story) %>
     <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
-  <% end %>
-  <% if @state.selecting && !story.accepted? %>
-    <input type="checkbox" name="ids[]" value="<%= story.id %>" form="selection" class="row-check" aria-label="<%= t(".select", number: record.number) %>">
   <% end %>
 </div>
 <%= render "stories/open", story:, record:, board: @board if open %>

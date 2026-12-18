@@ -16,9 +16,9 @@ module PageHelper
     page.at_css("#story-#{story.id}")
   end
 
-  # Sends the form of a button as the browser would, from the page that is open.
+  # Sends the form of a button as the browser would, from the page that is open. A disabled button cannot be pressed.
   def press(label, inside: page, with: {})
-    button = inside.css("button, input[type=submit]").find { |candidate| [ candidate["aria-label"], candidate.text.squish, candidate["value"] ].include?(label) }
+    button = inside.css("button:not([disabled]), input[type=submit]:not([disabled])").find { |candidate| [ candidate["aria-label"], candidate.text.squish, candidate["value"] ].include?(label) }
     raise "There is no button #{label}" unless button
 
     form = button.ancestors("form").first

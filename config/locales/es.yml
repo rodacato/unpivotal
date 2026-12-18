@@ -463,6 +463,7 @@ es:
       next_story: "Ir a la siguiente historia"
       take: "Tomar o soltar la historia"
       move: "Moverla de lugar"
+      select: "Elegirla con otras"
       open: "Abrir la historia"
       close: "Cerrar lo que está abierto"
       my_work: "Mi trabajo"
@@ -479,6 +480,7 @@ es:
         next_story: "Tab"
         take: "Espacio"
         move: "↑ ↓"
+        select: "x"
         open: "Enter"
         close: "Esc"
         my_work: "Shift w"
@@ -686,7 +688,6 @@ es:
       close_search: "Cerrar la búsqueda"
       search_space: "Buscar en todo %{space}"
       no_panels: "Abre un panel en la barra lateral."
-      select: "Seleccionar"
       new_epic: "+ Nuevo epic"
       epic: "epic"
       points:

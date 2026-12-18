@@ -20,7 +20,7 @@ RSpec.describe "Keyboard shortcuts", type: :request do
     expect(shortcuts.at_css("h2").text).to eq("Atajos de teclado")
     expect(lines).to eq([
       [ "Nueva historia", [ "a" ] ], [ "Buscar", [ "/" ] ], [ "Ir a la siguiente historia", [ "Tab" ] ],
-      [ "Tomar o soltar la historia", [ "Espacio" ] ], [ "Moverla de lugar", [ "↑", "↓" ] ], [ "Abrir la historia", [ "Enter" ] ],
+      [ "Tomar o soltar la historia", [ "Espacio" ] ], [ "Moverla de lugar", [ "↑", "↓" ] ], [ "Elegirla con otras", [ "x" ] ], [ "Abrir la historia", [ "Enter" ] ],
       [ "Cerrar lo que está abierto", [ "Esc" ] ],
       [ "Mi trabajo", %w[Shift w] ], [ "Current", %w[Shift c] ], [ "Backlog", %w[Shift b] ], [ "Icebox", %w[Shift i] ],
       [ "Done", %w[Shift d] ], [ "Epics", %w[Shift e] ], [ "Esta ayuda", [ "?" ] ]

@@ -19,7 +19,7 @@ class SelectionsController < ApplicationController
     stories = selected(chosen)
     results = in_turn(stories, to).map { |story| [ story, change(story, to) ] }
     tell(to, results, gone: chosen.size - stories.size)
-    redirect_to same_view(drop: [ "selecting" ]), status: :see_other
+    redirect_to same_view, status: :see_other
   end
 
   private
