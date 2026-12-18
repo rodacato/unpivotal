@@ -25,12 +25,37 @@ RSpec.describe "A story that waits for another", type: :request do
     block("##{blocking.number}")
     expect(page.at_css(".history").text.squish).to include("Bloqueada por ##{blocking.number}")
 
-    expect(blocked_text).to eq("Bloqueada por ##{blocking.number}")
+    expect(blocked_text).to eq("Sin Start · Bloqueada por ##{blocking.number}")
     expect(row(story).css("button")).to be_empty
     press("Panel Bloqueadas", inside: page.at_css(".sidebar"))
     expect(panel("Bloqueadas").at_css(".panel-fact").text.squish).to eq("1")
     expect(panel_text("Bloqueadas")).to include(story.title)
     expect(panel_text("Bloqueadas")).not_to include(blocking.title)
+  end
+
+  it "says on its page that it has no Start while it is blocked" do
+    block("##{blocking.number}")
+    get story_path(story)
+
+    expect(page.at_css(".blockers .help").text.squish).to eq("Sin Start mientras siga bloqueada.")
+  end
+
+  it "says nothing of Start on a blocked idea of the Icebox, which has no Start either way" do
+    idea = add_story(project, "Pagar con vales", panel: "icebox")
+    run(:Block, idea.id, reason: "Espera los precios")
+    get story_path(idea)
+
+    expect(page.at_css(".blockers .help")).to be_nil
+    expect(page.text).not_to include("Sin Start")
+  end
+
+  it "says that the blocker only warns once the story has started" do
+    take(story, "start")
+    block("##{blocking.number}")
+
+    expect(blocked_text).to eq("Bloqueada por ##{blocking.number}")
+    get story_path(story)
+    expect(page.at_css(".blockers .help").text.squish).to eq("Ya empezó: el bloqueo solo avisa.")
   end
 
   it "stops waiting when that story is accepted, and waits again if the accept is undone" do
@@ -43,7 +68,7 @@ RSpec.describe "A story that waits for another", type: :request do
     expect(page.at_css(".blocker-paused").text.squish).to eq("En pausa: ##{blocking.number} ya no está abierta")
 
     run(:Undo, blocking.events.last.id)
-    expect(blocked_text).to eq("Bloqueada por ##{blocking.number}")
+    expect(blocked_text).to eq("Sin Start · Bloqueada por ##{blocking.number}")
   end
 
   it "stops waiting while that story is archived" do
@@ -58,7 +83,7 @@ RSpec.describe "A story that waits for another", type: :request do
     other = add_story(shop, "Abrir la caja")
     block("tienda en línea ##{other.number}")
 
-    expect(blocked_text).to eq("Bloqueada por Tienda en línea ##{other.number}")
+    expect(blocked_text).to eq("Sin Start · Bloqueada por Tienda en línea ##{other.number}")
   end
 
   it "refuses a project outside the space, and says which ones there are" do
@@ -97,14 +122,14 @@ RSpec.describe "A story that waits for another", type: :request do
       add("##{blocking.number}")
 
       expect(page.at_css("[data-notice-emptied-value]")["data-notice-emptied-value"]).to eq("add-backlog")
-      expect(blocked_text(added)).to eq("Bloqueada por ##{blocking.number}")
+      expect(blocked_text(added)).to eq("Sin Start · Bloqueada por ##{blocking.number}")
       expect(added.events.map(&:kind)).to eq(%w[created blocked])
     end
 
     it "waits for a sentence too" do
       add("Espera los precios")
 
-      expect(blocked_text(added)).to eq("Espera los precios")
+      expect(blocked_text(added)).to eq("Sin Start · Espera los precios")
     end
 
     it "adds nothing when the blocker is refused, and keeps what was written" do
@@ -160,6 +185,6 @@ RSpec.describe "A story that waits for another", type: :request do
   it "keeps a sentence that only mentions a number" do
     block("##{blocking.number} del cliente")
 
-    expect(blocked_text).to eq("##{blocking.number} del cliente")
+    expect(blocked_text).to eq("Sin Start · ##{blocking.number} del cliente")
   end
 end

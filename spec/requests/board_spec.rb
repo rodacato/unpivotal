@@ -369,7 +369,7 @@ RSpec.describe "The board", type: :request do
       expect(page.at_css("[data-notice-emptied-value]")["data-notice-emptied-value"]).to eq("block-#{story.id}")
 
       get project_path(project)
-      expect(row(story).at_css(".blocked").text.squish).to eq("Espera a Infraestructura")
+      expect(row(story).at_css(".blocked").text.squish).to eq("Sin Start · Espera a Infraestructura")
       expect(row(story).css("button")).to be_empty
 
       get story_path(story)

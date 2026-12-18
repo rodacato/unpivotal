@@ -70,7 +70,7 @@ RSpec.describe "My work", type: :request do
 
     run(:Block, waiting.id, reason: "Espera a Infraestructura")
     get root_path
-    expect(group("Bloqueadas")).to match(/1 .*Primero Espera a Infraestructura\z/)
+    expect(group("Bloqueadas")).to match(/1 .*Primero Sin Start · Espera a Infraestructura\z/)
     expect(group("Sigue")).to include(free.title)
     expect(group("Sigue")).not_to include(waiting.title)
 

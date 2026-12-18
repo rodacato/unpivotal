@@ -53,6 +53,12 @@ module StoriesHelper
     !story.unstarted? && Stories::Domain::Rules.next_steps(story).empty?
   end
 
+  # Rule 20: a blocked story offers no Start, so it says why its button is missing. Once started, the blocker only warns.
+  # An idea of the Icebox has no Start either way, so it says nothing.
+  def blocked_from_start?(story)
+    story.blocked && story.unstarted? && !story.icebox? && !story.release? && !story.archived
+  end
+
   def row_tone(story)
     return "row-accepted" if story.accepted?
     return "row-in-progress" if story.in_progress?
