@@ -15,6 +15,8 @@ class StoriesController < ApplicationController
   end
 
   def create
+    return answer(add_story_in_epic(params[:epic_id].to_i), emptied: "epic-add-#{params[:epic_id].to_i}") if params[:epic_id].present?
+
     blocker = params[:blocker].to_s
     return answer(add_story, emptied: "add-#{params[:panel]}") if Stories::Domain::Texts.blank?(blocker)
 
@@ -142,6 +144,20 @@ class StoriesController < ApplicationController
       params[:project_id], title: params[:title].to_s, type: params[:type].to_s, panel: params[:panel].to_s, points:,
       description: params[:description].to_s, actor: Current.actor
     )
+  end
+
+  # The story enters its panel and then the epic, two lines of its history. A refused epic leaves no story behind, and
+  # the notice offers Deshacer for the epic, as the data line does.
+  def add_story_in_epic(epic_id)
+    outcome = nil
+    ActiveRecord::Base.transaction do
+      outcome = added = add_story
+      next if added.failure?
+
+      outcome = UseCases::ChangeEpic.new.call(added.value!.story_id, epic_id:, actor: Current.actor)
+      raise ActiveRecord::Rollback if outcome.failure?
+    end
+    outcome
   end
 
   # The story and its blocker are saved together or not at all, so a refused blocker leaves no story behind. A story blocker

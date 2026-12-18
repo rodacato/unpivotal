@@ -29,6 +29,20 @@ RSpec.describe "Epics", type: :request do
     submit(form, hidden(form).merge("epic_id" => epic&.id.to_s))
   end
 
+  def add_in_epic(epic, title)
+    get project_path(cafe, epic: epic.id)
+    form = page.at_css("form#epic-add-#{epic.id}")
+    submit(form, hidden(form).merge("title" => title))
+  end
+
+  def bring(epic, text)
+    get project_path(cafe, epic: epic.id)
+    form = page.at_css("form#epic-bring-#{epic.id}")
+    submit(form, hidden(form).merge("story" => text))
+  end
+
+  def offered(epic) = page.css("datalist#epic-bring-list-#{epic.id} option").map { |option| option["value"] }
+
   it "has its panel in the sidebar, and says what an epic is while there is none" do
     get project_path(cafe)
 
@@ -170,5 +184,137 @@ RSpec.describe "Epics", type: :request do
     press("Deshacer", inside: page.at_css("#notice"))
 
     expect(story.reload).to have_attributes(project: cafe, epic:)
+  end
+
+  it "adds a new story from an open epic on top of the Icebox, already in the epic, and its history says both" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    add_story(cafe, "Una idea de antes", panel: "icebox", points: nil)
+
+    add_in_epic(epic, "Pagar con vales")
+
+    story = cafe.stories.find_by!(title: "Pagar con vales")
+    expect(story).to have_attributes(list: "icebox", epic:)
+    expect(titles(cafe, "icebox").first).to eq("Pagar con vales")
+    expect(notice).to start_with("##{story.number} quedó en el epic Pagos.")
+    expect(epics_panel.at_css("#epic-#{epic.id} .epic-open")).to be_present
+
+    get story_path(story)
+    expect(history.first(2)).to eq([ "Epic: Pagos", "Creada en el Icebox" ])
+  end
+
+  it "adds no story when the epic of the form is of another project" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    other = create_project(name: "Tienda en línea").epics.create!(name: "Catálogo", position: 1)
+    get project_path(cafe, epic: epic.id)
+    form = page.at_css("form#epic-add-#{epic.id}")
+
+    submit(form, hidden(form).merge("epic_id" => other.id.to_s, "title" => "Pagar con vales"))
+
+    expect(notice).to start_with("Ese epic no es de este proyecto")
+    expect(Story.where(title: "Pagar con vales")).to be_empty
+  end
+
+  it "brings an existing story by the #N and title of its list, and Deshacer takes it out again" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    story = add_story(cafe, "Guardar una tarjeta")
+
+    bring(epic, "##{story.number} Guardar una tarjeta")
+
+    expect(story.reload.epic).to eq(epic)
+    expect(notice).to start_with("##{story.number} quedó en el epic Pagos.")
+
+    press("Deshacer", inside: page.at_css("#notice"))
+
+    expect(story.reload.epic).to be_nil
+  end
+
+  it "brings a story by its bare #N or its bare number" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    one, other = add_story(cafe, "Guardar una tarjeta"), add_story(cafe, "Pagar con vales")
+
+    bring(epic, "##{one.number}")
+    bring(epic, " #{other.number} ")
+
+    expect([ one.reload.epic, other.reload.epic ]).to eq([ epic, epic ])
+  end
+
+  it "refuses a number that no story of the project has, and changes nothing" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    story = add_story(cafe, "Guardar una tarjeta")
+
+    bring(epic, "#99 Pagar con vales")
+
+    expect(notice).to start_with("No hay una historia #99 en este proyecto.")
+    expect(story.reload.epic).to be_nil
+    expect(Event.where(kind: "epic_changed")).to be_empty
+  end
+
+  it "brings a story by its whole title, whatever its capitals" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    story = add_story(cafe, "Guardar una tarjeta")
+
+    bring(epic, " guardar una TARJETA ")
+
+    expect(story.reload.epic).to eq(epic)
+  end
+
+  it "refuses a title that names no story, or two, and says to write its #N or choose from the list" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    2.times { add_story(cafe, "Pagar con vales") }
+
+    [ "Guardar una tarjeta", "Pagar con vales" ].each do |text|
+      bring(epic, text)
+      expect(notice).to start_with("No hay una historia con ese título que pueda entrar. Escribe su #N, o elígela de la lista.")
+    end
+    expect(Event.where(kind: "epic_changed")).to be_empty
+  end
+
+  it "reads a title that starts with a number as a title, not as the #N of another story" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    other = add_story(cafe, "Guardar una tarjeta")
+    titled = add_story(cafe, "#{other.number} pagos pendientes")
+
+    bring(epic, "#{other.number} pagos pendientes")
+
+    expect([ other.reload.epic, titled.reload.epic ]).to eq([ nil, epic ])
+  end
+
+  it "brings an accepted story by its #N, as its own Epic line does, though the list does not suggest it" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    done = take(add_story(cafe, "Ya aceptada", panel: "current"), "start", "finish", "deliver", "accept")
+
+    bring(epic, "##{done.number}")
+
+    expect(done.reload.epic).to eq(epic)
+  end
+
+  it "does not take a story of another project, even by a number that exists there" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    shop = create_project(name: "Tienda en línea")
+    add_story(cafe, "Guardar una tarjeta")
+    elsewhere = 3.times.map { |index| add_story(shop, "Catálogo #{index}") }.last
+
+    bring(epic, "##{elsewhere.number} Catálogo 2")
+
+    expect(notice).to start_with("No hay una historia ##{elsewhere.number} en este proyecto.")
+    expect(elsewhere.reload.epic).to be_nil
+    expect(epic.stories).to be_empty
+  end
+
+  it "offers in its list only the stories that could join it: not accepted, archived or already in it" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    other_epic = cafe.epics.create!(name: "Pedidos", position: 2)
+    free = add_story(cafe, "Sin epic")
+    in_other = add_story(cafe, "En otro epic")
+    run(:ChangeEpic, in_other.id, epic_id: other_epic.id)
+    inside = add_story(cafe, "Ya en Pagos")
+    run(:ChangeEpic, inside.id, epic_id: epic.id)
+    take(add_story(cafe, "Ya aceptada", panel: "current", points: 1), "start", "finish", "deliver", "accept")
+    run(:Archive, add_story(cafe, "Archivada").id)
+    add_story(create_project(name: "Tienda en línea"), "De otro proyecto")
+
+    get project_path(cafe, epic: epic.id)
+
+    expect(offered(epic)).to eq([ "##{free.number} Sin epic", "##{in_other.number} En otro epic" ])
   end
 end

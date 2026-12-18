@@ -1,0 +1,20 @@
+<%# A new story enters the Icebox already in the epic. One that exists is found by its title or its #N, from a list
+    that the browser filters as it is written. %>
+<%= form_with url: project_stories_path(@project), id: "epic-add-#{epic.id}", class: "epic-add", data: { turbo_action: "replace" } do |form| %>
+  <%= hidden_field_tag :panel, "icebox", id: nil %>
+  <%= hidden_field_tag :type, "feature", id: nil %>
+  <%= hidden_field_tag :epic_id, epic.id, id: nil %>
+  <%= form.text_field :title, id: "epic-add-title-#{epic.id}", class: "field", required: true, maxlength: 250, autocomplete: "off",
+        placeholder: t(".new_placeholder"), "aria-label": t(".new_label", epic: epic.name), data: { keeps_draft: true } %>
+  <%= form.submit t(".add"), class: "button button-outline" %>
+<% end %>
+<%= form_with url: bring_project_epic_path(@project, epic), method: :patch, id: "epic-bring-#{epic.id}", class: "epic-add", data: { turbo_action: "replace" } do |form| %>
+  <%= form.text_field :story, id: "epic-bring-story-#{epic.id}", class: "field", required: true, autocomplete: "off", list: "epic-bring-list-#{epic.id}",
+        placeholder: t(".bring_placeholder"), "aria-label": t(".bring_label", epic: epic.name), data: { keeps_draft: true } %>
+  <datalist id="epic-bring-list-<%= epic.id %>">
+    <% epic.stories_to_bring.each do |story| %>
+      <option value="#<%= story.number %> <%= story.title %>"></option>
+    <% end %>
+  </datalist>
+  <%= form.submit t(".bring"), class: "button button-outline" %>
+<% end %>

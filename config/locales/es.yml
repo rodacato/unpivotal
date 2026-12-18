@@ -91,6 +91,8 @@ es:
     other_space: "Ese proyecto es de otro espacio, y una historia nunca cambia de espacio."
     project_gone: "Ese proyecto ya no existe."
     epic_gone: "Ese epic no es de este proyecto, o ya no existe."
+    story_number_missing: "No hay una historia con ese título que pueda entrar. Escribe su #N, o elígela de la lista."
+    story_not_in_project: "No hay una historia #%{number} en este proyecto."
     already_so: "Ya estaba así."
     place_is_gone: "El plan cambió en otra ventana. Vuelve a moverla."
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
@@ -640,6 +642,13 @@ es:
       down: "Bajar"
       up_named: "Subir %{epic}"
       down_named: "Bajar %{epic}"
+    epic_stories:
+      new_placeholder: "Nueva historia en este epic · queda arriba del Icebox"
+      new_label: "Título de una historia nueva en %{epic}"
+      add: "Agregar"
+      bring_placeholder: "Traer una historia: su título o #N"
+      bring_label: "Historia que entra a %{epic}, por su título o su #N"
+      bring: "Traer"
     epic_form:
       name: "Nombre"
       description: "Para qué es"

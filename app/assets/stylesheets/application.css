@@ -452,7 +452,9 @@ p.panel-empty { display: block; }
 .epic-facts { margin: 0; padding: 10px 12px; font-size: 13px; }
 .epic-open { display: flex; flex-direction: column; gap: 10px; padding: 0 12px 12px; font-size: 13px; }
 .epic-form { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-bottom: 1px solid var(--line); }
-.epic-form-end { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.epic-add { display: flex; gap: 8px; }
+.epic-add .field { flex: 1; min-width: 0; height: 32px; font-size: 13px; }
+.epic-form-end {display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
 .accepted-toggle {
   display: flex;

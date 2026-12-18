@@ -135,7 +135,8 @@ Status and panel names stay in English in the interface.
 31. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
     planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
     apart. An epic belongs to one project, and a story is in one epic of its project or in none; changing it is in its
-    history and can be undone.
+    history and can be undone. An open epic adds a new story, which enters the Icebox on top already in it, or brings one
+    of its project by its title or its #N; an accepted story may join too, and only an archived one may not.
 32. Several stories can be selected to label, put in an epic, send to the Backlog or the Icebox, move to another project or archive.
     Each one goes through what one story does, and they keep their order: at the end of the Backlog, on top of an Icebox.
     A feature without points stays in the Icebox, and the notice says which. One Deshacer takes all of them back,

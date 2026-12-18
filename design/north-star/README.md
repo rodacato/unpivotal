@@ -118,7 +118,8 @@ What is built differs from the images on purpose in this:
   bar takes the strip with the first box ticked. The box is no stop of Tab, so each story stays one.
 - In **Epics**, an epic's name opens its stories in one more panel, the search `epic:<name>` titled with the epic's
   name. An arrow before the name opens it in place: what it is for, **Editar epic**, and **Subir** and **Bajar** to order
-  it, which the image does not show. **Ver historial** is left out: an epic keeps no history of its own. The **Epic** line
+  it, then a field for a new story with **Agregar** and one with **Traer**, whose list offers the project's stories that
+  could join it as "#N Título". The image shows none of these. **Ver historial** is left out: an epic keeps no history of its own. The **Epic** line
   of a story shows only when its project has epics, and so does **Elegir epic** in the selection.
 - A form that could not be sent looks as `story-save-error` does: its field in red, its button says **Reintentar**, and
   "No se pudo guardar. Tu texto sigue aquí." goes at the end of the form, which for a note is under **Aprendizaje**. A
