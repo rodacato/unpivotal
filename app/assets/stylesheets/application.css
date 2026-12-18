@@ -680,20 +680,27 @@ form[data-failed] :is(textarea, input[type=text]):not(:placeholder-shown) { bord
 summary { width: fit-content; font-size: 12px; font-weight: 500; text-decoration: underline; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 .note-correct[open] { order: 2; flex-basis: 100%; }
-.note-correct summary { color: var(--text-secondary); line-height: 24px; }
+.tool-quiet { width: 24px; height: 24px; color: var(--text-secondary); }
+/* The pencil and the × of a task or a note show on hover or focus, so ten tasks do not read as twenty links. A touch
+   screen has no hover, so there they always show. */
+@media (hover: hover) {
+  /* Hidden, they take no tap either: on a screen that also touches, a × nobody sees must not remove a task. */
+  .task:not(:hover, :focus-within) :is(.task-correct:not([open]) > summary, .task-remove .tool),
+  .note:not(:hover, :focus-within) .note-correct:not([open]) > summary { opacity: 0; pointer-events: none; }
+}
 
 .task-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 .task-count { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
-.task-head .task-add[open] { flex-basis: 100%; }
-.task-add summary { cursor: pointer; font-size: 13px; }
 .tasks { display: flex; flex-direction: column; }
-.task { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.task { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .task-check { flex: 1; min-width: 0; }
 .task-label { display: flex; align-items: baseline; gap: 10px; cursor: pointer; overflow-wrap: anywhere; }
 .task-label input { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--frame); transform: translateY(3px); }
-.task .link { font-size: 12px; }
-.task-correct summary { color: var(--text-secondary); cursor: pointer; }
+.task-remove { display: contents; }
 .task-correct[open] { order: 2; flex-basis: 100%; }
+.task-new { min-height: 36px; field-sizing: content; resize: none; }
+.task-add-form { flex-wrap: wrap; }
+.task-help { flex-basis: 100%; color: var(--text-secondary); font-size: 12px; }
 .task-form, .task-add-form { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; }
 :is(.task-form, .task-add-form) :is(.field, .text) { flex: 1; min-width: 60%; }
 :is(.task-form, .task-add-form) .button { height: 36px; padding: 0 10px; font-size: 12px; }

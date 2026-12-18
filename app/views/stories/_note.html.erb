@@ -3,7 +3,7 @@
   <div class="note-body markdown"><%= markdown(note.body) %></div>
   <% version = @state.version_of(note) %>
   <details class="note-correct" id="correct-<%= version %>" <%= "open" if @state.correcting == version %>>
-    <summary aria-label="<%= t(".correct_note_of", moment: moment(note.created_at)) %>"><%= t(".correct") %></summary>
+    <summary class="tool tool-quiet" aria-label="<%= t(".correct_note_of", moment: moment(note.created_at)) %>" data-tip="<%= t(".correct") %>"><%= icon "edit", size: 14 %></summary>
     <%= form_with url: note_path(note), method: :patch, class: "note-form", data: { turbo_action: "replace" } do |form| %>
       <%= hidden_field_tag :version, version, id: nil %>
       <%= hidden_field_tag :was, note.body, id: "note-was-#{version}", data: { keeps_draft: true }, autocomplete: "off" %>

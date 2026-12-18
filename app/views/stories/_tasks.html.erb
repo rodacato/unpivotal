@@ -1,23 +1,10 @@
-<%# In a panel, adding sits beside the heading; on the full page, after the tasks. %>
+<%# A field always at the end, where a pasted list still becomes several tasks (rule 33); its button adds them.
+    A click on a task's text ticks it, so correcting it is the pencil, shown on hover or focus. %>
 <% tasks = record.tasks.to_a %>
 <% editable = !story.archived %>
-<% if editable %>
-  <% adding = capture do %>
-    <details class="task-add" id="task-add-<%= record.id %>">
-      <summary aria-label="<%= t(".add_lines") %>"><%= local_assigns[:short] ? t(".add") : t(".add_lines") %></summary>
-      <%= form_with url: story_tasks_path(record), id: "tasks-of-#{record.id}", class: "task-add-form", data: { turbo_action: "replace" } do |form| %>
-        <%= form.text_area :text, id: "task-text-#{record.id}", class: "text", rows: 3, required: true, maxlength: Stories::Domain::Tasks::PASTED,
-              placeholder: t(".placeholder"), "aria-label": t(".new_tasks", number: record.number), autocomplete: "off",
-              data: { keeps_draft: true, number: record.number } %>
-        <%= form.submit t(".save"), class: "button" %>
-      <% end %>
-    </details>
-  <% end %>
-<% end %>
 <div class="task-head">
   <%= content_tag heading, t(".tasks"), class: "story-heading" %>
   <% if tasks.any? %><span class="task-count"><%= t(".count", done: tasks.count(&:done), total: tasks.size) %></span><% end %>
-  <%= adding if local_assigns[:short] %>
 </div>
 <% if tasks.any? %>
   <ol class="tasks">
@@ -34,7 +21,7 @@
         <% if editable %>
           <% version = @state.task_version_of(task) %>
           <details class="task-correct" id="correct-<%= version %>" <%= "open" if @state.correcting == version %>>
-            <summary aria-label="<%= t(".correct_task", task: task.body) %>"><%= t(".correct") %></summary>
+            <summary class="tool tool-quiet" aria-label="<%= t(".correct_task", task: task.body) %>" data-tip="<%= t(".correct") %>"><%= icon "edit", size: 14 %></summary>
             <%= form_with url: task_path(task), method: :patch, class: "task-form", data: { turbo_action: "replace" } do |form| %>
               <%= hidden_field_tag :version, version, id: nil %>
               <%= hidden_field_tag :was, task.body, id: "task-was-#{version}", data: { keeps_draft: true }, autocomplete: "off" %>
@@ -43,11 +30,19 @@
               <%= form.submit t(".save_correction"), class: "button" %>
             <% end %>
           </details>
-          <%= button_to t(".remove"), task_path(task), method: :delete, form: { data: { turbo_action: "replace" } }, class: "link",
-                "aria-label": t(".remove_task", task: task.body) %>
+          <%= button_to icon("close", size: 12), task_path(task), method: :delete, form: { data: { turbo_action: "replace" }, class: "task-remove" },
+                class: "tool tool-quiet", "aria-label": t(".remove_task", task: task.body), data: { tip: t(".remove") } %>
         <% end %>
       </li>
     <% end %>
   </ol>
 <% end %>
-<%= adding unless local_assigns[:short] %>
+<% if editable %>
+  <%= form_with url: story_tasks_path(record), id: "tasks-of-#{record.id}", class: "task-add-form", data: { turbo_action: "replace" } do |form| %>
+    <%= form.text_area :text, id: "task-text-#{record.id}", class: "text task-new", rows: 1, required: true, maxlength: Stories::Domain::Tasks::PASTED,
+          placeholder: t(".placeholder"), "aria-label": t(".new_tasks", number: record.number), "aria-describedby": "task-help-#{record.id}",
+          autocomplete: "off", data: { keeps_draft: true, number: record.number } %>
+    <%= form.submit t(".add"), class: "button button-light" %>
+    <span class="task-help" id="task-help-<%= record.id %>"><%= t(".help") %></span>
+  <% end %>
+<% end %>
