@@ -17,6 +17,7 @@ export default class extends Controller {
     const form = document.getElementById(this.emptiedValue)
     form?.reset()
     form?.closest("details")?.removeAttribute("open")
+    form?.querySelectorAll("details[open]").forEach((fold) => fold.removeAttribute("open"))
     form?.querySelector("[data-controller~=focus]")?.focus()
   }
 

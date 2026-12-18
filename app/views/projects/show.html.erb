@@ -46,8 +46,10 @@
         </span>
       </div>
       <div class="panel-body">
-        <%= render "stories/add", panel: panel if @state.adding == panel %>
+        <%# The form sits where the story will enter: the top of Current and the Icebox, the end of the Backlog. %>
+        <%= render "stories/add", panel: panel if @state.adding == panel && panel != "backlog" %>
         <%= render "projects/#{panel}" %>
+        <%= render "stories/add", panel: panel if @state.adding == panel && panel == "backlog" %>
       </div>
     </section>
   <% end %>
