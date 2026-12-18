@@ -12,6 +12,11 @@
         <%= button_to t(".remove"), blocker_path(blocker), method: :delete, form: { data: { turbo_action: "replace" } }, class: "link", "aria-label": t(".remove_blocker", blocker: words) %>
       </div>
     <% end %>
+    <% if blocked_from_start?(story) %>
+      <div class="help"><%= t(".no_start") %></div>
+    <% elsif story.blocked && story.in_progress? && !story.archived %>
+      <div class="help"><%= t(".only_warns") %></div>
+    <% end %>
     <% if !story.accepted? && !story.archived %>
       <details class="blocker-add" id="blocker-add-<%= story.id %>">
         <summary><%= record.standing_blockers.any? ? t(".add_another") : t(".add") %></summary>

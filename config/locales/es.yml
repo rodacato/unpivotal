@@ -782,8 +782,11 @@ es:
     blocked:
       blocked_by: "Bloqueada por %{stories}"
       blocked: "Bloqueada:"
+      no_start: "Sin Start"
     blockers:
       blockers: "Bloqueos"
+      no_start: "Sin Start mientras siga bloqueada."
+      only_warns: "Ya empezó: el bloqueo solo avisa."
       paused: "En pausa: %{story} ya no está abierta"
       blocked_by: "Bloqueada por %{story}"
       remove: "Quitar"

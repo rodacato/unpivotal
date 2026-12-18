@@ -2,6 +2,7 @@
 <% if story.blocked && !story.accepted? %>
   <% by_story, sentences = record.blockers.partition(&:blocking_story_id) %>
   <% waits = by_story.map { |blocker| blocker.words(record.project_id) } %>
-  <% text = [ (t(".blocked_by", stories: waits.join(", ")) if waits.any?), *sentences.map(&:reason) ].compact.join(" · ") %>
+  <%# First, so that the board's ellipsis never cuts it. %>
+  <% text = [ (t(".no_start") if blocked_from_start?(story)), (t(".blocked_by", stories: waits.join(", ")) if waits.any?), *sentences.map(&:reason) ].compact.join(" · ") %>
   <span class="blocked" title="<%= text %>"><%= icon "lock", size: 11, label: (t(".blocked") if waits.empty?) %> <%= text %></span>
 <% end %>
