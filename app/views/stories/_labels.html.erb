@@ -1,3 +1,4 @@
+<%# As in Tracker: the chips, then a field that is always there. Enter adds what it holds, and a chip's × takes it away. %>
 <% labels = record.labels %>
 <% changes = !story.archived %>
 <div class="fact">
@@ -13,17 +14,14 @@
       </span>
     <% end %>
     <% if changes %>
-      <details class="label-add">
-        <summary><%= t(".add") %></summary>
-        <%= form_with url: story_label_path(record), id: "label-add-#{story.id}", class: "label-form", data: { turbo_action: "replace" } do |form| %>
-          <%= form.text_field :name, id: "label-name-#{story.id}", class: "field", required: true, maxlength: Stories::Domain::Labels::LONGEST,
-                list: "labels-of-#{story.id}", autocomplete: "off", "aria-label": t(".new_label", number: record.number) %>
-          <datalist id="labels-of-<%= story.id %>">
-            <% (record.project.labels.map(&:name) - labels.map(&:name)).each do |name| %><option value="<%= name %>"></option><% end %>
-          </datalist>
-          <%= form.submit t(".add"), class: "button" %>
-        <% end %>
-      </details>
+      <%= form_with url: story_label_path(record), id: "label-add-#{story.id}", class: "label-form", data: { turbo_action: "replace" } do |form| %>
+        <%= form.text_field :name, id: "label-name-#{story.id}", class: "field label-field", required: true, maxlength: Stories::Domain::Labels::LONGEST,
+              list: "labels-of-#{story.id}", autocomplete: "off", placeholder: t(".placeholder"), "aria-label": t(".new_label", number: record.number),
+              data: { keeps_draft: true, number: record.number } %>
+        <datalist id="labels-of-<%= story.id %>">
+          <% (record.project.labels.map(&:name) - labels.map(&:name)).each do |name| %><option value="<%= name %>"></option><% end %>
+        </datalist>
+      <% end %>
     <% elsif labels.empty? %>
       <%= t(".none") %>
     <% end %>

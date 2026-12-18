@@ -20,6 +20,16 @@ RSpec.describe "The labels of a story", type: :request do
   def row_labels(id) = page.css("#story-#{id} .row-label").map(&:text)
   def history = page.css(".history li > span").map { |line| line.text.squish }
 
+  it "has a field always there after the chips, sent with Enter, and a × on each chip" do
+    label("pagos")
+
+    labels = page.at_css(".labels")
+    expect(labels.element_children.map(&:name)).to eq(%w[span form])
+    expect(labels.at_css(".label-form").css("details, [type=submit]")).to be_empty
+    expect(labels.at_css(".label-field")["placeholder"]).to eq("Agregar etiqueta")
+    expect(labels.at_css(".chip-remove")["aria-label"]).to eq("Quitar la etiqueta pagos")
+  end
+
   it "adds a label in small letters, keeps it once, and the history tells it" do
     label("  Necesita   DISEÑO ")
     label("necesita diseño")
