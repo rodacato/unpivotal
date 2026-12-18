@@ -1,20 +1,17 @@
 <% content_for :title, @project.name %>
 <% content_for :strip do %>
-  <% if @state.selecting %>
-    <%= render "projects/selection" %>
-  <% else %>
-    <% if (place = left_off) %>
-      <%= render "journal/left_off", place: %>
-    <% end %>
-    <% if @project.paused? %>
-      <span class="secondary"><%= t(".paused") %> <%= link_to t(".settings"), edit_project_path(@project) %>.</span>
-    <% elsif @board.velocity.idle %>
-      <span class="secondary"><strong><%= t(".idle") %></strong> <%= t(".idle_help") %></span>
-    <% elsif @board.velocity.still_includes_starting %>
-      <span class="secondary"><%= t(".starting_velocity") %></span>
-    <% end %>
-    <%= link_to t(".select"), board_path(@state, selecting: true), class: "link select-start", data: { turbo_action: "replace" } %>
+  <% if (place = left_off) %>
+    <%= render "journal/left_off", place: %>
   <% end %>
+  <% if @project.paused? %>
+    <span class="secondary"><%= t(".paused") %> <%= link_to t(".settings"), edit_project_path(@project) %>.</span>
+  <% elsif @board.velocity.idle %>
+    <span class="secondary"><strong><%= t(".idle") %></strong> <%= t(".idle_help") %></span>
+  <% elsif @board.velocity.still_includes_starting %>
+    <span class="secondary"><%= t(".starting_velocity") %></span>
+  <% end %>
+  <%# Selecting is no mode: the bar is always on the page, and it takes the strip once a row's box is ticked. %>
+  <%= render "projects/selection" %>
 <% end %>
 
 <% panels = @state.panels(@project.open_panels) %>

@@ -41,5 +41,5 @@
     </details>
   <% end %>
   <%= form.button t(".archive"), name: "to", value: "archive", class: "button button-outline button-small", disabled: true, data: { selection_target: "action" } %>
-  <%= link_to t(".clear"), board_path(@state, selecting: false), class: "button button-small selection-clear", data: { turbo_action: "replace" } %>
+  <%= form.button t(".clear"), type: "button", class: "button button-small selection-clear", data: { action: "selection#clear" } %>
 <% end %>

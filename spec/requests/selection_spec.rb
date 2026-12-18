@@ -13,7 +13,7 @@ RSpec.describe "Changing several stories at once", type: :request do
   def boxes = page.css("input.row-check[form=selection]")
 
   def send_chosen(to, *stories, project: cafe, **fields)
-    get project_path(project, selecting: 1)
+    get project_path(project)
     form = page.at_css("form#selection")
     expect(form.at_css("button[name=to][value='#{to}']")).to be_present
     submit(form, hidden(form).merge("to" => to, "ids" => stories.map(&:id), **fields.stringify_keys))
@@ -24,18 +24,24 @@ RSpec.describe "Changing several stories at once", type: :request do
     submit(form, hidden(form).merge("ids" => form.css("input[name='ids[]']").map { |input| input["value"] }))
   end
 
-  it "shows no boxes until the owner chooses Seleccionar, and then none on an accepted story" do
-    accepted = take(add_story(cafe, "Ya aceptada", panel: "current"), "start", "finish", "deliver", "accept")
+  it "gives every story but an accepted one a box in the place of its type, with no mode to enter first" do
+    take(add_story(cafe, "Ya aceptada", panel: "current"), "start", "finish", "deliver", "accept")
     open = add_story(cafe, "Abierta")
 
     get project_path(cafe, accepted_shown: 1)
-    expect(boxes).to be_empty
-    expect(page.at_css("a.select-start").text).to eq("Seleccionar")
 
-    get page.at_css("a.select-start")["href"]
     expect(boxes.map { |box| box["value"] }).to eq([ open.id.to_s ])
-    expect(boxes.map { |box| box["value"] }).not_to include(accepted.id.to_s)
-    expect(page.at_css("form#selection").text.squish).to include("Mandar al Backlog Mandar al Icebox Archivar Quitar selección")
+    expect(page.at_css("#story-#{open.id} > .row-kind > .row-check")["tabindex"]).to eq("-1")
+    expect(page.at_css("a:contains('Seleccionar')")).to be_nil
+    expect(page.at_css(".strip form#selection").text.squish).to include("Mandar al Backlog Mandar al Icebox Archivar Quitar selección")
+  end
+
+  it "gives no box to the stories of a page that has no bar" do
+    add_story(cafe, "Abierta", panel: "current")
+
+    get side_by_side_path
+
+    expect(page.css("input.row-check")).to be_empty
   end
 
   it "sends the chosen ideas to the end of the Backlog in their order, and leaves the features without points in the Icebox" do
@@ -49,7 +55,6 @@ RSpec.describe "Changing several stories at once", type: :request do
     expect(titles(cafe, "backlog")).to eq([ "Ya planeada", "Primera", "Tercera" ])
     expect(titles(cafe, "icebox")).to eq([ "Sin puntos" ])
     expect(notice).to start_with("2 historias pasaron al final del Backlog, en su orden. ##{unpointed.number} se quedó en el Icebox: le faltan puntos.")
-    expect(request.fullpath).not_to include("selecting")
   end
 
   it "moves nothing when every chosen feature lacks points, and says which ones" do
@@ -115,7 +120,7 @@ RSpec.describe "Changing several stories at once", type: :request do
   it "says how many chosen stories stayed as they were because they changed after the page showed them" do
     one = add_story(cafe, "Una")
     two = add_story(cafe, "Otra")
-    get project_path(cafe, selecting: 1)
+    get project_path(cafe)
     form = page.at_css("form#selection")
     run(:Archive, two.id)
 
@@ -149,7 +154,7 @@ RSpec.describe "Changing several stories at once", type: :request do
   it "has Poner as the first button of the bar, so Enter in the label field labels and moves nothing" do
     add_story(cafe, "Una")
 
-    get project_path(cafe, selecting: 1)
+    get project_path(cafe)
 
     expect(page.at_css("form#selection button[type=submit], form#selection button:not([type])")["value"]).to eq("label")
   end
@@ -167,7 +172,7 @@ RSpec.describe "Changing several stories at once", type: :request do
     create_project(name: "Tienda en línea")
     create_project(name: "Mis pendientes", space: "Empleo")
 
-    get project_path(cafe, selecting: 1)
+    get project_path(cafe)
 
     expect(page.css("form#selection .selection-projects button").map(&:text)).to eq([ "Pasar a Tienda en línea" ])
   end
@@ -194,7 +199,7 @@ RSpec.describe "Changing several stories at once", type: :request do
   it "moves nothing to a project of another space" do
     job = create_project(name: "Mis pendientes", space: "Empleo")
     one = add_story(cafe, "Una")
-    get project_path(cafe, selecting: 1)
+    get project_path(cafe)
     form = page.at_css("form#selection")
 
     submit(form, hidden(form).merge("to" => "project:#{job.id}", "ids" => [ one.id ]))
@@ -232,7 +237,7 @@ RSpec.describe "Changing several stories at once", type: :request do
   end
 
   it "takes the chosen stories out of their epic, and offers no epic menu while the project has none" do
-    get project_path(cafe, selecting: 1)
+    get project_path(cafe)
     expect(page.at_css("form#selection").text).not_to include("Elegir epic")
 
     story = add_story(cafe)
@@ -249,7 +254,7 @@ RSpec.describe "Changing several stories at once", type: :request do
     cafe.epics.create!(name: "Pagos", position: 1)
     story = add_story(cafe)
 
-    get project_path(cafe, selecting: 1)
+    get project_path(cafe)
     form = page.at_css("form#selection")
     submit(form, hidden(form).merge("to" => "epic:#{other.id}", "ids" => [ story.id ]))
 

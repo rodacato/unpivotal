@@ -283,10 +283,11 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .left-off .icon { margin-right: 4px; vertical-align: -2px; }
 .left-off .number { font-size: 12px; }
 .path + .left-off { flex-shrink: 0; margin-left: auto; }
-.select-start { flex-shrink: 0; }
-
-/* Several stories at once: the bar takes the strip, and only then do the rows have boxes. */
+/* Several stories at once: the bar takes the strip while a box is ticked, and then every row shows its box. */
 .selection { display: flex; flex: 1; align-items: center; gap: 10px; }
+.strip > .selection { display: none; }
+:root:has(.row-check:checked) .strip > .selection { display: flex; }
+:root:has(.row-check:checked) .strip > :not(.selection, .today) { display: none; }
 .selection strong { min-width: 110px; }
 .button-small { height: 26px; padding: 0 10px; font-size: 12px; }
 .button:disabled { opacity: .45; cursor: default; }
@@ -311,7 +312,19 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 }
 .selection-menu .field { width: 220px; height: 28px; font-size: 13px; }
 .selection-projects { flex-direction: column; align-items: flex-start; }
-.row-check { flex-shrink: 0; width: 16px; height: 16px; margin: 0 0 0 6px; accent-color: var(--frame); cursor: pointer; }
+.row-check { width: 16px; height: 16px; margin: 0; accent-color: var(--frame); cursor: pointer; }
+.row > .icon, .row-kind { color: var(--text-secondary); }
+.row-kind { display: grid; flex-shrink: 0; place-items: center; width: 16px; }
+.row-kind > * { grid-area: 1 / 1; }
+/* Hidden, the box takes no click: a hidden box must not be ticked by a click meant for the row. */
+.row-kind > .row-check { visibility: hidden; }
+.row:is(:hover, :focus-within) > .row-kind > .row-check, :root:has(.row-check:checked) .row-check { visibility: visible; opacity: 1; }
+/* A touch has no hover, so there the type's place ticks the box at the first tap, and the box shows at once. */
+@media (hover: none) {
+  .row-kind > .row-check { visibility: visible; opacity: 0; }
+}
+.row:is(:hover, :focus-within) > .row-kind:has(> .row-check) > .icon,
+:root:has(.row-check:checked) .row-kind:has(> .row-check) > .icon { visibility: hidden; }
 .path + .left-off + .today { margin-left: 0; }
 .path { display: flex; gap: 8px; }
 .path [aria-current] { font-weight: 600; }
@@ -463,7 +476,6 @@ p.panel-empty { display: block; }
   border-bottom: 1px solid var(--line);
   font-size: 13px;
 }
-.row > .icon { color: var(--text-secondary); }
 .row-in-progress { background: var(--in-progress); }
 .row-accepted { background: var(--accepted); }
 .row-icebox { background: var(--icebox); }
@@ -874,7 +886,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
   .row { flex-wrap: wrap; padding-bottom: 0; }
   .row-text { flex-basis: 0; min-width: 120px; }
   .row > .button_to:first-of-type > .step { margin-left: auto; }
-  .row :is(.step, .row-check) { margin-bottom: 6px; }
+  .row .step { margin-bottom: 6px; }
   /* Nine tools of 28 fit the 287 that a 375 window leaves; what the save says goes under them. */
   .toolbar { flex-wrap: wrap; }
   .toolbar .tool { width: 28px; }

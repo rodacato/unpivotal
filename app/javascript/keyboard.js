@@ -5,7 +5,7 @@
 // story in place and Esc closes it. What each other key does is named on the page itself, in data-shortcut.
 
 const WRITING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=hidden]), textarea, select, [contenteditable]"
-const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])"
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]):not([tabindex='-1']), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])"
 const PANEL_KEYS = { C: "current", B: "backlog", I: "icebox", D: "done", E: "epics" }
 
 // What gets the focus once the page that a key asked for is drawn. A visit that never came, stopped to keep a draft or

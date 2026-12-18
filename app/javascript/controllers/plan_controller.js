@@ -102,7 +102,7 @@ export default class extends Controller {
   }
 
   // Espacio takes the story in focus, ↑ and ↓ carry it inside its panel, and Espacio lets it go there. Esc puts it back.
-  // While stories are being selected, Espacio marks the box of the row instead.
+  // x marks the box of the row, which starts a selection; while one is going on, Espacio marks it too instead.
   // Any other key, or one on another row, puts a taken story back first: only the row that holds it can let it go.
   key(event) {
     const row = event.target
@@ -115,10 +115,13 @@ export default class extends Controller {
     if (holding && (event.key === " " || event.key === "Enter")) {
       event.preventDefault()
       this.letDown()
+    } else if (event.key === "x" && !event.shiftKey) {
+      event.preventDefault()
+      row.querySelector(".row-check")?.click()
     } else if (event.key === " ") {
       event.preventDefault()
       const box = row.querySelector(".row-check")
-      if (box) return box.click()
+      if (box && document.querySelector(".row-check:checked")) return box.click()
       if (row.dataset.story && !row.querySelector(".row-arrow[aria-expanded=true]")) this.take(row)
     } else if (holding && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       event.preventDefault()
