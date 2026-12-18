@@ -892,6 +892,11 @@ es:
       reason_kept: "La razón queda en el historial."
     row_labels:
       stories_with: "Historias con la etiqueta %{label}"
+    copied_number:
+      copy: "Copiar el enlace de #%{number}"
+      tip: "Copiar enlace"
+      copied: "Se copió el enlace de #%{number}."
+      by_hand: "No se pudo copiar. Cópiala de aquí:"
     row_arrow:
       close: "Cerrar #%{number}"
     row:

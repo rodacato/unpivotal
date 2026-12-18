@@ -587,9 +587,11 @@ p.panel-empty { display: block; }
 .tool-here, .tool-here:hover { border-color: var(--frame); background: var(--frame); color: #fff; cursor: default; }
 .tool-off, .tool-off:hover { border-color: transparent; background: none; color: var(--text-secondary); opacity: .5; cursor: default; }
 span.tool:focus-visible { outline: 2px solid var(--frame); outline-offset: 1px; }
+.number-copy { position: relative; padding: 0; border: 0; background: none; cursor: copy; }
+.number-copy:hover { color: var(--text); text-decoration: underline; }
 /* Its name on hover and on focus, under it, because an icon alone may not say where a story goes. A tap focuses the
    icons that only say something, so a touch screen gets their words too. */
-.tool[data-tip]:is(:hover, :focus-visible)::after, span.tool[data-tip]:focus::after {
+.tool[data-tip]:is(:hover, :focus-visible)::after, span.tool[data-tip]:focus::after, .number-copy:is(:hover, :focus-visible)::after {
   content: attr(data-tip);
   position: absolute;
   top: calc(100% + 4px);
@@ -792,11 +794,19 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .import-items li { padding: 4px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .import-buttons { padding: 0 18px 18px; }
 
-.notice {
+/* Notices stack, so one said by the browser, as a copy, never hides one with Deshacer. */
+#notice {
   position: fixed;
   bottom: 28px;
   left: 50%;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+.notice {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -806,7 +816,6 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
   background: var(--frame);
   color: #fff;
   font-size: 13px;
-  transform: translateX(-50%);
 }
 .notice-problem { border-left: 6px solid var(--problem); }
 .notice button { min-width: 24px; min-height: 24px; font-size: 15px; }
