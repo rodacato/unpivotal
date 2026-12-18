@@ -48,6 +48,11 @@ module StoriesHelper
     @left_off = @my_work ? @my_work.left_off : Journal::Queries::WhereILeftOff.call(project_id: @project.id)
   end
 
+  # A row says its state in words only when no button says it: Finish already tells that a story is Started.
+  def state_in_words?(story)
+    !story.unstarted? && Stories::Domain::Rules.next_steps(story).empty?
+  end
+
   def row_tone(story)
     return "row-accepted" if story.accepted?
     return "row-in-progress" if story.in_progress?

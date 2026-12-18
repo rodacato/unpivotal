@@ -23,6 +23,7 @@
       <div class="panel-head">
         <h1 class="panel-title" id="my-work"><%= t(".to_do") %></h1>
         <span class="panel-fact"><%= @my_work.space&.name || t(".all_spaces") %></span>
+        <% if (only = @my_work.only_project) %><%= link_to only.name, only, class: "panel-fact" %><% end %>
       </div>
       <div class="panel-body">
         <%= render "home/group", title: t(".to_decide"), entries: @my_work.to_decide, empty: t(".nothing_to_decide") %>

@@ -37,11 +37,24 @@ class MyWork
     boards.filter_map { |board| Entry.new(story: board.next_up, board:) if board.next_up }
   end
 
+  # Whether every story on the list is of the same project, so that a row need not name it.
+  def one_project?
+    listed_projects.size <= 1
+  end
+
+  def only_project
+    listed_projects.first if one_project?
+  end
+
   def week
     Iteration.on(@today, project_began_on: @today)
   end
 
   private
+
+  def listed_projects
+    @listed_projects ||= (in_progress + blocked + next_up).map(&:project).uniq(&:id)
+  end
 
   def in_progress
     @in_progress ||= boards.flat_map { |board| board.in_progress.map { |story| Entry.new(story:, board:) } }

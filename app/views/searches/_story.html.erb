@@ -6,16 +6,16 @@
   <span class="row-points"><%= facts.estimate || ("–" unless facts.feature?) %></span>
   <div class="row-text">
     <%= link_to story, class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
+    <%= render "stories/row_labels", record: story %>
     <div class="row-facts">
       <% if facts.accepted? %>
         <span class="row-done"><%= icon "check", size: 12 %> <%= t(".accepted") %></span>
-      <% elsif facts.in_progress? %>
+      <% elsif facts.in_progress? && state_in_words?(facts) %>
         <span class="row-state"><%= facts.state.capitalize %></span>
       <% elsif facts.list == "backlog" && !facts.release? && !elsewhere && @board.forecast? && (week = @board.week_of(facts)) %>
         <span class="row-state"><%= t(".iteration", number: @board.iteration(week).number) %></span>
       <% end %>
       <%= render "stories/blocked", story: facts, record: story %>
-      <%= render "stories/row_labels", record: story %>
     </div>
     <%= render "stories/points", story: facts, record: story, in_row: true if facts.unestimated? && !facts.archived %>
   </div>
