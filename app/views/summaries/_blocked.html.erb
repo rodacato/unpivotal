@@ -1,6 +1,6 @@
 <% story, from = waiting %>
 <div class="row">
-  <%= icon story.story_type, size: 14, label: story.story_type %>
+  <%= type_icon(story.story_type) %>
   <span class="row-points"><%= story.estimate || "–" %></span>
   <div class="row-text">
     <%= link_to story, class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>

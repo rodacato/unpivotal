@@ -2,6 +2,16 @@ module StoriesHelper
   TYPE_NAMES = { "feature" => "Feature", "bug" => "Bug", "chore" => "Chore", "release" => "Entrega" }.freeze
   TYPE_OPTIONS = TYPE_NAMES.invert.to_a.freeze
 
+  def type_name(type)
+    TYPE_NAMES.fetch(type, type)
+  end
+
+  # The icon of a type with its name on hover: a ★ alone reads as a favourite. The name is a title of its place, so a
+  # row's text stays its own.
+  def type_icon(type)
+    tag.span(icon(type, size: 14, label: type_name(type)), class: "row-kind", title: type_name(type))
+  end
+
   def story_number(number)
     tag.span("##{number}", class: "number")
   end

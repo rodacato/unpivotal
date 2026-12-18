@@ -6,8 +6,10 @@
   <%= render "stories/row_arrow", story:, record:, open: %>
   <%# The box takes the place of the type on hover or focus, not of the arrow: a click meant to open must not tick it.
       It is no stop of Tab, as the row is one: x ticks it from the keyboard. %>
+  <%# No name on hover here: hovering turns the type into the box, so the name would read as the box's. The open story
+      names the type in its data line. %>
   <span class="row-kind">
-    <%= icon story.type, size: 14, label: story.type %>
+    <%= icon story.type, size: 14, label: type_name(story.type) %>
     <% if @selectable && !story.accepted? %>
       <input type="checkbox" name="ids[]" value="<%= story.id %>" form="selection" class="row-check" tabindex="-1" aria-label="<%= t(".select", number: record.number) %>">
     <% end %>

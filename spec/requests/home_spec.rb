@@ -24,6 +24,13 @@ RSpec.describe "My work", type: :request do
     expect(group("Sigue")).not_to include("Segundo")
   end
 
+  it "names the type of each row on hover, so a ★ reads as Feature and not as a favourite" do
+    story = take(add_story(cafe, "Pagar con tarjeta"), "start")
+    get root_path
+
+    expect(row(story).at_css(".row-kind")["title"]).to eq("Feature")
+  end
+
   it "names the project once above the list, not in each row, when every story is of the same one" do
     take(add_story(cafe, "Pagar con tarjeta"), "start")
     add_story(cafe, "Primero")
