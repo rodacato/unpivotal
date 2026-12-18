@@ -24,18 +24,27 @@
       <% if story.rejection_reason %>
         <p class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></p>
       <% end %>
-      <div class="story-part">
-        <h2 class="story-heading"><%= t(".notes") %></h2>
-        <%= render "stories/notes", record: @story %>
+      <%= render "stories/left_off_line", record: @story %>
+      <%# The order of the panel: blockers, description, tasks, labels and notes. The images go with the description. %>
+      <div class="facts">
+        <%= render "stories/blockers", story:, record: @story %>
+        <%= render "stories/holds", record: @story %>
       </div>
       <div class="story-part">
         <%= render "stories/description", record: @story, rows: 6, heading: :h2 %>
       </div>
       <div class="story-part">
-        <%= render "stories/tasks", record: @story, story:, heading: :h2 %>
+        <%= render "stories/images", record: @story, story: %>
       </div>
       <div class="story-part">
-        <%= render "stories/images", record: @story, story: %>
+        <%= render "stories/tasks", record: @story, story:, heading: :h2 %>
+      </div>
+      <div class="facts">
+        <%= render "stories/labels", story:, record: @story %>
+      </div>
+      <div class="story-part">
+        <h2 class="story-heading"><%= t(".notes") %></h2>
+        <%= render "stories/notes", record: @story %>
       </div>
     </div>
   </section>
@@ -51,9 +60,6 @@
           <% iteration = @board.iteration(week) %>
           <div class="fact"><span class="label"><%= t(".iteration") %></span><div><%= iteration.number %> · <%= week_dates(iteration) %></div></div>
         <% end %>
-        <%= render "stories/labels", story:, record: @story %>
-        <%= render "stories/blockers", story:, record: @story %>
-        <%= render "stories/holds", record: @story %>
         <% if story.archived %>
           <div class="fact"><span class="label"><%= t(".place") %></span><div><%= t(".out_of_panels") %></div></div>
         <% end %>

@@ -1,21 +1,25 @@
+<%# Tracker's order: what blocks it first, then what it is, what is left to do, its labels, and the notes last. %>
 <div class="story" id="open-<%= story.id %>">
   <%= render "stories/toolbar", story:, record:, board: %>
   <%= render "stories/reject", record:, cancel_path: board_path(@state, open: @state.open | [ story.id ], rejecting: 0) if @state.rejecting?(story) %>
   <%= render "stories/text_field", record:, field: "title", label: t(".title"), placeholder: "", rows: 1 %>
+  <%= render "stories/left_off_line", record: %>
   <%= render "stories/facts", story:, record: %>
   <div class="facts">
-    <%= render "stories/labels", story:, record: %>
     <%= render "stories/blockers", story:, record: %>
     <%= render "stories/holds", record: %>
-  </div>
-  <div class="story-part">
-    <h4 class="story-heading"><%= t(".notes") %></h4>
-    <%= render "stories/notes", record:, only_latest: true %>
   </div>
   <div class="story-part">
     <%= render "stories/description", record:, rows: 2, heading: :h4 %>
   </div>
   <div class="story-part">
     <%= render "stories/tasks", record:, story:, heading: :h4, short: true %>
+  </div>
+  <div class="facts">
+    <%= render "stories/labels", story:, record: %>
+  </div>
+  <div class="story-part">
+    <h4 class="story-heading"><%= t(".notes") %></h4>
+    <%= render "stories/notes", record:, only_latest: true %>
   </div>
 </div>
