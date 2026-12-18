@@ -244,7 +244,7 @@ RSpec.describe "What an agent writes", type: :request do
       expect(write("reject", story: delivered.number, reason: "Falta el recibo", order: "recházala, falta el recibo")).to include(state: "started", rejected_because: "Falta el recibo")
       create_owner
       log_in
-      get story_path(delivered)
+      get page_of(delivered)
 
       expect(page.css(".history li").first.text.squish).to end_with("Por tu orden, según el agente: «recházala, falta el recibo»")
     end

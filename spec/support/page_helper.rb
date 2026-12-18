@@ -8,6 +8,11 @@ module PageHelper
     page.at_css("section[aria-label='#{name}']")
   end
 
+  # The address of a story's page, by its project and its number. Its changes still go to story_path, by id.
+  def page_of(story, **options)
+    project_story_page_path(story.project_id, story.number, **options)
+  end
+
   def panel_text(name)
     panel(name)&.text.to_s.squish
   end
@@ -30,7 +35,7 @@ module PageHelper
   def submit(form, fields)
     from = request.fullpath
     post form["action"], params: fields, headers: { "Referer" => "http://www.example.com#{from}" }
-    follow_redirect! if response.redirect?
+    follow_redirect! while response.redirect?
   end
 
   def notice

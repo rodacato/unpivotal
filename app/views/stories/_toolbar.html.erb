@@ -32,8 +32,8 @@
   <% end %>
   <span class="toolbar-gap"></span>
   <%= render("stories/saved", record:) unless page %>
-  <%= link_to icon("clock"), story_path(record, anchor: "history"), class: "tool", "aria-label": t(".history"), data: { tip: t(".history") } %>
-  <%= link_to icon("expand"), record, class: "tool", "aria-label": t(".open_big"), data: { tip: t(".open_big") } unless page %>
+  <%= link_to icon("clock"), story_page_path(record, anchor: "history"), class: "tool", "aria-label": t(".history"), data: { tip: t(".history") } %>
+  <%= link_to icon("expand"), story_page_path(record), class: "tool", "aria-label": t(".open_big"), data: { tip: t(".open_big") } unless page %>
   <% unless story.archived %>
     <% others = story.accepted? ? Project.none : record.project.space.projects.where.not(id: record.project_id).order(:name) %>
     <details class="menu">

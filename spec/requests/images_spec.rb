@@ -21,7 +21,7 @@ RSpec.describe "Images of a story", type: :request do
   end
 
   def send_images(*files)
-    get story_path(story)
+    get page_of(story)
     form = page.at_css("form.image-add")
     submit(form, form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }.merge("images" => files))
   end
@@ -97,7 +97,7 @@ RSpec.describe "Images of a story", type: :request do
   end
 
   it "takes no image in an archived story, and offers no box to add one" do
-    get story_path(story)
+    get page_of(story)
     form = page.at_css("form.image-add")
     run(:Archive, story.id)
 

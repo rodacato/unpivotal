@@ -71,7 +71,7 @@ RSpec.describe "A release", type: :request do
   end
 
   it "gives on its page the day it would arrive, not an iteration" do
-    get story_path(release)
+    get page_of(release)
 
     facts = page.css(".facts-page .fact").to_h { |fact| [ fact.at_css(".label")&.text.to_s, fact.text.squish ] }
     expect(facts["Llegada"]).to include("Llegaría el 27 dic")
@@ -105,7 +105,7 @@ RSpec.describe "A release", type: :request do
     def date_field = page.at_css("#release-on-#{release.id}")
 
     def choose(text)
-      get story_path(release)
+      get page_of(release)
       submit(date_field.ancestors("form").first, { _method: "patch", release_on: text })
     end
 
@@ -125,7 +125,7 @@ RSpec.describe "A release", type: :request do
     end
 
     it "is only offered to a release" do
-      get story_path(first)
+      get page_of(first)
 
       expect(page.at_css("#release-on-#{first.id}")).to be_nil
     end

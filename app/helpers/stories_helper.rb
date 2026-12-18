@@ -19,7 +19,7 @@ module StoriesHelper
   # The #N of an open story, which copies the address of its page.
   def copied_number(record)
     tag.button("##{record.number}", type: "button", class: "number number-copy", "aria-label": t("stories.copied_number.copy", number: record.number),
-               data: { controller: "copy-link", action: "copy-link#copy", copy_link_path_value: story_path(record), tip: t("stories.copied_number.tip"),
+               data: { controller: "copy-link", action: "copy-link#copy", copy_link_path_value: story_page_path(record), tip: t("stories.copied_number.tip"),
                        copy_link_copied_value: t("stories.copied_number.copied", number: record.number), copy_link_by_hand_value: t("stories.copied_number.by_hand") })
   end
 

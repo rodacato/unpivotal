@@ -4,7 +4,7 @@
   <div class="fact">
     <span class="label"><%= t(".holds") %></span>
     <div class="holds">
-      <%= safe_join(waiting.map { |other| link_to other.reference_from(record.project_id), other, title: other.title }, ", ") %>
+      <%= safe_join(waiting.map { |other| link_to other.reference_from(record.project_id), story_page_path(other), title: other.title }, ", ") %>
     </div>
   </div>
 <% end %>

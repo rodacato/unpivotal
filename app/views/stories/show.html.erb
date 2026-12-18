@@ -14,13 +14,13 @@
       <%= render "stories/saved", record: @story %>
       <span class="row-state"><%= story.archived ? t(".archived") : story.state.capitalize %></span>
       <% unless @state.rejecting?(story) %>
-        <%= render "stories/next_step", story:, record: @story, reject_path: story_path(@story, rejecting: story.id) %>
+        <%= render "stories/next_step", story:, record: @story, reject_path: story_page_path(@story, rejecting: story.id) %>
       <% end %>
       <%= story_button t(".restore"), restore_story_path(@story), story: story.id, class: "step" if story.archived %>
     </div>
     <div class="story-page-body">
       <%= render "stories/toolbar", story:, record: @story, board: @board, page: true %>
-      <%= render "stories/reject", record: @story, cancel_path: story_path(@story) if @state.rejecting?(story) %>
+      <%= render "stories/reject", record: @story, cancel_path: story_page_path(@story) if @state.rejecting?(story) %>
       <% if story.rejection_reason %>
         <p class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></p>
       <% end %>

@@ -19,9 +19,9 @@ RSpec.describe "Finish with open tasks", type: :request do
 
   it "asks once, with the task that is left, and changes nothing yet" do
     run(:AddTasks, story.id, text: "[x] Copiar el pedido al carrito\nAvisar si un producto está agotado")
-    finish(from: story_path(story))
+    finish(from: page_of(story))
 
-    expect(request.fullpath).to eq(story_path(story, finishing: story.id))
+    expect(request.fullpath).to eq(page_of(story, finishing: story.id))
     expect(dialog.at_css("h2").text).to eq("Queda una tarea sin terminar")
     expect(dialog.at_css("p").text.squish).to eq("Falta «Avisar si un producto está agotado» en ##{story.number} Repetir el último pedido.")
     expect(dialog.css(".dialog-buttons > *").map { |button| button.text.squish }).to eq([ "Finish sin esa tarea", "Seguir trabajando" ])
@@ -31,14 +31,14 @@ RSpec.describe "Finish with open tasks", type: :request do
 
   it "finishes without those tasks when the owner says so, and stops asking" do
     run(:AddTasks, story.id, text: "Uno\nDos")
-    finish(from: story_path(story))
+    finish(from: page_of(story))
 
     expect(dialog.at_css("h2").text).to eq("Quedan 2 tareas sin terminar")
     expect(dialog.css("li").map(&:text)).to eq(%w[Uno Dos])
     submit(dialog.at_css("form"), { _method: "patch", despite_open_tasks: "1" })
 
     expect(story.reload.state).to eq("finished")
-    expect(request.fullpath).to eq(story_path(story))
+    expect(request.fullpath).to eq(page_of(story))
     expect(dialog).to be_nil
   end
 
@@ -54,12 +54,12 @@ RSpec.describe "Finish with open tasks", type: :request do
     run(:AddTasks, story.id, text: "Uno")
     patch finish_story_path(story)
 
-    expect(response).to redirect_to(story_path(story, finishing: story.id))
+    expect(response).to redirect_to(page_of(story, finishing: story.id))
   end
 
   it "finishes at once when every task is done, or there are none" do
     run(:AddTasks, story.id, text: "[x] Uno")
-    finish(from: story_path(story))
+    finish(from: page_of(story))
 
     expect(story.reload.state).to eq("finished")
     expect(dialog).to be_nil
@@ -76,7 +76,7 @@ RSpec.describe "Finish with open tasks", type: :request do
   it "asks no more once the tasks are done elsewhere" do
     task = run(:AddTasks, story.id, text: "Uno").value!.data.fetch("task_ids").first
     run(:CheckTask, task, done: true)
-    get story_path(story, finishing: story.id)
+    get page_of(story, finishing: story.id)
 
     expect(dialog).to be_nil
   end

@@ -41,7 +41,7 @@ RSpec.describe "Keyboard shortcuts", type: :request do
   it "marks what a, / and Shift w act on, on the board and on a story" do
     story = add_story(cafe)
 
-    [ project_path(cafe), story_path(story) ].each do |path|
+    [ project_path(cafe), page_of(story) ].each do |path|
       get path
       expect(page.at_css("[data-shortcut=a]").text).to eq("+ Nueva historia")
       expect(page.at_css("[data-shortcut='/']")["name"]).to eq("text")

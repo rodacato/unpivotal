@@ -92,7 +92,7 @@ RSpec.describe "Spaces and projects", type: :request do
 
   it "goes to the board when a panel is chosen from a story" do
     project = create_project(open_panels: %w[current backlog])
-    get story_path(add_story(project))
+    get page_of(add_story(project))
     press("Panel Icebox")
 
     expect(request.path).to eq(project_path(project))
@@ -141,7 +141,7 @@ RSpec.describe "Spaces and projects", type: :request do
     end
 
     it "is in view when chosen from a story" do
-      get story_path(add_story(project))
+      get page_of(add_story(project))
       press("Panel Epics")
 
       expect(in_view).to eq(%w[Current Backlog Epics])

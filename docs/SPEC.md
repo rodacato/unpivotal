@@ -227,8 +227,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   exports with their own tools. It waits in a private folder, and is deleted on importing or on cancelling. After an
   hour it no longer works, and it is deleted the next time the import is used.
 - Content is filtered from logs, which each installation keeps for a short time. Page titles use the
-  project and the story number, and addresses its internal id ([ADR 0006](adr/0006-story-numbers-per-project.md)), never
-  its text. What is searched for is in neither.
+  project and the story number, and the address of a story's page its project's id and its number
+  ([ADR 0006](adr/0006-story-numbers-per-project.md)), never its text. What is searched for is in neither.
 - Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,
   WebP or GIF up to 10 MB, served only to a logged-in session, or to an agent whose token reaches its story, one at a
   time when it asks with `read_image`.

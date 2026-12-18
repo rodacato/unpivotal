@@ -15,6 +15,8 @@ Rails.application.routes.draw do
     resource :week, only: :update
     resource :pause, only: %i[create destroy]
     resources :stories, only: :create
+    # A story's page is found by the number it shows in its project (ADR 0006); its changes keep the id.
+    get "stories/:number", to: "stories#show", as: :story_page
     resource :selection, only: :update
     resources :epics, only: %i[create update] do
       member do
@@ -24,7 +26,10 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :stories, only: %i[show update] do
+  # The address by id, which every link used until the page moved to its number. It still opens it.
+  get "stories/:id", to: "stories#by_id", as: nil
+
+  resources :stories, only: :update do
     member do
       patch :start
       patch :finish

@@ -11,7 +11,7 @@ RSpec.describe "Markdown in a story", type: :request do
   end
 
   it "shows a written description as markdown, with Editar beside its heading and its field in the same block" do
-    get story_path(story)
+    get page_of(story)
 
     description = page.at_css("#description-text-#{story.id}")
     expect(description.at_css("strong").text).to eq("Está lista cuando:")
@@ -46,7 +46,7 @@ RSpec.describe "Markdown in a story", type: :request do
 
   it "shows a note as markdown on the story, and only its words in the summary" do
     run(:WriteNote, story.id, body: "Falta el caso **agotado**", now: BoardHelper::THURSDAY - 1.day)
-    get story_path(story)
+    get page_of(story)
 
     expect(page.at_css(".note-body strong").text).to eq("agotado")
 

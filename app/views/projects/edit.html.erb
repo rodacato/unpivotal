@@ -49,7 +49,7 @@
     <ul class="archived">
       <% lessons.each do |note| %>
         <li>
-          <%= link_to story_path(note.story, anchor: "note-#{note.id}") do %><%= story_number(note.story.number) %><%= markdown_words(note.body) %><% end %>
+          <%= link_to story_page_path(note.story, anchor: "note-#{note.id}") do %><%= story_number(note.story.number) %><%= markdown_words(note.body) %><% end %>
         </li>
       <% end %>
     </ul>
@@ -61,7 +61,7 @@
     <ul class="archived">
       <% archived.each do |story| %>
         <li>
-          <%= link_to story do %><%= story_number(story.number) %><%= story.title %><% end %>
+          <%= link_to story_page_path(story) do %><%= story_number(story.number) %><%= story.title %><% end %>
           <%= story_button t(".restore"), restore_story_path(story), story: story.id, class: "link", "aria-label": t(".restore_number", number: story.number) %>
         </li>
       <% end %>

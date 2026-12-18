@@ -29,7 +29,7 @@ RSpec.describe "Who did it", type: :request do
 
   it "is in the history, with the model that it declared" do
     run(:Finish, story.id)
-    get story_path(story)
+    get page_of(story)
 
     expect(history.first).to end_with("Finish")
     expect(history).to include(/Start\s?Claude · Implementación · modelo declarado: modelo-inventado\z/)
@@ -48,7 +48,7 @@ RSpec.describe "Who did it", type: :request do
   it "does not name the owner on their own board" do
     mine = take(add_story(project, "Pagar con tarjeta"), "start")
     run(:WriteNote, mine.id, body: "Mía")
-    get story_path(mine)
+    get page_of(mine)
 
     expect(note).to eq("Dónde me quedé hoy 10:00")
     get project_path(project)
@@ -56,11 +56,11 @@ RSpec.describe "Who did it", type: :request do
   end
 
   it "signs a note, and says who corrected it" do
-    get story_path(story)
+    get page_of(story)
     expect(note).to eq("Dónde me quedé hoy 10:00 · Claude · Implementación")
 
     run(:CorrectNote, story.notes.first.id, body: "Falta uno agotado.", was: "Falta un producto agotado.")
-    get story_path(story)
+    get page_of(story)
     expect(note).to end_with("· Claude · Implementación, corregida por ti")
   end
 
@@ -78,7 +78,7 @@ RSpec.describe "Who did it", type: :request do
     agent = Agent.create!(handle: "claude", name: "Claude", tool: "Claude Code", role: "implementation")
     run(:Finish, story.id, actor: agent.actor(model: " modelo\n-inventado "))
     agent.update!(name: "Otro", role: "review")
-    get story_path(story)
+    get page_of(story)
 
     expect(history.first).to end_with("Claude · Implementación · modelo declarado: modelo -inventado")
   end

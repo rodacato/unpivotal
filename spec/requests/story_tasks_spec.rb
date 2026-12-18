@@ -10,7 +10,7 @@ RSpec.describe "The tasks of a story", type: :request do
     log_in
   end
 
-  def add(text, from: story_path(story))
+  def add(text, from: page_of(story))
     get from
     submit(page.at_css("#tasks-of-#{story.id}"), { text: })
   end
@@ -37,7 +37,7 @@ RSpec.describe "The tasks of a story", type: :request do
   end
 
   it "says nothing of tasks while there are none, and has a field always there to add them, with its button" do
-    get story_path(story)
+    get page_of(story)
 
     expect(page.at_css(".task-head").text.squish).to eq("Tareas")
     field = page.at_css("#tasks-of-#{story.id} textarea")
@@ -57,7 +57,7 @@ RSpec.describe "The tasks of a story", type: :request do
 
   it "corrects and removes a task with icons that say what they do" do
     run(:AddTasks, story.id, text: "Uno")
-    get story_path(story)
+    get page_of(story)
 
     names = page.css(".task .tool").map { [ it["aria-label"], it["data-tip"] ] }
     expect(names).to eq([ [ "Corregir la tarea: Uno", "Corregir" ], [ "Quitar la tarea: Uno", "Quitar" ] ])
@@ -65,7 +65,7 @@ RSpec.describe "The tasks of a story", type: :request do
 
   it "checks a task and opens it again, and the history tells both" do
     run(:AddTasks, story.id, text: "Copiar el pedido al carrito")
-    get story_path(story)
+    get page_of(story)
 
     submit(check_form("Copiar el pedido al carrito"), { _method: "patch", done: "1" })
     expect(tasks).to eq([ [ true, "Copiar el pedido al carrito" ] ])
@@ -78,7 +78,7 @@ RSpec.describe "The tasks of a story", type: :request do
 
   it "writes nothing when a task already was so" do
     run(:AddTasks, story.id, text: "[x] Uno")
-    get story_path(story)
+    get page_of(story)
 
     expect { submit(check_form("Uno"), { _method: "patch", done: "1" }) }.not_to change(Event, :count)
     expect(notice).to be_empty
@@ -86,7 +86,7 @@ RSpec.describe "The tasks of a story", type: :request do
 
   it "corrects a task, and the history names it as it is now" do
     run(:AddTasks, story.id, text: "Copiar el pedido")
-    get story_path(story)
+    get page_of(story)
     submit(page.at_css(".task-correct form"), { _method: "patch", was: "Copiar el pedido", body: "Copiar el pedido al carrito" })
 
     expect(tasks).to eq([ [ false, "Copiar el pedido al carrito" ] ])
@@ -95,7 +95,7 @@ RSpec.describe "The tasks of a story", type: :request do
 
   it "keeps the same correction open when the task changed in another window, and overwrites nothing" do
     run(:AddTasks, story.id, text: "original")
-    get story_path(story)
+    get page_of(story)
     form = page.at_css(".task-correct form")
     id = page.at_css(".task-correct")["id"]
     travel 1.second
@@ -109,7 +109,7 @@ RSpec.describe "The tasks of a story", type: :request do
 
   it "keeps a correction that is open, with what it holds, when its task is checked" do
     run(:AddTasks, story.id, text: "Copiar el pedido")
-    get story_path(story)
+    get page_of(story)
     correction = page.at_css(".task-correct")
     field = correction.at_css("input[name=body]")["id"]
     travel 1.second
@@ -135,7 +135,7 @@ RSpec.describe "The tasks of a story", type: :request do
 
   it "removes a task, and the history keeps its text" do
     run(:AddTasks, story.id, text: "Uno\nDos")
-    get story_path(story)
+    get page_of(story)
     run(:CheckTask, story.tasks.first.id, done: true)
     press("Quitar la tarea: Uno")
 
@@ -157,7 +157,7 @@ RSpec.describe "The tasks of a story", type: :request do
 
   it "takes no task in an archived story, and shows its tasks without a way to change them" do
     run(:AddTasks, story.id, text: "Uno")
-    get story_path(story)
+    get page_of(story)
     form = check_form("Uno")
     run(:Archive, story.id)
 
@@ -170,7 +170,7 @@ RSpec.describe "The tasks of a story", type: :request do
 
   it "shows the text of a task as it was written, not as markdown" do
     run(:AddTasks, story.id, text: "Revisar **el total** <b>ya</b>")
-    get story_path(story)
+    get page_of(story)
 
     expect(page.at_css(".task-body").inner_html).to eq("Revisar **el total** &lt;b&gt;ya&lt;/b&gt;")
   end
