@@ -746,6 +746,7 @@ summary::-webkit-details-marker { display: none; }
 .add-title { font-weight: 600; }
 .add-keys { margin-top: 7px; }
 .add:not(:has(option[value="feature"]:checked)) .add-points { display: none; }
+.add:not(:has(option:is([value="bug"], [value="chore"]):checked)) .add-no-points { display: none; }
 kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; color: var(--text); font: 600 12px var(--mono); }
 .add-end { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
 
