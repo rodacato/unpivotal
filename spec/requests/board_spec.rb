@@ -104,7 +104,7 @@ RSpec.describe "The board", type: :request do
       { "Uno" => 5, "Dos" => 5, "Tres" => 5 }.each { |title, points| add_story(project, title, points:) }
       get project_path(project)
 
-      expect(panel_text("Current")).to match(/Iteración 1 7–13 dic 0 de 8 planeados/)
+      expect(panel_text("Current")).to match(/Iteración 1 7–13 dic 0 por terminar · caben 8 más/)
       expect(panel_text("Backlog")).to match(/Velocidad 8.*Iteración 2 14–20 dic 8 de 8 planeados.*Uno.*Iteración 3 21–27 dic 7 de 8 planeados.*Dos.*Tres/)
     end
 
@@ -150,12 +150,13 @@ RSpec.describe "The board", type: :request do
       expect(story.reload).to have_attributes(state: "finished", list: "current")
     end
 
-    it "draws one segment per point and the room that is left" do
-      add_story(project, points: 5, panel: "current")
+    it "draws an iteration of the Backlog as one bar of its planned points against the velocity" do
+      add_story(project, points: 5)
       get project_path(project)
 
-      expect(panel("Current").css(".pace-planned").size).to eq(5)
-      expect(panel("Current").css(".pace-room").size).to eq(3)
+      bar = panel("Backlog").at_css(".pace svg")
+      expect(bar["viewBox"]).to eq("0 0 8 1")
+      expect(bar.css("rect").map { |part| [ part["class"], part["width"] ] }).to eq([ %w[pace-room 8], %w[pace-planned 5] ])
     end
 
     it "offers the same Start on every story of the plan" do
@@ -191,7 +192,7 @@ RSpec.describe "The board", type: :request do
 
       press("Accept ##{story.number}")
       expect(story.reload.state).to eq("accepted")
-      expect(panel_text("Current")).to include("3 aceptados · 3 de 8 planeados", "Ver 1 aceptada · 3 puntos")
+      expect(panel_text("Current")).to include("3 aceptados · 0 por terminar · caben 5 más", "Ver 1 aceptada · 3 puntos")
       expect(row(story)).to be_nil
 
       get page.at_css(".accepted-toggle")["href"]
@@ -247,7 +248,7 @@ RSpec.describe "The board", type: :request do
     it "says how much is in progress when none of it has points" do
       take(add_story(project, "Se cae al pagar", type: "bug", points: nil), "start")
       get project_path(project)
-      expect(panel_text("Current")).to include("1 en curso · 0 de 8 planeados")
+      expect(panel_text("Current")).to include("1 en curso · 0 por terminar · caben 8 más")
 
       take(add_story(project, "Con puntos", points: 3), "start")
       get project_path(project)
@@ -429,12 +430,31 @@ RSpec.describe "The board", type: :request do
       expect(order.call(page.at_css(".story-page-body"))).to eq(%w[Bloqueos Descripción Imágenes Tareas Etiquetas Notas])
     end
 
-    it "says how many points are above the velocity" do
+    it "says the points Current has open, and nothing against the velocity once they pass it" do
       add_story(project, "Grande", panel: "current", points: 8)
       add_story(project, "Otra", panel: "current", points: 3)
       get project_path(project)
 
-      expect(panel_text("Current")).to include("11 de 8 planeados, 3 de más")
+      expect(panel("Current").at_css(".band-points").text).to eq("11 por terminar")
+    end
+
+    it "says what was accepted, what is open and how many more points fit" do
+      take(add_story(project, "Hecha", panel: "current", points: 3), "start", "finish", "deliver", "accept")
+      add_story(project, "Otra", panel: "current", points: 2)
+      get project_path(project)
+
+      expect(panel("Current").at_css(".band-points").text).to eq("3 aceptados · 2 por terminar · caben 3 más")
+    end
+
+    it "draws Current as one bar, each part as long as its points, with the room after them" do
+      take(add_story(project, "Hecha", panel: "current", points: 3), "start", "finish", "deliver", "accept")
+      add_story(project, "Otra", panel: "current", points: 2)
+      get project_path(project)
+
+      bar = panel("Current").at_css(".pace svg")
+      expect(bar["viewBox"]).to eq("0 0 8 1")
+      expect(bar.css("rect").map { |part| [ part["class"], part["x"], part["width"] ] })
+        .to eq([ %w[pace-room 0 8], %w[pace-accepted 0 3], %w[pace-planned 3 2] ])
     end
 
     it "says why the iteration after an overfull Current has no story of its own" do
@@ -447,7 +467,7 @@ RSpec.describe "The board", type: :request do
 
       expect(panel_text("Backlog")).to start_with("Backlog Velocidad 8 + Agregar × Iteración 3")
       expect(panel_text("Backlog")).to include(
-        "La Iteración 2 no tiene historias que terminen ahí: sus puntos son de lo que Current lleva de más y de ##{next_one.number}."
+        "La Iteración 2 no tiene historias que terminen ahí: sus puntos son de lo que Current tiene sobre la velocidad y de ##{next_one.number}."
       )
     end
 

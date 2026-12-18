@@ -76,7 +76,6 @@ module StoriesHelper
     story.icebox? ? "row-icebox" : "row-planned"
   end
 
-  # One segment per point, grouped by story. Empty ones are room left in the week.
   # Why the iterations above this one are not shown: no story ends in them, and these points fill them.
   def gap_text(gap)
     numbers = gap.offsets.map { |offset| @board.iteration(offset).number }
@@ -89,14 +88,30 @@ module StoriesHelper
     items.to_sentence(words_connector: ", ", two_words_connector: " y ", last_word_connector: " y ")
   end
 
+  # One continuous bar, its length the velocity or what the week holds if more: accepted, in progress, planned, then room.
+  # An SVG, because the content security policy refuses the inline style that would give each part its width.
   def pace(week, velocity)
-    bars = week.bars.map { |bar| [ bar.state, bar.points ] }
-    room = velocity - week.planned_points
-    bars << [ :room, room ] if room.positive?
+    width = [ week.planned_points, velocity ].max
+    return if width.zero?
 
-    safe_join(bars.flat_map do |state, points|
-      Array.new(points) { |index| tag.span(class: [ "pace-#{state.to_s.dasherize}", ("pace-last" if index == points - 1) ]) }
-    end)
+    tag.svg(viewBox: "0 0 #{width} 1", preserveAspectRatio: "none", class: "pace-bar") do
+      safe_join([ (pace_room(width) if velocity > week.planned_points), *pace_parts(week) ])
+    end
+  end
+
+  # Drawn under the parts across the whole width, so only its outline beyond them shows.
+  def pace_room(width)
+    tag.rect(x: 0, y: 0, width:, height: 1, class: "pace-room")
+  end
+
+  def pace_parts(week)
+    points_by_state = %i[accepted in_progress planned].to_h { |state| [ state, week.bars.select { |bar| bar.state == state }.sum(&:points) ] }
+    start = 0
+    points_by_state.reject { |_, points| points.zero? }.map do |state, points|
+      part = tag.rect(x: start, y: 0, width: points, height: 1, class: "pace-#{state.to_s.dasherize}")
+      start += points
+      part
+    end
   end
 
   def event_text(event)

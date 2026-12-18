@@ -42,9 +42,15 @@ module ApplicationHelper
 
   def week_points(week, velocity)
     waiting = week.in_progress_without_points
-    extra = week.planned_points - velocity
-    [ ("#{waiting} en curso" if waiting.positive?), ("#{week.accepted_points} aceptados" if week.accepted_points.positive?),
-      "#{week.planned_points} de #{velocity} planeados#{", #{extra} de más" if extra.positive?}" ].compact.join(" · ")
+    points = week.offset.zero? ? current_points(week, velocity) : [ "#{week.planned_points} de #{velocity} planeados" ]
+    [ ("#{waiting} en curso" if waiting.positive?), *points ].compact.join(" · ")
+  end
+
+  # Current says what it holds, not its points out of the velocity: working with agents, a week can pass it many times over.
+  def current_points(week, velocity)
+    room = velocity - week.planned_points
+    [ ("#{week.accepted_points} aceptados" if week.accepted_points.positive?), "#{week.open_points} por terminar",
+      ("caben #{room} más" if room.positive?) ]
   end
 
   def moment(time)

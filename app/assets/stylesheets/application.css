@@ -411,7 +411,12 @@ p.panel-empty { display: block; }
 .pace-accepted { background: var(--pace-accepted); }
 .pace-in-progress { background: var(--in-progress); }
 .pace-planned { background: var(--pace-planned); }
-.pace-room { box-shadow: inset 0 0 0 1px var(--pace-planned); }
+.pace-bar { flex: 1; min-width: 0; height: 100%; shape-rendering: crispEdges; }
+.pace-bar .pace-accepted { fill: var(--pace-accepted); }
+.pace-bar .pace-in-progress { fill: var(--in-progress); }
+.pace-bar .pace-planned { fill: var(--pace-planned); }
+/* Half of the stroke falls outside the bar and is cut, which leaves the 1px outline the room always had. */
+.pace-bar .pace-room { fill: none; stroke: var(--pace-planned); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 
 /* The keyboard: the story in focus, the one taken to move, and the screen of shortcuts. */
 .row:focus-visible { outline: 2px solid var(--frame); outline-offset: -2px; }

@@ -17,9 +17,9 @@ RSpec.describe "Spaces and projects", type: :request do
 
     expect(Project.last).to have_attributes(name: "Huerto", began_on: Date.new(2026, 12, 10), space: have_attributes(name: "Personal"))
     expect(page.at_css("h1").text).to eq("Huerto")
-    expect(panel_text("Current")).to include("Iteración 1", "7–13 dic", "0 de 5 planeados", "Aquí va lo que decidiste hacer esta semana")
+    expect(panel_text("Current")).to include("Iteración 1", "7–13 dic", "0 por terminar · caben 5 más", "Aquí va lo que decidiste hacer esta semana")
     expect(panel_text("Icebox")).to include("Empieza aquí.", "Agregar historia")
-    expect(page.at_css(".strip").text).to include("La velocidad cuenta con la inicial hasta cerrar tres iteraciones.")
+    expect(page.at_css(".strip").text).to include("La velocidad es la inicial hasta cerrar la primera iteración que cuente.")
   end
 
   it "says under the starting velocity what that number is" do
@@ -27,7 +27,7 @@ RSpec.describe "Spaces and projects", type: :request do
 
     field = page.at_css("input#project_starting_velocity")
     expect(page.at_css("##{field['aria-describedby']}").text)
-      .to eq("Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar tres iteraciones que cuenten.")
+      .to eq("Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar la primera iteración que cuente.")
   end
 
   it "uses the space that already has that name" do

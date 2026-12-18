@@ -7,8 +7,10 @@
     <span class="secondary"><%= t(".paused") %> <%= link_to t(".settings"), edit_project_path(@project) %>.</span>
   <% elsif @board.velocity.idle %>
     <span class="secondary"><strong><%= t(".idle") %></strong> <%= t(".idle_help") %></span>
-  <% elsif @board.velocity.still_includes_starting %>
+  <% elsif @board.velocity.still_starting %>
     <span class="secondary"><%= t(".starting_velocity") %></span>
+  <% elsif @board.velocity.still_settling %>
+    <span class="secondary"><%= t(".settling_velocity", count: @board.velocity.weeks) %></span>
   <% end %>
   <%# Selecting is no mode: the bar is always on the page, and it takes the strip once a row's box is ticked. %>
   <%= render "projects/selection" %>

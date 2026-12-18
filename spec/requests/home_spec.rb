@@ -116,7 +116,7 @@ RSpec.describe "My work", type: :request do
     add_story(garden, "Regar")
     get root_path
 
-    expect(page.css(".project-band").map { |band| band.text.squish }).to eq([ "Cafetería Nube Freelance 5 de 8 planeados" ])
+    expect(page.css(".project-band").map { |band| band.text.squish }).to eq([ "Cafetería Nube Freelance 5 por terminar · caben 3 más" ])
     expect(group("Sigue")).not_to include("Regar")
     expect(page.at_css(".left-off")).to be_nil
   end

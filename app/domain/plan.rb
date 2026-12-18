@@ -141,6 +141,10 @@ Plan::Week = Data.define(:offset, :accepted, :stories, :bars, :off, :gap) do
     bars.sum(&:points)
   end
 
+  def open_points
+    bars.reject { |bar| bar.state == :accepted }.sum(&:points)
+  end
+
   # Work in progress that the bar cannot show, because none of it has points.
   def in_progress_without_points
     in_progress = stories.select(&:in_progress?)

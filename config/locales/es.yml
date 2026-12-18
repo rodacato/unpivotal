@@ -103,7 +103,7 @@ es:
     iterations:
       one: "La Iteración %{numbers} no tiene historias que terminen ahí"
       other: "Las iteraciones %{numbers} no tienen historias que terminen ahí"
-    current: "lo que Current lleva de más"
+    current: "lo que Current tiene sobre la velocidad"
     from: "de %{source}"
   purge:
     events: { one: "1 cambio del historial", other: "%{count} cambios del historial" }
@@ -251,7 +251,7 @@ es:
       space: "Espacio"
       space_help: "Uno que ya existe, o el nombre de uno nuevo. Un proyecto nunca cambia de espacio."
       starting_velocity: "Velocidad inicial"
-      velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar tres iteraciones que cuenten."
+      velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar la primera iteración que cuente."
       cancel: "Cancelar"
       import:
         one: "Importar %{count} historia"
@@ -491,7 +491,7 @@ es:
         icebox: "Las ideas que aún no tienen lugar en el plan."
         current: "Lo que elegiste hacer esta semana."
         backlog: "Lo que sigue después de esta semana, en orden: lo de arriba va primero."
-        starting_velocity: "Tu cálculo de puntos por semana para un proyecto. La velocidad lo usa hasta cerrar tres iteraciones que cuenten."
+        starting_velocity: "Tu cálculo de puntos por semana para un proyecto. La velocidad lo usa hasta cerrar la primera iteración que cuente."
         lesson: "Una nota que evita repetir un error en su proyecto. Los agentes la leen al empezar."
         blocked: "Espera a otra historia o a un motivo escrito, y mientras espere no se puede empezar."
         bring_what_fits: "Si a Current le sobran puntos, sube las historias de arriba del Backlog que caben."
@@ -663,7 +663,7 @@ es:
       title: "Ajustes"
       name: "Nombre"
       starting_velocity: "Velocidad inicial"
-      velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar tres iteraciones que cuenten."
+      velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar la primera iteración que cuente."
       repository: "Repositorio"
       repository_placeholder: "github.com/usuario/repositorio"
       repository_help: "Opcional. Así un agente que trabaja en ese repositorio encuentra este proyecto. unpivotal no lo consulta."
@@ -698,7 +698,7 @@ es:
       space_placeholder: "Personal"
       space_help: "Separa tipos de trabajo. Un proyecto nunca cambia de espacio."
       starting_velocity: "Velocidad inicial"
-      velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar tres iteraciones que cuenten."
+      velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar la primera iteración que cuente."
       cancel: "Cancelar"
       create: "Crear proyecto"
     path:
@@ -708,7 +708,10 @@ es:
       settings: "Ajustes"
       idle: "Sin ritmo reciente."
       idle_help: "Tres semanas sin puntos aceptados. Las fechas vuelven al cerrar una semana con puntos."
-      starting_velocity: "La velocidad cuenta con la inicial hasta cerrar tres iteraciones."
+      starting_velocity: "La velocidad es la inicial hasta cerrar la primera iteración que cuente."
+      settling_velocity:
+        one: "La velocidad sale de una sola semana; se asienta al cerrar tres."
+        other: "La velocidad sale de %{count} semanas; se asienta al cerrar tres."
       velocity: "Velocidad"
       add: "+ Agregar"
       add_in: "Agregar en %{panel}"

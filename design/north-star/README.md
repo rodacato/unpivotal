@@ -41,8 +41,9 @@ opens panels, and stories added and edited inside their panel. The look and the 
   red is a problem. No other element borrows them.
 - **The frame is graphite.** Top bar, sidebar, panel headers and ordinary buttons share it, so colour only
   appears when it says something.
-- **The pace bar is the signature.** One segment per point, grouped by story and coloured by state,
-  on every iteration. An empty segment means there is room.
+- **The pace bar is the signature.** On every iteration, one continuous bar coloured by state: accepted, in progress,
+  planned, each as long as its points, and an outline for the room left. The images draw one segment per point; the bar
+  is continuous now because a week of 139 points accepted with agents turned the segments into a barcode. Epics keep them.
 - **The list is the plan.** Rows are compact and in order; iterations cut the list where the velocity
   says. Estimated deliveries sit in the list and turn red when they will be late.
 - **One next action per row.** Start, Finish and Deliver look the same. Accept is green because it is
@@ -62,7 +63,8 @@ opens panels, and stories added and edited inside their panel. The look and the 
   comes back on closing.
 - **Only the title is needed to save an idea.** Enter saves and leaves another ready.
 - **A forecast says it is a forecast.** "Llegaría el 27 dic" goes with its cause beside the label.
-- **Points say both numbers:** accepted, and planned out of the velocity.
+- **Points say both numbers:** accepted, and planned out of the velocity. Current says accepted, open and how many
+  more fit, never what passes the velocity.
 - **Every text field shows whether it saved,** and a failed save keeps the text.
 - **Accept and moves can be undone. Reject asks for a reason,** which stays in the history.
 - **Notes are dated and never overwritten.** The latest one says where the owner left off.

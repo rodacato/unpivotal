@@ -1,6 +1,6 @@
 # unpivotal V1 — specification
 
-Status: approved by the owner on 2026-12-12. Phase in progress: 2. How it looks is in the
+Status: approved by the owner on 2026-12-12. Phase in progress: 5. How it looks is in the
 [visual north star](../design/north-star/README.md); why this stack is in
 [ADR 0001](adr/0001-stack.md). Behaviour starts from Pivotal Tracker's, as its
 [help center](https://litetracker.com/help/) describes it, without what only a team or a configurable tool
@@ -62,9 +62,10 @@ Status and panel names stay in English in the interface.
     moves one, on the screen.
 
 ### Plan
-11. Velocity is the mean of the last three closed iterations, rounded down, at least 1. Missing ones
-    count as the project's starting velocity, which the owner gives when creating it (5 by default).
-    The screen says when the number still includes it. The partial first week does not count.
+11. Velocity is the mean of the closed iterations that count, the last three at most, rounded down, at least 1. Until
+    the first one counts, it is the project's starting velocity, which the owner gives when creating it (5 by default),
+    and the screen says so. Weeks that are missing are not filled with it, and while fewer than three count the screen
+    says from how many it comes. The partial first week does not count.
 12. A closed week with nothing accepted counts as zero. The owner can mark a week off in Ajustes, ahead or even
     afterwards, and it is skipped in every project: it does not count in the velocity, and a later one holds no points of
     the plan, so the Backlog shows it as "Semana libre" and the stories after it end a week later. Current stays as chosen.
@@ -75,9 +76,9 @@ Status and panel names stay in English in the interface.
     was accepted this week, then Current, then the Backlog in order. A Backlog story belongs to the iteration where its
     last point falls. So points left over in one week help finish the next story, a large story takes the weeks it needs,
     and nothing jumps ahead.
-15. Current shows all its points out of the velocity, also when they are more. Those above it push the Backlog later.
-    Accepted points above the velocity do not. With room left, one button brings the top of the Backlog that fits, up to
-    the last story with points.
+15. Current shows its accepted points and its open ones, and how many more fit while there is room under the velocity.
+    It never counts what passes the velocity. Open points above it push the Backlog later; accepted points above it do
+    not. With room left, one button brings the top of the Backlog that fits, up to the last story with points.
 16. Iterations where no story ends are not shown; the next one shown names them and whose points fill them: Current
     above the velocity, or the stories that end in it. Any Backlog story can be started early. The bar of a later
     iteration shows the points laid in it, so a story split between two weeks paints part in each. Without

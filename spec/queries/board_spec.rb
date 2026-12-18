@@ -12,7 +12,7 @@ RSpec.describe Board do
       accept(points, on: day)
     end
 
-    expect(board.velocity).to have_attributes(points: 8, still_includes_starting: false)
+    expect(board.velocity).to have_attributes(points: 8, still_starting: false)
     expect(board.current.accepted_points).to eq(3)
     expect(board.iteration(0)).to have_attributes(number: 14, starts_on: Date.new(2026, 12, 7))
   end
