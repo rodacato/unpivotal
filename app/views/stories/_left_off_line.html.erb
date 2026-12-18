@@ -1,0 +1,8 @@
+<%# The notes go last, so where the owner left off is said once more under the title, where it is read first. %>
+<% place = left_off %>
+<% if place&.story == record && place.note %>
+  <%= link_to "#note-#{place.note.id}", class: "story-left-off" do %>
+    <%= icon "clock", size: 13 %>
+    <span><strong><%= t(".left_off") %></strong> <%= [ moment(place.at), agent_name(place.by) ].compact.join(" · ") %> · «<%= truncate(markdown_words(place.note.body), length: 120) %>»</span>
+  <% end %>
+<% end %>

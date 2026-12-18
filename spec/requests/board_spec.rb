@@ -367,8 +367,19 @@ RSpec.describe "The board", type: :request do
 
       expect(page.at_css("#open-#{story.id} .note").text.squish).to start_with("Dónde me quedé hoy 11:00 Falta el caso vacío.")
       expect(page.at_css("#open-#{other.id} .note").text).not_to include("Dónde me quedé")
+      expect(page.at_css("#open-#{story.id} .story-left-off").text.squish).to eq("Dónde me quedé hoy 11:00 · «Falta el caso vacío.»")
+      expect(page.at_css("#open-#{other.id} .story-left-off")).to be_nil
       get story_path(other)
       expect(page.at_css(".strip .left-off").text.squish).to eq("Dónde me quedé: ##{story.number} · hoy 11:00")
+    end
+
+    it "shows its parts in Tracker's order, in its panel and on its page" do
+      order = ->(within) { within.css(".fact > .label, .story-heading").map { it.text.squish } }
+      get project_path(project, open: story.id)
+      expect(order.call(page.at_css("#open-#{story.id}"))).to eq(%w[Bloqueos Descripción Tareas Etiquetas Notas])
+
+      get story_path(story)
+      expect(order.call(page.at_css(".story-page-body"))).to eq(%w[Bloqueos Descripción Imágenes Tareas Etiquetas Notas])
     end
 
     it "says how many points are above the velocity" do
