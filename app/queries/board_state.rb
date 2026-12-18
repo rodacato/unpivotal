@@ -1,5 +1,5 @@
 # What the owner has open on the project screen. It lives in the address, so a reload keeps it.
-BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_points, :correcting, :searching, :focus, :epic) do
+BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_points, :correcting, :searching, :focus, :epic, :opened) do
   def self.from(params)
     new(
       open: params[:open].to_s.split(",").map(&:to_i),
@@ -10,7 +10,8 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
       correcting: params[:correcting].to_s[/\A(?:\d+-\d+|task-\d+-\h{12})\z/],
       searching: params[:searching] == "1",
       focus: params[:focus].presence_in(Project::PANELS),
-      epic: params[:epic].to_s[/\A(?:new|(?:edit-)?\d+)\z/]
+      epic: params[:epic].to_s[/\A(?:new|(?:edit-)?\d+)\z/],
+      opened: params[:opened].presence_in(Project::PANELS)
     )
   end
 
@@ -37,10 +38,11 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
     version("task-#{task.id}", Digest::SHA256.hexdigest(task.body).first(12))
   end
 
-  # The panels in view, from those that the project keeps open. With three, a search takes the place of the last one, which
-  # comes back on closing it. Never that of Current, nor of the one where a story is being added.
+  # The panels in view, from those that the project keeps open. Three fit: a panel just opened, or a search, takes the place
+  # of the last one, which comes back on closing it. Never that of Current, nor of the one where a story is being added.
   def panels(open_panels)
     shown = Project::PANELS & [ *open_panels, adding ]
+    shown = in_view_with_opened(shown) if shown.include?(opened) && shown.size > 3
     return shown unless searching && shown.size > 2
 
     shown - [ (shown - [ "current", adding ]).last ]
@@ -68,10 +70,16 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   end
 
   def to_params
-    { open: open.join(",").presence, adding:, accepted_shown: ("1" if accepted_shown), searching: ("1" if searching), focus:, epic: }.compact
+    { open: open.join(",").presence, adding:, accepted_shown: ("1" if accepted_shown), searching: ("1" if searching), focus:, epic:, opened: }.compact
   end
 
   private
+
+  # The board scrolls sideways past three, so the one just opened would land out of view.
+  def in_view_with_opened(shown)
+    staying = shown & [ "current", adding, opened ]
+    Project::PANELS & [ *staying, *(shown - staying).first(3 - staying.size) ]
+  end
 
   def version(name, mark)
     return correcting if correcting&.start_with?("#{name}-")
