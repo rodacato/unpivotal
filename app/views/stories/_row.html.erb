@@ -22,13 +22,14 @@
             data: { turbo_action: "replace" } do %>
         <%= story_number(record.number) %><% if story.release? %><strong><%= t(".release", title: record.title) %></strong> · <%= story.release_on ? l(story.release_on, format: "%-d %b") : t(".no_date") %><% else %><%= record.title %><% end %>
       <% end %>
+      <%= render "stories/row_labels", record: %>
+      <%# A second line only for what needs words; a row with none of them is one line. %>
       <div class="row-facts">
         <% if story.release? %><%= render "stories/lateness", story: %><%= render "stories/forecast", story:, record: %><% end %>
-        <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
+        <% if state_in_words?(story) %><span class="row-state"><%= story.state.capitalize %></span><% end %>
         <% if (mark = shift_mark(story)) %><span class="row-state row-shifted"><%= mark %></span><% end %>
         <% if story.in_progress? && (agent = agent_name(@board.working_on(story))) %><span class="row-agent"><%= agent %></span><% end %>
         <%= render "stories/blocked", story:, record: %>
-        <%= render "stories/row_labels", record: %>
         <% if story.rejection_reason %><span class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></span><% end %>
       </div>
       <%= render "stories/points", story:, record:, in_row: true if story.unestimated? %>

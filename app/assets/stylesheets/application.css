@@ -335,8 +335,8 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; }
 .panel-head { display: flex; flex-shrink: 0; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; background: var(--frame); color: #fff; }
 .panel-title { margin: 0; font-size: 15px; font-weight: 700; }
-.panel-title a { color: inherit; text-decoration: none; }
-.panel-title a:hover { text-decoration: underline; }
+.panel-title a, a.panel-fact { color: inherit; text-decoration: none; }
+:is(.panel-title a, a.panel-fact):hover { text-decoration: underline; }
 .panel-fact { font-size: 12px; }
 .panel-buttons { display: flex; gap: 2px; margin: 0 -6px 0 auto; }
 .panel-button {
@@ -528,7 +528,15 @@ p.panel-empty { display: block; }
 .label-line { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; border-bottom: 1px solid var(--line); }
 .label-name { flex: 1; min-width: 0; padding: 0; border: 0; background: none; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
 .label-count { color: var(--text-secondary); font: 600 12px var(--mono); }
-.row-label { min-height: 0; padding: 0; border: 0; background: none; color: var(--text); font-size: 12px; cursor: pointer; }
+/* The labels follow the title on its line, quiet, and are cut short rather than take a line of their own. */
+/* The labels flow after the title as its words do, on its last line while they fit. Each one is cut on its own when
+   it is long, so the +N and the ring of a focused label always show. */
+.row-labels { color: var(--text-secondary); font-size: 12px; }
+.row-label { max-width: 14em; min-height: 0; margin-left: 8px; padding: 0; overflow: hidden; border: 0; background: none; color: inherit;
+             font-size: 12px; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; cursor: pointer; }
+.row-label-more { margin-left: 8px; white-space: nowrap; }
+.row-label:hover { color: var(--text); text-decoration: underline; }
+.row-facts:not(:has(*)) { display: none; }
 .row-rejected { flex-basis: 100%; color: var(--problem); font-size: 12px; }
 
 /* Only Accept is solid: it is the decision that nobody else can take. */

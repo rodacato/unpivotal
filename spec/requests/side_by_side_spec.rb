@@ -21,7 +21,7 @@ RSpec.describe "Projects side by side", type: :request do
     get side_by_side_path(space_id: cafe.space_id)
 
     expect(columns).to eq([ "Cafetería Nube", "Tienda en línea" ])
-    expect(panel_text("Cafetería Nube")).to include("Velocidad 8", "Iteración 1", "Pagar con tarjeta", "Started")
+    expect(panel_text("Cafetería Nube")).to include("Velocidad 8", "Iteración 1", "Pagar con tarjeta Finish")
     expect(panel_text("Tienda en línea")).to include("Velocidad 3", "Iteración 2", "Abrir la caja")
   end
 

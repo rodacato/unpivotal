@@ -38,7 +38,7 @@ RSpec.describe "Importing a board", type: :request do
 
     import
     expect(notice).to include("entraron 3 historias")
-    expect(panel_text("Current")).to include("Se cae al pagar Started")
+    expect(panel_text("Current")).to include("Se cae al pagar Finish")
     expect(titles(Project.last, "icebox")).to eq([ "Pagar con tarjeta", "Modo oscuro" ])
     expect(files).to be_empty
   end

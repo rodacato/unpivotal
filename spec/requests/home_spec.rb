@@ -18,10 +18,19 @@ RSpec.describe "My work", type: :request do
     %w[Primero Segundo].each { |title| add_story(cafe, title) }
     get root_path
 
-    expect(group("Te toca decidir")).to match(/1.*Pagar con tarjeta Cafetería Nube Delivered Accept Reject/)
-    expect(group("Started y Finished")).to match(/1.*Regar Huerto Started Finish/)
+    expect(group("Te toca decidir")).to match(/1.*Pagar con tarjeta Cafetería Nube Accept Reject/)
+    expect(group("Started y Finished")).to match(/1.*Regar Huerto Finish/)
     expect(group("Sigue")).to include("Primero Cafetería Nube Start")
     expect(group("Sigue")).not_to include("Segundo")
+  end
+
+  it "names the project once above the list, not in each row, when every story is of the same one" do
+    take(add_story(cafe, "Pagar con tarjeta"), "start")
+    add_story(cafe, "Primero")
+    get root_path
+
+    expect(page.css(".row-project")).to be_empty
+    expect(page.at_css(".panel-head a.panel-fact").text).to eq("Cafetería Nube")
   end
 
   it "takes a story to Accepted, and back with one undo, without leaving" do
@@ -47,6 +56,13 @@ RSpec.describe "My work", type: :request do
     expect(group("Started y Finished")).to include("Rechazada: No deja elegir otra tarjeta.")
   end
 
+  it "says Delivered in words while the reason of a Reject is written, as its buttons are gone" do
+    story = take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
+    get root_path(rejecting: story.id)
+
+    expect(row(story).at_css(".row-end").text.squish).to eq("Delivered")
+  end
+
   it "sets apart what is blocked, and goes on with the next one that can start" do
     waiting, free = %w[Primero Segundo].map { |title| add_story(cafe, title) }
     get root_path
@@ -54,7 +70,7 @@ RSpec.describe "My work", type: :request do
 
     run(:Block, waiting.id, reason: "Espera a Infraestructura")
     get root_path
-    expect(group("Bloqueadas")).to match(/1 .*Primero Espera a Infraestructura Cafetería Nube\z/)
+    expect(group("Bloqueadas")).to match(/1 .*Primero Espera a Infraestructura\z/)
     expect(group("Sigue")).to include(free.title)
     expect(group("Sigue")).not_to include(waiting.title)
 

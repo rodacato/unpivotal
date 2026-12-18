@@ -171,7 +171,7 @@ RSpec.describe "The board", type: :request do
       expect(panel_text("Icebox")).not_to include(story.title)
 
       %w[Start Finish Deliver].each { |step| press("#{step} ##{story.number}") }
-      expect(row(story).text.squish).to include("Delivered")
+      expect(row(story).text.squish).to end_with("Accept Reject")
 
       press("Accept ##{story.number}")
       expect(story.reload.state).to eq("accepted")
@@ -243,10 +243,11 @@ RSpec.describe "The board", type: :request do
       take(story, "start", "finish", "deliver")
       get project_path(project)
       get row(story).at_css("a[aria-label='Reject ##{story.number}']")["href"]
+      expect(row(story).at_css(".row-state").text).to eq("Delivered")
       submit(page.at_css("form.reject"), { _method: "patch", step: "reject", reason: "No deja elegir otra tarjeta." })
 
       expect(notice).to include("regresó a Started con tu razón.")
-      expect(row(story).text.squish).to include("Started Rechazada: No deja elegir otra tarjeta.")
+      expect(row(story).text.squish).to include("Rechazada: No deja elegir otra tarjeta. Finish")
       expect(page.at_css("form.reject")).to be_nil
 
       press("Finish ##{story.number}")
@@ -269,7 +270,7 @@ RSpec.describe "The board", type: :request do
       press("Start ##{story.number}")
 
       expect(notice).to include("Esta historia ya cambió.")
-      expect(row(story).text).to include("Started")
+      expect(row(story).at_css("button[aria-label='Finish ##{story.number}']")).to be_present
     end
   end
 

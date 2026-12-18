@@ -15,9 +15,11 @@
     <% unless open %><%= render "stories/blocked", story:, record: %><% end %>
     <% if story.rejection_reason %><div class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></div><% end %>
   </div>
-  <%= link_to project.name, project, class: "row-project" %>
+  <%# With one project, it is named once above the list instead of in each row. %>
+  <% unless @my_work.one_project? %><%= link_to project.name, project, class: "row-project" %><% end %>
   <div class="row-end">
-    <% unless story.unstarted? %><span class="row-state"><%= story.state.capitalize %></span><% end %>
+    <%# While its reason is written, Accept and Reject are gone, so the state is said in words. %>
+    <% if state_in_words?(story) || @state.rejecting?(story) %><span class="row-state"><%= story.state.capitalize %></span><% end %>
     <% unless @state.rejecting?(story) %>
       <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
     <% end %>
