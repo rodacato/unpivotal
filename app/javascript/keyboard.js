@@ -111,6 +111,12 @@ function leave(event, form) {
   return true
 }
 
+// Adding a label or taking one away leaves the focus in the field of the labels, so the next one is typed at once.
+document.addEventListener("submit", (event) => {
+  const field = event.target.closest?.(".labels")?.querySelector(".label-field")
+  if (field && !event.defaultPrevented) focusAfterVisit(() => document.getElementById(field.id))
+})
+
 // The points of a row leave it once chosen, so the focus goes back to the row instead of the page.
 document.addEventListener("submit", (event) => {
   const row = event.target.closest?.(".row-estimate")?.closest(".row[id]")

@@ -815,7 +815,7 @@ es:
       holds: "Bloquea"
     labels:
       labels: "Etiquetas"
-      add: "Agregar"
+      placeholder: "Agregar etiqueta"
       remove: "Quitar la etiqueta %{label}"
       new_label: "Etiqueta nueva de #%{number}"
       none: "Ninguna"
