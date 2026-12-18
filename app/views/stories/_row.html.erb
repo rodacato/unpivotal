@@ -8,7 +8,7 @@
   <span class="row-points"><%= story.estimate || ("–" unless story.feature?) %></span>
   <div class="row-text">
     <% if open %>
-      <%= story_number(record.number) %><span class="row-state"><%= story.state.capitalize unless story.unstarted? %></span>
+      <%= copied_number(record) %><span class="row-state"><%= story.state.capitalize unless story.unstarted? %></span>
       <%= render("stories/lateness", story:) if story.release? %>
     <% else %>
       <%= link_to board_path(@state.toggle(story)), class: "row-title", draggable: false, "aria-expanded": false,

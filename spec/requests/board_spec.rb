@@ -167,7 +167,7 @@ RSpec.describe "The board", type: :request do
       estimated = add_story(project, "Con puntos", panel: "icebox")
       [ project_path(project), project_path(project, open: "#{story.id},#{estimated.id}") ].each do |path|
         get path
-        expect([ story, estimated ].flat_map { |idea| row(idea).css("button:not(.point)").to_a }).to be_empty
+        expect([ story, estimated ].flat_map { |idea| row(idea).css("button:not(.point):not(.number-copy)").to_a }).to be_empty
       end
 
       expect(row(story)["data-needs-points"]).not_to be_nil
@@ -422,6 +422,16 @@ RSpec.describe "The board", type: :request do
 
       press("Hasta arriba ##{third.number}")
       expect(titles(project, "backlog")).to eq([ "Tercera", "Repetir el último pedido", "Segunda" ])
+    end
+
+    it "offers its #N to copy the address of its page, open in its panel and on its page" do
+      [ project_path(project, open: story.id), story_path(story) ].each do |path|
+        get path
+        number = page.at_css("button.number-copy")
+
+        expect([ number.text, number["aria-label"], number["data-copy-link-path-value"] ])
+          .to eq([ "##{story.number}", "Copiar el enlace de ##{story.number}", story_path(story) ])
+      end
     end
 
     it "shows its title once on its own page, and it is edited there" do

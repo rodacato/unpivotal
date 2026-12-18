@@ -8,7 +8,7 @@
   <section class="panel" aria-label="<%= t(".story", number: @story.number) %>">
     <div class="story-page-head <%= row_tone(story) %>">
       <%= icon story.type, size: 14, label: story.type %>
-      <%= story_number(@story.number) %>
+      <%= copied_number(@story) %>
       <h1 class="only-read"><%= @story.title %></h1>
       <div class="story-page-title"><%= render "stories/text_field", record: @story, field: "title", label: t(".title"), placeholder: "", rows: 1 %></div>
       <%= render "stories/saved", record: @story %>

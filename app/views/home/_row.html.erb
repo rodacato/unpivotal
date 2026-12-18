@@ -6,7 +6,7 @@
   <span class="row-points"><%= story.estimate || "–" %></span>
   <div class="row-text">
     <% if open %>
-      <%= story_number(record.number) %>
+      <%= copied_number(record) %>
     <% else %>
       <%= link_to board_path(@state.toggle(story)), class: "row-title", "aria-expanded": false,
             data: { turbo_action: "replace" } do %><%= story_number(record.number) %><%= record.title %><% end %>
