@@ -770,10 +770,11 @@ es:
       blocker_label: "Qué espera la historia nueva: una frase, o el número de otra historia"
       description: "Descripción"
       description_placeholder: "Qué hace y cuándo está lista"
-      help:
-        icebox: "Solo el título es obligatorio."
-        current: "Entra hasta arriba de Current. Una feature necesita puntos."
-        backlog: "Entra al final del Backlog. Una feature necesita puntos."
+      placeholder:
+        icebox: "Título · queda arriba del Icebox"
+        current: "Título · entra hasta arriba de Current"
+        backlog: "Título · entra al final del Backlog"
+      needs_points: "una feature necesita puntos"
       cancel: "Cancelar"
       save: "Guardar"
     blocked:

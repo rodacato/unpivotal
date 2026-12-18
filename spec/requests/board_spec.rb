@@ -62,6 +62,25 @@ RSpec.describe "The board", type: :request do
 
       expect(panel("Icebox").at_css("form.add")).to be_present
     end
+
+    it "has the shape of an open story, with where the story goes in its title" do
+      get project_path(project, adding: "icebox")
+      form = page.at_css("form.add")
+
+      expect(form.at_css(".add-title")["placeholder"]).to eq("Título · queda arriba del Icebox")
+      expect(form.at_css(".story-data").css("select, [type=radio]").map { it["name"] }).to eq(%w[type points points points points points points])
+      expect(form.css("details.add-fold > summary").map(&:text)).to eq(%w[Bloqueada Descripción])
+      expect(form.at_css("details.add-fold #add-description-icebox")).to be_present
+    end
+
+    it "sits where the story will enter: after the stories of the Backlog" do
+      add_story(project, "Ya estaba")
+      get project_path(project, adding: "backlog")
+
+      body = panel("Backlog").at_css(".panel-body")
+      expect(body.element_children.last["id"]).to eq("add-backlog")
+      expect(body.at_css("#add-backlog .add-title")["placeholder"]).to eq("Título · entra al final del Backlog")
+    end
   end
 
   describe "the plan" do
