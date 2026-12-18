@@ -128,6 +128,8 @@ What is built differs from the images on purpose in this:
   shows no way in. Its buttons wait for a box. An accepted story has none. Sent to the Backlog, a feature without points
   stays in the Icebox and the notice names it, where the image asks for its points in place. **Etiquetar** opens a field
   and **Mover a otro proyecto** the other projects of the space, each under its button. Elegir epic comes with epics.
+- An empty panel, and a search that finds nothing, says what lives there under a box of fixed size kept for a drawing.
+  The drawings are pending; until then the box holds three faint graphite bars.
 - The band says "6 en curso" when nothing in progress has points, because the pace bar would look empty.
 - The description is a field while it is empty. Written, it reads as markdown; **Editar** puts the field in its place, and
   **Listo** or Esc show the markdown again once it is saved. An image in markdown becomes a link to it, so the page fetches

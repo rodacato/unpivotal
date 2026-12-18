@@ -9,5 +9,5 @@
     <div class="band band-facts"><h3 class="band-title"><%= panel %></h3><span class="band-points"><%= stories.size %></span></div>
     <%= render partial: "searches/story", collection: stories %>
   <% end %>
-  <% if @search.stories.empty? %><p class="panel-empty"><%= t(".nothing_found") %></p><% end %>
+  <% if @search.stories.empty? %><div class="panel-empty"><%= empty_drawing "search" %><p><%= t(".nothing_found") %></p></div><% end %>
 <% end %>

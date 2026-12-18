@@ -2,6 +2,7 @@
 <%= render "projects/epic_form", epic: @project.epics.new if @state.epic == "new" %>
 <% if summaries.empty? && @state.epic != "new" %>
   <div class="panel-empty">
+    <%= empty_drawing "epics" %>
     <p><%= t(".empty") %></p>
     <%= link_to t(".first"), board_path(@state, epic: "new"), class: "button", data: { turbo_action: "replace" } %>
   </div>
