@@ -113,7 +113,15 @@ What is built differs from the images on purpose in this:
   and the full page, and last a ⋯ that holds **Archivar** and "Pasar a …" for each other project of its space, apart
   from the moves because neither is harmless. A story in progress that leaves Current says in the notice that it
   stays unstarted. The panel decided this on 17 Dec, two to two, by rule 7 of the spec: the dissent preferred one ⋯.
-- Under the title, one line holds the data: the type as one control, the points and the epic.
+- Under the title, one line holds the data: in the panel the state in words, then the type as one control, the points
+  and the epic, with a release's date under it. The page says the state beside its title and keeps them in **Detalles**.
+  The next action stays in the row above, in its fixed place, so a step has one button.
+- An open story reads by sections, as in Tracker: **Bloqueos**, **Descripción**, **Etiquetas**, **Tareas** with how many
+  are done ("Tareas 2/5"), **Notas** and **Historial**; the page puts **Imágenes** after the description and keeps the
+  history beside it, after Detalles. Each heading is small, in capitals and grey, and spacing separates them: no box and no
+  line. A section shows its heading and its one add control, and only what it holds besides. The images place blockers and
+  labels among the data, the notes first, and tasks before labels. The panel shows the last three events of the history,
+  with a link to the page for all of them.
 - A feature dropped on the plan without points asks for them in that place.
 - In **Shortcuts**, a **Palabras** section, which the image does not draw, goes under the two columns: one line for
   each word a newcomer does not know (Espacio, Icebox, Current, Backlog, Velocidad inicial, Aprendizaje, Bloqueada,

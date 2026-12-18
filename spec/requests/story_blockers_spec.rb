@@ -151,7 +151,7 @@ RSpec.describe "A story that waits for another", type: :request do
   describe "the story that it waits for" do
     def holds(on = blocking)
       get page_of(on)
-      page.css(".fact").find { |fact| fact.at_css(".label")&.text == "Bloquea" }&.at_css(".holds")&.text.to_s.squish
+      page.css(".story-holds").find { |line| line.at_css(".label")&.text == "Bloquea" }&.at_css(".holds")&.text.to_s.squish
     end
 
     it "says which stories wait for it, on its page and open in its panel" do

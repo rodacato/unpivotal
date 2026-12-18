@@ -1,33 +1,31 @@
-<div class="fact">
-  <span class="label"><%= t(".blockers") %></span>
-  <div class="blockers">
-    <% record.standing_blockers.each do |blocker| %>
-      <% words = blocker.words(record.project_id) %>
-      <div class="blocker">
-        <% if blocker.paused? %>
-          <span class="blocker-paused"><%= t(".paused", story: words) %></span>
-        <% else %>
-          <span class="blocked"><%= icon "lock", size: 11 %> <%= blocker.blocking_story ? t(".blocked_by", story: words) : words %></span>
-        <% end %>
-        <%= button_to t(".remove"), blocker_path(blocker), method: :delete, form: { data: { turbo_action: "replace" } }, class: "link", "aria-label": t(".remove_blocker", blocker: words) %>
-      </div>
-    <% end %>
-    <% if blocked_from_start?(story) %>
-      <div class="help"><%= t(".no_start") %></div>
-    <% elsif story.blocked && story.in_progress? && !story.archived %>
-      <div class="help"><%= t(".only_warns") %></div>
-    <% end %>
-    <% if !story.accepted? && !story.archived %>
-      <details class="blocker-add" id="blocker-add-<%= story.id %>">
-        <summary><%= record.standing_blockers.any? ? t(".add_another") : t(".add") %></summary>
-        <%= form_with url: story_blockers_path(record), id: "block-#{story.id}", class: "blocker-form", data: { turbo_action: "replace" } do |form| %>
-          <%= form.text_field :reason, id: "block-reason-#{story.id}", class: "field", required: true, maxlength: 250, placeholder: t(".placeholder"),
-                "aria-label": t(".reason_label", number: record.number), autocomplete: "off", data: { keeps_draft: true, number: record.number } %>
-          <%= form.submit t(".block"), class: "button" %>
-        <% end %>
-      </details>
-    <% elsif record.standing_blockers.empty? %>
-      <%= t(".none") %>
-    <% end %>
-  </div>
+<%= content_tag heading, t(".blockers"), class: "story-heading" %>
+<div class="blockers">
+  <% record.standing_blockers.each do |blocker| %>
+    <% words = blocker.words(record.project_id) %>
+    <div class="blocker">
+      <% if blocker.paused? %>
+        <span class="blocker-paused"><%= t(".paused", story: words) %></span>
+      <% else %>
+        <span class="blocked"><%= icon "lock", size: 11 %> <%= blocker.blocking_story ? t(".blocked_by", story: words) : words %></span>
+      <% end %>
+      <%= button_to t(".remove"), blocker_path(blocker), method: :delete, form: { data: { turbo_action: "replace" } }, class: "link", "aria-label": t(".remove_blocker", blocker: words) %>
+    </div>
+  <% end %>
+  <% if blocked_from_start?(story) %>
+    <div class="help"><%= t(".no_start") %></div>
+  <% elsif story.blocked && story.in_progress? && !story.archived %>
+    <div class="help"><%= t(".only_warns") %></div>
+  <% end %>
+  <% if !story.accepted? && !story.archived %>
+    <details class="blocker-add" id="blocker-add-<%= story.id %>">
+      <summary><%= record.standing_blockers.any? ? t(".add_another") : t(".add") %></summary>
+      <%= form_with url: story_blockers_path(record), id: "block-#{story.id}", class: "blocker-form", data: { turbo_action: "replace" } do |form| %>
+        <%= form.text_field :reason, id: "block-reason-#{story.id}", class: "field", required: true, maxlength: 250, placeholder: t(".placeholder"),
+              "aria-label": t(".reason_label", number: record.number), autocomplete: "off", data: { keeps_draft: true, number: record.number } %>
+        <%= form.submit t(".block"), class: "button" %>
+      <% end %>
+    </details>
+  <% elsif record.standing_blockers.empty? %>
+    <%= t(".none") %>
+  <% end %>
 </div>

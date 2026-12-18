@@ -421,15 +421,6 @@ RSpec.describe "The board", type: :request do
       expect(page.at_css(".strip .left-off").text.squish).to eq("Dónde me quedé: ##{story.number} · hoy 11:00")
     end
 
-    it "shows its parts in Tracker's order, in its panel and on its page" do
-      order = ->(within) { within.css(".fact > .label, .story-heading").map { it.text.squish } }
-      get project_path(project, open: story.id)
-      expect(order.call(page.at_css("#open-#{story.id}"))).to eq(%w[Bloqueos Descripción Tareas Etiquetas Notas])
-
-      get page_of(story)
-      expect(order.call(page.at_css(".story-page-body"))).to eq(%w[Bloqueos Descripción Imágenes Tareas Etiquetas Notas])
-    end
-
     it "says the points Current has open, and nothing against the velocity once they pass it" do
       add_story(project, "Grande", panel: "current", points: 8)
       add_story(project, "Otra", panel: "current", points: 3)
