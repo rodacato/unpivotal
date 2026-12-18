@@ -1,6 +1,6 @@
 <% images = record.images.without_data.to_a %>
 <% editable = !story.archived %>
-<h2 class="story-heading"><%= t(".images") %></h2>
+<%= content_tag heading, t(".images"), class: "story-heading" %>
 <div class="images" id="images-of-<%= record.id %>">
   <% images.each do |image| %>
     <figure class="image" id="image-<%= image.id %>">

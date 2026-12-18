@@ -25,26 +25,25 @@
         <p class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></p>
       <% end %>
       <%= render "stories/left_off_line", record: @story %>
-      <%# The order of the panel: blockers, description, tasks, labels and notes. The images go with the description. %>
-      <div class="facts">
-        <%= render "stories/blockers", story:, record: @story %>
+      <%# The sections of the panel, with the images after the description. The history goes beside them, after Detalles. %>
+      <div class="story-section">
+        <%= render "stories/blockers", story:, record: @story, heading: :h2 %>
         <%= render "stories/holds", record: @story %>
       </div>
-      <div class="story-part">
+      <div class="story-section">
         <%= render "stories/description", record: @story, rows: 6, heading: :h2 %>
       </div>
-      <div class="story-part">
-        <%= render "stories/images", record: @story, story: %>
+      <div class="story-section">
+        <%= render "stories/images", record: @story, story:, heading: :h2 %>
       </div>
-      <div class="story-part">
+      <div class="story-section">
+        <%= render "stories/labels", story:, record: @story, heading: :h2 %>
+      </div>
+      <div class="story-section">
         <%= render "stories/tasks", record: @story, story:, heading: :h2 %>
       </div>
-      <div class="facts">
-        <%= render "stories/labels", story:, record: @story %>
-      </div>
-      <div class="story-part">
-        <h2 class="story-heading"><%= t(".notes") %></h2>
-        <%= render "stories/notes", record: @story %>
+      <div class="story-section">
+        <%= render "stories/notes", record: @story, heading: :h2 %>
       </div>
     </div>
   </section>
@@ -67,16 +66,7 @@
     </section>
     <section class="panel" aria-labelledby="history">
       <div class="panel-head"><h2 class="panel-title" id="history"><%= t(".history") %></h2><span class="panel-fact"><%= t(".latest_first") %></span></div>
-      <ol class="history">
-        <% @story.events.reverse_each do |event| %>
-          <% time = event.created_at.in_time_zone %>
-          <li>
-            <time datetime="<%= time.iso8601 %>"><span class="secondary"><%= l time, format: (time.to_date > 7.days.ago.to_date ? "%a %-d" : "%-d %b") %></span><span class="number"><%= time.strftime("%H:%M") %></span></time>
-            <% actor = Actor.of(event) %>
-            <span><%= event_text(event) %><% if actor.agent? %><span class="history-agent"><%= agent_name(actor) %><%= t(".declared_model", model: actor.model) if actor.model %><% if actor.order %><br><%= t(".by_your_order", order: actor.order) %><% end %></span><% end %></span>
-          </li>
-        <% end %>
-      </ol>
+      <%= render "stories/history", record: @story %>
     </section>
   </div>
 </main>

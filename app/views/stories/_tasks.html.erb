@@ -2,10 +2,9 @@
     A click on a task's text ticks it, so correcting it is the pencil, shown on hover or focus. %>
 <% tasks = record.tasks.to_a %>
 <% editable = !story.archived %>
-<div class="task-head">
-  <%= content_tag heading, t(".tasks"), class: "story-heading" %>
-  <% if tasks.any? %><span class="task-count"><%= t(".count", done: tasks.count(&:done), total: tasks.size) %></span><% end %>
-</div>
+<%= content_tag heading, class: "story-heading task-head" do %>
+  <%= t(".tasks") %><% if tasks.any? %> <span class="task-count"><%= t(".count", done: tasks.count(&:done), total: tasks.size) %></span><% end %>
+<% end %>
 <% if tasks.any? %>
   <ol class="tasks">
     <% tasks.each do |task| %>

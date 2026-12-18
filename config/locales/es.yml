@@ -831,6 +831,7 @@ es:
       block: "Bloquear"
       none: "Ninguno"
     facts:
+      archived: "Archivada"
       date: "Fecha"
       date_help: "Opcional. Dice si la entrega va tarde."
       no_points: "Un bug o un chore no llevan puntos: no cuentan en la velocidad."
@@ -851,6 +852,10 @@ es:
       iteration_off: "la iteración %{iteration} es libre y falta %{missing}"
       iteration_full: "la iteración %{iteration} está llena y falta %{missing}"
       arrives: "Llegaría el %{day}"
+    history:
+      all: "Ver todo el historial (%{count})"
+      declared_model: " · modelo declarado: %{model}"
+      by_your_order: "Por tu orden, según el agente: «%{order}»"
     holds:
       holds: "Bloquea"
     labels:
@@ -878,6 +883,7 @@ es:
       note: "Nota"
       save: "Guardar"
     notes:
+      notes: "Notas"
       placeholder: "Escribe una nota"
       new_note: "Nueva nota"
       save: "Guardar nota"
@@ -892,7 +898,7 @@ es:
       done: "Listo"
     open:
       title: "Título"
-      notes: "Notas"
+      history: "Historial"
     toolbar:
       actions: "Acciones de #%{number}"
       top: "Hasta arriba"
@@ -950,7 +956,6 @@ es:
       archived: "Archivada"
       restore: "Restaurar"
       rejected: "Rechazada:"
-      notes: "Notas"
       details: "Detalles"
       arrival: "Llegada"
       iteration: "Iteración"
@@ -958,8 +963,6 @@ es:
       out_of_panels: "Fuera de los paneles hasta restaurarla."
       history: "Historial"
       latest_first: "lo más reciente primero"
-      declared_model: " · modelo declarado: %{model}"
-      by_your_order: "Por tu orden, según el agente: «%{order}»"
     images:
       images: "Imágenes"
       open: "Abrir %{image}"
@@ -969,7 +972,7 @@ es:
       kinds: "PNG, JPEG, WebP o GIF, hasta 10 MB"
     tasks:
       tasks: "Tareas"
-      count: "%{done} de %{total}"
+      count: "%{done}/%{total}"
       placeholder: "Nueva tarea"
       add: "Agregar"
       new_tasks: "Tareas nuevas de #%{number}"

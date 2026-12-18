@@ -1,10 +1,10 @@
 <%# Read only: what waits for this story is changed on the story that waits. %>
 <% waiting = record.waiting_stories %>
 <% if waiting.any? %>
-  <div class="fact">
+  <p class="story-holds">
     <span class="label"><%= t(".holds") %></span>
-    <div class="holds">
+    <span class="holds">
       <%= safe_join(waiting.map { |other| link_to other.reference_from(record.project_id), story_page_path(other), title: other.title }, ", ") %>
-    </div>
-  </div>
+    </span>
+  </p>
 <% end %>

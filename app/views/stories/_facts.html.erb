@@ -1,5 +1,7 @@
-<%# One line under the title: the type as one control, the points and the epic. The date of a release goes under it. %>
+<%# One line under the title: the state in an open story, the type as one control, the points and the epic.
+    The date of a release goes under it. The page says the state beside its title instead. %>
 <div class="story-data">
+  <% if local_assigns[:state] %><span class="story-state"><%= story.archived ? t(".archived") : story.state.capitalize %></span><% end %>
   <%= render "stories/type", story:, record: %>
   <% if story.feature? || @state.choosing_points?(story) %>
     <%= render "stories/points", story:, record:, type: ("feature" if @state.choosing_points?(story)) %>
