@@ -36,19 +36,31 @@ RSpec.describe "The tasks of a story", type: :request do
     expect(tasks.map(&:last)).to eq(%w[Primera Segunda Tercera])
   end
 
-  it "says nothing of tasks while there are none, and offers to add them" do
+  it "says nothing of tasks while there are none, and has a field always there to add them, with its button" do
     get story_path(story)
 
     expect(page.at_css(".task-head").text.squish).to eq("Tareas")
-    expect(page.at_css(".task-add summary").text.squish).to eq("Agregar tareas, una por línea")
+    field = page.at_css("#tasks-of-#{story.id} textarea")
+    expect(field["placeholder"]).to eq("Nueva tarea")
+    expect(page.at_css("#tasks-of-#{story.id} [type=submit]")["value"]).to eq("Agregar")
+    expect(page.at_css("#tasks-of-#{story.id}").ancestors("details")).to be_empty
   end
 
-  it "shows them in the open story too, where adding is beside the heading" do
+  it "shows them in the open story too, with the field at the end" do
     run(:AddTasks, story.id, text: "[x] Uno\n[x] Dos\nTres")
     add("Cuatro", from: project_path(project, open: story.id))
 
-    expect(page.at_css("#open-#{story.id} .task-head").text.squish).to eq("Tareas 2 de 4 Agregar")
+    expect(page.at_css("#open-#{story.id} .task-head").text.squish).to eq("Tareas 2 de 4")
     expect(page.css("#open-#{story.id} .task-body").map(&:text)).to eq(%w[Uno Dos Tres Cuatro])
+    expect(page.at_css("#open-#{story.id} .tasks").next_element["id"]).to eq("tasks-of-#{story.id}")
+  end
+
+  it "corrects and removes a task with icons that say what they do" do
+    run(:AddTasks, story.id, text: "Uno")
+    get story_path(story)
+
+    names = page.css(".task .tool").map { [ it["aria-label"], it["data-tip"] ] }
+    expect(names).to eq([ [ "Corregir la tarea: Uno", "Corregir" ], [ "Quitar la tarea: Uno", "Quitar" ] ])
   end
 
   it "checks a task and opens it again, and the history tells both" do
@@ -152,7 +164,7 @@ RSpec.describe "The tasks of a story", type: :request do
     expect { submit(form, { _method: "patch", done: "1" }) }.not_to change(Event, :count)
     expect(notice).to include("Está archivada.")
     expect(page.at_css(".task input[type=checkbox]")["disabled"]).to be_present
-    expect(page.css(".task-add, .task-correct, .task button")).to be_empty
+    expect(page.css(".task-add-form, .task-correct, .task button")).to be_empty
     expect(run(:AddTasks, story.id, text: "Dos")).to refused(:archived)
   end
 

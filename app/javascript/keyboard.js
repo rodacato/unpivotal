@@ -111,9 +111,10 @@ function leave(event, form) {
   return true
 }
 
-// Adding a label or taking one away leaves the focus in the field of the labels, so the next one is typed at once.
+// Adding a label or a task, or taking a label away, leaves the focus in its field, so the next one is typed at once.
 document.addEventListener("submit", (event) => {
-  const field = event.target.closest?.(".labels")?.querySelector(".label-field")
+  const form = event.target
+  const field = form.matches?.(".task-add-form") ? form.querySelector(".task-new") : form.closest?.(".labels")?.querySelector(".label-field")
   if (field && !event.defaultPrevented) focusAfterVisit(() => document.getElementById(field.id))
 })
 
