@@ -73,6 +73,13 @@ RSpec.describe "The board", type: :request do
       expect(form.at_css("details.add-fold #add-description-icebox")).to be_present
     end
 
+    it "has beside the points the line that says why a bug or a chore has none" do
+      get project_path(project, adding: "icebox")
+      data = page.at_css("form.add .story-data")
+
+      expect(data.at_css(".add-points + .add-no-points").text).to eq("Un bug o un chore no llevan puntos: no cuentan en la velocidad.")
+    end
+
     it "sits where the story will enter: after the stories of the Backlog" do
       add_story(project, "Ya estaba")
       get project_path(project, adding: "backlog")
@@ -327,6 +334,17 @@ RSpec.describe "The board", type: :request do
       expect { submit(type.call, { _method: "patch", type: "bug" }) }.not_to change(Event, :count)
 
       expect(page.at_css("#type-#{story.id} [selected]")["value"]).to eq("bug")
+    end
+
+    it "says in the place of the points that a bug or a chore does not count toward velocity" do
+      data = -> { page.at_css("#open-#{story.id} .story-data") }
+      expect(data.call.text).not_to include("no cuentan en la velocidad")
+
+      %w[bug chore].each do |type|
+        submit(page.at_css("#type-#{story.id}").ancestors("form").first, { _method: "patch", type: })
+        expect(data.call.at_css(".points")).to be_nil
+        expect(data.call.at_css(".label").text).to eq("Un bug o un chore no llevan puntos: no cuentan en la velocidad.")
+      end
     end
 
     it "asks for points when a bug of the plan becomes a feature" do
