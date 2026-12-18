@@ -15,12 +15,27 @@ RSpec.describe Velocity do
     expect(velocity({ 1116 => 6, 1123 => 6, 1130 => 6, 1207 => 30 }).points).to eq(6)
   end
 
-  it "uses the starting velocity for the weeks that are missing, and says so" do
-    new_project = velocity({}, today: Date.new(2026, 11, 5))
-    one_week_closed = velocity({ 1109 => 8 }, today: Date.new(2026, 11, 16))
+  it "is the starting velocity before any week counts, and says so" do
+    expect(velocity({}, today: Date.new(2026, 11, 5))).to have_attributes(points: 5, still_starting: true, idle: false)
+  end
 
-    expect(new_project).to have_attributes(points: 5, still_includes_starting: true, idle: false)
-    expect(one_week_closed).to have_attributes(points: 6, still_includes_starting: true)
+  it "is the first closed week alone once it counts, without the starting velocity" do
+    expect(velocity({ 1109 => 40 }, today: Date.new(2026, 11, 16))).to have_attributes(points: 40, still_starting: false)
+  end
+
+  it "is the mean of two closed weeks while only two count" do
+    expect(velocity({ 1109 => 8, 1116 => 3 }, today: Date.new(2026, 11, 23)).points).to eq(5)
+  end
+
+  it "says it is still settling while one or two weeks count, and no longer once three do" do
+    settling = [ Date.new(2026, 11, 16), Date.new(2026, 11, 23), Date.new(2026, 11, 30) ].map { |today| velocity({}, today:).still_settling }
+
+    expect(settling).to eq([ true, true, false ])
+    expect(velocity({}, today: Date.new(2026, 11, 5)).still_settling).to be(false)
+  end
+
+  it "drops to one after a first closed week at zero, with its rhythm kept until three" do
+    expect(velocity({}, today: Date.new(2026, 11, 16))).to have_attributes(points: 1, still_starting: false, idle: false)
   end
 
   it "does not count the partial first week" do
@@ -35,6 +50,12 @@ RSpec.describe Velocity do
     skipped = [ Date.new(2026, 11, 23) ]
 
     expect(velocity({ 1109 => 3, 1116 => 9, 1123 => 0, 1130 => 9 }, skipped:).points).to eq(7)
+  end
+
+  it "keeps the starting velocity while every closed week is off" do
+    skipped = [ Date.new(2026, 11, 9) ]
+
+    expect(velocity({}, today: Date.new(2026, 11, 16), skipped:)).to have_attributes(points: 5, still_starting: true)
   end
 
   it "has no recent rhythm after three weeks at zero, and is never below one" do
