@@ -9,4 +9,9 @@ class Epic < ApplicationRecord
   validates :description, length: { maximum: 2_000 }
 
   scope :in_order, -> { order(:position, :id) }
+
+  # The stories of its project that it could still take: neither accepted, archived nor already in it.
+  def stories_to_bring
+    project.stories.kept.where.not(state: "accepted").where.not(id: stories.select(:id)).order(:number)
+  end
 end

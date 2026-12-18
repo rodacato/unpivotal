@@ -39,6 +39,7 @@
                   form: { class: "button_to", data: { turbo_action: "replace" } }, "aria-label": t(".down_named", epic: epic.name) %>
           <% end %>
         </div>
+        <%= render "projects/epic_stories", epic: %>
       </div>
     <% end %>
   </section>

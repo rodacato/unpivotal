@@ -17,7 +17,10 @@ Rails.application.routes.draw do
     resources :stories, only: :create
     resource :selection, only: :update
     resources :epics, only: %i[create update] do
-      patch :move, on: :member
+      member do
+        patch :move
+        patch :bring
+      end
     end
   end
 

@@ -20,7 +20,31 @@ class EpicsController < ApplicationController
     redirect_to same_view, status: :see_other
   end
 
+  # Puts a story of this project in the epic, found by its #N or by its whole title. The number of another project's
+  # story finds nothing here. An accepted one may join, as from its own Epic line; the list only suggests open ones.
+  def bring
+    epic = project.epics.find(params[:id])
+    text = params[:story].to_s.strip
+    number = story_number(text)
+    story = number ? project.stories.find_by(number:) : story_titled(epic, text)
+    return refuse(Stories::Domain::Refusal.new(:story_not_in_project), words: { number: }) if number && !story
+    return refuse(Stories::Domain::Refusal.new(:story_number_missing)) unless story
+
+    answer Stories::UseCases::ChangeEpic.new.call(story.id, epic_id: epic.id, actor: Current.actor), emptied: "epic-bring-#{epic.id}"
+  end
+
   private
+
+  # "#12 Pagar con tarjeta", "#12" or a bare "12" name story 12. A title that starts with a number, as "3 pagos", does not.
+  def story_number(text)
+    (text[/\A#(\d+)\b/, 1] || text[/\A(\d+)\z/, 1])&.to_i
+  end
+
+  # A whole title, whatever its capitals, among the stories the epic can take. Two with the same title name neither.
+  def story_titled(epic, text)
+    found = epic.stories_to_bring.where("lower(title) = ?", text.downcase).limit(2).to_a
+    found.first if found.one?
+  end
 
   def project
     @project ||= Project.find(params[:project_id])
