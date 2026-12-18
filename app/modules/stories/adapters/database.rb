@@ -43,7 +43,7 @@ module Stories
 
           numbers = { before: story.number, after: back_to ? take_alias(story, to, back_to) : take_number(to) }
           story.update!(project: to, number: numbers[:after], **columns_of(change.story, archived_at: nil))
-          StoryAlias.create!(project: from, number: numbers[:before], story:, created_at: now) unless back_to
+          StoryAlias.create!(project: from, number: numbers[:before], story:, created_at: now)
           carry_labels(story, from:, to:, now:)
           arrived = lists.put(change.story, change.place)
           save_place(story, arrived.in(change.story.list))
@@ -251,7 +251,7 @@ module Stories
         project.next_number.tap { |number| project.update_columns(next_number: number + 1) }
       end
 
-      # An undo gives the story back the number it had there. The one it took in the project it leaves stays used.
+      # An undo gives the story back the number it had there. The one it took in the project it leaves stays as an alias.
       def take_alias(story, project, number)
         StoryAlias.find_by!(story:, project:, number:).delete
         number

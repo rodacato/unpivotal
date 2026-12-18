@@ -5,6 +5,11 @@ module ApplicationHelper
     tag.svg(tag.use(href: "#icon-#{name}"), width: size, height: size, class: "icon", **meaning)
   end
 
+  # The address of a story's page: its project and the number it shows there (ADR 0006).
+  def story_page_path(story, **options)
+    project_story_page_path(story.project_id, story.number, **options)
+  end
+
   def on_board?
     controller_name == "projects" && action_name == "show"
   end

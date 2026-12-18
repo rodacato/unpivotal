@@ -15,7 +15,7 @@ RSpec.describe "Lessons", type: :request do
   end
 
   def write(body, **mark)
-    get story_path(story)
+    get page_of(story)
     submit(page.at_css("#note-of-#{story.id}"), { body:, **mark })
   end
 
@@ -31,7 +31,7 @@ RSpec.describe "Lessons", type: :request do
   it "keep the mark that another window gave them when an old page corrects the text" do
     write("La pasarela cobra dos vezes.")
     note = story.notes.first
-    get story_path(story)
+    get page_of(story)
     old_page = page.at_css("#note-#{note.id} form")
     run(:CorrectNote, note.id, body: note.body, was: note.body, lesson: true)
     submit(old_page, { _method: "patch", body: "La pasarela cobra dos veces.", was: note.body, was_lesson: "" })
@@ -48,7 +48,7 @@ RSpec.describe "Lessons", type: :request do
   it "stop being one when the mark is taken off, and the text stays" do
     write("La pasarela cobra dos veces.", lesson: "1")
     note = story.notes.first
-    get story_path(story)
+    get page_of(story)
     expect(page.at_css("#note-#{note.id} .label").text).to include("Aprendizaje")
     submit(page.at_css("#note-#{note.id} form"), { _method: "patch", body: note.body, was: note.body, was_lesson: "1" })
 

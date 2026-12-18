@@ -171,7 +171,7 @@ RSpec.describe "The board", type: :request do
     get project_path(project)
 
     expect(page.at_css(".left-off").text.squish).to eq("Dónde me quedé: ##{story.number} · hoy 10:00")
-    expect(page.at_css(".left-off")["href"]).to eq(story_path(story))
+    expect(page.at_css(".left-off")["href"]).to eq(page_of(story))
   end
 
   describe "the states" do
@@ -319,7 +319,7 @@ RSpec.describe "The board", type: :request do
       arrow = row(story).at_css(".row-arrow")
 
       expect(%w[aria-expanded aria-label tabindex aria-hidden].map { arrow[it] }).to eq([ "true", "Cerrar ##{story.number}", nil, nil ])
-      expect(page.at_css("#open-#{story.id} a[href='#{story_path(story)}']")).to be_present
+      expect(page.at_css("#open-#{story.id} a[href='#{page_of(story)}']")).to be_present
     end
 
     it "stays open after each change" do
@@ -399,7 +399,7 @@ RSpec.describe "The board", type: :request do
       expect(row(story).at_css(".blocked").text.squish).to eq("Sin Start · Espera a Infraestructura")
       expect(row(story).css("button")).to be_empty
 
-      get story_path(story)
+      get page_of(story)
       press("Quitar el bloqueo: Espera a Infraestructura")
       expect(page.at_css(".history").text.squish).to include("Ya no espera: Espera a Infraestructura", "Bloqueada: Espera a Infraestructura")
       expect(page.css("button").map(&:text)).to include("Start")
@@ -416,7 +416,7 @@ RSpec.describe "The board", type: :request do
       expect(page.at_css("#open-#{other.id} .note").text).not_to include("Dónde me quedé")
       expect(page.at_css("#open-#{story.id} .story-left-off").text.squish).to eq("Dónde me quedé hoy 11:00 · «Falta el caso vacío.»")
       expect(page.at_css("#open-#{other.id} .story-left-off")).to be_nil
-      get story_path(other)
+      get page_of(other)
       expect(page.at_css(".strip .left-off").text.squish).to eq("Dónde me quedé: ##{story.number} · hoy 11:00")
     end
 
@@ -425,7 +425,7 @@ RSpec.describe "The board", type: :request do
       get project_path(project, open: story.id)
       expect(order.call(page.at_css("#open-#{story.id}"))).to eq(%w[Bloqueos Descripción Tareas Etiquetas Notas])
 
-      get story_path(story)
+      get page_of(story)
       expect(order.call(page.at_css(".story-page-body"))).to eq(%w[Bloqueos Descripción Imágenes Tareas Etiquetas Notas])
     end
 
@@ -472,17 +472,17 @@ RSpec.describe "The board", type: :request do
     end
 
     it "offers its #N to copy the address of its page, open in its panel and on its page" do
-      [ project_path(project, open: story.id), story_path(story) ].each do |path|
+      [ project_path(project, open: story.id), page_of(story) ].each do |path|
         get path
         number = page.at_css("button.number-copy")
 
         expect([ number.text, number["aria-label"], number["data-copy-link-path-value"] ])
-          .to eq([ "##{story.number}", "Copiar el enlace de ##{story.number}", story_path(story) ])
+          .to eq([ "##{story.number}", "Copiar el enlace de ##{story.number}", page_of(story) ])
       end
     end
 
     it "shows its title once on its own page, and it is edited there" do
-      get story_path(story)
+      get page_of(story)
 
       expect(page.css("main textarea[aria-label='Título']").size).to eq(1)
       expect(page.at_css(".story-page-head textarea").text.strip).to eq(story.title)
@@ -502,7 +502,7 @@ RSpec.describe "The board", type: :request do
 
     it "keeps each list in its place, so a second click where the first went does not move it again" do
       idea = add_story(project, "Idea", panel: "icebox", points: 2)
-      get story_path(idea)
+      get page_of(idea)
       slots = -> { page.at_css(".toolbar").css(".tool").first(6).map { it["aria-label"] } }
       expect(slots.call).to eq([ "Pasar a Current", "Mandar al Backlog", "En el Icebox", nil, nil, nil ])
 
@@ -525,7 +525,7 @@ RSpec.describe "The board", type: :request do
 
     it "offers only the Icebox to a feature without points, and says what it needs" do
       idea = add_story(project, "Sin puntos", panel: "icebox", points: nil)
-      get story_path(idea)
+      get page_of(idea)
 
       expect(page.at_css(".toolbar").css("button:not(.menu-item)").map { it["aria-label"] }).to eq([])
       said = page.at_css(".toolbar").css(".tool-off[role=img]")
@@ -546,7 +546,7 @@ RSpec.describe "The board", type: :request do
       press("Archivar ##{story.number}")
       expect(row(story)).to be_nil
 
-      get story_path(story)
+      get page_of(story)
       press("Restaurar")
       get project_path(project)
       expect(row(story)).to be_present
@@ -560,7 +560,7 @@ RSpec.describe "The board", type: :request do
     run(:WriteNote, planned.id, body: "Una nota")
     open = { open: "#{delivered.id},#{planned.id}", rejecting: delivered.id }
 
-    [ project_path(project, adding: "icebox", **open), root_path(open), story_path(planned) ].each do |path|
+    [ project_path(project, adding: "icebox", **open), root_path(open), page_of(planned) ].each do |path|
       get path
       forms = page.css("main form")
       expect(forms.size).to be > 5
@@ -608,7 +608,7 @@ RSpec.describe "The board", type: :request do
   describe "the full page" do
     it "tells the history, newest first, with the reason of a Reject" do
       story = take(add_story(project), "start", "finish", "deliver", "reject")
-      get story_path(story)
+      get page_of(story)
 
       expect(page.css(".history li > span").map(&:text)).to eq(
         [ "Reject: Falta el caso vacío.", "Deliver", "Finish", "Start", "Creada en el Backlog" ]

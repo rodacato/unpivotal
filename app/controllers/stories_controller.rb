@@ -7,11 +7,19 @@ class StoriesController < ApplicationController
 
   before_action :set_story, only: :show
 
+  # A number the story left in a project leads to where it is now, by a redirect no browser keeps: an undo moves it
+  # back. A number that no story of the project has, nor left, answers as a story that does not exist.
   def show
+    return redirect_to(moved_to) unless @story
+
     @project = @story.project
     session[:project_id] = @project.id
     @board = Board.new(@project, today: Date.current)
     @state = BoardState.from(params)
+  end
+
+  def by_id
+    redirect_to page_of(Story.find(id))
   end
 
   def create
@@ -109,7 +117,19 @@ class StoriesController < ApplicationController
   end
 
   def set_story
-    @story = Story.find(id)
+    @story = Project.find(params[:project_id]).stories.find_by(number: params[:number])
+  end
+
+  def moved_to
+    left = StoryAlias.find_by!(project_id: params[:project_id], number: params[:number])
+    page_of(left.story)
+  end
+
+  # A change made from the page of a story that just moved comes back through here, so its notice and Deshacer wait.
+  # The query goes on as text: as options of the route, script_name or anchor would rewrite the address itself.
+  def page_of(story)
+    flash.keep
+    [ helpers.story_page_path(story), request.query_string.presence ].compact.join("?")
   end
 
   def points
@@ -119,7 +139,7 @@ class StoriesController < ApplicationController
   # Without the screen it came from, the story's own page asks, so the question is never lost.
   def asking_to_finish
     back = same_view(add: { finishing: id })
-    back == root_path ? story_path(id, finishing: id) : back
+    back == root_path ? helpers.story_page_path(Story.find(id), finishing: id) : back
   end
 
   # Runs a change of the plan, and keeps for the next screen which stories it took to another week (rules 14 and 16).

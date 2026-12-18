@@ -5,7 +5,7 @@
   <%= type_icon(facts.type) %>
   <span class="row-points"><%= facts.estimate || ("–" unless facts.feature?) %></span>
   <div class="row-text">
-    <%= link_to story, class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
+    <%= link_to story_page_path(story), class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
     <%= render "stories/row_labels", record: story %>
     <div class="row-facts">
       <% if facts.accepted? %>
@@ -20,5 +20,5 @@
     <%= render "stories/points", story: facts, record: story, in_row: true if facts.unestimated? && !facts.archived %>
   </div>
   <% if elsewhere %><%= link_to story.project.name, story.project, class: "row-project" %><% end %>
-  <div class="<%= "row-end" if elsewhere %> found-steps"><%= render "stories/next_step", story: facts, record: story, reject_path: story_path(story, rejecting: story.id) %></div>
+  <div class="<%= "row-end" if elsewhere %> found-steps"><%= render "stories/next_step", story: facts, record: story, reject_path: story_page_path(story, rejecting: story.id) %></div>
 </div>

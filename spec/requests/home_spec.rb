@@ -137,7 +137,7 @@ RSpec.describe "My work", type: :request do
     get root_path
     expect(page.at_css(".switcher-back")).to be_nil
 
-    get story_path(add_story(garden, "Regar"))
+    get page_of(add_story(garden, "Regar"))
     get root_path
     expect(page.at_css(".switcher-back")["href"]).to eq(project_path(garden))
   end

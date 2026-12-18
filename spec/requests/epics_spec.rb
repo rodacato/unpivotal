@@ -24,7 +24,7 @@ RSpec.describe "Epics", type: :request do
   end
 
   def choose_epic(story, epic)
-    get story_path(story)
+    get page_of(story)
     form = page.at_css("form[action='#{epic_story_path(story)}']")
     submit(form, hidden(form).merge("epic_id" => epic&.id.to_s))
   end
@@ -126,7 +126,7 @@ RSpec.describe "Epics", type: :request do
     create_project(name: "Tienda en línea").epics.create!(name: "Catálogo", position: 1)
     story = add_story(cafe)
 
-    get story_path(story)
+    get page_of(story)
     expect(page.css("select#epic-#{story.id} option").map(&:text)).to eq([ "Sin epic", "Pagos" ])
 
     choose_epic(story, epic)
@@ -176,7 +176,7 @@ RSpec.describe "Epics", type: :request do
     story = add_story(cafe)
     run(:ChangeEpic, story.id, epic_id: epic.id)
 
-    get story_path(story)
+    get page_of(story)
     press("Pasar a Tienda en línea")
 
     expect(story.reload).to have_attributes(project: shop, epic: nil)
@@ -198,7 +198,7 @@ RSpec.describe "Epics", type: :request do
     expect(notice).to start_with("##{story.number} quedó en el epic Pagos.")
     expect(epics_panel.at_css("#epic-#{epic.id} .epic-open")).to be_present
 
-    get story_path(story)
+    get page_of(story)
     expect(history.first(2)).to eq([ "Epic: Pagos", "Creada en el Icebox" ])
   end
 

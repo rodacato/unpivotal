@@ -26,7 +26,7 @@ other projects are moving, even if it never sees what. The owner also prefers nu
 - **Moving (rule 10).** The story takes the next number of its new project. Its old number stays reserved as an alias,
   `(project_id, number, story_id)`, which search and links resolve, and the move event keeps both. A move locks both
   projects in the order of their ids. Undoing it (rule 5) gives the story back its old number and deletes that alias; the
-  number it took in the other project stays used.
+  number it took in the other project becomes an alias in turn, so a link copied meanwhile still reaches it.
 - **References.** "After #142" in a move, and any number an agent sends, is read in the project named, never through an
   alias.
 - **Search (rule 30).** A number finds every match within the scope searched, each with its project. Scope is applied before
@@ -37,9 +37,11 @@ other projects are moving, even if it never sees what. The owner also prefers nu
   its number must not come back. The cost is a gap in each project once. Events are not touched.
 - **Aliases arrive with moving.** Moving between projects (rule 10) was not built when the numbers were, so nothing had an
   old number yet. `story_aliases` and what this record says of moves come with rule 10.
-- **Addresses** stay `/stories/:id`, by id, for now. (They were `/historias/:id` until every route moved to English in
-  December 2026; the old address redirects.) Changing them gives no daily benefit yet and brings redirects that must
-  respect scope.
+- **Addresses** of a story's page are `/projects/:project_id/stories/:number` since December 2026, so the address and the
+  number shown agree. They first stayed `/stories/:id`, which still opens the page with a redirect, as does a number the
+  story left in a project it moved from. No redirect is permanent: an undo moves the story back, and a browser would
+  keep the old way. Everything else the page sends, as its changes, still names the id.
+  A number that no story of the project has, nor left, answers 404, as an id that does not exist.
 
 ## Consequences
 
@@ -47,7 +49,6 @@ other projects are moving, even if it never sees what. The owner also prefers nu
   leave aliases until moving between projects exists: "El lunes quiero encontrar la historia correcta, abrir mis enlaces y
   copiar el resumen sin ambigüedades." Addresses were left as she asked; aliases were not, because moving is already part
   of V1.
-- The address and the visible number differ until the addresses change.
 - Numbers per project do not isolate a token by themselves: `/mcp` still shows ids of events, notes and blockers. That is
   separate work, and N7 is not promised beyond what its check covers.
 - A number no longer protects an agent that names the wrong project. With global numbers, a number of another project
@@ -59,4 +60,5 @@ other projects are moving, even if it never sees what. The owner also prefers nu
 
 A `#N` in a note or a copied summary opens a story other than the one meant, a number repeats or comes back in one project,
 or a limited token gets anything but "does not exist" for a story outside its scope. Going back shows the id again and drops
-the number; stories created since then show a different number, and since the addresses did not change, no link breaks.
+the number; stories created since then show a different number, and addresses go back to the id, which every saved link by number
+would then have to reach through a redirect.

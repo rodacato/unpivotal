@@ -11,7 +11,7 @@ RSpec.describe "The labels of a story", type: :request do
     log_in
   end
 
-  def label(text, from: story_path(story))
+  def label(text, from: page_of(story))
     get from
     submit(page.at_css("#label-add-#{story.id}"), { name: text })
   end
@@ -52,7 +52,7 @@ RSpec.describe "The labels of a story", type: :request do
     run(:AddLabel, story.id, text: "pagos")
     run(:AddLabel, story.id, text: "inicio")
     2.times do
-      get story_path(story)
+      get page_of(story)
       form = page.at_css(".chip form")
       submit(form, form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] })
     end
@@ -65,7 +65,7 @@ RSpec.describe "The labels of a story", type: :request do
   it "suggests the labels of its own project only" do
     run(:AddLabel, add_story(cafe, "Propina").id, text: "pagos")
     run(:AddLabel, add_story(other, "Contrato").id, text: "legal")
-    get story_path(story)
+    get page_of(story)
 
     expect(page.css("#labels-of-#{story.id} option").map { |option| option["value"] }).to eq([ "pagos" ])
   end
@@ -135,7 +135,7 @@ RSpec.describe "The labels of a story", type: :request do
   it "keeps the labels of an archived story, and offers no change to them" do
     run(:AddLabel, story.id, text: "pagos")
     run(:Archive, story.id)
-    get story_path(story)
+    get page_of(story)
 
     expect(chips).to eq([ "pagos" ])
     expect(page.at_css("#label-add-#{story.id}")).to be_nil

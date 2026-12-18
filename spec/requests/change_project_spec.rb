@@ -18,7 +18,7 @@ RSpec.describe "Moving a story to another project", type: :request do
     submit(form, form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }.merge(changed))
   end
 
-  def move_to(project, from: story_path(story))
+  def move_to(project, from: page_of(story))
     get from
     press(page.css("form[action='#{project_story_path(story)}']").find { |form| form.at_css("input[name=project_id]")["value"] == project.id.to_s })
   end
@@ -32,7 +32,7 @@ RSpec.describe "Moving a story to another project", type: :request do
   def history = page.css(".history li > span").map { |line| line.text.squish }
 
   it "offers only the other projects of its space" do
-    get story_path(story)
+    get page_of(story)
 
     expect(page.css("details.menu button").map(&:text)).to include("Pasar a Tienda en línea")
     expect(page.text).not_to include("Pasar a Mis pendientes")
@@ -46,7 +46,7 @@ RSpec.describe "Moving a story to another project", type: :request do
     expect(story.reload).to have_attributes(project: shop, number: 2, list: "icebox", state: "unstarted")
     expect(titles(shop, "icebox")).to eq([ "Pagar con tarjeta guardada", "Catálogo" ])
     expect(notice).to start_with("#2 pasó a Tienda en línea, arriba del Icebox. Antes era Cafetería Nube ##{old}.")
-    get story_path(story)
+    get page_of(story)
     expect(history.first).to eq("Pasa a Tienda en línea, al Icebox. Antes era Cafetería Nube ##{old}")
   end
 
@@ -77,15 +77,16 @@ RSpec.describe "Moving a story to another project", type: :request do
     expect(shop.labels.map(&:name)).to eq(%w[pagos tarjetas])
   end
 
-  it "goes back on undo with its number, its place, its state and its labels, and its old number is no alias any more" do
+  it "goes back on undo with its number, its place, its state and its labels, and leaves an alias only for the number it took" do
     old = story.number
     run(:AddLabel, story.id, text: "pagos")
     move_to(shop)
+    taken = story.reload.number
     press(page.at_css(".notice-undo").ancestors("form").first)
 
     expect(story.reload).to have_attributes(project: cafe, number: old, list: "current", state: "started")
     expect(story.labels.map { |label| [ label.project, label.name ] }).to eq([ [ cafe, "pagos" ] ])
-    expect(StoryAlias.count).to eq(0)
+    expect(StoryAlias.pluck(:project_id, :number, :story_id)).to eq([ [ shop.id, taken, story.id ] ])
     expect(shop.labels).to be_empty
     expect(shop.reload.next_number).to eq(3)
   end
@@ -112,7 +113,7 @@ RSpec.describe "Moving a story to another project", type: :request do
   end
 
   it "refuses a project of another space, whatever the form says, and changes nothing" do
-    get story_path(story)
+    get page_of(story)
     press(page.at_css("form[action='#{project_story_path(story)}']"), "project_id" => job.id.to_s)
 
     expect(notice).to include("Ese proyecto es de otro espacio, y una historia nunca cambia de espacio.")
@@ -123,7 +124,7 @@ RSpec.describe "Moving a story to another project", type: :request do
   it "moves nothing accepted or archived, and offers nothing either" do
     accepted = take(add_story(cafe, "Hecha"), "start", "finish", "deliver", "accept")
     archived = add_story(cafe, "Vieja").tap { |old| run(:Archive, old.id) }
-    get story_path(accepted)
+    get page_of(accepted)
 
     expect(page.text).not_to include("Pasar a Tienda en línea")
     expect(run(:ChangeProject, accepted.id, project_id: shop.id)).to refused(:accepted_stays)

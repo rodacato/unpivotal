@@ -12,7 +12,7 @@ RSpec.describe "A story that waits for another", type: :request do
   end
 
   def block(text, waiting: story)
-    get story_path(waiting)
+    get page_of(waiting)
     submit(page.at_css("#block-#{waiting.id}"), { reason: text })
   end
 
@@ -35,7 +35,7 @@ RSpec.describe "A story that waits for another", type: :request do
 
   it "says on its page that it has no Start while it is blocked" do
     block("##{blocking.number}")
-    get story_path(story)
+    get page_of(story)
 
     expect(page.at_css(".blockers .help").text.squish).to eq("Sin Start mientras siga bloqueada.")
   end
@@ -43,7 +43,7 @@ RSpec.describe "A story that waits for another", type: :request do
   it "says nothing of Start on a blocked idea of the Icebox, which has no Start either way" do
     idea = add_story(project, "Pagar con vales", panel: "icebox")
     run(:Block, idea.id, reason: "Espera los precios")
-    get story_path(idea)
+    get page_of(idea)
 
     expect(page.at_css(".blockers .help")).to be_nil
     expect(page.text).not_to include("Sin Start")
@@ -54,7 +54,7 @@ RSpec.describe "A story that waits for another", type: :request do
     block("##{blocking.number}")
 
     expect(blocked_text).to eq("Bloqueada por ##{blocking.number}")
-    get story_path(story)
+    get page_of(story)
     expect(page.at_css(".blockers .help").text.squish).to eq("Ya empezó: el bloqueo solo avisa.")
   end
 
@@ -64,7 +64,7 @@ RSpec.describe "A story that waits for another", type: :request do
     expect(blocked_text).to eq("")
     expect(row(story).css("button").map(&:text)).to include("Start")
 
-    get story_path(story)
+    get page_of(story)
     expect(page.at_css(".blocker-paused").text.squish).to eq("En pausa: ##{blocking.number} ya no está abierta")
 
     run(:Undo, blocking.events.last.id)
@@ -150,7 +150,7 @@ RSpec.describe "A story that waits for another", type: :request do
 
   describe "the story that it waits for" do
     def holds(on = blocking)
-      get story_path(on)
+      get page_of(on)
       page.css(".fact").find { |fact| fact.at_css(".label")&.text == "Bloquea" }&.at_css(".holds")&.text.to_s.squish
     end
 
