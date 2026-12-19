@@ -81,9 +81,6 @@ This repo has no deploy tooling yet.
 - **Never pass it as `GH_TOKEN`** in the Compose environment: an environment
   variable beats the stored login, shows up in `docker inspect`, and survives in the container's
   configuration.
-- **GitHub Projects owned by a user account are out of reach for fine-grained tokens.** If you
-  work a board from here, use a separate classic token with only `project`, `read:org` and
-  `read:discussion` for it, never a wider one.
 - **In Codespaces**, Codespaces provides its own `GITHUB_TOKEN`; step 3 is not needed.
 
 ## Troubleshooting
