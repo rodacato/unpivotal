@@ -158,5 +158,7 @@ RSpec.describe "My work", type: :request do
     get root_path
 
     expect(page.css("main a").map { |link| link["href"] }).to eq([ new_project_path, new_import_path ])
+    get new_import_path
+    expect(page.at_css("main").text).to include("Importar", "GitHub Projects")
   end
 end

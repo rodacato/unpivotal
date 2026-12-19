@@ -1,7 +1,7 @@
 <% content_for :title, t(".title") %>
 <main class="page">
   <section class="panel form-panel form-wide" aria-labelledby="import">
-    <div class="panel-head"><h1 class="panel-title" id="import"><%= t(".heading") %></h1></div>
+    <div class="panel-head"><h1 class="panel-title" id="import"><%= t(".title") %></h1></div>
     <%= form_with url: imports_path, multipart: true, class: "stacked-form" do |form| %>
       <%= render "problems" %>
       <p><%= t(".intro") %></p>
