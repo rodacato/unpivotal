@@ -1,7 +1,7 @@
 <%# The #N that copies its address, the history and what is not harmless, and Cerrar last. The page has its #N beside its
-    title and nothing to fold, so it starts at the moves: it has no list to drag in, nor does a touch screen drag. %>
+    title and nothing to fold. The moves are wherever a story is not dragged, which is everywhere but the board. %>
 <% page = local_assigns[:page] %>
-<% moves = page && !story.accepted? && !story.archived %>
+<% moves = !on_board? && !story.accepted? && !story.archived %>
 <% places = moves ? board.places_around(story) : {} %>
 <div class="toolbar" role="toolbar" aria-label="<%= t(".actions", number: record.number) %>">
   <%= copied_number(record, boxed: true) unless page %>
