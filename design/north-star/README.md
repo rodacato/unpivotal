@@ -109,9 +109,9 @@ What is built differs from the images on purpose in this:
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images
   have it solid. Only Accept is solid, because it is the owner's decision. The order says which one is next. An Icebox
-  row has no button. A feature without points shows the six glyphs of 0 1 2 3 5 8 where its button goes, in every
-  panel, so the Icebox is estimated by going down the list. They have no boxes: only the bars, in a darker blue, and a
-  written 0, which has no bars. The one under the pointer fills. Once chosen,
+  row has no button. A feature without points shows the five glyphs of 1 2 3 5 8 where its button goes, in every
+  panel, so the Icebox is estimated by going down the list. They have no boxes: only the bars, in a darker blue.
+  The images have a 0, which the scale no longer has. The one under the pointer fills. Once chosen,
   the points sit in the same column as in the other panels.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
@@ -139,7 +139,7 @@ What is built differs from the images on purpose in this:
   tasks before labels. The panel shows the last three events of the history, with a link to the page for all of them.
 - Against story-open, on purpose: the open story is white under its row, where the image tints it with the colour of its
   state; the row keeps the arrow pointing down, where the image has it up; the note form stays above the notes, as the
-  latest note is where the owner left off; a feature without points shows its six points in the Puntos line, unpressed;
+  latest note is where the owner left off; a feature without points shows its five points in the Puntos line, unpressed;
   and Bloqueos shows its blockers and the help on Start above its bar, which the image does not draw.
 - A feature dropped on the plan without points asks for them in that place.
 - In **Shortcuts**, a **Palabras** section, which the image does not draw, goes under the two columns: one line for

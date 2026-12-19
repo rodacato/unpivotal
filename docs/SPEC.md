@@ -48,8 +48,9 @@ Status and panel names stay in English in the interface.
    with which they asked, which stay in the history. An agent can finish a chore, which has no review.
 5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
    only during its own iteration.
-6. A feature needs an estimate (0, 1, 2, 3, 5, 8) to enter the Backlog or to start. Bugs and chores
-   carry no points. Starting a story from another list puts it at the top of Current.
+6. A feature needs an estimate (1, 2, 3, 5, 8) to enter the Backlog or to start. There is
+   no 0: work so small is a 1, or a task of another story. A story that got a 0 before keeps it. Bugs and chores carry
+   no points. Starting a story from another list puts it at the top of Current.
 7. A story stays in the list and the place where the owner drops it. An Icebox story also goes to the end of the Backlog
    with one action. A feature dropped in the plan without points asks for them in that place, and undoing the move returns
    both. Any story that is not accepted can move. One in progress that leaves Current is Unstarted again, and undoing

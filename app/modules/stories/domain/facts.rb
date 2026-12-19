@@ -21,6 +21,6 @@ module Stories
     Facts::TYPES = %w[feature bug chore release].freeze
     Facts::STATES = %w[unstarted started finished delivered accepted].freeze
     Facts::LISTS = %w[icebox current backlog].freeze
-    Facts::ESTIMATES = [ 0, 1, 2, 3, 5, 8 ].freeze
+    Facts::ESTIMATES = [ 1, 2, 3, 5, 8 ].freeze
   end
 end

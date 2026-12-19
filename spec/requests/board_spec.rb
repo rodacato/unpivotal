@@ -118,7 +118,7 @@ RSpec.describe "The board", type: :request do
       form = page.at_css("form.add")
 
       expect(form.at_css(".add-title")["placeholder"]).to eq("Título · queda arriba del Icebox")
-      expect(form.at_css(".story-data").css("select, [type=radio]").map { it["name"] }).to eq(%w[type points points points points points points])
+      expect(form.at_css(".story-data").css("select, [type=radio]").map { it["name"] }).to eq(%w[type points points points points points])
       expect(form.css("details.add-fold > summary").map(&:text)).to eq(%w[Bloqueada Descripción])
       expect(form.at_css("details.add-fold #add-description-icebox")).to be_present
     end
@@ -257,9 +257,8 @@ RSpec.describe "The board", type: :request do
 
       expect(row(estimated).at_css(".row-points").text).to eq("5")
       expect(row(estimated).css(".point")).to be_empty
-      expect(row(story).css(".row-actions .point").map { |point| point["title"] }).to eq(%w[0 1 2 3 5 8])
+      expect(row(story).css(".row-actions .point").map { |point| point["title"] }).to eq(%w[1 2 3 5 8])
       expect(row(story).css(".row-actions .point .points-glyph").map { |glyph| glyph.css("rect").size }).to eq([ 1, 2, 3, 4, 5 ])
-      expect(row(story).at_css(".row-actions .point").text).to eq("0")
 
       press("2 puntos", inside: row(story))
       expect(notice).to include("##{story.number} quedó en 2 puntos.")
@@ -267,11 +266,24 @@ RSpec.describe "The board", type: :request do
       expect(row(story).css(".point")).to be_empty
     end
 
+    it "keeps the 0 of a story that got it when the scale had one, until it is estimated again, and undoing returns it" do
+      story.update_columns(estimate: 0)
+      get project_path(project, open: story.id)
+      zero = page.at_css("#open-#{story.id} .point[aria-pressed=true]")
+      expect([ zero.text, zero["disabled"] ]).to eq([ "0", "disabled" ])
+
+      estimated = run(:Estimate, story.id, points: 3).value!
+      run(:Undo, estimated.id)
+      expect(story.reload.estimate).to eq(0)
+      run(:Move, story.id, to: "backlog", place: :end)
+      expect(story.reload).to have_attributes(list: "backlog", estimate: 0)
+    end
+
     it "leaves the points of an open feature to its panel" do
       get project_path(project, open: story.id)
 
       expect(row(story).css(".point")).to be_empty
-      expect(page.at_css("#open-#{story.id}").css(".point").size).to eq(6)
+      expect(page.at_css("#open-#{story.id}").css(".point").size).to eq(5)
     end
 
     it "takes an idea to its place with its points, and one undo returns both" do

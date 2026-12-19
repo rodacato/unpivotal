@@ -121,7 +121,7 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.start(chore).story.state).to eq("started")
     end
 
-    it "accepts zero as an estimate" do
+    it "starts a story that was given zero points when the scale had it" do
       expect(described_class.start(story(estimate: 0)).story.state).to eq("started")
     end
   end
@@ -148,7 +148,7 @@ RSpec.describe Stories::Domain::Rules do
   describe "estimating" do
     it "takes only the points of the scale" do
       expect(described_class.estimate(story, points: 8, actor: Actor::OWNER).story.estimate).to eq(8)
-      [ 4, 13, -1, nil ].each { |points| expect(described_class.estimate(story, points:, actor: Actor::OWNER)).to refused(:unknown_estimate) }
+      [ 0, 4, 13, -1, nil ].each { |points| expect(described_class.estimate(story, points:, actor: Actor::OWNER)).to refused(:unknown_estimate) }
     end
 
     it "is only for features, and never after Accept" do
