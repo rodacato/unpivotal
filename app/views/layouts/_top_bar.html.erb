@@ -1,7 +1,10 @@
 <header class="top-bar">
   <div class="top-bar-start">
-    <span class="brand"><%= render "layouts/mark" %><%= t(".brand") %></span>
-    <%# Already there, with nothing open or chosen, it is a name and not a link that does nothing. %>
+    <%# Already there, with nothing open or chosen, these two are names and not links that do nothing. %>
+    <% brand = capture do %><%= render "layouts/mark" %><%= t(".brand") %><% end %>
+    <%= link_to_unless request.fullpath == root_path, brand, root_path, class: "brand", "aria-label": t(".go_home") do %>
+      <span class="brand"><%= brand %></span>
+    <% end %>
     <%= link_to_unless request.fullpath == root_path, t(".my_work"), root_path, class: "top-bar-place", "aria-current": ("page" if in_my_work?),
           data: { shortcut: "W" } do |name| %>
       <span class="top-bar-place" aria-current="page"><%= name %></span>

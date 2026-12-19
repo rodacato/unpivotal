@@ -133,6 +133,17 @@ RSpec.describe "My work", type: :request do
     end
   end
 
+  it "is where the brand leads from anywhere else, without the chosen space" do
+    cafe
+    get root_path
+    expect(page.at_css(".top-bar .brand").name).to eq("span")
+
+    [ root_path(space_id: cafe.space_id), project_path(cafe), settings_path, new_import_path ].each do |path|
+      get path
+      expect(page.at_css(".top-bar a.brand")["href"]).to eq(root_path)
+    end
+  end
+
   it "keeps the last project in view, so there is always a way back to it" do
     cafe
     get root_path
