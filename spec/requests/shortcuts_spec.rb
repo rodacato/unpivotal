@@ -45,7 +45,7 @@ RSpec.describe "Keyboard shortcuts", type: :request do
       get path
       expect(page.at_css("[data-shortcut=a]").text).to eq("+ Nueva historia")
       expect(page.at_css("[data-shortcut='/']")["name"]).to eq("text")
-      expect(page.at_css("[data-shortcut=W]").text).to eq("Mi trabajo")
+      expect(page.at_css("[data-shortcut=W]")["href"]).to eq(root_path)
     end
   end
 

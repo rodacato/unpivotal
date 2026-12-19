@@ -91,8 +91,8 @@ What is built differs from the images on purpose in this:
   icon. The Backlog's velocity is a gauge, the word "Velocidad" and the number: unlike Tracker the word stays
   visible, because a newcomer in a blind walk did not know what the number was. There is no
   ⋯ in a header, as Tracker has, until something needs it.
-- The top bar always shows the two places, **Mi trabajo** and the last project, so one click leaves either of them.
-  The brand leads to **Mi trabajo** too, because that is where a lost owner clicked.
+- The top bar always shows the two places, the brand, which is **Mi trabajo**, and the last project, so one click leaves
+  either of them. The images have a link with that name beside the brand: two doors to one page, which the owner took out.
 - A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. In a panel it
   takes one line and is cut, so the list keeps its rhythm; the open story and My work have it whole. The
   **Bloqueadas** panel of a project comes with the other extra panels.

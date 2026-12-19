@@ -122,17 +122,6 @@ RSpec.describe "My work", type: :request do
     expect(page.at_css(".left-off")).to be_nil
   end
 
-  it "is a place: a link from anywhere else, and a name once there" do
-    cafe
-    get root_path
-    expect(page.at_css(".top-bar-place").name).to eq("span")
-
-    [ root_path(space_id: cafe.space_id), project_path(cafe) ].each do |path|
-      get path
-      expect(page.at_css("a.top-bar-place")["href"]).to eq(root_path)
-    end
-  end
-
   it "is where the brand leads from anywhere else, without the chosen space" do
     cafe
     get root_path
@@ -142,6 +131,15 @@ RSpec.describe "My work", type: :request do
       get path
       expect(page.at_css(".top-bar a.brand")["href"]).to eq(root_path)
     end
+  end
+
+  it "is marked on the brand in its views, and not in a project" do
+    [ root_path, root_path(space_id: cafe.space_id), summary_path, side_by_side_path ].each do |path|
+      get path
+      expect(page.at_css(".top-bar .brand")["aria-current"]).to eq("page")
+    end
+    get project_path(cafe)
+    expect(page.at_css(".top-bar .brand")["aria-current"]).to be_nil
   end
 
   it "keeps the last project in view, so there is always a way back to it" do

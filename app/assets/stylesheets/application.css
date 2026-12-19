@@ -181,11 +181,11 @@ select:is(.select, .field) { padding-right: 30px; background: #fff url("down.svg
 .search-help-text dt { font: 600 12px/1.6 var(--mono); white-space: nowrap; }
 .search-help-text dd { margin: 0; }
 .top-bar-start { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.top-bar .brand { height: 48px; margin-right: 6px; }
-a.brand:hover { color: #fff; }
+.top-bar .brand { height: 48px; margin-left: -10px; padding: 0 10px; }
+.top-bar a.brand:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .top-bar-place { display: flex; flex-shrink: 0; align-items: center; height: 48px; padding: 0 12px; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
 a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
-.top-bar-place[aria-current] { box-shadow: inset 0 -3px 0 #fff; }
+.top-bar :is(.brand, .top-bar-place)[aria-current] { box-shadow: inset 0 -3px 0 #fff; }
 
 .top-bar-settings { gap: 7px; }
 /* The gear keeps its words while there is room for the name of the project. */
@@ -973,7 +973,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 
   .top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; height: auto; padding: 0 8px; }
   .top-bar-start { flex: 1; gap: 2px; }
-  .top-bar .brand { height: 44px; gap: 0; margin-right: 4px; font-size: 0; }
+  .top-bar .brand { height: 44px; gap: 0; margin-left: 0; padding: 0 8px; font-size: 0; }
   .top-bar-end { gap: 4px; }
   .top-bar-end .button { height: 30px; padding: 0 10px; }
   .button-words { display: none; }
