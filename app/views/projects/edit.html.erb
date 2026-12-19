@@ -21,6 +21,7 @@
         <%# 1Password takes it for a field of its own and steals the focus while it is written. %>
         <%= form.text_area :repository_lines, rows: 3, autocomplete: "off", spellcheck: false, class: "text", placeholder: t(".repositories_placeholder"),
               "aria-describedby": "repositories-help", data: { "1p-ignore": true } %>
+        <%= form.hidden_field :repositories_shown %>
         <p class="help" id="repositories-help"><%= t(".repositories_help") %></p>
       </div>
       <div class="form-buttons">

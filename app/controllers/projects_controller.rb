@@ -26,7 +26,12 @@ class ProjectsController < ApplicationController
   end
 
   def update
-    if @project.update(project_params)
+    written = params.expect(project: %i[name starting_velocity repository_lines repositories_shown])
+    if written.key?(:repository_lines)
+      @project.write_repositories(written[:repository_lines], shown: written[:repositories_shown].to_s)
+    end
+
+    if @project.update(written.slice(:name, :starting_velocity))
       redirect_to @project, status: :see_other
     else
       render :edit, status: :unprocessable_content
@@ -40,7 +45,7 @@ class ProjectsController < ApplicationController
   end
 
   def project_params
-    params.expect(project: %i[name starting_velocity repository_lines])
+    params.expect(project: %i[name starting_velocity])
   end
 
   # A new name wins over the list.

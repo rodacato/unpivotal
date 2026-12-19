@@ -197,7 +197,12 @@ RSpec.describe "Spaces and projects", type: :request do
   describe "the repositories" do
     def save_repositories(project, *written)
       get edit_project_path(project)
-      submit(page.at_css("main form"), { _method: "patch", project: { repository_lines: written.join("\r\n") } })
+      send_repositories(page.at_css("main form"), *written)
+    end
+
+    def send_repositories(form, *written)
+      shown = form.at_css("[name='project[repositories_shown]']")["value"]
+      submit(form, { _method: "patch", project: { repository_lines: written.join("\r\n"), repositories_shown: shown } })
     end
 
     def addresses_of(project) = project.repositories.reload.map(&:address)
@@ -239,6 +244,17 @@ RSpec.describe "Spaces and projects", type: :request do
       expect(addresses_of(project)).to eq(%w[github.com/nube/api github.com/nube/movil])
       save_repositories(project, " ")
       expect(addresses_of(project)).to be_empty
+    end
+
+    it "keep the one that an agent added after the page was opened, also when a save is refused first" do
+      project = create_project(repositories: %w[github.com/nube/web github.com/nube/viejo])
+      get edit_project_path(project)
+      opened = page.at_css("main form")
+      project.repositories.create!(address: "github.com/nube/api")
+
+      send_repositories(opened, "github.com/nube/web", "cafetería")
+      send_repositories(page.at_css("main form"), "github.com/nube/web")
+      expect(addresses_of(project)).to eq(%w[github.com/nube/web github.com/nube/api])
     end
 
     it "say which line is wrong or belongs to another project, save nothing and keep what was written" do
