@@ -14,7 +14,9 @@ opens panels, and stories added and edited inside their panel. The look and the 
 |  | Add a story inside a panel | [image](project-add.png), [markup](project-add.html) |
 |  | Estimate an idea with one click | [image](project-estimate.png), [markup](project-estimate.html) |
 |  | Send it to the Backlog and see what moved | [image](project-reorder.png), [markup](project-reorder.html) |
+|  | The rows: type, points, labels and epic, action and box at the end | [image](project-rows.png), [markup](project-rows.html) |
 | The story | Open and edit it inside the panel | [image](story-panel.png), [markup](story-panel.html) |
+|  | Open, by boxes and sections, as LiteTracker does | [image](story-open.png), [markup](story-open.html) |
 |  | The same story with more room | [image](story.png), [markup](story.html) |
 |  | Finish with a task still open | [image](story-finish-pending.png), [markup](story-finish-pending.html) |
 |  | Read a delivered story before deciding | [image](story-delivered.png), [markup](story-delivered.html) |
@@ -175,6 +177,14 @@ what would enter before saving it.
 
 The first version had the panel toggles in a strip under the top bar and no sidebar, to give the list
 more width. After using a Pivotal successor, the owner preferred the sidebar; folding it returns the width.
+
+On 2026-12-18 the owner compared the rows and the open story with LiteTracker and chose its structure, drawn in our
+own tokens and icons: [project-rows](project-rows.html) replaces the row of [project](project.html) and
+[story-open](story-open.html) replaces the open story of [story-panel](story-panel.html). In a row the type is always
+visible, the points are a glyph with their number, an unestimated feature shows the picker, labels and the epic are
+chips under the title, and the selection box sits at the end (this undoes the box in place of the type, from #43). A
+panel ends in the band's grey under its last row, so the end of the list is plain. Type icons stay grey, because
+yellow, green and red already mean a state.
 
 ## Open
 
