@@ -175,8 +175,12 @@ What is built differs from the images on purpose in this:
 - After a move, the notice keeps the list the story went to ("pasó al Backlog") and adds which others changed iteration.
   The rows mark both, and the board shows the iteration the story landed in.
 
-The import has no image. Its two pages use the form panel of a new project: one to choose the file, and one that says
-what would enter before saving it.
+The import has no image. It has two pages: one to choose the file, and one that says what would enter before saving it.
+
+**Ajustes del proyecto** and the import have no image either. Both use a wide form panel, up to 930 px at the left: names in
+a column at the left, fields with their help at the right, and one column under 900 px. The settings are one panel cut in
+sections by a line, not a stack of panels. It does not fill a wide window on purpose, because a long field reads worse. A
+new project keeps the compact panel.
 
 ## Directions set aside
 
@@ -203,7 +207,7 @@ yellow, green and red already mean a state.
 
 ## Open
 
-Long titles, many stories, loading, project settings, search help and a dark version of the rows. None of them is
+Long titles, many stories, loading, search help and a dark version of the rows. None of them is
 decided by these images.
 
 ## A narrow window

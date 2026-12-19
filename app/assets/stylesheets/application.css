@@ -377,6 +377,25 @@ p.panel-empty { display: block; }
 .board-empty { color: var(--text-secondary); }
 
 .form-panel { max-width: 432px; }
+/* What is named on the left and changed on the right. The fields stop before the panel does: a long line reads worse. */
+.form-wide { --names: 200px; max-width: 930px; }
+.form-wide :is(.form-row, .form-section) { display: grid; grid-template-columns: var(--names) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+.form-wide :is(.form-row, .form-section) > :not(:first-child) { grid-column: 2; }
+.form-wide .form-row > :first-child { margin: 0; padding-top: 9px; }
+.form-wide .form-row > :is(.field, .help, .command) { max-width: 560px; }
+.form-wide .form-row > input[type="file"] { padding-top: 6px; }
+.form-wide .form-section { row-gap: 10px; padding: 18px; border-top: 1px solid var(--line); font-size: 13px; }
+.form-heading { margin: 0; font-size: 13px; font-weight: 700; }
+.form-wide .form-section .archived li { padding: 8px 0; }
+.form-wide .form-section .archived li:first-child { padding-top: 0; }
+.form-wide .form-section .archived li:last-child { padding-bottom: 0; border-bottom: 0; }
+.form-wide .form-section .help { margin: 0; }
+.form-wide .import-plan .fact { grid-template-columns: var(--names) minmax(0, 1fr); column-gap: 24px; }
+@media (max-width: 900px) {
+  .form-wide :is(.form-row, .form-section), .form-wide .import-plan .fact { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .form-wide :is(.form-row, .form-section) > :not(:first-child) { grid-column: 1; }
+  .form-wide .form-row > :first-child { padding-top: 0; }
+}
 
 /* My work */
 
@@ -861,7 +880,6 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .archived li { display: flex; align-items: center; gap: 10px; padding: 8px 18px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .archived a .number { margin-right: 7px; }
 .archived a { flex: 1; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
-.form-panel + .form-panel { margin-top: 12px; }
 .form-apart { align-items: flex-start; border-top: 1px solid var(--line); font-size: 13px; }
 
 .choices { margin: 0; border: 0; padding: 0; }

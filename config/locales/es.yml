@@ -672,6 +672,7 @@ es:
       paused: "En pausa."
       paused_help: "No muestra fechas, y estas semanas no bajan la velocidad."
       resume: "Reanudar proyecto"
+      pause_heading: "Pausa"
       pause_help: "En pausa no muestra fechas, y esas semanas no bajan la velocidad."
       pause: "Pausar proyecto"
       export: "Exportar"
