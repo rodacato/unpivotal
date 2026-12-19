@@ -26,7 +26,7 @@ RSpec.describe "The tasks of a story", type: :request do
     expect(notice).to include("tiene tareas nuevas.")
     expect(page.at_css("[data-notice-emptied-value]")["data-notice-emptied-value"]).to eq("tasks-of-#{story.id}")
     expect(tasks).to eq([ [ false, "Mostrar el último pedido en el inicio" ], [ true, "Copiar el pedido al carrito" ], [ false, "Avisar si un producto está agotado" ] ])
-    expect(count).to eq("1/3")
+    expect(count).to eq("(1/3)")
   end
 
   it "adds new tasks after the ones the story has" do
@@ -36,23 +36,24 @@ RSpec.describe "The tasks of a story", type: :request do
     expect(tasks.map(&:last)).to eq(%w[Primera Segunda Tercera])
   end
 
-  it "says nothing of tasks while there are none, and has a field always there to add them, with its button" do
+  it "says nothing of tasks while there are none, and has a bar that opens the field to add them, with its button" do
     get page_of(story)
 
     expect(page.at_css(".task-head").text.squish).to eq("Tareas")
     field = page.at_css("#tasks-of-#{story.id} textarea")
     expect(field["placeholder"]).to eq("Nueva tarea")
     expect(page.at_css("#tasks-of-#{story.id} [type=submit]")["value"]).to eq("Agregar")
-    expect(page.at_css("#tasks-of-#{story.id}").ancestors("details")).to be_empty
+    bar = page.at_css("#tasks-of-#{story.id}").parent
+    expect([ bar.name, bar.at_css("> summary").text ]).to eq([ "details", "Agregar tarea" ])
   end
 
   it "shows them in the open story too, with the field at the end" do
     run(:AddTasks, story.id, text: "[x] Uno\n[x] Dos\nTres")
     add("Cuatro", from: project_path(project, open: story.id))
 
-    expect(page.at_css("#open-#{story.id} .task-head").text.squish).to eq("Tareas 2/4")
+    expect(page.at_css("#open-#{story.id} .task-head").text.squish).to eq("Tareas (2/4)")
     expect(page.css("#open-#{story.id} .task-body").map(&:text)).to eq(%w[Uno Dos Tres Cuatro])
-    expect(page.at_css("#open-#{story.id} .tasks").next_element["id"]).to eq("tasks-of-#{story.id}")
+    expect(page.at_css("#open-#{story.id} .tasks").next_element.at_css("> form")["id"]).to eq("tasks-of-#{story.id}")
   end
 
   it "corrects and removes a task with icons that say what they do" do
@@ -140,7 +141,7 @@ RSpec.describe "The tasks of a story", type: :request do
     press("Quitar la tarea: Uno")
 
     expect(tasks).to eq([ [ false, "Dos" ] ])
-    expect(count).to eq("0/1")
+    expect(count).to eq("(0/1)")
     expect(history.first(2)).to eq([ "Tarea quitada: Uno", "Tarea lista: Uno" ])
   end
 

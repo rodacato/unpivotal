@@ -67,7 +67,8 @@ RSpec.describe "My work", type: :request do
     story = take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
     get root_path(rejecting: story.id)
 
-    expect(row(story).at_css(".row-end").text.squish).to eq("Delivered")
+    expect(row(story).at_css(".row-end").text.squish).to be_empty
+    expect(page.at_css("#open-#{story.id} .story-status").text.squish).to eq("Estado Delivered")
   end
 
   it "sets apart what is blocked, and goes on with the next one that can start" do

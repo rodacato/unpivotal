@@ -4,11 +4,13 @@
      <% unless story.accepted? %>data-story="<%= story.id %>" data-number="<%= record.number %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
   <%= render "stories/row_arrow", story:, record:, open: %>
-  <%= type_icon(story.type) %>
-  <%= row_points(story.type, story.estimate) %>
+  <% unless open %>
+    <%= type_icon(story.type) %>
+    <%= row_points(story.type, story.estimate) %>
+  <% end %>
   <div class="row-text">
     <% if open %>
-      <%= copied_number(record) %><span class="row-state"><%= story.state.capitalize unless story.unstarted? %></span>
+      <%= render "stories/open_title", record: %>
       <%= render("stories/lateness", story:) if story.release? %>
     <% else %>
       <%= link_to board_path(@state.toggle(story)), class: "row-title", draggable: false, "aria-expanded": false,
@@ -28,10 +30,12 @@
       </div>
     <% end %>
   </div>
-  <%# The picker sits where the next step goes: a feature without points has no Start until it has them. %>
+  <%= render("stories/open_big", record:) if open %>
+  <%# The picker sits where the next step goes: a feature without points has no Start until it has them. Open, the
+      step moves to the ESTADO box of the story, so it has one button and one finish question. %>
   <div class="row-actions">
     <%= render "stories/points", story:, record:, in_row: true if story.unestimated? && !open %>
-    <% unless @state.rejecting?(story) %>
+    <% unless @state.rejecting?(story) || open %>
       <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
     <% end %>
   </div>

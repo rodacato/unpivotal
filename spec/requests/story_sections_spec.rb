@@ -25,7 +25,7 @@ RSpec.describe "The sections of an open story", type: :request do
     run(:AddTasks, story.id, text: "[x] Mostrar el último pedido\n[x] Copiarlo al carrito\nAvisar si se agotó\nGuardar el total\nProbarlo")
     get project_path(project, open: story.id)
 
-    expect(page.at_css("#open-#{story.id} .task-head").text.squish).to eq("Tareas 2/5")
+    expect(page.at_css("#open-#{story.id} .task-head").text.squish).to eq("Tareas (2/5)")
   end
 
   it "shows only the heading and the add control of each section while the story is empty" do
@@ -33,10 +33,10 @@ RSpec.describe "The sections of an open story", type: :request do
     empty = sections.reject { it.at_css(".story-heading").text == "Historial" }
 
     expect(empty.map { it.text.squish }).to eq([
-      "Bloqueos Agregar",
+      "Bloqueos Agregar bloqueo",
       "Descripción",
       "Etiquetas",
-      "Tareas Una por línea; Agregar las guarda. Una lista pegada, con - o [x], también sirve.",
+      "Tareas Agregar tarea Una por línea; Agregar las guarda. Una lista pegada, con - o [x], también sirve.",
       "Notas Aprendizaje"
     ])
     expect(empty.map { it.css("input[type=text], textarea").size }).to all(eq(1))

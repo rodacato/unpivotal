@@ -1,0 +1,6 @@
+<%= form_with url: release_date_story_path(record), method: :patch, class: "release-date",
+      data: { turbo_action: "replace", controller: "submit-on-change", action: "change->submit-on-change#submit" } do %>
+  <%= date_field_tag :release_on, story.release_on, id: "release-on-#{story.id}", class: "field field-date", autocomplete: "off",
+        disabled: story.accepted? || story.archived, "aria-describedby": "release-on-help-#{story.id}" %>
+  <span class="label" id="release-on-help-<%= story.id %>"><%= t(".date_help") %></span>
+<% end %>

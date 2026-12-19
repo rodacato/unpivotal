@@ -1,0 +1,31 @@
+<%# One line each for the type, the points, the epic when the project has epics, and a release's date; then who changed
+    the story last, from its newest event. %>
+<div class="story-box story-facts">
+  <div class="story-box-line">
+    <span class="story-box-key"><%= t(".type") %></span>
+    <span class="story-box-value"><%= icon story.type, size: 15 %><%= render "stories/type", story:, record: %></span>
+  </div>
+  <% unless story.release? %>
+    <div class="story-box-line">
+      <span class="story-box-key"><%= t(".points") %></span>
+      <% if story.feature? || @state.choosing_points?(story) %>
+        <%= render "stories/points", story:, record:, type: ("feature" if @state.choosing_points?(story)) %>
+      <% else %>
+        <span class="label"><%= t("stories.facts.no_points") %></span>
+      <% end %>
+    </div>
+  <% end %>
+  <% if record.project.epics.any? %>
+    <div class="story-box-line">
+      <span class="story-box-key"><%= t(".epic") %></span>
+      <%= render "stories/epic", story:, record: %>
+    </div>
+  <% end %>
+  <% if story.release? %>
+    <div class="story-box-line">
+      <%= label_tag "release-on-#{story.id}", t(".release_on"), class: "story-box-key" %>
+      <%= render "stories/release_date", story:, record: %>
+    </div>
+  <% end %>
+  <p class="story-box-foot"><%= last_change(record) %></p>
+</div>

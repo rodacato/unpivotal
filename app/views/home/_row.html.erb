@@ -2,26 +2,31 @@
 <% open = @state.open?(story) %>
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>" tabindex="0">
   <%= render "stories/row_arrow", story:, record:, open: %>
-  <%= type_icon(story.type) %>
-  <%= row_points(story.type, story.estimate) %>
+  <% unless open %>
+    <%= type_icon(story.type) %>
+    <%= row_points(story.type, story.estimate) %>
+  <% end %>
   <div class="row-text">
     <% if open %>
-      <%= copied_number(record) %>
+      <%= render "stories/open_title", record: %>
     <% else %>
       <%= link_to board_path(@state.toggle(story)), class: "row-title", "aria-expanded": false,
             data: { turbo_action: "replace" } do %><%= story_number(record.number) %><%= record.title %><% end %>
     <% end %>
     <% if story.in_progress? && (agent = agent_name(entry.board.working_on(story))) %><div class="row-agent"><%= agent %></div><% end %>
     <% unless open %><%= render "stories/blocked", story:, record: %><% end %>
-    <% if story.rejection_reason %><div class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></div><% end %>
+    <% if story.rejection_reason && !open %><div class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></div><% end %>
   </div>
+  <%= render("stories/open_big", record:) if open %>
   <%# With one project, it is named once above the list instead of in each row. %>
   <% unless @my_work.one_project? %><%= link_to project.name, project, class: "row-project" %><% end %>
   <div class="row-end">
-    <%# While its reason is written, Accept and Reject are gone, so the state is said in words. %>
-    <% if state_in_words?(story) || @state.rejecting?(story) %><span class="row-state"><%= story.state.capitalize %></span><% end %>
-    <% unless @state.rejecting?(story) %>
-      <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
+    <%# While its reason is written, Accept and Reject are gone, so the state is said in words. Open, the ESTADO box says both. %>
+    <% unless open %>
+      <% if state_in_words?(story) || @state.rejecting?(story) %><span class="row-state"><%= story.state.capitalize %></span><% end %>
+      <% unless @state.rejecting?(story) %>
+        <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
+      <% end %>
     <% end %>
   </div>
 </div>

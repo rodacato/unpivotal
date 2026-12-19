@@ -112,10 +112,17 @@ function leave(event, form) {
 }
 
 // Adding a label or a task, or taking a label away, leaves the focus in its field, so the next one is typed at once.
+// The field of the tasks is folded under its bar, which is opened again in case the new page closed it.
 document.addEventListener("submit", (event) => {
   const form = event.target
   const field = form.matches?.(".task-add-form") ? form.querySelector(".task-new") : form.closest?.(".labels")?.querySelector(".label-field")
-  if (field && !event.defaultPrevented) focusAfterVisit(() => document.getElementById(field.id))
+  if (!field || event.defaultPrevented) return
+
+  focusAfterVisit(() => {
+    const again = document.getElementById(field.id)
+    again?.closest("details")?.setAttribute("open", "")
+    return again
+  })
 })
 
 // The points of a row leave it once chosen, so the focus goes back to the row instead of the page.

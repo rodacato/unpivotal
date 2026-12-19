@@ -1,4 +1,4 @@
-<%# A field always at the end, where a pasted list still becomes several tasks (rule 33); its button adds them.
+<%# The bar at the end opens the field, where a pasted list still becomes several tasks (rule 33); its button adds them.
     A click on a task's text ticks it, so correcting it is the pencil, shown on hover or focus. %>
 <% tasks = record.tasks.to_a %>
 <% editable = !story.archived %>
@@ -37,11 +37,15 @@
   </ol>
 <% end %>
 <% if editable %>
-  <%= form_with url: story_tasks_path(record), id: "tasks-of-#{record.id}", class: "task-add-form", data: { turbo_action: "replace" } do |form| %>
-    <%= form.text_area :text, id: "task-text-#{record.id}", class: "text task-new", rows: 1, required: true, maxlength: Stories::Domain::Tasks::PASTED,
-          placeholder: t(".placeholder"), "aria-label": t(".new_tasks", number: record.number), "aria-describedby": "task-help-#{record.id}",
-          autocomplete: "off", data: { keeps_draft: true, number: record.number } %>
-    <%= form.submit t(".add"), class: "button button-light" %>
-    <span class="task-help" id="task-help-<%= record.id %>"><%= t(".help") %></span>
-  <% end %>
+  <%# A refresh keeps it open (application.js), so after Agregar the field is still there for the next ones. %>
+  <details class="task-add add-bar" id="task-add-<%= record.id %>">
+    <summary><%= t(".add_bar") %></summary>
+    <%= form_with url: story_tasks_path(record), id: "tasks-of-#{record.id}", class: "task-add-form", data: { turbo_action: "replace" } do |form| %>
+      <%= form.text_area :text, id: "task-text-#{record.id}", class: "text task-new", rows: 1, required: true, maxlength: Stories::Domain::Tasks::PASTED,
+            placeholder: t(".placeholder"), "aria-label": t(".new_tasks", number: record.number), "aria-describedby": "task-help-#{record.id}",
+            autocomplete: "off", data: { keeps_draft: true, number: record.number } %>
+      <%= form.submit t(".add"), class: "button button-light" %>
+      <span class="task-help" id="task-help-<%= record.id %>"><%= t(".help") %></span>
+    <% end %>
+  </details>
 <% end %>

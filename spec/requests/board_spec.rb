@@ -302,7 +302,7 @@ RSpec.describe "The board", type: :request do
       take(story, "start", "finish", "deliver")
       get project_path(project)
       get row(story).at_css("a[aria-label='Reject ##{story.number}']")["href"]
-      expect(row(story).at_css(".row-state").text).to eq("Delivered")
+      expect(page.at_css("#open-#{story.id} .story-state").text).to eq("Delivered")
       submit(page.at_css("form.reject"), { _method: "patch", step: "reject", reason: "No deja elegir otra tarjeta." })
 
       expect(notice).to include("regresó a Started con tu razón.")
@@ -362,7 +362,7 @@ RSpec.describe "The board", type: :request do
       arrow = row(story).at_css(".row-arrow")
 
       expect(%w[aria-expanded aria-label tabindex aria-hidden].map { arrow[it] }).to eq([ "true", "Cerrar ##{story.number}", nil, nil ])
-      expect(page.at_css("#open-#{story.id} a[href='#{page_of(story)}']")).to be_present
+      expect(row(story).at_css("a.open-big[href='#{page_of(story)}']")["aria-label"]).to eq("Abrir en grande")
     end
 
     it "stays open after each change" do
@@ -389,7 +389,7 @@ RSpec.describe "The board", type: :request do
     end
 
     it "says in the place of the points that a bug or a chore does not count toward velocity" do
-      data = -> { page.at_css("#open-#{story.id} .story-data") }
+      data = -> { page.at_css("#open-#{story.id} .story-facts") }
       expect(data.call.text).not_to include("no cuentan en la velocidad")
 
       %w[bug chore].each do |type|

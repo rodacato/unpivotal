@@ -1,13 +1,22 @@
-<%# Tracker's order: the title and its facts, then a section for what blocks it, what it is, its labels, what is left to
-    do, the notes and the history. The next action stays in the row above, in its fixed place. %>
+<%# As in story-open: the row above holds the title; here the tool line, a box with the state and the next action, a
+    box with the facts, then Tracker's sections. The next action lives only here while the story is open. %>
 <div class="story" id="open-<%= story.id %>">
   <%= render "stories/toolbar", story:, record:, board: %>
-  <%= render "stories/reject", record:, cancel_path: board_path(@state, open: @state.open | [ story.id ], rejecting: 0) if @state.rejecting?(story) %>
-  <%= render "stories/text_field", record:, field: "title", label: t(".title"), placeholder: "", rows: 1 %>
   <%= render "stories/left_off_line", record: %>
-  <div class="story-facts">
-    <%= render "stories/facts", story:, record:, state: true %>
+  <div class="story-box story-status">
+    <span class="story-box-key"><%= t(".status") %></span>
+    <span class="story-box-value">
+      <% unless @state.rejecting?(story) %>
+        <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
+      <% end %>
+      <span class="story-state"><%= story.archived ? t(".archived") : story.state.capitalize %></span>
+    </span>
+    <% if story.rejection_reason %>
+      <p class="row-rejected story-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></p>
+    <% end %>
   </div>
+  <%= render "stories/reject", record:, cancel_path: board_path(@state, open: @state.open | [ story.id ], rejecting: 0) if @state.rejecting?(story) %>
+  <%= render "stories/open_facts", story:, record: %>
   <div class="story-section">
     <%= render "stories/blockers", story:, record:, heading: :h4 %>
     <%= render "stories/holds", record: %>
