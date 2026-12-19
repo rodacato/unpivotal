@@ -1,0 +1,11 @@
+<%# The title carries the strip's notice, so side by side, which has no strip per project, still says it. %>
+<% title = if velocity.still_starting
+             t("projects.show.starting_velocity")
+           elsif velocity.still_settling
+             t("projects.show.settling_velocity", count: velocity.weeks)
+           else
+             t("projects.show.velocity")
+           end %>
+<span class="panel-fact panel-velocity" title="<%= title %>">
+  <%= icon "velocity" %><span><%= t("projects.show.velocity") %></span> <strong><%= velocity.points %></strong>
+</span>
