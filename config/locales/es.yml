@@ -219,9 +219,8 @@ es:
     items:
       see_which: "Ver cuáles"
     new:
-      title: "Importar un tablero"
-      heading: "Importar un tablero de GitHub"
-      intro: "Cada tablero entra como un proyecto nuevo. Antes de guardar verás qué entraría."
+      title: "Importar"
+      intro: "Acepta un tablero de GitHub Projects, que entra como un proyecto nuevo. Antes de guardar verás qué entraría."
       step_export: "1. Saca el archivo en tu computadora"
       command: "gh project item-list NÚMERO --owner USUARIO --limit 1000 --format json > tablero.json"
       file_help: "unpivotal no se conecta a GitHub. El archivo se borra al importar o cancelar. Si lo dejas a medias, caduca en una hora y se borra la próxima vez que importes."
@@ -429,7 +428,7 @@ es:
       start_here: "Empieza aquí."
       first_project: "Crea tu primer proyecto y dile a qué espacio pertenece: Personal, Empleo, Freelance o el que quieras."
       create_project: "Crear proyecto"
-      import_board: "Importar un tablero de GitHub"
+      import_board: "Importar"
       to_do: "Qué me toca"
       all_spaces: "todos los espacios"
       to_decide: "Te toca decidir"
@@ -574,7 +573,7 @@ es:
       choose_another: "Elegir otro proyecto"
       change_project: "%{name}, cambiar de proyecto"
       projects: "Proyectos"
-      import_board: "Importar un tablero"
+      import_board: "Importar"
       new_project: "Nuevo proyecto"
     top_bar:
       brand: "unpivotal"
@@ -759,8 +758,8 @@ es:
       not_encrypted: "El archivo no va cifrado: cualquiera que lo abra puede leerlo. Todavía no se puede volver a importar."
       download: "Descargar"
       import: "Importar"
-      import_help: "Trae un tablero de GitHub como un proyecto nuevo. Antes de guardar verás qué entraría."
-      import_board: "Importar un tablero"
+      import_help: "Trae un tablero de GitHub Projects como un proyecto nuevo. Antes de guardar verás qué entraría."
+      import_board: "Importar"
     space:
       no_projects: "sin proyectos"
       projects:
