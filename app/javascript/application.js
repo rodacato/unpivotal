@@ -38,10 +38,16 @@ document.addEventListener("click", (event) => {
 const NOT_OPENING = "a, button, input, select, textarea, label, summary, .row-actions, .row-end, .row-select, [aria-modal]"
 document.addEventListener("click", (event) => {
   const title = event.target.closest?.(".row")?.querySelector(".row-title[aria-expanded]")
-  if (!title || event.target.closest(NOT_OPENING) || getSelection().toString()) return
+  if (!title || event.target.closest(NOT_OPENING) || selectingIn(event.target.closest(".row"))) return
 
   title.click()
 })
+
+// Letting go after selecting the words of a row is no click on it. Words selected elsewhere do not count.
+function selectingIn(row) {
+  const selection = getSelection()
+  return !selection.isCollapsed && selection.containsNode(row, true)
+}
 
 // A text saves before the page asks for anything else. If it cannot be saved, the page stays, and who asked is told.
 document.addEventListener("turbo:before-fetch-request", async (event) => {

@@ -123,9 +123,9 @@ What is built differs from the images on purpose in this:
   the address of its page; the history; and the archive icon, which opens a menu with **Archivar** and "Pasar a …" for
   each other project of its space, one click apart because neither is harmless (the panel's vote of 17 Dec). **Cerrar**
   ends the line and folds the story, refusing to close over unsaved text. The images have the moves there too; the owner
-  took them out, because on the board a story is dragged. The page keeps them, as it has no list to drag in and a touch
-  screen does not drag: Current, Backlog and Icebox with its own list marked, then to the top, up and down, in fixed
-  places, greyed where they do not apply. It has the same history and menu, without the #N, which is beside its title,
+  took them out, because on the board a story is dragged. The page, **Mi trabajo** and side by side keep them, as
+  nothing is dragged there, and a touch screen does not drag: Current, Backlog and Icebox with its own list marked, then
+  to the top, up and down, in fixed places, greyed where they do not apply. It has the same history and menu, without the #N, which is beside its title,
   and without Cerrar. A story in progress that leaves Current says in the notice that it stays unstarted.
 - Under the tool line, a box says **Estado** with the next action and the state in words. While the story is open its
   next action lives there and not in the row, so a step has one button and Finish asks once about open tasks. A rejected
