@@ -20,19 +20,33 @@ class Project < ApplicationRecord
   validates :name, presence: true, length: { maximum: 80 }, uniqueness: { scope: :space_id, case_sensitive: false }
   validates :starting_velocity, numericality: { only_integer: true, in: 1..100 }
 
-  # The repositories as the settings write them, one for each line. They are saved, or refused, with the project.
+  # The repositories as the settings write them, one for each line.
   def repository_lines
     @repository_lines || repositories.map(&:address).join("\n")
   end
 
-  def repository_lines=(text)
-    @repository_lines = text
-    written = text.lines.map(&:strip).compact_blank.map { |line| Repository.address(line) || line }.uniq
-    repositories.each { |kept| kept.mark_for_destruction if written.exclude?(kept.address) }
+  # What the page showed when it was opened, so a refused save still knows it.
+  def repositories_shown
+    @repositories_shown || repositories.map(&:address).join("\n")
+  end
+
+  # They are saved, or refused, with the project. Only what the page showed and the owner took out goes: an agent may have
+  # added another since it was opened.
+  def write_repositories(text, shown:)
+    @repository_lines, @repositories_shown = text, shown
+    written = addresses_in(text)
+    taken_out = addresses_in(shown) - written
+    repositories.each { |kept| kept.mark_for_destruction if taken_out.include?(kept.address) }
     (written - repositories.map(&:address)).each { |address| repositories.build(address:) }
   end
 
   def paused?
     pauses.any?(&:open?)
+  end
+
+  private
+
+  def addresses_in(text)
+    text.lines.map(&:strip).compact_blank.map { |line| Repository.address(line) || line }.uniq
   end
 end

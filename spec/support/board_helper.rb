@@ -4,7 +4,9 @@ module BoardHelper
 
   def create_project(name: "Cafetería Nube", space: "Freelance", repositories: [], **attributes)
     space = Space.find_or_create_by!(name: space)
-    space.projects.create!(name:, began_on: Date.new(2026, 12, 7), repository_lines: repositories.join("\n"), **attributes)
+    space.projects.create!(name:, began_on: Date.new(2026, 12, 7), **attributes) do |project|
+      repositories.each { |address| project.repositories.build(address:) }
+    end
   end
 
   def add_story(project, title = "Pagar con tarjeta guardada", panel: "backlog", points: 3, **options)
