@@ -65,4 +65,5 @@ agent knows it and nobody can check it.
 | Close it to all of them | `bin/rails agents:revoke_tokens` |
 | It answers 401 | The token was revoked, the agent is off, or the variable is empty |
 | It says that no project that this token reaches has that repository | The token opens another space or project. Give it one that reaches this one |
+| It says that the project is archived | Restore it in **Ajustes de la cuenta**, or let the agent go on without the board |
 | It says that no project has that repository | It offers to link it to a project, create one, import its GitHub Project or bring a list of pending work. Or write it yourself in the settings of the project |

@@ -3,7 +3,9 @@
   <% if (place = left_off) %>
     <%= render "journal/left_off", place: %>
   <% end %>
-  <% if @project.paused? %>
+  <% if @project.archived? %>
+    <span class="secondary"><%= t(".archived") %> <%= link_to t(".settings"), edit_project_path(@project, anchor: "archive-project") %>.</span>
+  <% elsif @project.paused? %>
     <span class="secondary"><%= t(".paused") %> <%= link_to t(".settings"), edit_project_path(@project) %>.</span>
   <% elsif @board.velocity.idle %>
     <span class="secondary"><strong><%= t(".idle") %></strong> <%= t(".idle_help") %></span>

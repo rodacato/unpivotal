@@ -21,7 +21,7 @@ class AgentTokensController < ApplicationController
     case params.fetch(:reach)
     when "" then {}
     when /\Aspace-(\d+)\z/ then { space: Space.find($1) }
-    when /\Aproject-(\d+)\z/ then { project: Project.find($1) }
+    when /\Aproject-(\d+)\z/ then { project: Project.active.find($1) }
     else raise ActionController::BadRequest, "reach"
     end
   end

@@ -10,7 +10,7 @@ module ReadsBlockers
     return Read.new(blocking: nil, named: nil, refusal: nil, words: {}) unless reference
 
     named = [ reference.project, "##{reference.number}" ].compact.join(" ")
-    found = reference.project ? project.space.projects.find_by("lower(name) = lower(?)", reference.project) : project
+    found = reference.project ? project.space.projects.active.find_by("lower(name) = lower(?)", reference.project) : project
     return unknown_project(project, reference.project) unless found
 
     blocking = found.stories.find_by(number: reference.number)
@@ -20,7 +20,7 @@ module ReadsBlockers
   end
 
   def unknown_project(project, name)
-    names = project.space.projects.order(:name).pluck(:name).join(", ")
+    names = project.space.projects.active.order(:name).pluck(:name).join(", ")
     Read.new(blocking: nil, named: nil, refusal: Stories::Domain::Refusal.new(:unknown_project), words: { name:, names: })
   end
 

@@ -29,16 +29,18 @@
         <%= form.submit t(".save"), class: "button" %>
       </div>
     <% end %>
-    <section class="form-section" aria-labelledby="pause">
-      <h2 class="form-heading" id="pause"><%= t(".pause_heading") %></h2>
-      <% if @project.paused? %>
-        <p><strong><%= t(".paused") %></strong> <%= t(".paused_help") %></p>
-        <div><%= button_to t(".resume"), project_pause_path(@project), method: :delete, class: "button button-outline" %></div>
-      <% else %>
-        <p><%= t(".pause_help") %></p>
-        <div><%= button_to t(".pause"), project_pause_path(@project), class: "button button-outline" %></div>
-      <% end %>
-    </section>
+    <% unless @project.archived? %>
+      <section class="form-section" aria-labelledby="pause">
+        <h2 class="form-heading" id="pause"><%= t(".pause_heading") %></h2>
+        <% if @project.paused? %>
+          <p><strong><%= t(".paused") %></strong> <%= t(".paused_help") %></p>
+          <div><%= button_to t(".resume"), project_pause_path(@project), method: :delete, class: "button button-outline" %></div>
+        <% else %>
+          <p><%= t(".pause_help") %></p>
+          <div><%= button_to t(".pause"), project_pause_path(@project), class: "button button-outline" %></div>
+        <% end %>
+      </section>
+    <% end %>
     <section class="form-section" aria-labelledby="export">
       <h2 class="form-heading" id="export"><%= t(".export") %></h2>
       <p><%= t(".exported_with") %> <strong><%= @project.space.name %></strong>.</p>
@@ -74,6 +76,16 @@
             </li>
           <% end %>
         </ul>
+      <% end %>
+    </section>
+    <section class="form-section" aria-labelledby="archive-project">
+      <h2 class="form-heading" id="archive-project"><%= t(".archive_heading") %></h2>
+      <% if @project.archived? %>
+        <p><strong><%= t(".project_archived") %></strong> <%= t(".project_archived_help") %></p>
+        <div><%= button_to t(".restore_project"), project_archive_path(@project), method: :delete, class: "button button-outline" %></div>
+      <% else %>
+        <p><%= t(".archive_help") %></p>
+        <div><%= button_to t(".archive_project"), project_archive_path(@project), class: "button button-outline" %></div>
       <% end %>
     </section>
   </section>

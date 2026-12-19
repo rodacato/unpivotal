@@ -36,7 +36,10 @@ class AgentToken < ApplicationRecord
   end
 
   # What the agent can reach. Outside it, nothing exists for this token.
-  def projects
+  def projects = scope.active
+
+  # The same, with the projects that the owner archived.
+  def scope
     return Project.where(id: project_id) if project_id
     return Project.where(space_id:) if space_id
 

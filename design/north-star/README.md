@@ -188,7 +188,8 @@ The import has no image. It has two pages: one to choose the file, and one that 
 **Ajustes del proyecto** and the import have no image either. Both use a wide form panel, up to 930 px at the left: names in
 a column at the left, fields with their help at the right, and one column under 900 px. The settings are one panel cut in
 sections by a line, not a stack of panels. It does not fill a wide window on purpose, because a long field reads worse. A
-new project keeps the compact panel.
+new project keeps the compact panel. The last section archives the project; those archived are listed in **Ajustes de la
+cuenta**, under the spaces, only while there is one.
 
 ## Directions set aside
 

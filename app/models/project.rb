@@ -16,6 +16,9 @@ class Project < ApplicationRecord
   has_many :pauses, class_name: "ProjectPause", dependent: :delete_all
   has_many :repositories, -> { order(:id) }, class_name: "ProjectRepository", dependent: :delete_all, autosave: true, inverse_of: :project
 
+  scope :active, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+
   normalizes :name, with: ->(name) { name.squish }
   validates :name, presence: true, length: { maximum: 80 }, uniqueness: { scope: :space_id, case_sensitive: false }
   validates :starting_velocity, numericality: { only_integer: true, in: 1..100 }
@@ -42,6 +45,28 @@ class Project < ApplicationRecord
 
   def paused?
     pauses.any?(&:open?)
+  end
+
+  def archived? = !archived_at.nil?
+
+  # It is paused while it is archived, so those weeks do not lower its velocity once it is back.
+  def archive
+    with_lock do
+      next if archived?
+
+      update!(archived_at: Time.current)
+      pauses.create!(paused_on: Date.current) unless paused?
+    end
+  end
+
+  # A pause from before it was archived stays, as the owner left it.
+  def restore
+    with_lock do
+      next unless archived?
+
+      pauses.where(resumed_on: nil, created_at: archived_at..).update_all(resumed_on: Date.current)
+      update!(archived_at: nil)
+    end
   end
 
   private

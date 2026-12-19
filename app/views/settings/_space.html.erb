@@ -1,7 +1,7 @@
 <% problem = space.errors.full_messages.to_sentence.presence %>
 <div class="space-row">
   <span class="space-name"><%= problem ? space.name_was : space.name %></span>
-  <span class="secondary"><%= space.projects.empty? ? t(".no_projects") : t(".projects", count: space.projects.size) %></span>
+  <span class="secondary"><%= space.projects.empty? ? t(".no_projects") : t(".projects", count: space.projects.reject(&:archived?).size) %></span>
   <%= link_to t(".add_project"), new_project_path(space_id: space.id), class: "link", "aria-label": t(".add_project_in", space: space.name) %>
   <details class="space-rename" <%= "open" if problem %>>
     <summary aria-label="<%= t(".rename_label", space: space.name) %>"><%= t(".rename") %></summary>

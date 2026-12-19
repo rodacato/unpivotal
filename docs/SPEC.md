@@ -71,7 +71,9 @@ Status and panel names stay in English in the interface.
     afterwards, and it is skipped in every project: it does not count in the velocity, and a later one holds no points of
     the plan, so the Backlog shows it as "Semana libre" and the stories after it end a week later. Current stays as chosen.
     After three zeros the project says "Sin ritmo reciente" and shows no dates.
-13. A paused project shows no dates and leaves My work. Weeks touched by the pause do not count.
+13. A paused project shows no dates and leaves My work. Weeks touched by the pause do not count. An archived project is
+    paused and leaves every list: the menu, My work, the search of a space or of all, and where a story can be sent. Agents do not
+    reach it. It keeps everything, the past summaries and the export still have it, and the owner restores it as it was.
 14. Current holds what the owner put there, and nothing enters or leaves by itself: on Monday what was not accepted stays.
     The Backlog starts in the next iteration. Points are laid end to end, as many per iteration as the velocity: first what
     was accepted this week, then Current, then the Backlog in order. A Backlog story belongs to the iteration where its
@@ -93,7 +95,7 @@ Status and panel names stay in English in the interface.
 
 ### Blockers
 18. A story blocker belongs to the same space, and is written where a sentence goes: the whole text "#14", or
-    "Proyecto #14" for another project. It pauses while the blocking story is accepted or archived and returns if that
+    "Proyecto #14" for another project. It pauses while the blocking story is accepted or archived, alone or with its project, and returns if that
     is undone. A cycle is refused, paused blockers included. Purging the blocking story ends it as "Una historia purgada".
     The blocking story says "Bloquea #20" when open or on its page, not on its row.
 19. A sentence blocker ends when the owner removes it. It stays in the history, and one story can have several.
@@ -174,7 +176,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 
 | Table | Holds | Phase |
 |---|---|---|
-| `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses | 1 |
+| `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses, when a project was archived | 1 |
 | `stories`, `notes` | Project, type, number in its project, title, description, estimate, state, list, position, release date, accepted on | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
 | `story_aliases` | A number that a story had in a project, which still leads to it. Arrives with moving between projects (rule 10) | 2 |

@@ -1,4 +1,4 @@
-<% others = @project.space.projects.where.not(id: @project.id).order(:name) %>
+<% others = @project.space.projects.active.where.not(id: @project.id).order(:name) %>
 <%= form_with url: project_selection_path(@project), method: :patch, id: "selection", class: "selection", "data-empty": "",
       data: { controller: "selection", action: "change@window->selection#count", turbo_action: "replace",
               selection_none_value: t(".none"), selection_one_value: t(".one"), selection_other_value: t(".other") } do |form| %>
