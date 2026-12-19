@@ -89,7 +89,7 @@ es:
     accepted_stays: "Ya está aceptada: se queda en su semana."
     already_there: "Ya está en ese lugar."
     other_space: "Ese proyecto es de otro espacio, y una historia nunca cambia de espacio."
-    project_gone: "Ese proyecto ya no existe."
+    project_gone: "Ese proyecto ya no existe o está archivado."
     not_in_that_epic: "La historia no está en ese epic."
     only_the_owner_regroups: "Cambiar su epic impediría deshacer lo que el dueño aceptó o rechazó. Un agente necesita las palabras con que se lo pidió."
     epic_gone: "Ese epic no es de este proyecto, o ya no existe."
@@ -508,7 +508,7 @@ es:
         lesson: "Una nota que evita repetir un error en su proyecto. Los agentes la leen al empezar."
         blocked: "Espera a otra historia o a un motivo escrito, y mientras espere no se puede empezar."
         bring_what_fits: "Si a Current le sobran puntos, sube las historias de arriba del Backlog que caben."
-        archive: "Saca la historia de los paneles. Queda en Ajustes del proyecto, en Archivadas, por si la quieres de vuelta."
+        archive: "Saca la historia de los paneles. Queda en Ajustes del proyecto, en Historias archivadas, por si la quieres de vuelta."
       close_button: "Cerrar"
       keys:
         new_story: "a"
@@ -592,6 +592,9 @@ es:
       go_home: "unpivotal, ir a Mi trabajo"
       my_work: "Mi trabajo"
       new_story: "Nueva historia"
+  project_archives:
+    archived: "%{name} quedó archivado. Lo restauras en Ajustes de la cuenta."
+    restored: "%{name} está de vuelta."
   projects:
     selection:
       none: "Ninguna seleccionada"
@@ -691,10 +694,16 @@ es:
       lessons: "Aprendizajes"
       lessons_fact: "los agentes los leen al empezar"
       no_lessons: "Marca una nota como aprendizaje para no repetir un error en este proyecto."
-      archived: "Archivadas"
+      archived: "Historias archivadas"
       restore: "Restaurar"
       restore_number: "Restaurar #%{number}"
       no_archived: "Aquí quedan las historias que archives, por si las quieres de vuelta."
+      archive_heading: "Archivar proyecto"
+      archive_help: "Sale de tus listas y de las búsquedas, y los agentes ya no lo alcanzan. Conserva todo, también su nombre y sus repositorios, y lo restauras cuando quieras."
+      archive_project: "Archivar proyecto"
+      project_archived: "Archivado."
+      project_archived_help: "No sale en tus listas ni en las búsquedas, y los agentes no lo alcanzan."
+      restore_project: "Restaurar proyecto"
     icebox:
       start_here: "Empieza aquí."
       first_idea: "Anota tu primera idea; una línea basta."
@@ -715,6 +724,7 @@ es:
     path:
       path: "Ruta"
     show:
+      archived: "Archivado: no sale en tus listas. Se restaura en"
       paused: "En pausa: sin fechas hasta reanudarlo en"
       settings: "Ajustes del proyecto"
       idle: "Sin ritmo reciente."
@@ -755,6 +765,10 @@ es:
       accepted: "Accepted"
       iteration: "Iteración %{number}"
   settings:
+    archived_projects:
+      title: "Proyectos archivados"
+      restore: "Restaurar"
+      restore_named: "Restaurar %{name}"
     show:
       title: "Ajustes de la cuenta"
       of_all_spaces: "de todos los espacios"

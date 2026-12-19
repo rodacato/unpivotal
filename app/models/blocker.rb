@@ -3,10 +3,11 @@ class Blocker < ApplicationRecord
   belongs_to :blocking_story, class_name: "Story", optional: true
 
   scope :not_ended, -> { where(ended_at: nil) }
-  # A story blocker pauses while the story it waits for is accepted or archived, and comes back if that is undone (rule 18).
+  # A story blocker pauses while the story it waits for is accepted or archived, alone or with its project, and comes back if that is undone (rule 18).
   scope :blocking_now, -> {
-    not_ended.where("blockers.blocking_story_id IS NULL OR EXISTS (SELECT FROM stories blocking WHERE blocking.id = " \
-                    "blockers.blocking_story_id AND blocking.state <> 'accepted' AND blocking.archived_at IS NULL)")
+    not_ended.where("blockers.blocking_story_id IS NULL OR EXISTS (SELECT FROM stories blocking JOIN projects ON projects.id = blocking.project_id " \
+                    "WHERE blocking.id = blockers.blocking_story_id AND blocking.state <> 'accepted' AND blocking.archived_at IS NULL " \
+                    "AND projects.archived_at IS NULL)")
   }
 
   # The pairs [waiting, blocking] of every story blocker of the space that has not ended, paused ones included.
@@ -15,7 +16,7 @@ class Blocker < ApplicationRecord
   end
 
   def paused?
-    !blocking_story.nil? && (blocking_story.state == "accepted" || !blocking_story.archived_at.nil?)
+    !blocking_story.nil? && (blocking_story.state == "accepted" || !blocking_story.archived_at.nil? || blocking_story.project.archived?)
   end
 
   # How the story in project_id, the one that waits, names it: "#14" in its own project, "knotty #3" in another, or the sentence.

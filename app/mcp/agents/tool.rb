@@ -76,7 +76,10 @@ module Agents
 
       # An address that is empty after normalizing would match every project without a repository.
       address = Repository.address(repository) || problem("That is not the address of a repository. Give the URL of the git remote.")
-      token.projects.joins(:repositories).find_by(project_repositories: { address: }) || raise(Problem.new(token.whole_board? ? without_project(address) : outside(address)))
+      found = token.scope.joins(:repositories).find_by(project_repositories: { address: })
+      return unless_archived(found) if found
+
+      raise Problem.new(token.whole_board? ? without_project(address) : outside(address))
     end
 
     # The server cannot look at the repository, so the agent looks, and the owner chooses. Other projects are not listed,
@@ -106,10 +109,17 @@ module Agents
     end
 
     def project_named(text)
-      found = token.projects.joins(:space).where("lower(:text) IN (lower(projects.name), lower(spaces.name || '/' || projects.name))", text: text.squish).to_a
-      return found.first if found.one?
+      found = token.scope.joins(:space).where("lower(:text) IN (lower(projects.name), lower(spaces.name || '/' || projects.name))", text: text.squish).to_a
+      found = found.reject(&:archived?).presence || found
+      return unless_archived(found.first) if found.one?
 
       problem(found.none? ? "There is no project with that name." : "More than one space has a project with that name. Say it as Space/Name.")
+    end
+
+    def unless_archived(project)
+      return project unless project.archived?
+
+      problem("#{project.name} is archived, so nothing is read or written in it. Only the owner restores it, in Ajustes de la cuenta. Go on without the board.")
     end
 
     def problem(message)

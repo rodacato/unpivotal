@@ -28,7 +28,7 @@ module AgentsHelper
     grouped_options_for_select(
       [ [ "Todo", [ [ "Todo el tablero", "" ] ] ],
         [ "Un espacio", spaces.map { |space| [ space.name, "space-#{space.id}" ] } ],
-        [ "Un proyecto", spaces.flat_map { |space| space.projects.sort_by(&:name).map { |project| [ "#{space.name} / #{project.name}", "project-#{project.id}" ] } } ] ],
+        [ "Un proyecto", spaces.flat_map { |space| space.projects.reject(&:archived?).sort_by(&:name).map { |project| [ "#{space.name} / #{project.name}", "project-#{project.id}" ] } } ] ],
       chosen
     )
   end

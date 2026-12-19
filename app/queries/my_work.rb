@@ -1,4 +1,4 @@
-# What needs the owner in one space, or in all of them, and how each project is going. A paused project is not here.
+# What needs the owner in one space, or in all of them, and how each project is going. A paused or archived project is not here.
 class MyWork
   Entry = Data.define(:story, :board) do
     def record = board.record(story)
@@ -61,7 +61,7 @@ class MyWork
   end
 
   def projects
-    scope = space ? Project.where(space:) : Project.all
+    scope = space ? Project.active.where(space:) : Project.active
     scope.includes(:space, :pauses).sort_by { |project| [ project.space_id, project.name.downcase ] }
   end
 end

@@ -1,4 +1,4 @@
-# Every project, grouped by space, with how it is going in a few words.
+# Every project that is not archived, grouped by space, with how it is going in a few words.
 class ProjectList
   # Also those that have no project yet.
   def all_spaces
@@ -6,11 +6,11 @@ class ProjectList
   end
 
   def spaces
-    @spaces ||= all_spaces.select { |space| space.projects.any? }
+    @spaces ||= all_spaces.select { |space| projects_of(space).any? }
   end
 
   def projects_of(space)
-    space.projects.sort_by { |project| project.name.downcase }
+    space.projects.reject(&:archived?).sort_by { |project| project.name.downcase }
   end
 
   def in_progress(project)

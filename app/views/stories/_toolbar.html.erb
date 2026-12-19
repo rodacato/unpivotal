@@ -36,7 +36,7 @@
     <%= link_to icon("clock"), story_page_path(record, anchor: "history"), class: "tool", "aria-label": t(".history"), data: { tip: t(".history") } %>
     <%# Archiving and the other projects stay one click away from the moves, as neither is harmless. %>
     <% unless story.archived %>
-      <% others = story.accepted? ? Project.none : record.project.space.projects.where.not(id: record.project_id).order(:name) %>
+      <% others = story.accepted? ? Project.none : record.project.space.projects.active.where.not(id: record.project_id).order(:name) %>
       <details class="menu">
         <summary class="tool" aria-label="<%= t(".more", number: record.number) %>" data-tip="<%= t(".more_tip") %>"><%= icon "archive" %></summary>
         <div class="menu-list">

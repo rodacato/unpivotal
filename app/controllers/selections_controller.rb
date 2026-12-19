@@ -29,7 +29,7 @@ class SelectionsController < ApplicationController
   end
 
   def destination(id)
-    project.space.projects.where.not(id: project.id).find_by(id:)
+    project.space.projects.active.where.not(id: project.id).find_by(id:)
   end
 
   def label_name

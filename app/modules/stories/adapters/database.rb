@@ -34,7 +34,7 @@ module Stories
         ActiveRecord::Base.transaction do
           projects = Project.where(id: [ story.project_id, project_id ]).order(:id).lock.index_by(&:id)
           from, to = projects[story.reload.project_id], projects[project_id]
-          next Domain::Refusal.new(:project_gone) unless to
+          next Domain::Refusal.new(:project_gone) if to.nil? || to.archived?
           next Domain::Refusal.new(:place_is_gone) unless from
 
           facts, left, lists = story.facts, lists_of(from), lists_of(to)

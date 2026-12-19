@@ -1,0 +1,14 @@
+<% projects = Project.archived.includes(:space).sort_by { |project| project.name.downcase } %>
+<% if projects.any? %>
+  <section class="panel" aria-labelledby="archived-projects">
+    <div class="panel-head"><h2 class="panel-title" id="archived-projects"><%= t(".title") %></h2></div>
+    <ul class="archived stacked-form">
+      <% projects.each do |project| %>
+        <li>
+          <%= link_to project do %><%= project.name %> <span class="secondary"><%= project.space.name %></span><% end %>
+          <%= button_to t(".restore"), project_archive_path(project), method: :delete, class: "link", "aria-label": t(".restore_named", name: project.name) %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

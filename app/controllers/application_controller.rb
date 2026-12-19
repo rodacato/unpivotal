@@ -20,7 +20,7 @@ class ApplicationController < ActionController::Base
 
   # The project that the owner was in, so My work always has a way back to it.
   def last_project
-    @last_project ||= Project.find_by(id: session[:project_id])
+    @last_project ||= Project.active.find_by(id: session[:project_id])
   end
 
   def sidebar_folded?
