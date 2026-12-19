@@ -26,4 +26,10 @@
       <% end %>
     </nav>
   <% end %>
+  <div class="sidebar-end">
+    <% here = controller_name == "projects" && action_name.in?(%w[edit update]) %>
+    <%= link_to edit_project_path(@project), class: "sidebar-item", title: t(".project_settings"), "aria-label": t(".project_settings"), "aria-current": ("page" if here) do %>
+      <%= icon "settings" %><span class="sidebar-name"><%= t(".project_settings") %></span>
+    <% end %>
+  </div>
 </aside>

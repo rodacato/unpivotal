@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "The settings in the top bar", type: :request do
+RSpec.describe "Where the settings are", type: :request do
   let!(:cafe) { create_project(name: "Cafetería Nube") }
 
   before do
@@ -8,10 +8,10 @@ RSpec.describe "The settings in the top bar", type: :request do
     log_in
   end
 
-  def project_settings = page.at_css(".top-bar-settings")
+  def project_settings = page.at_css(".sidebar-end a")
   def account = page.css(".account .account-item").map { |item| item.text.squish }
 
-  it "has those of the project only inside one, and marks them once there" do
+  it "has those of the project at the foot of its sidebar, and marks them once there" do
     get root_path
     expect(project_settings).to be_nil
 
@@ -27,7 +27,8 @@ RSpec.describe "The settings in the top bar", type: :request do
     [ root_path, project_path(cafe), edit_project_path(cafe), settings_path, new_import_path ].each do |path|
       get path
       expect(account).to eq([ "Ajustes de la cuenta", "Cerrar sesión" ])
-      expect(page.css(".sidebar").text).not_to include("Ajustes", "Cerrar sesión")
+      expect(page.css(".sidebar").text).not_to include("Ajustes de la cuenta", "Cerrar sesión")
+      expect(page.css(".top-bar").text).not_to include("Ajustes del proyecto")
     end
   end
 

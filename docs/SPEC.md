@@ -122,8 +122,8 @@ Status and panel names stay in English in the interface.
 26. A project is a set of panels side by side: Current, Backlog, Icebox, Done, Bloqueadas, Epics and Etiquetas. The
     sidebar opens and closes them, can be folded to icons, and each project remembers its own set.
 27. A story opens inside its panel with everything editable. The full page shows the same story with more room.
-28. A search, a label or an epic opens its stories in one more panel. When it does not fit, it takes the place
-    of the last one, which comes back on closing. Nothing pushes Current out of view by itself.
+28. A search, a label or an epic opens its stories in one more panel. Opening or closing a panel changes no other: when
+    they do not fit, the board scrolls to the one just opened.
 29. Every panel of the plan can add a story. Only the title is required in the Icebox; a feature added to Current
     or the Backlog also needs its estimate. Enter in the title saves and leaves a new one ready; Esc cancels.
     It enters Current and the Icebox on top, and the Backlog at the end. A folded field adds it already blocked, as in rule

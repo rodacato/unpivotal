@@ -42,12 +42,12 @@ RSpec.describe "The board in a narrow window", type: :request do
     expect(page.css("nav.sidebar-toggles button[aria-pressed=true]").size).to eq(3)
   end
 
-  it "lets a search take the place of the third panel on a wide board, whatever the rail chose" do
+  it "puts a search beside the open panels of a wide board, whatever the rail chose" do
     cafe.update!(open_panels: %w[current backlog icebox])
 
     get project_path(cafe, focus: "done", searching: 1)
 
-    expect(page.css("section.panel:not([data-narrow-only])").map { |panel| panel["aria-label"] }).to eq([ "Current", "Backlog", "Búsqueda" ])
+    expect(page.css("section.panel:not([data-narrow-only])").map { |panel| panel["aria-label"] }).to eq([ "Current", "Backlog", "Icebox", "Búsqueda" ])
   end
 
   it "keeps a story being added, with what is written in it, while the rail shows another panel" do
