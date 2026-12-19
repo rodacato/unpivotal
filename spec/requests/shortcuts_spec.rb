@@ -59,7 +59,7 @@ RSpec.describe "Keyboard shortcuts", type: :request do
     expect(page.at_css("#story-#{story.id}")["tabindex"]).to eq("0")
   end
 
-  it "folds every form opened inside a story but the notes, the labels and the tasks, which are always there" do
+  it "folds every form opened inside a story but the notes and the labels, which are always there" do
     story = add_story(cafe)
     run(:WriteNote, story.id, body: "Una nota")
     run(:AddTasks, story.id, text: "Una tarea")
@@ -67,9 +67,9 @@ RSpec.describe "Keyboard shortcuts", type: :request do
 
     opened = page.at_css("#open-#{story.id}").css("form").select { |form| form.at_css("input[type=text], textarea") }
     folded = opened.map { |form| form.ancestors("details").first&.[]("class") }
-    expect(folded.compact).to include("blocker-add", "note-correct", "task-correct")
+    expect(folded.compact).to include("blocker-add add-bar", "task-add add-bar", "note-correct", "task-correct")
     expect(opened.zip(folded).filter_map { |form, fold| form["action"] unless fold })
-      .to contain_exactly(story_notes_path(story), story_label_path(story), story_tasks_path(story))
+      .to contain_exactly(story_notes_path(story), story_label_path(story))
   end
 
   it "gives the reason to reject a way out that Esc takes" do

@@ -37,11 +37,24 @@ module StoriesHelper
     tag.span("##{number}", class: "number")
   end
 
-  # The #N of an open story, which copies the address of its page.
-  def copied_number(record)
-    tag.button("##{record.number}", type: "button", class: "number number-copy", "aria-label": t("stories.copied_number.copy", number: record.number),
+  # The #N of an open story, which copies the address of its page. Boxed, it starts the tool line with the link icon.
+  def copied_number(record, boxed: false)
+    text = boxed ? safe_join([ tag.span(icon("link", size: 13), class: "number-link"), tag.span("##{record.number}", class: "number-text") ]) : "##{record.number}"
+    tag.button(text, type: "button", class: token_list("number number-copy", "number-boxed": boxed), "aria-label": t("stories.copied_number.copy", number: record.number),
                data: { controller: "copy-link", action: "copy-link#copy", copy_link_path_value: story_page_path(record), tip: t("stories.copied_number.tip"),
                        copy_link_copied_value: t("stories.copied_number.copied", number: record.number), copy_link_by_hand_value: t("stories.copied_number.by_hand") })
+  end
+
+  # When the story last changed and who changed it, from its newest event.
+  def last_change(record)
+    event = record.events.reorder(id: :desc).first or return
+    t("stories.last_change.text", at: l(event.created_at.in_time_zone, format: "%-d %b, %H:%M"), by: changed_by(Actor.of(event)))
+  end
+
+  def changed_by(actor)
+    return t("stories.last_change.owner") if actor.owner?
+
+    actor.agent? ? agent_name(actor) : t("stories.last_change.import")
   end
 
   def board_path(state, **changes)

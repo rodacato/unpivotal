@@ -50,11 +50,15 @@ document.addEventListener("submit", (event) => {
   if (changesStory && changesStory.split(",").some(stopForDraft)) event.preventDefault()
 }, true)
 
-// Closing a story takes what is being written in it off the page too, whether by its arrow or by Esc.
+// Closing a story takes what is being written in it off the page too, whether by its arrow, its Cerrar or Esc.
 document.addEventListener("click", (event) => {
-  const arrow = event.target.closest?.(".row-arrow[aria-expanded=true]")
-  const story = arrow?.closest(".row")?.id.replace("story-", "")
-  if (!story || !stopForWriting(story)) return
+  const closer = event.target.closest?.(".row-arrow[aria-expanded=true], [data-closes-story]")
+  const story = closer?.dataset.closesStory ?? closer?.closest(".row")?.id.replace("story-", "")
+  if (!story) return
+  if (!stopForWriting(story)) {
+    if (closer.dataset.closesStory) focusAfterVisit(() => document.getElementById(`story-${story}`))
+    return
+  }
 
   event.preventDefault()
   focusAfterVisit(null)

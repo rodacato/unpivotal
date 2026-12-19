@@ -109,21 +109,32 @@ What is built differs from the images on purpose in this:
   panel, so the Icebox is estimated by going down the list. Its points sit in the same column as in the other panels.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
-- An open story, in its panel and on its page, starts with a bar of icons, as in Tracker. The moves that apply come
-  first: to the top, up, down, and to each other list with the icon of its panel. Dragging cannot be the only way, and
-  on a touch screen these are the way between panels. Each icon says its name on hover and on focus. Then the history
-  and the full page, and last a ⋯ that holds **Archivar** and "Pasar a …" for each other project of its space, apart
-  from the moves because neither is harmless. A story in progress that leaves Current says in the notice that it
-  stays unstarted. The panel decided this on 17 Dec, two to two, by rule 7 of the spec: the dissent preferred one ⋯.
-- Under the title, one line holds the data: in the panel the state in words, then the type as one control, the points
-  and the epic, with a release's date under it. The page says the state beside its title and keeps them in **Detalles**.
-  The next action stays in the row above, in its fixed place, so a step has one button.
+- An open story in its panel is laid out as [story-open](story-open.html). Its row becomes its top: the arrow that folds
+  it, the title as a large field, and **Abrir en grande**. Then a tool line: the #N joined to the link icon, which copies
+  the address of its page; the moves in fixed places, Current, Backlog and Icebox with its own list marked, then to the
+  top, up and down, greyed where they do not apply; the history; and the archive icon, which opens a menu with
+  **Archivar** and "Pasar a …" for each other project of its space, one click apart from the moves because neither is
+  harmless (the panel's vote of 17 Dec). **Cerrar** ends the line and folds the story as the arrow does, also refusing
+  to close over unsaved text. The page has the same moves, history and menu, without the #N, which is beside its title,
+  and without Cerrar. A story in progress that leaves Current says in the notice that it stays unstarted.
+- Under the tool line, a box says **Estado** with the next action and the state in words. While the story is open its
+  next action lives there and not in the row, so a step has one button and Finish asks once about open tasks. A rejected
+  story says "Rechazada: …" in red under its state, as its closed row does. In a panel among four, about 290 px, the
+  groups of the tool line fill one line and only **Cerrar** goes under them, at the right. A second
+  box has one line each for **Tipo**, **Puntos**, **Epic** when the project has epics, and **Entrega** for a release's
+  date, and ends with "Actualizada: 18 dic, 15:20 · por Claude" from the newest event ("por ti" for the owner). The page
+  says the state beside its title and keeps the facts in **Detalles**.
 - An open story reads by sections, as in Tracker: **Bloqueos**, **Descripción**, **Etiquetas**, **Tareas** with how many
-  are done ("Tareas 2/5"), **Notas** and **Historial**; the page puts **Imágenes** after the description and keeps the
-  history beside it, after Detalles. Each heading is small, in capitals and grey, and spacing separates them: no box and no
-  line. A section shows its heading and its one add control, and only what it holds besides. The images place blockers and
-  labels among the data, the notes first, and tasks before labels. The panel shows the last three events of the history,
-  with a link to the page for all of them.
+  are done ("Tareas (2/5)"), **Notas** and **Historial**; the page puts **Imágenes** after the description and keeps the
+  history beside it, after Detalles. Each heading is small and in capitals. The description reads in a white box, and the
+  labels are chips in one box with their field. **Agregar bloqueo** and **Agregar tarea** are light bars the width of the
+  story that open their field and its button under them; the tasks' bar stays after the last task, and a field with
+  text opens again before the story closes. The images place blockers and labels among the data, the notes first, and
+  tasks before labels. The panel shows the last three events of the history, with a link to the page for all of them.
+- Against story-open, on purpose: the open story is white under its row, where the image tints it with the colour of its
+  state; the row keeps the arrow pointing down, where the image has it up; the note form stays above the notes, as the
+  latest note is where the owner left off; a feature without points shows its six points in the Puntos line, unpressed;
+  and Bloqueos shows its blockers and the help on Start above its bar, which the image does not draw.
 - A feature dropped on the plan without points asks for them in that place.
 - In **Shortcuts**, a **Palabras** section, which the image does not draw, goes under the two columns: one line for
   each word a newcomer does not know (Espacio, Icebox, Current, Backlog, Velocidad inicial, Aprendizaje, Bloqueada,

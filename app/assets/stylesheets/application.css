@@ -57,6 +57,7 @@
   --pace-planned: #b8b8b8;
   --field-edge: #8a8a8a;
   --line: #e0e0e0;
+  --box-edge: #cfcfcf;
   --page: #f0f0f0;
   --strip: #f8f8f8;
   --points: #7a8fa6;
@@ -537,6 +538,11 @@ p.panel-empty { display: block; }
 .blocker-paused { color: var(--text-secondary); font-size: 12px; }
 .blocker-add summary { width: fit-content; cursor: pointer; font-size: 13px; text-decoration: underline; }
 .blocker-form { margin: 6px 0; }
+/* As in story-open: a section's add control is a light bar the width of the story, and its form opens under it. */
+details.add-bar > summary { display: flex; align-items: center; gap: 8px; width: auto; padding: 10px 12px; background: var(--page); color: #4a4a4a; font-size: 13.5px; font-weight: 400; text-decoration: none; cursor: pointer; }
+details.add-bar > summary::before { content: "+"; font-size: 16px; line-height: 1; }
+details.add-bar > summary:hover { background: var(--chip); color: var(--text); }
+details.add-bar[open] > summary { margin-bottom: 0; }
 .labels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 2px 1px 7px; border: 1px solid var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
 .chip form { display: contents; }
@@ -545,8 +551,13 @@ p.panel-empty { display: block; }
 .label-form { display: flex; flex: 1; min-width: 120px; }
 .label-field { width: 100%; height: 26px; padding: 0 6px; border-color: transparent; font-size: 12px; }
 .label-field:is(:hover, :focus) { border-color: var(--field-edge); }
-/* In an open story the field is the section's add control, so it shows where it is. */
-.story-section .label-field:not(:hover, :focus) { border-color: var(--line); }
+/* In an open story the chips and the field share one box, which shows where the add control is. */
+.story-section .labels { gap: 5px; padding: 4px 6px; border: 1px solid var(--box-edge); background: #fff; }
+.story-section .label-field, .story-section .label-field:is(:hover, :focus) { border-color: transparent; outline: 0; }
+.story-section .labels:focus-within { border-color: var(--field-edge); }
+.story-section .chip { border-color: transparent; background: var(--chip); }
+.label-form { align-items: center; }
+.label-caret { display: flex; padding: 0 4px; color: var(--text-secondary); cursor: pointer; }
 .row-label-form { display: contents; }
 .label-list { margin: 0; padding: 0; list-style: none; }
 .label-line { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; border-bottom: 1px solid var(--line); }
@@ -607,10 +618,39 @@ p.panel-empty { display: block; }
 
 /* An open story */
 
-.story { display: flex; flex-direction: column; gap: 9px; padding: 6px 12px 10px; border-bottom: 1px solid var(--line); background: #fff; }
-.toolbar { display: flex; align-items: center; gap: 2px; min-height: 30px; }
+.story { display: flex; flex-direction: column; gap: 12px; padding: 8px 12px 14px; border-bottom: 1px solid var(--line); background: #fff; }
+/* Its row is its top: the arrow, the title as a large field, and the full page. */
+.open-title { min-width: 0; }
+.row .open-title .text-title { min-height: 40px; padding: 6px 10px; border: 2px solid var(--frame); font-size: 17px; font-weight: 600; line-height: 1.35; user-select: text; cursor: text; }
+.row > .open-big { width: 34px; height: 34px; margin-top: 4px; border-color: #c4c4c4; background: #fff; }
+/* The groups fill 290 px, a panel among four; Cerrar is the only one that goes under them, at the right. */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 30px; }
 .toolbar form { display: contents; }
 .toolbar-gap { flex: 1; }
+/* Tools that belong together are joined in one box, as in story-open. */
+.tool-group { display: flex; flex-shrink: 0; border: 1px solid #c4c4c4; border-right: 0; background: #fff; }
+.tool-group .tool { width: 26px; height: 28px; border: 0; border-right: 1px solid #c4c4c4; }
+.number-copy.number-boxed { display: flex; flex-shrink: 0; align-items: stretch; height: 30px; border: 1px solid #c4c4c4; background: #fff; color: var(--text); text-decoration: none; }
+.number-link { display: flex; align-items: center; justify-content: center; width: 26px; border-right: 1px solid #c4c4c4; background: var(--strip); }
+.number-text { display: flex; align-items: center; padding: 0 7px; font-size: 12.5px; }
+.number-copy.number-boxed:hover { text-decoration: none; }
+.number-boxed:hover .number-link { background: var(--page); }
+.story-close { height: 30px; margin-left: auto; padding: 0 10px; font-size: 12.5px; }
+/* The boxes of story-open: the state with its next action, then the facts with who changed them last. */
+.story-box { border: 1px solid var(--box-edge); background: #fafafa; }
+.story-status, .story-box-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 44px; padding: 7px 12px; font-size: 13.5px; }
+.story-box-line { border-bottom: 1px solid var(--line); }
+.story-box-key { color: var(--text-secondary); font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.story-box-value { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.story-rejected { margin: 0; text-align: right; }
+.story-status .step { height: 28px; padding: 0 14px; line-height: 26px; }
+.story-box-line form { display: flex; align-items: center; gap: 3px; }
+.story-box-line .select { height: 26px; padding: 0 4px; border-color: transparent; background: transparent; font-size: 13.5px; font-weight: 500; }
+.story-box-line .select:is(:hover, :focus) { border-color: var(--field-edge); }
+.story-box-line .point { width: 26px; height: 24px; }
+.story-box-line > .label { flex: 1; text-align: right; }
+.story-box-line .release-date { flex-wrap: wrap; justify-content: flex-end; }
+.story-box-foot { margin: 0; padding: 6px; background: #efefef; color: var(--text-secondary); font-size: 12px; text-align: center; }
 .tool {
   position: relative;
   display: inline-flex;
@@ -681,14 +721,11 @@ span.tool:focus-visible { outline: 2px solid var(--frame); outline-offset: 1px; 
 form[data-failed] { flex-wrap: wrap; }
 form[data-failed] :is(textarea, input[type=text]):not(:placeholder-shown) { border-color: var(--problem); box-shadow: inset 0 0 0 1px var(--problem); }
 .save-failed { flex-basis: 100%; width: 100%; margin: 6px 0 0; color: var(--problem); font-size: 13px; font-weight: 600; }
-/* Sections as in Tracker: a quiet heading and spacing between them, never a box. */
-.story .text-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
-.story-facts .story-data { gap: 6px 12px; }
-.story-facts .fact { grid-template-columns: max-content minmax(0, 1fr); gap: 10px; min-height: 0; padding: 0; border: 0; }
-.story-state { font-size: 12px; font-weight: 700; }
+/* Sections as in Tracker: a short heading in capitals and spacing between them. What they hold may be boxed. */
+.story-state { font-size: 13.5px; font-weight: 600; }
 .story-section { display: flex; flex-direction: column; gap: 6px; }
-.story > .story-section { margin-top: 7px; }
-.story-heading { margin: 0; color: var(--text-secondary); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.story-heading { margin: 0; color: var(--text); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.story-heading .task-count { color: var(--text-secondary); font-weight: 500; }
 .story-holds { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 0; font-size: 13px; }
 .story .history { padding: 0; }
 .history-all { width: fit-content; }
@@ -729,6 +766,8 @@ form[data-failed] :is(textarea, input[type=text]):not(:placeholder-shown) { bord
 .description details[open] summary { margin-bottom: 6px; }
 .description details:not([open]) .description-done, .description details[open] .description-edit { display: none; }
 .description details[open] + .description-text { display: none; }
+.description-text { padding: 10px 12px; border: 1px solid var(--box-edge); background: #fff; }
+.description-text > :last-child { margin-bottom: 0; }
 .older-notes .notes { margin-top: 6px; }
 summary { width: fit-content; font-size: 12px; font-weight: 500; text-decoration: underline; list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -743,7 +782,9 @@ summary::-webkit-details-marker { display: none; }
 }
 
 .task-count { margin-left: 4px; }
-.tasks { display: flex; flex-direction: column; }
+.tasks { display: flex; flex-direction: column; margin: 0; padding: 0; border: 1px solid var(--line); background: #fff; }
+.tasks > .task { padding: 4px 10px; }
+.tasks > .task:last-child { border-bottom: 0; }
 .task { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .task-check { flex: 1; min-width: 0; }
 .task-label { display: flex; align-items: baseline; gap: 10px; cursor: pointer; overflow-wrap: anywhere; }
@@ -928,9 +969,6 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
   .row { flex-wrap: wrap; }
   .row-text { flex-basis: 0; min-width: 120px; }
   .row > .row-actions { margin-left: auto; }
-  /* Nine tools of 28 fit the 287 that a 375 window leaves; what the save says goes under them. */
-  .toolbar { flex-wrap: wrap; }
-  .toolbar .tool { width: 28px; }
 
   :is(.work, .story-page, .page, .side-by-side) { padding: 8px; }
   .story-page-head { flex-wrap: wrap; padding: 10px 12px; }

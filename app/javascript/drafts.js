@@ -13,7 +13,7 @@ export function stopForWriting(story) {
     .find((each) => !each.matches("[data-controller~=autosave]") && each.value.trim() && each.value !== each.defaultValue)
   if (!field) return false
 
-  const number = open.previousElementSibling?.querySelector(".number")?.textContent ?? ""
+  const number = open.querySelector(".number-text, .number")?.textContent ?? ""
   sayProblem(`Tienes texto sin guardar en ${number}. Guárdalo o bórralo, y sigue.`)
   for (let folded = field.closest("details"); folded; folded = folded.parentElement.closest("details")) folded.open = true
   field.focus()

@@ -1,51 +1,59 @@
-<%# The moves first; then the history and the full page; last a ⋯ with what is not harmless. %>
+<%# As in story-open: the #N that copies its address, the moves, the history and what is not harmless, and Cerrar last.
+    The page has its #N beside its title and nothing to fold, so it starts at the moves. %>
 <% moves = !story.accepted? && !story.archived %>
 <% places = moves ? board.places_around(story) : {} %>
 <% page = local_assigns[:page] %>
 <div class="toolbar" role="toolbar" aria-label="<%= t(".actions", number: record.number) %>">
-  <%# The lists keep their three places, the story's own one marked, so a second click where the first went never moves it again. %>
+  <%= copied_number(record, boxed: true) unless page %>
   <% if moves %>
-    <% %w[current backlog icebox].each do |list| %>
-      <% if list == story.list %>
-        <span class="tool tool-here" role="img" tabindex="0" aria-current="true" aria-label="<%= t(".in_#{list}") %>" data-tip="<%= t(".in_#{list}") %>"><%= icon list %></span>
-      <% elsif story.unestimated? && list != "icebox" %>
-        <span class="tool tool-off" role="img" tabindex="0" aria-label="<%= t(".needs_points", move: t(".to_#{list}")) %>" data-tip="<%= t(".needs_points", move: t(".to_#{list}")) %>"><%= icon list %></span>
-      <% else %>
-        <%= story_button icon(list), move_story_path(record), story: story.id, params: { list:, place: Stories::Domain::Rules::ENTRANCES[list] },
-              class: "tool", "aria-label": t(".to_#{list}"), data: { tip: t(".to_#{list}") } %>
-      <% end %>
-    <% end %>
-  <% end %>
-  <%# So do the three ways up and down: one that does not apply leaves its place empty. %>
-  <% if moves %>
-    <% top = places[:up] && places[:up] != :top ? "top" : nil %>
-    <% [ [ "top", top, t(".top"), t(".top_number", number: record.number) ],
-         [ "up", places[:up], t(".up"), t(".move_number", move: t(".up"), number: record.number) ],
-         [ "down-arrow", places[:down], t(".down"), t(".move_number", move: t(".down"), number: record.number) ] ].each do |glyph, place, text, label| %>
-      <% if place %>
-        <%= story_button icon(glyph), move_story_path(record), story: story.id, params: { list: story.list, place: }, class: "tool",
-              "aria-label": label, data: { tip: text } %>
-      <% else %>
-        <span class="tool tool-off" aria-hidden="true"><%= icon glyph %></span>
-      <% end %>
-    <% end %>
-  <% end %>
-  <span class="toolbar-gap"></span>
-  <%= render("stories/saved", record:) unless page %>
-  <%= link_to icon("clock"), story_page_path(record, anchor: "history"), class: "tool", "aria-label": t(".history"), data: { tip: t(".history") } %>
-  <%= link_to icon("expand"), story_page_path(record), class: "tool", "aria-label": t(".open_big"), data: { tip: t(".open_big") } unless page %>
-  <% unless story.archived %>
-    <% others = story.accepted? ? Project.none : record.project.space.projects.where.not(id: record.project_id).order(:name) %>
-    <details class="menu">
-      <summary class="tool" aria-label="<%= t(".more", number: record.number) %>" data-tip="<%= t(".more_tip") %>"><%= icon "more" %></summary>
-      <div class="menu-list">
-        <%= story_button t(".archive"), archive_story_path(record), story: story.id, class: "menu-item", "aria-label": t(".archive_number", number: record.number) %>
-        <% others.each do |project| %>
-          <%= story_button t(".to_project", project: project.name), project_story_path(record), story: story.id, params: { project_id: project.id },
-                class: "menu-item", "aria-label": t(".to_project_number", number: record.number, project: project.name) %>
+    <div class="tool-group" role="group" aria-label="<%= t(".moves") %>">
+      <%# The lists keep their three places, the story's own one marked, so a second click where the first went never moves it again. %>
+      <% %w[current backlog icebox].each do |list| %>
+        <% if list == story.list %>
+          <span class="tool tool-here" role="img" tabindex="0" aria-current="true" aria-label="<%= t(".in_#{list}") %>" data-tip="<%= t(".in_#{list}") %>"><%= icon list %></span>
+        <% elsif story.unestimated? && list != "icebox" %>
+          <span class="tool tool-off" role="img" tabindex="0" aria-label="<%= t(".needs_points", move: t(".to_#{list}")) %>" data-tip="<%= t(".needs_points", move: t(".to_#{list}")) %>"><%= icon list %></span>
+        <% else %>
+          <%= story_button icon(list), move_story_path(record), story: story.id, params: { list:, place: Stories::Domain::Rules::ENTRANCES[list] },
+                class: "tool", "aria-label": t(".to_#{list}"), data: { tip: t(".to_#{list}") } %>
         <% end %>
-        <% if others.any? %><p class="menu-note"><%= t(".arrives") %></p><% end %>
-      </div>
-    </details>
+      <% end %>
+      <%# So do the three ways up and down: one that does not apply is greyed in its place. %>
+      <% top = places[:up] && places[:up] != :top ? "top" : nil %>
+      <% [ [ "top", top, t(".top"), t(".top_number", number: record.number) ],
+           [ "up", places[:up], t(".up"), t(".move_number", move: t(".up"), number: record.number) ],
+           [ "down-arrow", places[:down], t(".down"), t(".move_number", move: t(".down"), number: record.number) ] ].each do |glyph, place, text, label| %>
+        <% if place %>
+          <%= story_button icon(glyph), move_story_path(record), story: story.id, params: { list: story.list, place: }, class: "tool",
+                "aria-label": label, data: { tip: text } %>
+        <% else %>
+          <span class="tool tool-off" aria-hidden="true"><%= icon glyph %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="tool-group">
+    <%= link_to icon("clock"), story_page_path(record, anchor: "history"), class: "tool", "aria-label": t(".history"), data: { tip: t(".history") } %>
+    <%# Archiving and the other projects stay one click away from the moves, as neither is harmless. %>
+    <% unless story.archived %>
+      <% others = story.accepted? ? Project.none : record.project.space.projects.where.not(id: record.project_id).order(:name) %>
+      <details class="menu">
+        <summary class="tool" aria-label="<%= t(".more", number: record.number) %>" data-tip="<%= t(".more_tip") %>"><%= icon "archive" %></summary>
+        <div class="menu-list">
+          <%= story_button t(".archive"), archive_story_path(record), story: story.id, class: "menu-item", "aria-label": t(".archive_number", number: record.number) %>
+          <% others.each do |project| %>
+            <%= story_button t(".to_project", project: project.name), project_story_path(record), story: story.id, params: { project_id: project.id },
+                  class: "menu-item", "aria-label": t(".to_project_number", number: record.number, project: project.name) %>
+          <% end %>
+          <% if others.any? %><p class="menu-note"><%= t(".arrives") %></p><% end %>
+        </div>
+      </details>
+    <% end %>
+  </div>
+  <span class="toolbar-gap"></span>
+  <% unless page %>
+    <%= render "stories/saved", record: %>
+    <%= link_to t(".close"), board_path(@state.toggle(story)), class: "button story-close", draggable: false,
+          "aria-label": t(".close_number", number: record.number), data: { turbo_action: "replace", closes_story: story.id } %>
   <% end %>
 </div>

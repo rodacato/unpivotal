@@ -17,6 +17,7 @@
       <%= form.text_field :name, id: "label-name-#{story.id}", class: "field label-field", required: true, maxlength: Stories::Domain::Labels::LONGEST,
             list: "labels-of-#{story.id}", autocomplete: "off", placeholder: t(".placeholder"), "aria-label": t(".new_label", number: record.number),
             data: { keeps_draft: true, number: record.number } %>
+      <label for="label-name-<%= story.id %>" class="label-caret"><%= icon "down", size: 12 %></label>
       <datalist id="labels-of-<%= story.id %>">
         <% (record.project.labels.map(&:name) - labels.map(&:name)).each do |name| %><option value="<%= name %>"></option><% end %>
       </datalist>

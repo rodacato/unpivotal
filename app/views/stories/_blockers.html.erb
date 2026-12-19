@@ -17,7 +17,8 @@
     <div class="help"><%= t(".only_warns") %></div>
   <% end %>
   <% if !story.accepted? && !story.archived %>
-    <details class="blocker-add" id="blocker-add-<%= story.id %>">
+    <%# The form stays a direct child of its details, so Esc folds it and keeps its text (keyboard.js). %>
+    <details class="blocker-add add-bar" id="blocker-add-<%= story.id %>">
       <summary><%= record.standing_blockers.any? ? t(".add_another") : t(".add") %></summary>
       <%= form_with url: story_blockers_path(record), id: "block-#{story.id}", class: "blocker-form", data: { turbo_action: "replace" } do |form| %>
         <%= form.text_field :reason, id: "block-reason-#{story.id}", class: "field", required: true, maxlength: 250, placeholder: t(".placeholder"),

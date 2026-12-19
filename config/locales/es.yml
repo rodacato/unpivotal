@@ -824,17 +824,26 @@ es:
       blocked_by: "Bloqueada por %{story}"
       remove: "Quitar"
       remove_blocker: "Quitar el bloqueo: %{blocker}"
-      add_another: "Agregar otro"
-      add: "Agregar"
+      add_another: "Agregar otro bloqueo"
+      add: "Agregar bloqueo"
       placeholder: "Qué espera, en una frase, o #N"
       reason_label: "Qué espera #%{number}: una frase, o el número de otra historia"
       block: "Bloquear"
       none: "Ninguno"
     facts:
-      archived: "Archivada"
       date: "Fecha"
-      date_help: "Opcional. Dice si la entrega va tarde."
       no_points: "Un bug o un chore no llevan puntos: no cuentan en la velocidad."
+    release_date:
+      date_help: "Opcional. Dice si la entrega va tarde."
+    open_facts:
+      type: "Tipo"
+      points: "Puntos"
+      epic: "Epic"
+      release_on: "Entrega"
+    last_change:
+      text: "Actualizada: %{at} · por %{by}"
+      owner: "ti"
+      import: "la importación"
     finish_pending:
       title:
         one: "Queda una tarea sin terminar"
@@ -897,10 +906,19 @@ es:
       edit: "Editar"
       done: "Listo"
     open:
-      title: "Título"
+      status: "Estado"
+      archived: "Archivada"
+      rejected: "Rechazada:"
       history: "Historial"
+    open_title:
+      title: "Título"
+    open_big:
+      open_big: "Abrir en grande"
     toolbar:
       actions: "Acciones de #%{number}"
+      moves: "Mover"
+      close: "Cerrar"
+      close_number: "Cerrar #%{number}"
       top: "Hasta arriba"
       top_number: "Hasta arriba #%{number}"
       up: "Subir"
@@ -914,9 +932,8 @@ es:
       in_icebox: "En el Icebox"
       needs_points: "%{move}: elige sus puntos antes"
       history: "Historial"
-      open_big: "Abrir en grande"
-      more: "Más acciones de #%{number}"
-      more_tip: "Más"
+      more: "Archivar #%{number} o pasarla a otro proyecto"
+      more_tip: "Archivar o pasar"
       archive: "Archivar"
       archive_number: "Archivar #%{number}"
       to_project: "Pasar a %{project}"
@@ -973,8 +990,9 @@ es:
       kinds: "PNG, JPEG, WebP o GIF, hasta 10 MB"
     tasks:
       tasks: "Tareas"
-      count: "%{done}/%{total}"
+      count: "(%{done}/%{total})"
       placeholder: "Nueva tarea"
+      add_bar: "Agregar tarea"
       add: "Agregar"
       new_tasks: "Tareas nuevas de #%{number}"
       help: "Una por línea; Agregar las guarda. Una lista pegada, con - o [x], también sirve."
