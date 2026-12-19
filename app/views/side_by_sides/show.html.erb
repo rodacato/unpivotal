@@ -10,7 +10,7 @@
         <h2 class="panel-title"><%= link_to board.project.name, board.project %></h2>
         <span class="panel-fact"><%= board.project.space.name %></span>
         <% if board.forecast? %>
-          <span class="panel-fact"><%= t(".velocity") %> <strong><%= board.velocity.points %></strong></span>
+          <%= render "projects/velocity", velocity: board.velocity %>
         <% end %>
       </div>
       <div class="panel-body">

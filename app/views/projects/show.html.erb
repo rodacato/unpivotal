@@ -29,9 +29,7 @@
       <div class="panel-head">
         <h2 class="panel-title"><%= icon panel %><%= name %></h2>
         <% if panel == "backlog" && @board.forecast? %>
-          <span class="panel-fact panel-velocity" title="<%= t(".velocity") %>">
-            <%= icon "velocity" %><span><%= t(".velocity") %></span> <strong><%= @board.velocity.points %></strong>
-          </span>
+          <%= render "projects/velocity", velocity: @board.velocity %>
         <% end %>
         <% if panel == "blocked" && @board.blocked.any? %>
           <span class="panel-fact"><strong><%= @board.blocked.size %></strong></span>

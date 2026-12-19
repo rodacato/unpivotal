@@ -25,6 +25,32 @@ RSpec.describe "Projects side by side", type: :request do
     expect(panel_text("Tienda en línea")).to include("Velocidad 3", "Iteración 2", "Abrir la caja")
   end
 
+  it "shows each project's velocity with its gauge and the word, as the Backlog does on the board" do
+    [ cafe, shop ].each { |project| add_story(project, "Algo de #{project.name}") }
+    get side_by_side_path(space_id: cafe.space_id)
+
+    gauges = [ "Cafetería Nube", "Tienda en línea" ].map { |name| panel(name).at_css(".panel-head .panel-velocity") }
+    expect(gauges.map { |gauge| gauge.at_css("use")["href"] }).to all(eq("#icon-velocity"))
+    expect(gauges.map { |gauge| gauge.text.squish }).to eq([ "Velocidad 8", "Velocidad 3" ])
+  end
+
+  it "says on the gauge that the velocity is still the starting one" do
+    add_story(cafe, "Pagar con tarjeta")
+    get side_by_side_path
+
+    expect(panel("Cafetería Nube").at_css(".panel-velocity")["title"]).to eq("La velocidad es la inicial hasta cerrar la primera iteración que cuente.")
+  end
+
+  it "says on the gauge how many weeks the velocity comes from while fewer than three count" do
+    take(add_story(cafe, "Pagar con tarjeta", points: 2), "start", "finish", "deliver", "accept")
+    add_story(cafe, "Imprimir el ticket")
+    travel_to BoardHelper::THURSDAY + 14.days
+    log_in
+    get side_by_side_path
+
+    expect(panel("Cafetería Nube").at_css(".panel-velocity")["title"]).to eq("La velocidad sale de una sola semana; se asienta al cerrar tres.")
+  end
+
   it "shows every space when none is chosen" do
     [ cafe, garden ].each { |project| add_story(project, "Algo de #{project.name}") }
     get side_by_side_path

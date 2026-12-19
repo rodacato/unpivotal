@@ -788,7 +788,6 @@ es:
       title: "Lado a lado"
       heading: "Lado a lado · %{space}"
       all_spaces: "todos los espacios"
-      velocity: "Velocidad"
       no_active_projects: "Aquí no hay proyectos activos."
   stories:
     add:
