@@ -10,7 +10,7 @@ Claude Code, Codex and agy can read the board and keep it true while they work. 
 2. Create a token for each computer, and choose what it opens: the whole board, one space or one project. It is shown once.
    Keep it as a password. In a devcontainer, give it only its project: if it leaks, it opens that and nothing else. To change
    what a token opens, revoke it and create another.
-3. In **Ajustes del proyecto** of each one, write its repository. That is how an agent finds the project where it works.
+3. In **Ajustes del proyecto** of each one, write its repositories, one for each line. That is how an agent finds the project where it works.
 
 ## In each computer
 
@@ -42,7 +42,7 @@ The agent asks for your permission as its own settings say. To let it work witho
 |---|---|---|
 | Finds the story or creates it, estimates it, and takes it to Delivered with a note | Accept, Reject, undo | Delete for good, export, import |
 | Finishes a chore, labels, and puts a story in an epic that exists | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
-| Writes down what it learned, as a lesson of the project | Create an epic or a project, or write the repository of one | Take off the mark of a lesson |
+| Writes down what it learned, as a lesson of the project | Create an epic or a project, or add a repository to one | Take off the mark of a lesson |
 
 To ask is to say it: "acepta la 142", "manda eso al Icebox". The agent copies your words, and the history of the story shows them.
 They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `accept`,

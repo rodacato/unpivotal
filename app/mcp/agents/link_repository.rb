@@ -1,8 +1,8 @@
 module Agents
   # Like creating a project, it asks for the words of the owner, but the history is of stories, so nothing keeps them.
   class LinkRepository < WritingTool
-    description "Writes the repository where you work in the settings of a project that already exists, only when the owner asked for it. " \
-                "From then on, context finds the project by its repository."
+    description "Adds the repository where you work to the settings of a project that already exists, only when the owner asked for it. " \
+                "A project can have several. From then on, context finds the project by this one too. It takes none away."
     takes_order(
       required: %i[project repository],
       project: PROJECT[:project],
@@ -17,16 +17,15 @@ module Agents
       problem("Only a token of the whole board links a repository. Ask the owner to write it in the settings of the project.") unless token.whole_board?
       address = Repository.address(repository) || problem("That is not the address of a repository. Give the URL of the git remote.")
       found = project_named(project)
-      found.with_lock { link(found, address) }
-      { project: found.name, space: found.space.name, repository: found.repository }
+      add(found, address) unless found.repositories.exists?(address:)
+      { project: found.name, space: found.space.name, repositories: found.repositories.pluck(:address) }
     rescue ActiveRecord::RecordNotUnique
       problem("Another project took that repository at the same moment.")
     end
 
-    # Under the lock of the row, so two links at the same moment cannot both find it empty.
-    def link(found, address)
-      problem("#{found.name} already has the repository #{found.repository}. Ask the owner to change it in its settings.") if found.repository.present?
-      problem(found.errors.full_messages.join(" ")) unless found.update(repository: address)
+    def add(found, address)
+      added = found.repositories.create(address:)
+      problem(added.errors.full_messages.join(" ")) unless added.persisted?
     end
   end
 end

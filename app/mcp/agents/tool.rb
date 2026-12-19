@@ -76,7 +76,7 @@ module Agents
 
       # An address that is empty after normalizing would match every project without a repository.
       address = Repository.address(repository) || problem("That is not the address of a repository. Give the URL of the git remote.")
-      token.projects.find_by(repository: address) || raise(Problem.new(token.whole_board? ? without_project(address) : outside(address)))
+      token.projects.joins(:repositories).find_by(project_repositories: { address: }) || raise(Problem.new(token.whole_board? ? without_project(address) : outside(address)))
     end
 
     # The server cannot look at the repository, so the agent looks, and the owner chooses. Other projects are not listed,
@@ -86,7 +86,7 @@ module Agents
         problem: "No project has the repository #{address}.",
         before_you_ask: "Look in the repository for a plan: a GitHub Project of it, open issues, or a file of pending work such as TODO.md. " \
                         "Leave the board and that plan as they are until the owner chooses. You may do the task meanwhile.",
-        ask_the_owner: "In one question, with every option below that applies. They may have a project for it under another name, so ask before you offer to create one.",
+        ask_the_owner: "In one question, with every option below that applies. They may have a project for it under another name, or it may be one more repository of a project, so ask before you offer to create one.",
         offer_the_owner: [
           "Link it to a project that already exists, if they name it: link_repository.",
           "Create a project for it, asking for its name and space: create_project with this repository.",
