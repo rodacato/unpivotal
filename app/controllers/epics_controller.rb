@@ -1,8 +1,7 @@
 # The epics of a project: their names, what they are for, and their order, which moves no story (rule 31).
 class EpicsController < ApplicationController
   def create
-    epic = project.epics.new(position: (project.epics.maximum(:position) || 0) + 1)
-    save epic, opened: ->(saved) { saved.id.to_s }, kept: "new"
+    save project.epics.at_the_end, opened: ->(saved) { saved.id.to_s }, kept: "new"
   end
 
   def update

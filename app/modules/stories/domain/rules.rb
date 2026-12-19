@@ -139,8 +139,12 @@ module Stories
       end
 
       # An epic of its own project, or none. epics are the ids of that project's epics.
-      def change_epic(story, epic_id:, epics:)
+      # leaving is the epic that it is taken out of, when that was said. Only the last change can be undone, so an agent
+      # alone would take from the owner the way back from an Accept or a Reject.
+      def change_epic(story, epic_id:, epics:, actor:, leaving: nil)
         return Refusal.new(:archived) if story.archived
+        return Refusal.new(:not_in_that_epic) if leaving && story.epic_id != leaving
+        return Refusal.new(:only_the_owner_regroups) if (story.accepted? || story.rejection_reason) && !actor.decides?
         return Refusal.new(:epic_gone) unless epic_id.nil? || epics.include?(epic_id)
         return Refusal.new(:already_so) if story.epic_id == epic_id
 

@@ -10,6 +10,9 @@ class Epic < ApplicationRecord
 
   scope :in_order, -> { order(:position, :id) }
 
+  # A new one after the others, to be called on the epics of a project.
+  def self.at_the_end(**facts) = new(position: (maximum(:position) || 0) + 1, **facts)
+
   # The stories of its project that it could still take: neither accepted, archived nor already in it.
   def stories_to_bring
     project.stories.kept.where.not(state: "accepted").where.not(id: stories.select(:id)).order(:number)

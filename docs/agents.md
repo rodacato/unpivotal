@@ -41,12 +41,12 @@ The agent asks for your permission as its own settings say. To let it work witho
 | It does on its own | Only when you ask | Never |
 |---|---|---|
 | Finds the story or creates it, estimates it, and takes it to Delivered with a note | Accept, Reject, undo | Delete for good, export, import |
-| Finishes a chore | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
-| Writes down what it learned, as a lesson of the project | Create a project, or write the repository of one | Take off the mark of a lesson |
+| Finishes a chore, labels, and puts a story in an epic that exists | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
+| Writes down what it learned, as a lesson of the project | Create an epic or a project, or write the repository of one | Take off the mark of a lesson |
 
 To ask is to say it: "acepta la 142", "manda eso al Icebox". The agent copies your words, and the history of the story shows them.
 They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `accept`,
-`reject`, `undo`, `move`, `archive`, `restore`, `create_project` and `link_repository` out of those that your agent may use without permission.
+`reject`, `undo`, `move`, `archive`, `restore`, `create_epic`, `create_project` and `link_repository` out of those that your agent may use without permission.
 
 An agent sees the images of a story too: `read_story` lists them, and `read_image` shows one when it asks. Like every text it
 reads, an image reaches whoever runs its model, with what a photo carries inside, such as where it was taken. Keep out of
