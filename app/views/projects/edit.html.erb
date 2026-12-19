@@ -3,20 +3,20 @@
   <%= render "projects/path", here: t(".title") %>
 <% end %>
 <main class="page">
-  <section class="panel form-panel" aria-labelledby="settings">
+  <section class="panel form-panel form-wide" aria-labelledby="settings">
     <div class="panel-head"><h1 class="panel-title" id="settings"><%= t(".title") %></h1></div>
     <%= form_with model: @project, class: "stacked-form" do |form| %>
       <%= render "errors", project: @project %>
-      <div>
+      <div class="form-row">
         <%= form.label :name, t(".name") %>
         <%= form.text_field :name, required: true, autocomplete: "off", maxlength: 80, class: "field" %>
       </div>
-      <div>
+      <div class="form-row">
         <%= form.label :starting_velocity, t(".starting_velocity") %>
         <%= form.number_field :starting_velocity, min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help" %>
         <p class="help" id="velocity-help"><%= t(".velocity_help") %></p>
       </div>
-      <div>
+      <div class="form-row">
         <%= form.label :repository, t(".repository") %>
         <%= form.text_field :repository, autocomplete: "off", spellcheck: false, maxlength: 200, class: "field", placeholder: t(".repository_placeholder"), "aria-describedby": "repository-help" %>
         <p class="help" id="repository-help"><%= t(".repository_help") %></p>
@@ -26,46 +26,52 @@
         <%= form.submit t(".save"), class: "button" %>
       </div>
     <% end %>
-    <div class="stacked-form form-apart">
+    <section class="form-section" aria-labelledby="pause">
+      <h2 class="form-heading" id="pause"><%= t(".pause_heading") %></h2>
       <% if @project.paused? %>
         <p><strong><%= t(".paused") %></strong> <%= t(".paused_help") %></p>
-        <%= button_to t(".resume"), project_pause_path(@project), method: :delete, class: "button button-outline" %>
+        <div><%= button_to t(".resume"), project_pause_path(@project), method: :delete, class: "button button-outline" %></div>
       <% else %>
         <p><%= t(".pause_help") %></p>
-        <%= button_to t(".pause"), project_pause_path(@project), class: "button button-outline" %>
+        <div><%= button_to t(".pause"), project_pause_path(@project), class: "button button-outline" %></div>
       <% end %>
-    </div>
-  </section>
-  <section class="panel form-panel" aria-labelledby="export">
-    <div class="panel-head"><h2 class="panel-title" id="export"><%= t(".export") %></h2></div>
-    <div class="stacked-form">
+    </section>
+    <section class="form-section" aria-labelledby="export">
+      <h2 class="form-heading" id="export"><%= t(".export") %></h2>
       <p><%= t(".exported_with") %> <strong><%= @project.space.name %></strong>.</p>
-      <div class="form-buttons"><%= link_to t(".go_export"), settings_path, class: "button button-outline" %></div>
-    </div>
-  </section>
-  <section class="panel form-panel" aria-labelledby="lessons">
-    <div class="panel-head"><h2 class="panel-title" id="lessons"><%= t(".lessons") %></h2><span class="panel-fact"><%= t(".lessons_fact") %></span></div>
-    <% lessons = @project.notes.reorder(nil).lessons.includes(:story).to_a %>
-    <ul class="archived">
-      <% lessons.each do |note| %>
-        <li>
-          <%= link_to story_page_path(note.story, anchor: "note-#{note.id}") do %><%= story_number(note.story.number) %><%= markdown_words(note.body) %><% end %>
-        </li>
+      <div><%= link_to t(".go_export"), settings_path(anchor: "export"), class: "button button-outline" %></div>
+    </section>
+    <section class="form-section" aria-labelledby="lessons">
+      <h2 class="form-heading" id="lessons"><%= t(".lessons") %></h2>
+      <% lessons = @project.notes.reorder(nil).lessons.includes(:story).to_a %>
+      <% if lessons.empty? %>
+        <p class="secondary"><%= t(".no_lessons") %></p>
+      <% else %>
+        <p class="help"><%= t(".lessons_fact") %></p>
+        <ul class="archived">
+          <% lessons.each do |note| %>
+            <li>
+              <%= link_to story_page_path(note.story, anchor: "note-#{note.id}") do %><%= story_number(note.story.number) %><%= markdown_words(note.body) %><% end %>
+            </li>
+          <% end %>
+        </ul>
       <% end %>
-    </ul>
-    <% if lessons.empty? %><p class="group-empty"><%= t(".no_lessons") %></p><% end %>
-  </section>
-  <section class="panel form-panel" aria-labelledby="archived">
-    <div class="panel-head"><h2 class="panel-title" id="archived"><%= t(".archived") %></h2></div>
-    <% archived = @project.stories.archived.to_a %>
-    <ul class="archived">
-      <% archived.each do |story| %>
-        <li>
-          <%= link_to story_page_path(story) do %><%= story_number(story.number) %><%= story.title %><% end %>
-          <%= story_button t(".restore"), restore_story_path(story), story: story.id, class: "link", "aria-label": t(".restore_number", number: story.number) %>
-        </li>
+    </section>
+    <section class="form-section" aria-labelledby="archived">
+      <h2 class="form-heading" id="archived"><%= t(".archived") %></h2>
+      <% archived = @project.stories.archived.to_a %>
+      <% if archived.empty? %>
+        <p class="secondary"><%= t(".no_archived") %></p>
+      <% else %>
+        <ul class="archived">
+          <% archived.each do |story| %>
+            <li>
+              <%= link_to story_page_path(story) do %><%= story_number(story.number) %><%= story.title %><% end %>
+              <%= story_button t(".restore"), restore_story_path(story), story: story.id, class: "link", "aria-label": t(".restore_number", number: story.number) %>
+            </li>
+          <% end %>
+        </ul>
       <% end %>
-    </ul>
-    <% if archived.empty? %><p class="group-empty"><%= t(".no_archived") %></p><% end %>
+    </section>
   </section>
 </main>

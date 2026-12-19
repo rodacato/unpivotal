@@ -85,7 +85,7 @@ RSpec.describe "Exporting", type: :request do
     get root_path
     expect(page.at_css(".account a")["href"]).to eq(settings_path)
     get edit_project_path(cafe)
-    expect(page.at_css("a:contains('Ir a exportar')")["href"]).to eq(settings_path)
+    expect(page.at_css("a:contains('Ir a exportar')")["href"]).to eq(settings_path(anchor: "export"))
   end
 
   it "is a file with its date that no cache keeps" do

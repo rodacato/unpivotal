@@ -1,6 +1,6 @@
 <% content_for :title, t(".title") %>
 <main class="page">
-  <section class="panel form-panel" aria-labelledby="preview">
+  <section class="panel form-panel form-wide" aria-labelledby="preview">
     <div class="panel-head">
       <h1 class="panel-title" id="preview"><%= t(".title") %></h1>
       <span class="panel-fact"><%= t(".nothing_saved_yet") %></span>
@@ -38,17 +38,17 @@
     <% else %>
       <%= form_with url: import_path(params[:id]), method: :patch, id: "import-form", class: "stacked-form" do |form| %>
         <%= render "problems" %>
-        <div>
+        <div class="form-row">
           <%= form.label :name, t(".name") %>
           <%= form.text_field :name, value: @written[:name], required: true, autocomplete: "off", maxlength: 80, class: "field" %>
         </div>
-        <div>
+        <div class="form-row">
           <%= form.label :space, t(".space") %>
           <%= form.text_field :space, value: @written[:space], required: true, autocomplete: "off", maxlength: 60, list: "spaces", class: "field", "aria-describedby": "space-help" %>
           <datalist id="spaces"><% Space.order(:id).pluck(:name).each do |name| %><option value="<%= name %>"></option><% end %></datalist>
           <p class="help" id="space-help"><%= t(".space_help") %></p>
         </div>
-        <div>
+        <div class="form-row">
           <%= form.label :starting_velocity, t(".starting_velocity") %>
           <%= form.number_field :starting_velocity, value: @written[:starting_velocity], min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help" %>
           <p class="help" id="velocity-help"><%= t(".velocity_help") %></p>
