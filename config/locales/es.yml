@@ -80,7 +80,7 @@ es:
     only_the_owner_undoes: "Solo el dueño deshace lo que aceptó o rechazó. Un agente necesita las palabras con que se lo pidió."
     accepted_is_frozen: "Ya está aceptada: su tipo y sus puntos no cambian."
     only_features_have_points: "Solo una feature lleva puntos."
-    unknown_estimate: "Elige 0, 1, 2, 3, 5 u 8 puntos."
+    unknown_estimate: "Elige 1, 2, 3, 5 u 8 puntos."
     unknown_type: "Ese tipo no existe."
     unknown_list: "Ese panel no existe."
     unknown_step: "Ese paso no existe."

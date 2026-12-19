@@ -2,9 +2,10 @@ module StoriesHelper
   TYPE_NAMES = { "feature" => "Feature", "bug" => "Bug", "chore" => "Chore", "release" => "Entrega" }.freeze
   TYPE_OPTIONS = TYPE_NAMES.invert.to_a.freeze
   # One bar per step of the scale, so 5 and 8 are told apart at a glance.
-  POINT_BARS = { 0 => 0, 1 => 1, 2 => 2, 3 => 3, 5 => 4, 8 => 5 }.freeze
+  POINT_BARS = { 1 => 1, 2 => 2, 3 => 3, 5 => 4, 8 => 5 }.freeze
 
-  # An estimate off the scale, as an import or a console may leave, draws the bars of the step below it.
+  # An estimate off the scale, as an import or a console may leave, draws the bars of the step below it. A 0, which was
+  # on the scale once, has none.
   def point_bars(points)
     POINT_BARS.select { |step, _| step <= points }.values.last || 0
   end
