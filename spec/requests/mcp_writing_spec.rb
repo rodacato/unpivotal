@@ -6,7 +6,7 @@ RSpec.describe "What an agent writes", type: :request do
   let!(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
 
   def write(tool, as: token, model: "modelo-inventado", project: cafe.name, **arguments) = use(tool, token: as, model:, **{ project: }.compact, **arguments)
-  def everything = [ Story, Note, Task, Label, StoryLabel, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Story, Note, Task, Label, StoryLabel, Epic, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
 
   it "takes a story from an idea to Delivered, and every event says who did it" do
     created = write("create_story", project: nil.to_s, repository: "https://github.com/nube/cafeteria", title: "Pagar con tarjeta", type: "feature", list: "icebox")
@@ -337,6 +337,69 @@ RSpec.describe "What an agent writes", type: :request do
 
       expect(write("label_story", story: story.number, label: "a" * 41)).to include(refused: "label_too_long")
       expect(write("label_story", story: story.number, label: "etiqueta:pagos")).to include(refused: "label_unwritable")
+      expect(everything).to eq(before)
+    end
+  end
+
+  describe "epics" do
+    let!(:story) { add_story(cafe, "Pagar con tarjeta guardada") }
+    let!(:pagos) { cafe.epics.create!(name: "Pagos", position: 1) }
+
+    it "puts a story in an epic that exists, and takes it out, as the agent that it is" do
+      expect(write("put_in_epic", story: story.number, epic: " pagos ")).to include(epic: "Pagos")
+      expect(story.events.last).to have_attributes(kind: "epic_changed", actor: "agent:claude")
+
+      expect(write("put_in_epic", story: story.number, epic: "Pagos", remove: true)).not_to have_key(:epic)
+      expect(story.reload.epic).to be_nil
+    end
+
+    it "gives back the epic that the story had when the owner asks to undo it" do
+      run(:ChangeEpic, story.id, epic_id: pagos.id)
+      cafe.epics.create!(name: "Catálogo", position: 2)
+      write("put_in_epic", story: story.number, epic: "Catálogo")
+
+      expect(write("undo", story: story.number, change: story.events.last.id, order: "regrésala a Pagos")).to include(epic: "Pagos")
+    end
+
+    it "writes nothing with an epic of another project, one that does not exist, or one where the story is not" do
+      create_project(name: "Tienda en línea").epics.create!(name: "Catálogo", position: 1)
+      cafe.epics.create!(name: "Menú", position: 2)
+      run(:ChangeEpic, story.id, epic_id: pagos.id)
+      before = everything
+
+      expect(write("put_in_epic", story: story.number, epic: "Catálogo")[:problem]).to include("Cafetería Nube has no epic with that name")
+      expect(write("put_in_epic", story: story.number, epic: "Inventado")[:problem]).to include("has no epic with that name")
+      expect(write("put_in_epic", story: story.number, epic: "Menú", remove: true)).to include(refused: "not_in_that_epic", now: include(epic: "Pagos"))
+      expect(everything).to eq(before)
+    end
+
+    it "leaves the owner the way back from an Accept" do
+      take(story, "start", "finish", "deliver", "accept")
+      before = everything
+
+      expect(write("put_in_epic", story: story.number, epic: "Pagos")).to include(refused: "only_the_owner_regroups")
+      expect(everything).to eq(before)
+      expect(write("put_in_epic", story: story.number, epic: "Pagos", order: "métela en Pagos")).to include(epic: "Pagos", state: "accepted")
+      expect(story.events.last.data.dig("author", "order")).to eq("métela en Pagos")
+    end
+
+    it "creates an epic after the others only with the words of the owner" do
+      [ {}, { order: " \n" } ].each do |order|
+        write("create_epic", name: "Entregas", **order)
+        expect(said_an_error?).to be(true)
+      end
+      expect(cafe.epics.pluck(:name)).to eq([ "Pagos" ])
+
+      said = write("create_epic", name: "Entregas", description: "Que llegue a casa", order: "crea el epic Entregas")
+      expect(said).to eq(epic: "Entregas", description: "Que llegue a casa", project: "Cafetería Nube")
+      expect(cafe.epics.reload.map(&:name)).to eq(%w[Pagos Entregas])
+    end
+
+    it "says why an epic was refused, and writes nothing" do
+      before = everything
+
+      expect(write("create_epic", name: "PAGOS", order: "créalo")[:problem]).to include("ya existe")
+      expect(write("create_epic", name: 'El "nuevo"', order: "créalo")[:problem]).to be_present
       expect(everything).to eq(before)
     end
   end

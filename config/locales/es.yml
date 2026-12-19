@@ -90,6 +90,8 @@ es:
     already_there: "Ya está en ese lugar."
     other_space: "Ese proyecto es de otro espacio, y una historia nunca cambia de espacio."
     project_gone: "Ese proyecto ya no existe."
+    not_in_that_epic: "La historia no está en ese epic."
+    only_the_owner_regroups: "Cambiar su epic impediría deshacer lo que el dueño aceptó o rechazó. Un agente necesita las palabras con que se lo pidió."
     epic_gone: "Ese epic no es de este proyecto, o ya no existe."
     story_number_missing: "No hay una historia con ese título que pueda entrar. Escribe su #N, o elígela de la lista."
     story_not_in_project: "No hay una historia #%{number} en este proyecto."

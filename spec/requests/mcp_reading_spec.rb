@@ -116,6 +116,21 @@ RSpec.describe "What an agent reads", type: :request do
     expect(titles_in(use("search", token:, text: "epic:pagos", project: cafe.name)[:stories])).to eq([ story.title ])
   end
 
+  it "lists the epics of a project in their order, with how far along each one is" do
+    cafe.epics.create!(name: "Entregas a domicilio", position: 2)
+    pagos = cafe.epics.create!(name: "Pagos", description: "Cobrar sin efectivo", position: 1)
+    planned = add_story(cafe, "Pagar con tarjeta", points: 3)
+    idea = add_story(cafe, "Pagar con puntos", panel: "icebox", points: nil)
+    [ planned, idea ].each { |story| run(:ChangeEpic, story.id, epic_id: pagos.id) }
+
+    epics = use("list_epics", token:, project: cafe.name)[:epics]
+    expect(epics.map { |epic| epic[:epic] }).to eq([ "Pagos", "Entregas a domicilio" ])
+    expect(epics.first).to include(description: "Cobrar sin efectivo", points: { accepted: 0, in_progress: 0, planned: 3 }, ideas_in_icebox: 1)
+
+    run(:ChangeEpic, idea.id, epic_id: cafe.epics.last.id)
+    expect(titles_in(use("search", token:, project: cafe.name, text: epics.last[:stories_with])[:stories])).to eq([ "Pagar con puntos" ])
+  end
+
   describe "images" do
     let(:story) { add_story(cafe, "Repetir el último pedido") }
 

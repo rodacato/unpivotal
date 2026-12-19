@@ -239,22 +239,36 @@ RSpec.describe Stories::Domain::Rules do
 
   describe "changing epic" do
     it "puts a story in an epic of its project, or in none, and can be undone" do
-      change = described_class.change_epic(story, epic_id: 7, epics: [ 7, 8 ])
+      change = described_class.change_epic(story, epic_id: 7, epics: [ 7, 8 ], actor: Actor::OWNER)
 
       expect(change).to have_attributes(event: "epic_changed", place: nil)
       expect(change.story.epic_id).to eq(7)
-      expect(described_class.change_epic(story(epic_id: 7), epic_id: nil, epics: [ 7 ]).story.epic_id).to be_nil
+      expect(described_class.change_epic(story(epic_id: 7), epic_id: nil, epics: [ 7 ], actor: Actor::OWNER).story.epic_id).to be_nil
       expect(described_class::UNDOABLE).to include("epic_changed")
     end
 
     it "takes no epic of another project, none it already has, and touches no archived story" do
-      expect(described_class.change_epic(story, epic_id: 9, epics: [ 7 ])).to refused(:epic_gone)
-      expect(described_class.change_epic(story(epic_id: 7), epic_id: 7, epics: [ 7 ])).to refused(:already_so)
-      expect(described_class.change_epic(story(archived: true), epic_id: 7, epics: [ 7 ])).to refused(:archived)
+      expect(described_class.change_epic(story, epic_id: 9, epics: [ 7 ], actor: Actor::OWNER)).to refused(:epic_gone)
+      expect(described_class.change_epic(story(epic_id: 7), epic_id: 7, epics: [ 7 ], actor: Actor::OWNER)).to refused(:already_so)
+      expect(described_class.change_epic(story(archived: true), epic_id: 7, epics: [ 7 ], actor: Actor::OWNER)).to refused(:archived)
     end
 
     it "lets an accepted story change its epic, since only its type and points are frozen" do
-      expect(described_class.change_epic(story(state: "accepted", list: "current"), epic_id: 7, epics: [ 7 ])).to have_attributes(event: "epic_changed")
+      expect(described_class.change_epic(story(state: "accepted", list: "current"), epic_id: 7, epics: [ 7 ], actor: Actor::OWNER)).to have_attributes(event: "epic_changed")
+    end
+
+    it "lets an agent change the epic of an accepted or rejected story only with the words of the owner" do
+      claude = Actor.agent("claude")
+      [ story(state: "accepted", list: "current"), story(state: "started", list: "current", rejection_reason: "No cobra") ].each do |decided|
+        expect(described_class.change_epic(decided, epic_id: 7, epics: [ 7 ], actor: claude)).to refused(:only_the_owner_regroups)
+        expect(described_class.change_epic(decided, epic_id: 7, epics: [ 7 ], actor: claude.with(order: "va en Pagos"))).to have_attributes(event: "epic_changed")
+      end
+      expect(described_class.change_epic(story, epic_id: 7, epics: [ 7 ], actor: claude)).to have_attributes(event: "epic_changed")
+    end
+
+    it "takes a story out of the epic that was named, and of no other" do
+      expect(described_class.change_epic(story(epic_id: 8), epic_id: nil, epics: [ 7, 8 ], actor: Actor::OWNER, leaving: 7)).to refused(:not_in_that_epic)
+      expect(described_class.change_epic(story(epic_id: 7), epic_id: nil, epics: [ 7, 8 ], actor: Actor::OWNER, leaving: 7).story.epic_id).to be_nil
     end
   end
 

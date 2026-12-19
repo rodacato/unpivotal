@@ -40,12 +40,12 @@ it was the agent who declared them. Nothing in the history points to the table o
 
 | | |
 |---|---|
-| On its own | Read and search. Create stories, edit their texts, write notes and lessons, block and unblock, estimate what has no points, Start, Finish, Deliver |
-| When the owner asks | Accept, Reject, undo, change points, order, archive, create a project or write its repository |
+| On its own | Read and search. Create stories, edit their texts, write notes and lessons, block and unblock, estimate what has no points, label, put a story in an epic that exists, Start, Finish, Deliver |
+| When the owner asks | Accept, Reject, undo, change points, order, archive, create an epic or a project, or write the repository of one |
 | Never | Purge, export, import, the login, the tokens, the spaces. It may export a GitHub board to a file for the owner to import |
 
 A chore has no review, so an agent that finishes one accepts it. Everything under "when the owner asks" needs the words with which
-the owner asked, and the history keeps them, except to create a project or write its repository, because the history is of stories. For Accept, Reject,
+the owner asked, and the history keeps them, except to create an epic or a project or write its repository, because the history is of stories. For Accept, Reject,
 their undo and the points that a story already has, it is the domain that refuses without them.
 
 **6. A project knows its repository.** An agent asks for the context of the repository where it is working and gets that
