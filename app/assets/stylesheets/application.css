@@ -91,7 +91,7 @@ form.button_to { display: contents; }
 
 :focus-visible { outline: 2px solid var(--frame); outline-offset: 2px; }
 :is(.top-bar, .panel-head, .notice) :focus-visible { outline-color: #fff; }
-.switcher :focus-visible { outline-color: var(--frame); outline-offset: -2px; }
+:is(.switcher, .account) :focus-visible { outline-color: var(--frame); outline-offset: -2px; }
 .sidebar :focus-visible { outline-color: #fff; outline-offset: -3px; }
 
 .icons { position: absolute; }
@@ -163,9 +163,10 @@ select:is(.select, .field) { padding-right: 30px; background: #fff url("down.svg
   background: var(--frame);
   color: #fff;
 }
-:is(.top-bar > .button, .top-bar-button) { grid-column: 3; justify-self: end; }
+.top-bar-end { display: flex; grid-column: 3; align-items: center; justify-self: end; gap: 8px; }
+.top-bar-end .button { gap: 5px; }
 /* The name of the project is worth more than a centred search. */
-@media (max-width: 1400px) { .top-bar { grid-template-columns: minmax(0, auto) minmax(160px, 420px) auto; justify-content: space-between; } }
+@media (max-width: 1700px) { .top-bar { grid-template-columns: minmax(0, auto) minmax(160px, 420px) auto; justify-content: space-between; } }
 .search { display: flex; grid-column: 2; align-items: center; gap: 10px; height: 32px; padding: 0 12px; background: rgb(255 255 255 / 16%); }
 .search:focus-within { outline: 2px solid #fff; outline-offset: -2px; }
 .search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #fff; font-size: 13px; }
@@ -181,11 +182,21 @@ select:is(.select, .field) { padding-right: 30px; background: #fff url("down.svg
 .top-bar-start { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .top-bar .brand { height: 48px; margin-right: 6px; }
 a.brand:hover { color: #fff; }
-.top-bar-button { height: 32px; padding: 0 12px; color: #fff; font-size: 13px; font-weight: 500; }
-.top-bar-button:hover { background: rgb(255 255 255 / 16%); }
 .top-bar-place { display: flex; flex-shrink: 0; align-items: center; height: 48px; padding: 0 12px; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
 a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .top-bar-place[aria-current] { box-shadow: inset 0 -3px 0 #fff; }
+
+.top-bar-settings { gap: 7px; }
+/* The gear keeps its words while there is room for the name of the project. */
+@media (max-width: 1400px) { .top-bar-words { display: none; } }
+
+.account-button { display: grid; flex-shrink: 0; place-items: center; width: 40px; height: 48px; margin-right: -8px; color: #fff; }
+.account-button:hover { background: rgb(255 255 255 / 16%); }
+.account-button[data-here] { box-shadow: inset 0 -3px 0 #fff; }
+.account { inset: 48px 0 auto auto; width: 240px; margin: 0; padding: 6px 0; border: 1px solid var(--frame); border-top: 0; background: #fff; color: var(--text); }
+.account-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 16px; color: var(--text); font-size: 13px; font-weight: 500; text-align: left; text-decoration: none; }
+.account-item:hover { background: var(--strip); }
+.account-item[aria-current] { background: var(--page); font-weight: 700; }
 
 .switcher-tab { display: flex; align-items: stretch; min-width: 0; height: 48px; }
 .switcher-tab[data-here] { box-shadow: inset 0 -3px 0 #fff; }
@@ -262,7 +273,6 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .sidebar-spaces .sidebar-label { margin-top: 0; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / 25%); }
 .sidebar-space { padding-left: 42px; }
 .sidebar[data-folded] :is(.sidebar-spaces, .sidebar-label, .sidebar-shown) { display: none; }
-.sidebar-end { margin-top: auto; padding-bottom: 8px; }
 .sidebar[data-folded] { width: 48px; }
 .sidebar[data-folded] .sidebar-name { display: none; }
 .sidebar[data-folded] .sidebar-item { justify-content: center; padding: 0; }
@@ -943,8 +953,12 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
   .top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; height: auto; padding: 0 8px; }
   .top-bar-start { flex: 1; gap: 2px; }
   .top-bar .brand { height: 44px; gap: 0; margin-right: 4px; font-size: 0; }
-  .top-bar > .button { height: 30px; padding: 0 10px; }
-  .top-bar .search { flex-basis: 100%; order: 3; margin-bottom: 8px; }
+  .top-bar-end { gap: 4px; }
+  .top-bar-end .button { height: 30px; padding: 0 10px; }
+  .button-words { display: none; }
+  .account-button { height: 44px; margin-right: -4px; }
+  .account { inset: 44px 0 auto auto; }
+  .top-bar .search { flex-basis: 100%; min-width: 0; order: 3; margin-bottom: 8px; }
   :is(.top-bar-place, .switcher-tab) { height: 44px; }
   :is(.top-bar-place, .switcher-button, .switcher-back) { padding: 0 8px; }
   .switcher-space { display: none; }

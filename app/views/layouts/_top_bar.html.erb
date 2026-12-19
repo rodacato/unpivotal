@@ -5,17 +5,24 @@
     <%= link_to_unless request.fullpath == root_path, brand, root_path, class: "brand", "aria-label": t(".go_home") do %>
       <span class="brand"><%= brand %></span>
     <% end %>
-    <%= link_to_unless request.fullpath == root_path, t(".my_work"), root_path, class: "top-bar-place", "aria-current": ("page" if in_my_work?),
+    <%= link_to_unless request.fullpath == root_path, t(".my_work"), root_path, class: "top-bar-place", "aria-current": ("page" if in_my_work? && !in_settings?),
           data: { shortcut: "W" } do |name| %>
       <span class="top-bar-place" aria-current="page"><%= name %></span>
     <% end %>
     <%= render "layouts/switcher" if project_list.spaces.any? %>
+    <% if @project&.persisted? %>
+      <% here = controller_name == "projects" && action_name.in?(%w[edit update]) %>
+      <%= link_to edit_project_path(@project), class: "top-bar-place top-bar-settings", title: t(".project_settings"), "aria-label": t(".project_settings"), "aria-current": ("page" if here) do %>
+        <%= icon "settings" %><span class="top-bar-words"><%= t(".project_settings") %></span>
+      <% end %>
+    <% end %>
   </div>
   <%= render "layouts/search" if project_list.spaces.any? %>
-  <% if @project&.persisted? %>
-    <% adding = on_board? ? board_path(@state, adding: "icebox", focus: nil) : project_path(@project, adding: "icebox") %>
-    <%= link_to t(".new_story"), adding, class: "button button-light", data: { turbo_action: ("replace" if on_board?), shortcut: "a" } %>
-  <% elsif !in_my_work? %>
-    <%= button_to t(".sign_out"), session_path, method: :delete, form: { data: { ends_session: true } }, class: "top-bar-button" %>
-  <% end %>
+  <div class="top-bar-end">
+    <% if @project&.persisted? %>
+      <% adding = on_board? ? board_path(@state, adding: "icebox", focus: nil) : project_path(@project, adding: "icebox") %>
+      <%= link_to adding, class: "button button-light", "aria-label": t(".new_story"), data: { turbo_action: ("replace" if on_board?), shortcut: "a" } do %>+ <span class="button-words"><%= t(".new_story") %></span><% end %>
+    <% end %>
+    <%= render "layouts/account" %>
+  </div>
 </header>

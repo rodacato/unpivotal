@@ -1,4 +1,4 @@
-<%# In a narrow window the sidebar is only icons, so the spaces move here. A new space is made in Ajustes. %>
+<%# In a narrow window the sidebar is only icons, so the spaces move here. A new space is made in Ajustes de la cuenta. %>
 <nav aria-label="<%= t("home.sidebar.space") %>" class="spaces-row">
   <% [ nil, *project_list.all_spaces ].each do |space| %>
     <%= link_to space&.name || t("home.sidebar.all"), in_space_path(space), "aria-current": ("true" if space == @space && !in_settings?) %>

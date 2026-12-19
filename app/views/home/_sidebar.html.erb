@@ -18,10 +18,4 @@
       <%= link_to t(".new_space"), settings_path(anchor: "new-space"), class: "sidebar-item sidebar-space" %>
     </nav>
   <% end %>
-  <div class="sidebar-end">
-    <%= link_to settings_path, class: "sidebar-item", title: t(".settings"), "aria-label": t(".settings"), "aria-current": ("page" if in_settings?) do %>
-      <%= icon "settings" %><span class="sidebar-name"><%= t(".settings") %></span>
-    <% end %>
-    <%= render "layouts/sign_out" %>
-  </div>
 </aside>

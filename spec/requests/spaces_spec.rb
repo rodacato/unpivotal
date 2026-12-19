@@ -39,7 +39,7 @@ RSpec.describe "Spaces", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
     expect(page.at_css(".space-new [role=alert]").text).to be_present
     expect(page.at_css("#new-space")["value"]).to eq("FREELANCE")
-    expect(page.at_css(".sidebar [aria-current]").text.squish).to eq("Ajustes")
+    expect(page.at_css(".account [aria-current]").text.squish).to eq("Ajustes de la cuenta")
 
     submit(page.at_css(".space-rename form"), { _method: "patch", name: "Empleo" })
     expect(page.at_css(".space-rename[open] input[type=text]")["value"]).to eq("Empleo")

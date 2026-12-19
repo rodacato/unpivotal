@@ -83,7 +83,7 @@ RSpec.describe "Exporting", type: :request do
 
   it "is reached from My work and from the settings of a project" do
     get root_path
-    expect(page.at_css(".sidebar a[aria-label='Ajustes']")["href"]).to eq(settings_path)
+    expect(page.at_css(".account a")["href"]).to eq(settings_path)
     get edit_project_path(cafe)
     expect(page.at_css("a:contains('Ir a exportar')")["href"]).to eq(settings_path)
   end

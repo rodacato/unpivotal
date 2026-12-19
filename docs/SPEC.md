@@ -66,7 +66,7 @@ Status and panel names stay in English in the interface.
     the first one counts, it is the project's starting velocity, which the owner gives when creating it (5 by default),
     and the screen says so. Weeks that are missing are not filled with it, and while fewer than three count the screen
     says from how many it comes. The partial first week does not count.
-12. A closed week with nothing accepted counts as zero. The owner can mark a week off in Ajustes, ahead or even
+12. A closed week with nothing accepted counts as zero. The owner can mark a week off in Ajustes de la cuenta, ahead or even
     afterwards, and it is skipped in every project: it does not count in the velocity, and a later one holds no points of
     the plan, so the Backlog shows it as "Semana libre" and the stories after it end a week later. Current stays as chosen.
     After three zeros the project says "Sin ritmo reciente" and shows no dates.

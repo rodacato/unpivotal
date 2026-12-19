@@ -5,12 +5,12 @@ Claude Code, Codex and agy can read the board and keep it true while they work. 
 
 ## Once
 
-1. In **Ajustes → Equipo**, add an agent: `claude`, for example. Its handle stays in the history and cannot change. If you
+1. In **Ajustes de la cuenta → Equipo**, add an agent: `claude`, for example. Its handle stays in the history and cannot change. If you
    want Claude to write and also to review, add two, as `claude` and `claude-revisor`.
 2. Create a token for each computer, and choose what it opens: the whole board, one space or one project. It is shown once.
    Keep it as a password. In a devcontainer, give it only its project: if it leaks, it opens that and nothing else. To change
    what a token opens, revoke it and create another.
-3. In **Ajustes** of each project, write its repository. That is how an agent finds the project where it works.
+3. In **Ajustes del proyecto** of each one, write its repository. That is how an agent finds the project where it works.
 
 ## In each computer
 
@@ -60,7 +60,7 @@ agent knows it and nobody can check it.
 
 | | |
 |---|---|
-| You lost a computer | **Ajustes → Equipo →** the agent **→ Revocar** |
+| You lost a computer | **Ajustes de la cuenta → Equipo →** the agent **→ Revocar** |
 | One agent makes a mess | **Apagar agente**. Its history stays |
 | Close it to all of them | `bin/rails agents:revoke_tokens` |
 | It answers 401 | The token was revoked, the agent is off, or the variable is empty |
