@@ -38,14 +38,9 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
     version("task-#{task.id}", Digest::SHA256.hexdigest(task.body).first(12))
   end
 
-  # The panels in view, from those that the project keeps open. Three fit: a panel just opened, or a search, takes the place
-  # of the last one, which comes back on closing it. Never that of Current, nor of the one where a story is being added.
+  # The panels in view: those that the project keeps open, and the one where a story is being added.
   def panels(open_panels)
-    shown = Project::PANELS & [ *open_panels, adding ]
-    shown = in_view_with_opened(shown) if shown.include?(opened) && shown.size > 3
-    return shown unless searching && shown.size > 2
-
-    shown - [ (shown - [ "current", adding ]).last ]
+    Project::PANELS & [ *open_panels, adding ]
   end
 
   # Those that a narrow window can show: the panels in view, and the one chosen in its rail even if a wide window
@@ -74,12 +69,6 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   end
 
   private
-
-  # The board scrolls sideways past three, so the one just opened would land out of view.
-  def in_view_with_opened(shown)
-    staying = shown & [ "current", adding, opened ]
-    Project::PANELS & [ *staying, *(shown - staying).first(3 - staying.size) ]
-  end
 
   def version(name, mark)
     return correcting if correcting&.start_with?("#{name}-")

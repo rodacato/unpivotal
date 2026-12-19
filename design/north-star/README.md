@@ -62,8 +62,9 @@ opens panels, and stories added and edited inside their panel. The look and the 
   its full page, and both can edit everything. A project name always links to its project.
 - **The top bar changes place, the sidebar changes what is open.** In a project the sidebar toggles
   panels; in My work it picks the view and the space. A bar on the left marks what is open.
-- **A new panel never hides Current on its own.** Without room, it takes the place of the last one, which
-  comes back on closing.
+- **A panel opens and closes alone.** What the sidebar marks is what the board shows; without room, the board scrolls to
+  the one just opened, a search included. Until Dec 2026 it took the place of the last one, which came back on closing
+  any other: the owner unmarked one panel and saw another appear.
 - **Only the title is needed to save an idea.** Enter saves and leaves another ready.
 - **A forecast says it is a forecast.** "Llegaría el 27 dic" goes with its cause beside the label.
 - **Points say both numbers:** accepted, and planned out of the velocity. Current says accepted, open and how many
@@ -80,10 +81,10 @@ opens panels, and stories added and edited inside their panel. The look and the 
 What is built differs from the images on purpose in this:
 
 - A panel, a field or a button appears in the phase that makes it work. Until then it is absent, not disabled.
-- The settings live in the top bar and not in the sidebar, where one icon in one place opened two different pages. In a
-  project a gear beside the switcher says **Ajustes del proyecto**; it loses its words under 1400 px. On every page a
-  person at the far right opens a menu with **Ajustes de la cuenta** and **Cerrar sesión**, and nothing else. The images
-  placed neither.
+- **Ajustes del proyecto** is a gear at the foot of the sidebar of a project, and only there. On every page a person at the
+  far right of the top bar opens a menu with **Ajustes de la cuenta** and **Cerrar sesión**, and nothing else, so one icon
+  in one place never opens two different pages. The gear was beside the switcher for a day, and the owner took it back
+  down. The images placed neither.
 - A place and a switch do not look alike. A bar on a tint marks where the owner is (a view of **Mi trabajo**, a space). A
   panel in view is white with a bar and no tint, as in Tracker, and keeps a check at its right, which says it is a switch;
   folded, the bar alone. In the images both have the same bar, and the owner took one for the other.

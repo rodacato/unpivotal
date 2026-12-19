@@ -85,22 +85,16 @@ RSpec.describe "Searching", type: :request do
     expect(panel("Búsqueda").css(".row-estimate .point").map { |point| point["aria-label"] }).to eq([ "1 punto", *%w[2 3 5 8].map { |points| "#{points} puntos" } ])
   end
 
-  it "takes the place of the last panel, which comes back on closing" do
+  it "is one more panel, which takes the place of none" do
     search("tarjeta")
-    expect([ panel("Current"), panel("Backlog"), panel("Búsqueda") ]).to all(be_present)
-    expect(panel("Icebox")).to be_nil
+    in_view = -> { page.css("section.panel").map { it["aria-label"] } }
+    expect(in_view.call).to eq(%w[Current Backlog Icebox Búsqueda])
+    expect(page.css("nav.sidebar-toggles button[aria-pressed=true]").size).to eq(3)
 
+    press("Panel Done", inside: page.at_css(".sidebar"))
+    expect(in_view.call).to eq(%w[Current Backlog Icebox Done Búsqueda])
     get panel("Búsqueda").at_css("a[aria-label='Cerrar la búsqueda']")["href"]
-    expect(panel("Icebox")).to be_present
-    expect(panel("Búsqueda")).to be_nil
-  end
-
-  it "gives its place back when the covered panel is asked for" do
-    search("tarjeta")
-    press("Panel Icebox", inside: page.at_css(".sidebar"))
-
-    expect(panel("Icebox")).to be_present
-    expect(cafe.reload.open_panels).to eq(%w[current backlog icebox])
+    expect(in_view.call).to eq(%w[Current Backlog Icebox Done])
   end
 
   it "keeps what was open, and stays after changing a story" do

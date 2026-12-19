@@ -25,7 +25,8 @@
     <% name = Project.panel_name(panel) %>
     <% plan = Stories::Domain::Facts::LISTS.include?(panel) %>
     <section class="panel" aria-label="<%= name %>" id="panel-<%= panel %>" tabindex="-1"
-             <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %><%= " data-narrow-only" unless panels.include?(panel) %>>
+             <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %><%= " data-narrow-only" unless panels.include?(panel) %>
+             <% if panel == @state.opened %>data-controller="reveal"<% end %>>
       <div class="panel-head">
         <h2 class="panel-title"><%= icon panel %><%= name %></h2>
         <% if panel == "backlog" && @board.forecast? %>
@@ -53,7 +54,7 @@
     </section>
   <% end %>
   <% if @search %>
-    <section class="panel" aria-label="<%= t(".search_panel") %>" id="panel-search"<%= " data-focused" if focused == "search" %>>
+    <section class="panel" aria-label="<%= t(".search_panel") %>" id="panel-search"<%= " data-focused" if focused == "search" %> data-controller="reveal" data-reveal-of-value="<%= @search.text %>">
       <div class="panel-head">
         <% if (epic = @search.epic_only) %>
           <h2 class="panel-title"><%= icon "epics" %><%= epic %></h2>

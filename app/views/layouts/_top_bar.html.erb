@@ -7,12 +7,6 @@
       <span class="brand" aria-current="page"><%= brand %></span>
     <% end %>
     <%= render "layouts/switcher" if project_list.spaces.any? %>
-    <% if @project&.persisted? %>
-      <% here = controller_name == "projects" && action_name.in?(%w[edit update]) %>
-      <%= link_to edit_project_path(@project), class: "top-bar-place top-bar-settings", title: t(".project_settings"), "aria-label": t(".project_settings"), "aria-current": ("page" if here) do %>
-        <%= icon "settings" %><span class="top-bar-words"><%= t(".project_settings") %></span>
-      <% end %>
-    <% end %>
   </div>
   <%= render "layouts/search" if project_list.spaces.any? %>
   <div class="top-bar-end">

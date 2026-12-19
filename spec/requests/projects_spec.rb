@@ -99,36 +99,24 @@ RSpec.describe "Spaces and projects", type: :request do
     expect(panel("Icebox")).to be_present
   end
 
-  describe "a panel just opened beside three" do
+  describe "a panel opened beside three" do
     let(:project) { create_project(open_panels: %w[current backlog icebox]) }
 
     def in_view = page.css(".board > section.panel:not([data-narrow-only])").map { it["aria-label"] }
 
-    it "takes the place of the last one, which comes back on closing it" do
+    def marked = page.css("nav.sidebar-toggles button[aria-pressed=true]").map { it.text.squish }
+    def revealed = page.css(".board > section.panel[data-controller~=reveal]").map { it["aria-label"] }
+
+    it "changes no other, when it opens or when another closes, and the sidebar marks what is in view" do
       get project_path(project)
       press("Panel Epics", inside: page.at_css(".sidebar"))
+      expect(in_view).to eq(%w[Current Backlog Icebox Epics])
+      expect(marked).to eq(in_view)
+      expect(revealed).to eq([ "Epics" ])
 
-      expect(in_view).to eq(%w[Current Backlog Epics])
-      expect(page.at_css("button[aria-label='Panel Icebox']")["aria-pressed"]).to eq("false")
-      expect(project.reload.open_panels).to eq(%w[current backlog icebox epics])
-      press("Cerrar Epics")
-      expect(in_view).to eq(%w[Current Backlog Icebox])
-    end
-
-    it "gives the place back when the covered panel is asked for again" do
-      get project_path(project)
-      press("Panel Epics", inside: page.at_css(".sidebar"))
-      press("Panel Icebox", inside: page.at_css(".sidebar"))
-
-      expect(in_view).to eq(%w[Current Backlog Icebox])
-      expect(project.reload.open_panels).to eq(%w[current backlog icebox epics])
-    end
-
-    it "never takes the place of Current, nor of the panel where a story is being added" do
-      get project_path(project, adding: "icebox")
-      press("Panel Epics", inside: page.at_css(".sidebar"))
-
+      press("Panel Backlog", inside: page.at_css(".sidebar"))
       expect(in_view).to eq(%w[Current Icebox Epics])
+      expect(marked).to eq(in_view)
     end
 
     it "stays in view while a story is opened in another panel" do
@@ -137,14 +125,14 @@ RSpec.describe "Spaces and projects", type: :request do
       press("Panel Epics", inside: page.at_css(".sidebar"))
       get row(story).at_css("a.row-arrow")["href"]
 
-      expect(in_view).to eq(%w[Current Backlog Epics])
+      expect(in_view).to eq(%w[Current Backlog Icebox Epics])
     end
 
     it "is in view when chosen from a story" do
       get page_of(add_story(project))
       press("Panel Epics")
 
-      expect(in_view).to eq(%w[Current Backlog Epics])
+      expect(in_view).to eq(%w[Current Backlog Icebox Epics])
     end
   end
 
