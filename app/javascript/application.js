@@ -34,6 +34,15 @@ document.addEventListener("click", (event) => {
   if (event.detail > 1 && event.target.closest(".step")) event.preventDefault()
 }, true)
 
+// A row opens with a click anywhere on it but on what does something else, or beside it: a near miss opens nothing.
+const NOT_OPENING = "a, button, input, select, textarea, label, summary, .row-actions, .row-end, .row-select, [aria-modal]"
+document.addEventListener("click", (event) => {
+  const title = event.target.closest?.(".row")?.querySelector(".row-title[aria-expanded]")
+  if (!title || event.target.closest(NOT_OPENING) || getSelection().toString()) return
+
+  title.click()
+})
+
 // A text saves before the page asks for anything else. If it cannot be saved, the page stays, and who asked is told.
 document.addEventListener("turbo:before-fetch-request", async (event) => {
   const saving = saveEverything()
@@ -50,15 +59,11 @@ document.addEventListener("submit", (event) => {
   if (changesStory && changesStory.split(",").some(stopForDraft)) event.preventDefault()
 }, true)
 
-// Closing a story takes what is being written in it off the page too, whether by its arrow, its Cerrar or Esc.
+// Closing a story takes what is being written in it off the page too, whether by its Cerrar or by a key.
 document.addEventListener("click", (event) => {
-  const closer = event.target.closest?.(".row-arrow[aria-expanded=true], [data-closes-story]")
-  const story = closer?.dataset.closesStory ?? closer?.closest(".row")?.id.replace("story-", "")
+  const story = event.target.closest?.("[data-closes-story]")?.dataset.closesStory
   if (!story) return
-  if (!stopForWriting(story)) {
-    if (closer.dataset.closesStory) focusAfterVisit(() => document.getElementById(`story-${story}`))
-    return
-  }
+  if (!stopForWriting(story)) return focusAfterVisit(() => document.getElementById(`story-${story}`))
 
   event.preventDefault()
   focusAfterVisit(null)

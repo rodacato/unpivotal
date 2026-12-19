@@ -22,7 +22,7 @@ export default class extends Controller {
   }
 
   press(event) {
-    if (event.button !== 0 || event.pointerType === "touch" || event.target.closest("button, input, select, textarea, .row-arrow, .dialog-backdrop")) return
+    if (event.button !== 0 || event.pointerType === "touch" || event.target.closest("button, input, select, textarea, .dialog-backdrop")) return
 
     this.giveBack()
     this.cancel()
@@ -122,7 +122,7 @@ export default class extends Controller {
       event.preventDefault()
       const box = row.querySelector(".row-check")
       if (box && document.querySelector(".row-check:checked")) return box.click()
-      if (row.dataset.story && !row.querySelector(".row-arrow[aria-expanded=true]")) this.take(row)
+      if (row.dataset.story && !row.nextElementSibling?.matches(".story")) this.take(row)
     } else if (holding && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       event.preventDefault()
       this.carry(row, event.key === "ArrowUp" ? -1 : 1)

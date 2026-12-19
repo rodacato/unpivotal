@@ -138,7 +138,7 @@ form.button_to { display: contents; }
 .field { width: 100%; height: 38px; padding: 0 10px; font-size: 14px; }
 .field-short { width: 96px; }
 .text { display: block; width: 100%; min-height: 36px; padding: 7px 10px; font-size: 13px; line-height: 1.5; }
-.text-title { min-height: 38px; font-size: 14px; font-weight: 600; resize: none; }
+.text-title { min-height: 38px; font-size: 14px; resize: none; }
 .select { height: 28px; padding: 0 10px; font-size: 13px; }
 select:is(.select, .field) { padding-right: 30px; background: #fff url("down.svg") no-repeat right 10px center; appearance: none; }
 
@@ -377,6 +377,7 @@ p.panel-empty { display: block; }
 .empty-drawing span:nth-child(3) { width: 45%; }
 
 .board { display: grid; flex: 1; grid-auto-columns: minmax(340px, 1fr); grid-auto-flow: column; gap: 12px; min-height: 0; padding: 16px; overflow-x: auto; }
+.board > .panel { scroll-margin: 0 16px; }
 .board-empty { color: var(--text-secondary); }
 
 .form-panel { max-width: 432px; }
@@ -516,7 +517,7 @@ p.panel-empty { display: block; }
   align-items: flex-start;
   gap: 6px;
   min-height: 36px;
-  padding: 5px 10px 5px 6px;
+  padding: 5px 10px;
   border-bottom: 1px solid var(--line);
   font-size: 13.5px;
 }
@@ -533,8 +534,7 @@ p.panel-empty { display: block; }
 :root[data-dragging] * { cursor: grabbing !important; }
 .week-fill { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; }
 .row-arrow { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; color: inherit; }
-.row > .row-arrow { height: 26px; }
-.row-points { display: flex; flex-shrink: 0; align-items: center; gap: 3px; width: 26px; height: 26px; color: var(--text-secondary); font: 500 11px var(--mono); }
+.row-points { display: flex; flex-shrink: 0; align-items: center; width: 10px; height: 26px; }
 .points-glyph { flex-shrink: 0; fill: var(--points); }
 .row-text { flex: 1; min-width: 0; padding: 4px 0 3px; line-height: 1.35; overflow-wrap: anywhere; }
 .row-title { color: var(--text); text-decoration: none; }
@@ -648,9 +648,9 @@ details.add-bar[open] > summary { margin-bottom: 0; }
 /* An open story */
 
 .story { display: flex; flex-direction: column; gap: 12px; padding: 8px 12px 14px; border-bottom: 1px solid var(--line); background: #fff; }
-/* Its row is its top: the arrow, the title as a large field, and the full page. */
+/* Its row is its top: the title as a field, and the full page. */
 .open-title { min-width: 0; }
-.row .open-title .text-title { min-height: 40px; padding: 6px 10px; border: 2px solid var(--frame); font-size: 17px; font-weight: 600; line-height: 1.35; user-select: text; cursor: text; }
+.row .open-title .text-title { min-height: 40px; padding: 6px 10px; font-size: 15px; line-height: 1.35; user-select: text; cursor: text; }
 .row > .open-big { width: 34px; height: 34px; margin-top: 4px; border-color: #c4c4c4; background: #fff; }
 /* The groups fill 290 px, a panel among four; Cerrar is the only one that goes under them, at the right. */
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 30px; }
@@ -711,11 +711,24 @@ span.tool:focus-visible { outline: 2px solid var(--frame); outline-offset: 1px; 
   padding: 3px 7px;
   background: var(--frame);
   color: #fff;
-  font-size: 12px;
-  font-weight: 600;
+  font: 400 12px/1.5 var(--sans);
   white-space: nowrap;
   translate: -50% 0;
   pointer-events: none;
+}
+/* A panel scrolls, so it cuts what leaves it. Placed on the window from its icon, a name is never cut, and it moves aside
+   at an edge. */
+@supports (position-area: bottom) {
+  .tool, .number-copy { anchor-name: --tip; anchor-scope: --tip; }
+  .tool[data-tip]:is(:hover, :focus-visible)::after, span.tool[data-tip]:focus::after, .number-copy:is(:hover, :focus-visible)::after {
+    position: fixed;
+    inset: auto;
+    margin: 4px;
+    position-anchor: --tip;
+    position-area: bottom;
+    position-try-fallbacks: flip-block;
+    translate: none;
+  }
 }
 .menu { position: relative; }
 .menu[open] > .tool::after { display: none; }

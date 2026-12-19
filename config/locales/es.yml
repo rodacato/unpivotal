@@ -971,8 +971,6 @@ es:
       tip: "Copiar enlace"
       copied: "Se copió el enlace de #%{number}."
       by_hand: "No se pudo copiar. Cópiala de aquí:"
-    row_arrow:
-      close: "Cerrar #%{number}"
     row:
       release: "Entrega: %{title}"
       no_date: "sin fecha"

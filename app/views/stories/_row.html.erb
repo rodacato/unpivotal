@@ -3,7 +3,6 @@
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>" tabindex="0"
      <% unless story.accepted? %>data-story="<%= story.id %>" data-number="<%= record.number %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
-  <%= render "stories/row_arrow", story:, record:, open: %>
   <% unless open %>
     <%= type_icon(story.type) %>
     <%= row_points(story.type, story.estimate) %>
@@ -40,7 +39,7 @@
     <% end %>
   </div>
   <% if @selectable %>
-    <%# Last, away from the arrow, so a click meant to open never ticks it. No stop of Tab, as the row is one: x ticks it. %>
+    <%# Last, away from the title, so a click meant to open never ticks it. No stop of Tab, as the row is one: x ticks it. %>
     <span class="row-select">
       <% unless story.accepted? %>
         <input type="checkbox" name="ids[]" value="<%= story.id %>" form="selection" class="row-check" tabindex="-1" aria-label="<%= t(".select", number: record.number) %>">

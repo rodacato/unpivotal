@@ -14,10 +14,10 @@ RSpec.describe "An open story laid out as story-open", type: :request do
   def tools = open_story.at_css(".toolbar")
   def facts = open_story.at_css(".story-facts")
 
-  it "starts with the title in its row, between the arrow that folds it and the full page" do
+  it "starts with the title in its row, beside the full page" do
     get project_path(project, open: story.id)
 
-    expect(row(story).element_children.map { it["class"].split.first }).to eq(%w[row-arrow row-text tool row-actions row-select])
+    expect(row(story).element_children.map { it["class"].split.first }).to eq(%w[row-text tool row-actions row-select])
     expect(row(story).at_css(".row-text textarea[aria-label='Título']").text.strip).to eq("Repetir el último pedido")
   end
 
@@ -29,18 +29,18 @@ RSpec.describe "An open story laid out as story-open", type: :request do
     expect(tools.element_children.last.text).to eq("Cerrar")
   end
 
-  it "keeps the history and the menu of Archivar after the moves, the menu behind its own icon" do
+  it "has no moves in its panel, where it is dragged, only the history and the menu of Archivar behind its own icon" do
     get project_path(project, open: story.id)
 
     groups = tools.css(".tool-group")
-    expect(groups.first["aria-label"]).to eq("Mover")
+    expect(groups.size).to eq(1)
     expect(groups.last.css("a, summary").map { it["aria-label"] }).to eq([ "Historial", "Archivar ##{story.number} o pasarla a otro proyecto" ])
   end
 
-  it "folds the story with Cerrar, as its arrow does" do
+  it "folds the story with Cerrar" do
     get project_path(project, open: story.id)
     close = tools.at_css("a.story-close")
-    expect([ close["href"], close["data-closes-story"] ]).to eq([ row(story).at_css(".row-arrow")["href"], story.id.to_s ])
+    expect(close["data-closes-story"]).to eq(story.id.to_s)
 
     get close["href"]
     expect(page.at_css("#open-#{story.id}")).to be_nil
