@@ -258,7 +258,8 @@ RSpec.describe "The board", type: :request do
       expect(row(estimated).at_css(".row-points").text).to eq("5")
       expect(row(estimated).css(".point")).to be_empty
       expect(row(story).css(".row-actions .point").map { |point| point["title"] }).to eq(%w[0 1 2 3 5 8])
-      expect(row(story).css(".row-actions .point .points-glyph").map { |glyph| glyph.css("rect").size }).to eq([ 0, 1, 2, 3, 4, 5 ])
+      expect(row(story).css(".row-actions .point .points-glyph").map { |glyph| glyph.css("rect").size }).to eq([ 1, 2, 3, 4, 5 ])
+      expect(row(story).at_css(".row-actions .point").text).to eq("0")
 
       press("2 puntos", inside: row(story))
       expect(notice).to include("##{story.number} quedó en 2 puntos.")

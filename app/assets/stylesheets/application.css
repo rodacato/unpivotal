@@ -61,6 +61,7 @@
   --page: #f0f0f0;
   --strip: #f8f8f8;
   --points: #7a8fa6;
+  --points-choice: #3d5a80;
   --chip: #e6e6e6;
 
   --sans: "IBM Plex Sans", system-ui, sans-serif;
@@ -550,9 +551,10 @@ p.panel-empty { display: block; }
 /* Gone when empty, so the title keeps the width. A .row-end keeps its width, as it aligns the projects of a search. */
 .row-actions:not(.row-end, :has(*)) { display: none; }
 /* The picker draws each choice as the glyph it will leave, so the scale reads before a button is pressed. */
-.points.row-estimate { flex-wrap: nowrap; gap: 2px; }
-.row-estimate .point-glyph { align-items: flex-end; width: 20px; height: 24px; padding-bottom: 4px; border-color: #c4c4c4; }
-.row-estimate .point-glyph:hover { border-color: var(--frame); }
+.points.row-estimate { flex-wrap: nowrap; gap: 0; }
+.row-estimate .point-glyph { width: 18px; height: 26px; border: 0; background: transparent; color: var(--points-choice); font: 600 12px/1 var(--mono); }
+.row-estimate .points-glyph { fill: currentColor; }
+.row-estimate .point-glyph:hover { background: var(--points-choice); color: #fff; }
 .row-state { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
 .release-forecast { flex-basis: 100%; color: var(--text-secondary); font-size: 12px; }
 .release-late { color: var(--problem); }

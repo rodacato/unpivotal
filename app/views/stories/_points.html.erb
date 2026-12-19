@@ -1,12 +1,12 @@
 <%# With a type, choosing the points also changes the story to that type. In a row, it is how a feature without points gets them,
-    each button drawn as the glyph that the points will show. %>
+    each button drawn as the glyph that the points will show. A 0 has no bars, so it is written. %>
 <% type = local_assigns[:type] %>
 <% in_row = local_assigns[:in_row] %>
 <%= form_with url: type ? type_story_path(record) : estimate_story_path(record), method: :patch, class: token_list("points", "row-estimate": in_row),
       data: { turbo_action: "replace" }, role: "group", "aria-label": t(".points_of", number: record.number) do |form| %>
   <%= hidden_field_tag :type, type, id: nil if type %>
   <% Stories::Domain::Facts::ESTIMATES.each do |points| %>
-    <%= button_tag in_row ? points_glyph(points) : points, name: "points", value: points, type: "submit", class: token_list("point", "point-glyph": in_row),
+    <%= button_tag in_row && points.positive? ? points_glyph(points) : points, name: "points", value: points, type: "submit", class: token_list("point", "point-glyph": in_row),
           title: (points if in_row), "aria-pressed": story.estimate == points, "aria-label": t(".points", count: points),
           disabled: story.accepted? || story.archived %>
   <% end %>

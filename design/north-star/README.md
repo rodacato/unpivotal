@@ -110,7 +110,9 @@ What is built differs from the images on purpose in this:
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images
   have it solid. Only Accept is solid, because it is the owner's decision. The order says which one is next. An Icebox
   row has no button. A feature without points shows the six glyphs of 0 1 2 3 5 8 where its button goes, in every
-  panel, so the Icebox is estimated by going down the list. Its points sit in the same column as in the other panels.
+  panel, so the Icebox is estimated by going down the list. They have no boxes: only the bars, in a darker blue, and a
+  written 0, which has no bars. The one under the pointer fills. Once chosen,
+  the points sit in the same column as in the other panels.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
 - An open story in its panel is laid out as [story-open](story-open.html). Its row becomes its top: the arrow that folds
