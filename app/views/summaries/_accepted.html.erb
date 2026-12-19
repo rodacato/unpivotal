@@ -1,6 +1,6 @@
 <div class="row row-accepted">
   <%= type_icon(story.story_type) %>
-  <span class="row-points"><%= story.estimate || "–" %></span>
+  <%= row_points(story.story_type, story.estimate) %>
   <div class="row-text">
     <%= link_to story_page_path(story), class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
     <% agents = @page.agents_of(story) %>

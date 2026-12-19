@@ -102,7 +102,7 @@ class Board
   # a quarter, so the board does not grow with its history. An archived story is not shown, though its points count.
   def done
     this_week = Iteration.monday_of(today)
-    @done ||= project.stories.kept.accepted.where(accepted_on: (this_week - DONE_ITERATIONS * 7)...this_week).includes(:blockers, :labels)
+    @done ||= project.stories.kept.accepted.where(accepted_on: (this_week - DONE_ITERATIONS * 7)...this_week).includes(:blockers, :labels, :epic)
                      .order(:accepted_on, :id).group_by { |story| (Iteration.monday_of(story.accepted_on) - this_week).to_i / 7 }
                      .sort_by { |offset, _| -offset }.to_h
   end
@@ -182,7 +182,7 @@ class Board
   end
 
   def kept
-    @kept ||= project.stories.kept.where("accepted_on IS NULL OR accepted_on >= ?", Iteration.monday_of(today)).includes(:labels, blockers: { blocking_story: :project }).in_order.to_a
+    @kept ||= project.stories.kept.where("accepted_on IS NULL OR accepted_on >= ?", Iteration.monday_of(today)).includes(:labels, :epic, blockers: { blocking_story: :project }).in_order.to_a
   end
 
   # Archived stories count too: their points were accepted.

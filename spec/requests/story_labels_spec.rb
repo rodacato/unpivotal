@@ -84,13 +84,13 @@ RSpec.describe "The labels of a story", type: :request do
     expect(page.at_css("#story-#{story.id} .row-labels").text.squish).to end_with("+2")
   end
 
-  it "puts the labels right after the title, on its line, and leaves no second line when nothing needs words" do
+  it "puts the labels as chips on the second line, and leaves that line empty when nothing needs words" do
+    bare = add_story(cafe, "Sin etiquetas")
     run(:AddLabel, story.id, text: "pagos")
     get project_path(cafe)
 
-    labels = page.at_css("#story-#{story.id} .row-labels")
-    expect(labels.previous_element["class"]).to eq("row-title")
-    expect(page.at_css("#story-#{story.id} .row-facts").element_children).to be_empty
+    expect(page.at_css("#story-#{story.id} .row-labels").parent["class"]).to eq("row-facts")
+    expect(page.at_css("#story-#{bare.id} .row-facts").element_children).to be_empty
   end
 
   it "opens the stories of a label in one more panel, only of its project" do

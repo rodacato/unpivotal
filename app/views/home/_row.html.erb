@@ -3,7 +3,7 @@
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>" tabindex="0">
   <%= render "stories/row_arrow", story:, record:, open: %>
   <%= type_icon(story.type) %>
-  <span class="row-points"><%= story.estimate || "–" %></span>
+  <%= row_points(story.type, story.estimate) %>
   <div class="row-text">
     <% if open %>
       <%= copied_number(record) %>

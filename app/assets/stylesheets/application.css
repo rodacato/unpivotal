@@ -59,6 +59,8 @@
   --line: #e0e0e0;
   --page: #f0f0f0;
   --strip: #f8f8f8;
+  --points: #7a8fa6;
+  --chip: #e6e6e6;
 
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", monospace;
@@ -311,19 +313,11 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 }
 .selection-menu .field { width: 220px; height: 28px; font-size: 13px; }
 .selection-projects { flex-direction: column; align-items: flex-start; }
-.row-check { width: 16px; height: 16px; margin: 0; accent-color: var(--frame); cursor: pointer; }
+/* The box has a column of its own at the end, so it always shows: the same on a touch, where nothing hovers. */
+.row-select { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 22px; height: 26px; }
+.row-check { width: 15px; height: 15px; margin: 0; accent-color: var(--frame); cursor: pointer; }
 .row > .icon, .row-kind { color: var(--text-secondary); }
-.row-kind { display: grid; flex-shrink: 0; place-items: center; width: 16px; }
-.row-kind > * { grid-area: 1 / 1; }
-/* Hidden, the box takes no click: a hidden box must not be ticked by a click meant for the row. */
-.row-kind > .row-check { visibility: hidden; }
-.row:is(:hover, :focus-within) > .row-kind > .row-check, :root:has(.row-check:checked) .row-check { visibility: visible; opacity: 1; }
-/* A touch has no hover, so there the type's place ticks the box at the first tap, and the box shows at once. */
-@media (hover: none) {
-  .row-kind > .row-check { visibility: visible; opacity: 0; }
-}
-.row:is(:hover, :focus-within) > .row-kind:has(> .row-check) > .icon,
-:root:has(.row-check:checked) .row-kind:has(> .row-check) > .icon { visibility: hidden; }
+.row-kind { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 18px; height: 26px; }
 .path + .left-off + .today { margin-left: 0; }
 .path { display: flex; gap: 8px; }
 .path [aria-current] { font-weight: 600; }
@@ -355,6 +349,10 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .panel-button:hover { background: rgb(255 255 255 / 16%); }
 .panel-close { font-size: 15px; }
 .panel-body { flex: 1; overflow: auto; }
+/* On the board a panel ends in the band's grey under its last row, so the end of the list is plain. Whatever has no
+   colour of its own stays white: :where weighs nothing, so a row's tone or a band's grey wins over it. */
+.board .panel-body { padding-bottom: 40px; background: var(--band); }
+:where(.board .panel-body > *) { background: #fff; }
 .panel-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px 18px; }
 p.panel-empty { display: block; }
 /* Until a panel has its drawing, three quiet bars hold its place, so the sentence never moves when one arrives. */
@@ -482,15 +480,16 @@ p.panel-empty { display: block; }
 
 /* Stories in a panel */
 
+/* Every column but the title is one line high, so a title that wraps grows the row downwards and the columns stay aligned. */
 .row {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 7px;
+  align-items: flex-start;
+  gap: 6px;
   min-height: 36px;
-  padding: 0 12px 0 8px;
+  padding: 5px 10px 5px 6px;
   border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 13.5px;
 }
 .row-in-progress { background: var(--in-progress); }
 .row-accepted { background: var(--accepted); }
@@ -505,16 +504,23 @@ p.panel-empty { display: block; }
 :root[data-dragging] * { cursor: grabbing !important; }
 .week-fill { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; }
 .row-arrow { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; color: inherit; }
-.row-points { flex-shrink: 0; width: 16px; font: 600 12px var(--mono); text-align: center; }
-.row-text { flex: 1; min-width: 0; padding: 6px 0; line-height: 1.35; overflow-wrap: anywhere; }
+.row > .row-arrow { height: 26px; }
+.row-points { display: flex; flex-shrink: 0; align-items: center; gap: 3px; width: 26px; height: 26px; color: var(--text-secondary); font: 500 11px var(--mono); }
+.points-glyph { flex-shrink: 0; fill: var(--points); }
+.row-text { flex: 1; min-width: 0; padding: 4px 0 3px; line-height: 1.35; overflow-wrap: anywhere; }
 .row-title { color: var(--text); text-decoration: none; }
-.row-title:hover { text-decoration: underline; }
-.row .number { margin-right: 7px; color: var(--text-secondary); }
-.row-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.row .number { margin-right: 6px; color: var(--text-secondary); font-size: 11.5px; }
+.row-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; font-size: 12px; }
+.row-project { line-height: 26px; }
+.row-end { min-height: 26px; }
 .row-facts .link { font-size: 12px; }
-.row-estimate { margin-top: 4px; }
-.row-estimate .label { color: var(--text-secondary); font-size: 12px; }
-.row-estimate .point { width: 26px; height: 22px; }
+.row-actions { display: flex; flex-shrink: 0; align-items: center; gap: 4px; min-height: 26px; }
+/* Gone when empty, so the title keeps the width. A .row-end keeps its width, as it aligns the projects of a search. */
+.row-actions:not(.row-end, :has(*)) { display: none; }
+/* The picker draws each choice as the glyph it will leave, so the scale reads before a button is pressed. */
+.points.row-estimate { flex-wrap: nowrap; gap: 2px; }
+.row-estimate .point-glyph { align-items: flex-end; width: 20px; height: 24px; padding-bottom: 4px; border-color: #c4c4c4; }
+.row-estimate .point-glyph:hover { border-color: var(--frame); }
 .row-state { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
 .release-forecast { flex-basis: 100%; color: var(--text-secondary); font-size: 12px; }
 .release-late { color: var(--problem); }
@@ -546,14 +552,14 @@ p.panel-empty { display: block; }
 .label-line { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; border-bottom: 1px solid var(--line); }
 .label-name { flex: 1; min-width: 0; padding: 0; border: 0; background: none; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
 .label-count { color: var(--text-secondary); font: 600 12px var(--mono); }
-/* The labels follow the title on its line, quiet, and are cut short rather than take a line of their own. */
-/* The labels flow after the title as its words do, on its last line while they fit. Each one is cut on its own when
-   it is long, so the +N and the ring of a focused label always show. */
-.row-labels { color: var(--text-secondary); font-size: 12px; }
-.row-label { max-width: 14em; min-height: 0; margin-left: 8px; padding: 0; overflow: hidden; border: 0; background: none; color: inherit;
-             font-size: 12px; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; cursor: pointer; }
-.row-label-more { margin-left: 8px; white-space: nowrap; }
-.row-label:hover { color: var(--text); text-decoration: underline; }
+/* Labels are grey chips and the epic an outlined one, on the second line. A long one is cut on its own, so the +N shows. */
+.row-labels { display: contents; }
+.row-label, .row-epic { max-width: 14em; min-height: 0; overflow: hidden; color: #3d3d3d; font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.row-label { padding: 0 6px; border: 0; background: var(--chip); line-height: 19px; }
+.row-epic { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 1px solid #9a9a9a; background: none; line-height: 17px; }
+.row-epic-name { overflow: hidden; text-overflow: ellipsis; }
+:is(.row-label, .row-epic):hover { color: var(--text); text-decoration: underline; }
+.row-label-more { color: var(--text-secondary); font-size: 11.5px; white-space: nowrap; }
 .row-facts:not(:has(*)) { display: none; }
 .row-rejected { flex-basis: 100%; color: var(--problem); font-size: 12px; }
 
@@ -919,10 +925,9 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
   .board > .panel[data-focused] { display: flex; }
   .panel-buttons .button_to:has(> .panel-close) { display: none; }
   /* When the title would have less than this, its buttons go under it. */
-  .row { flex-wrap: wrap; padding-bottom: 0; }
+  .row { flex-wrap: wrap; }
   .row-text { flex-basis: 0; min-width: 120px; }
-  .row > .button_to:first-of-type > .step { margin-left: auto; }
-  .row .step { margin-bottom: 6px; }
+  .row > .row-actions { margin-left: auto; }
   /* Nine tools of 28 fit the 287 that a 375 window leaves; what the save says goes under them. */
   .toolbar { flex-wrap: wrap; }
   .toolbar .tool { width: 28px; }

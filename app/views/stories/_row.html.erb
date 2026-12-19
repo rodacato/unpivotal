@@ -4,17 +4,8 @@
      <% unless story.accepted? %>data-story="<%= story.id %>" data-number="<%= record.number %>" data-action="pointerdown->plan#press"
      data-url="<%= move_story_path(record) %>"<% end %><%= " data-needs-points" if story.unestimated? %>>
   <%= render "stories/row_arrow", story:, record:, open: %>
-  <%# The box takes the place of the type on hover or focus, not of the arrow: a click meant to open must not tick it.
-      It is no stop of Tab, as the row is one: x ticks it from the keyboard. %>
-  <%# No name on hover here: hovering turns the type into the box, so the name would read as the box's. The open story
-      names the type in its data line. %>
-  <span class="row-kind">
-    <%= icon story.type, size: 14, label: type_name(story.type) %>
-    <% if @selectable && !story.accepted? %>
-      <input type="checkbox" name="ids[]" value="<%= story.id %>" form="selection" class="row-check" tabindex="-1" aria-label="<%= t(".select", number: record.number) %>">
-    <% end %>
-  </span>
-  <span class="row-points"><%= story.estimate || ("–" unless story.feature?) %></span>
+  <%= type_icon(story.type) %>
+  <%= row_points(story.type, story.estimate) %>
   <div class="row-text">
     <% if open %>
       <%= copied_number(record) %><span class="row-state"><%= story.state.capitalize unless story.unstarted? %></span>
@@ -24,21 +15,33 @@
             data: { turbo_action: "replace" } do %>
         <%= story_number(record.number) %><% if story.release? %><strong><%= t(".release", title: record.title) %></strong> · <%= story.release_on ? l(story.release_on, format: "%-d %b") : t(".no_date") %><% else %><%= record.title %><% end %>
       <% end %>
-      <%= render "stories/row_labels", record: %>
       <%# A second line only for what needs words; a row with none of them is one line. %>
       <div class="row-facts">
         <% if story.release? %><%= render "stories/lateness", story: %><%= render "stories/forecast", story:, record: %><% end %>
+        <%= render "stories/row_epic", record: %>
+        <%= render "stories/row_labels", record: %>
         <% if state_in_words?(story) %><span class="row-state"><%= story.state.capitalize %></span><% end %>
         <% if (mark = shift_mark(story)) %><span class="row-state row-shifted"><%= mark %></span><% end %>
         <% if story.in_progress? && (agent = agent_name(@board.working_on(story))) %><span class="row-agent"><%= agent %></span><% end %>
         <%= render "stories/blocked", story:, record: %>
         <% if story.rejection_reason %><span class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></span><% end %>
       </div>
-      <%= render "stories/points", story:, record:, in_row: true if story.unestimated? %>
     <% end %>
   </div>
-  <% unless @state.rejecting?(story) %>
-    <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
+  <%# The picker sits where the next step goes: a feature without points has no Start until it has them. %>
+  <div class="row-actions">
+    <%= render "stories/points", story:, record:, in_row: true if story.unestimated? && !open %>
+    <% unless @state.rejecting?(story) %>
+      <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
+    <% end %>
+  </div>
+  <% if @selectable %>
+    <%# Last, away from the arrow, so a click meant to open never ticks it. No stop of Tab, as the row is one: x ticks it. %>
+    <span class="row-select">
+      <% unless story.accepted? %>
+        <input type="checkbox" name="ids[]" value="<%= story.id %>" form="selection" class="row-check" tabindex="-1" aria-label="<%= t(".select", number: record.number) %>">
+      <% end %>
+    </span>
   <% end %>
 </div>
 <%= render "stories/open", story:, record:, board: @board if open %>

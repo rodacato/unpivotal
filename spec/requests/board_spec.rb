@@ -14,13 +14,54 @@ RSpec.describe "The board", type: :request do
     submit(page.at_css("form.add"), { panel:, type: "feature" }.merge(fields))
   end
 
-  it "names the type of a row for a reader, but not on hover, where the type turns into the box" do
+  it "shows the type of every row with its name, for a reader and on hover" do
     feature = add_story(project, "Pagar con tarjeta")
+    bug = add_story(project, "El cobro se duplica", type: "bug", points: nil)
     chore = add_story(project, "Actualizar gemas", panel: "icebox", type: "chore", points: nil)
     get project_path(project)
 
-    expect([ feature, chore ].map { |story| row(story).at_css(".row-kind svg")["aria-label"] }).to eq(%w[Feature Chore])
-    expect(page.css(".row-kind[title]")).to be_empty
+    kinds = [ feature, bug, chore ].map { |story| row(story).at_css(".row-kind") }
+    expect(kinds.map { |kind| kind.at_css("svg")["aria-label"] }).to eq(%w[Feature Bug Chore])
+    expect(kinds.map { |kind| kind["title"] }).to eq(%w[Feature Bug Chore])
+  end
+
+  describe "a row" do
+    it "shows the points of a feature as a glyph of bars with their number" do
+      story = add_story(project, "Pagar con tarjeta", points: 5)
+      get project_path(project)
+
+      points = row(story).at_css(".row-points")
+      expect(points.css(".points-glyph rect").size).to eq(4)
+      expect(points.text.squish).to eq("5")
+    end
+
+    it "shows no points for a bug or a chore" do
+      bug = add_story(project, "El cobro se duplica", type: "bug", points: nil)
+      chore = add_story(project, "Actualizar gemas", type: "chore", points: nil)
+      get project_path(project)
+
+      expect([ bug, chore ].map { |story| row(story).at_css(".row-points").children }).to all(be_empty)
+    end
+
+    it "puts the box to choose it after its next step, at the end" do
+      story = add_story(project, "Pagar con tarjeta")
+      get project_path(project)
+
+      expect(row(story).element_children.map { |child| child["class"] }.last(2)).to eq(%w[row-actions row-select])
+      expect(row(story).at_css(".row-actions .step").text).to eq("Start")
+      expect(row(story).at_css(".row-select > .row-check")).to be_present
+    end
+
+    it "shows its epic and its labels on the second line, the epic first" do
+      story = add_story(project, "Pagar con tarjeta")
+      run(:ChangeEpic, story.id, epic_id: project.epics.create!(name: "Pagos", position: 1).id)
+      run(:AddLabel, story.id, text: "tarjeta")
+      get project_path(project)
+
+      facts = row(story).at_css(".row-facts")
+      expect(facts.css(".row-epic, .row-label").map(&:text).map(&:squish)).to eq(%w[Pagos tarjeta])
+      expect(facts.at_css(".row-epic")["aria-label"]).to eq("Historias del epic Pagos")
+    end
   end
 
   describe "adding" do
@@ -216,7 +257,8 @@ RSpec.describe "The board", type: :request do
 
       expect(row(estimated).at_css(".row-points").text).to eq("5")
       expect(row(estimated).css(".point")).to be_empty
-      expect(row(story).css(".point").map(&:text)).to eq(%w[0 1 2 3 5 8])
+      expect(row(story).css(".row-actions .point").map { |point| point["title"] }).to eq(%w[0 1 2 3 5 8])
+      expect(row(story).css(".row-actions .point .points-glyph").map { |glyph| glyph.css("rect").size }).to eq([ 0, 1, 2, 3, 4, 5 ])
 
       press("2 puntos", inside: row(story))
       expect(notice).to include("##{story.number} quedó en 2 puntos.")

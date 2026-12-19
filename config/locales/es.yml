@@ -926,7 +926,6 @@ es:
       epic: "Epic"
       none: "Sin epic"
     points:
-      label: "Puntos"
       points_of: "Puntos de #%{number}"
       points:
         one: "%{count} punto"
@@ -938,6 +937,8 @@ es:
       reason_kept: "La razón queda en el historial."
     row_labels:
       stories_with: "Historias con la etiqueta %{label}"
+    row_epic:
+      stories_of: "Historias del epic %{epic}"
     copied_number:
       copy: "Copiar el enlace de #%{number}"
       tip: "Copiar enlace"

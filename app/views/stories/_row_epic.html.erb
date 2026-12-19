@@ -1,0 +1,8 @@
+<%# Outlined, where labels are filled, so the epic reads as the larger thing. It searches its stories, as in the Epics panel. %>
+<% if (epic = record.epic) %>
+  <%= button_to search_path, params: { text: Search.for_epic(epic.name), project_id: record.project_id },
+        class: "row-epic", form: { class: "row-label-form", data: { turbo_action: "replace" } },
+        "aria-label": t(".stories_of", epic: epic.name) do %>
+    <%= icon "epics", size: 10 %><span class="row-epic-name"><%= epic.name %></span>
+  <% end %>
+<% end %>
