@@ -487,7 +487,6 @@ CREATE TABLE public.projects (
     open_panels character varying[] DEFAULT '{current,backlog,icebox}'::character varying[] NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    repository character varying,
     next_number integer DEFAULT 1 NOT NULL,
     archived_at timestamp(6) without time zone,
     CONSTRAINT projects_starting_velocity CHECK (((starting_velocity >= 1) AND (starting_velocity <= 100)))
@@ -1226,13 +1225,6 @@ CREATE INDEX index_project_repositories_on_project_id ON public.project_reposito
 
 
 --
--- Name: index_projects_on_repository; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_projects_on_repository ON public.projects USING btree (repository);
-
-
---
 -- Name: index_projects_on_space_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1543,6 +1535,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261219200000'),
 ('20261219100000'),
 ('20261219000000'),
 ('20261218000000'),

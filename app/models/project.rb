@@ -5,9 +5,6 @@ class Project < ApplicationRecord
 
   def self.panel_name(panel) = PANEL_NAMES.fetch(panel) { panel.capitalize }
 
-  # Its values moved to project_repositories. The column goes in the next release.
-  self.ignored_columns += [ "repository" ]
-
   belongs_to :space
   has_many :stories, dependent: :restrict_with_error
   has_many :notes, through: :stories
