@@ -48,7 +48,7 @@ button{font-family:inherit}
             <span style="font-size:13.5px;line-height:1.35"><span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#5c5c5c;margin-right:6px">#{{r.num}}</span>{{r.title}}</span>
             <sc-if value="{{r.second}}" hint-placeholder-val="{{false}}">
               <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11.5px">
-                <sc-if value="{{r.epic}}" hint-placeholder-val="{{false}}"><span style="border:1px solid #9a9a9a;color:#3d3d3d;padding:0 6px;line-height:17px;display:inline-flex;gap:4px;align-items:center"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2l6 3-6 3-6-3zM2 8.5l6 3 6-3M2 11.5l6 3 6-3"></path></svg>{{r.epic}}</span></sc-if>
+                <sc-if value="{{r.epic}}" hint-placeholder-val="{{false}}"><span style="border:1px solid #9a9a9a;color:#6b4a9c;padding:0 6px;line-height:17px;display:inline-flex;gap:4px;align-items:center"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2l6 3-6 3-6-3zM2 8.5l6 3 6-3M2 11.5l6 3 6-3"></path></svg>{{r.epic}}</span></sc-if>
                 <sc-for list="{{r.labels}}" as="l" hint-placeholder-count="0"><span style="background:#e6e6e6;color:#3d3d3d;padding:0 6px;line-height:19px">{{l}}</span></sc-for>
                 <sc-if value="{{r.note}}" hint-placeholder-val="{{false}}"><span style="color:{{r.noteColor}};font-weight:{{r.noteWeight}}">{{r.note}}</span></sc-if>
               </div>

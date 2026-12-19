@@ -40,7 +40,9 @@ opens panels, and stories added and edited inside their panel. The look and the 
 ## Visual decisions
 
 - **One colour, one meaning.** Yellow is in progress, green is accepted, light blue is the Icebox,
-  red is a problem. No other element borrows them.
+  red is a problem, purple is the epic of a story. No other element borrows them. Pivotal Tracker also had green labels;
+  here they stay grey, because green is accepted. The purple is only the words and the icon of the chip in a row: the
+  Epics panel, the form and the sidebar already say that they are about epics.
 - **The frame is graphite.** Top bar, sidebar, panel headers and ordinary buttons share it, so colour only
   appears when it says something.
 - **The pace bar is the signature.** On every iteration, one continuous bar coloured by state: accepted, in progress,
