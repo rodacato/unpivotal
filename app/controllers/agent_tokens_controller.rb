@@ -2,7 +2,7 @@ class AgentTokensController < ApplicationController
   # Answers with the page instead of going to it, because the text of the token is kept nowhere to be shown later.
   def create
     @agent = Agent.find(params[:agent_id])
-    @token = AgentToken.issue(@agent, computer: params[:computer].to_s, **reach)
+    @token = AgentToken.issue(@agent, computer: params[:computer].to_s, only_notes: only_notes?, **reach)
     response.headers["Cache-Control"] = "no-store"
     render "agents/show", status: @token.persisted? ? :created : :unprocessable_content
   end
@@ -23,6 +23,15 @@ class AgentTokensController < ApplicationController
     when /\Aspace-(\d+)\z/ then { space: Space.find($1) }
     when /\Aproject-(\d+)\z/ then { project: Project.active.find($1) }
     else raise ActionController::BadRequest, "reach"
+    end
+  end
+
+  # As with reach, what cannot be read is refused, never taken as everything.
+  def only_notes?
+    case params.fetch(:does)
+    when "everything" then false
+    when "notes" then true
+    else raise ActionController::BadRequest, "does"
     end
   end
 end

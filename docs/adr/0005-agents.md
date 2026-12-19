@@ -59,6 +59,11 @@ owner chooses. The agent looks, and the owner chooses. The answer lists no other
 
 **7. A lesson is a note with a mark.** It is read from its project.
 
+**8. A token can only read and leave notes.** Added on 2026-12-19. An agent that reviews does not need to move what it reviews, and a
+role gives no permission. The owner chooses it when creating the token, as with the scope. The server then offers a closed list of tools,
+so a new one stays out until somebody adds it. Refusing the words of the owner was not enough: an agent accepts a chore by finishing it.
+The app does not know what a reviewer or a product owner is. What such an agent looks at is in its own instructions, outside the app.
+
 ## Consequences
 
 - What an agent reads reaches the company that runs its model, also from Empleo. The owner decided it for every space and
@@ -85,4 +90,4 @@ not take the agents.
 - Many events come without a model, or with one that is not true.
 - The history is filtered by model or by role every week: then it deserves its own column.
 - The role changed no decision after two weeks.
-- A token needs a scope that is neither a place nor the whole board, such as reading only.
+- A reviewer needs, again and again, one thing more than notes: then it is added to its list, and the token is not widened.

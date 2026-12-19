@@ -62,6 +62,7 @@ CREATE TABLE public.agent_tokens (
     updated_at timestamp(6) without time zone NOT NULL,
     space_id bigint,
     project_id bigint,
+    only_notes boolean DEFAULT false NOT NULL,
     CONSTRAINT agent_tokens_one_scope CHECK (((space_id IS NULL) OR (project_id IS NULL)))
 );
 
@@ -1535,6 +1536,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261219210000'),
 ('20261219200000'),
 ('20261219100000'),
 ('20261219000000'),

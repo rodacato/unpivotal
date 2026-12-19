@@ -15,7 +15,9 @@ module AgentsHelper
   end
 
   # What one token opens, as the list of tokens says it.
-  def token_reach(token)
+  def token_reach(token) = [ token_place(token), (t("agents.show.only_notes") if token.only_notes?) ].compact.join(", ")
+
+  def token_place(token)
     return "todo el tablero" if token.whole_board?
 
     token.project ? "proyecto #{token.project.space.name} / #{token.project.name}" : "espacio #{token.space.name}"
@@ -31,6 +33,11 @@ module AgentsHelper
         [ "Un proyecto", spaces.flat_map { |space| space.projects.reject(&:archived?).sort_by(&:name).map { |project| [ "#{space.name} / #{project.name}", "project-#{project.id}" ] } } ] ],
       chosen
     )
+  end
+
+  # What a token can do. A refused one keeps what was chosen.
+  def does_options(token = nil)
+    options_for_select([ [ t("agents.show.does_everything"), "everything" ], [ t("agents.show.does_notes"), "notes" ] ], token&.only_notes? ? "notes" : "everything")
   end
 
   # Whether an agent can enter, and when it last did.

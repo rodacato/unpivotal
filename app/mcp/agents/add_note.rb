@@ -13,6 +13,9 @@ module Agents
     private
 
     def change(story:, text:, lesson: false, **where)
+      # Every agent reads the lessons before it works, so one that only leaves notes does not write them.
+      problem("Your token cannot mark a lesson. Leave it as a note, and the owner marks it.") if lesson && token.only_notes?
+
       story = find_story(story, **where)
       outcome(UseCases::WriteNote.new.call(story.id, body: text, lesson:, actor:), story:)
     end
