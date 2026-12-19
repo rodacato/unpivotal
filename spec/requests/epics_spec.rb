@@ -165,9 +165,24 @@ RSpec.describe "Epics", type: :request do
     get project_path(cafe)
 
     expect(facts_of("Pagos")).to eq("3 de 18 puntos aceptados · 1 bloqueada · 1 idea en el Icebox")
-    expect(epics_panel.css(".epic .pace span").size).to eq(18)
     last_week = Board.new(cafe, today: Date.current).iteration(2).ends_on
     expect(epics_panel.at_css(".epic-ends").text).to eq("Terminaría el #{I18n.l(last_week, format: "%-d %b")}")
+  end
+
+  it "draws an epic of many points as one continuous bar with one part per state" do
+    epic = cafe.epics.create!(name: "Pagos", position: 1)
+    accepted = take(add_story(cafe, "Guardar una tarjeta", panel: "current", points: 8), "start", "finish", "deliver", "accept")
+    started = take(add_story(cafe, "Pagar con tarjeta", panel: "current", points: 5), "start")
+    planned = [ 8, 8, 8, 5, 3 ].map.with_index(1) { |points, index| add_story(cafe, "Pago #{index}", points:) }
+    [ accepted, started, *planned ].each { |story| run(:ChangeEpic, story.id, epic_id: epic.id) }
+
+    get project_path(cafe)
+
+    bar = epics_panel.at_css("#epic-#{epic.id} .pace svg")
+    expect(bar["viewBox"]).to eq("0 0 45 1")
+    expect(bar.css("rect").map { |part| [ part["class"], part["x"], part["width"] ] })
+      .to eq([ %w[pace-accepted 0 8], %w[pace-in-progress 8 5], %w[pace-planned 13 32] ])
+    expect(epics_panel.css("#epic-#{epic.id} .pace span")).to be_empty
   end
 
   it "leaves its epic behind when the story moves to another project, and Deshacer brings both back" do

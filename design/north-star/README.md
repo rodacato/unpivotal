@@ -45,7 +45,8 @@ opens panels, and stories added and edited inside their panel. The look and the 
   appears when it says something.
 - **The pace bar is the signature.** On every iteration, one continuous bar coloured by state: accepted, in progress,
   planned, each as long as its points, and an outline for the room left. The images draw one segment per point; the bar
-  is continuous now because a week of 139 points accepted with agents turned the segments into a barcode. Epics keep them.
+  is continuous now because a week of 139 points accepted with agents turned the segments into a barcode. An epic's bar is
+  continuous too, with the same states and no room.
 - **The list is the plan.** Rows are compact and in order; iterations cut the list where the velocity
   says. Estimated deliveries sit in the list and turn red when they will be late.
 - **One next action per row.** Start, Finish and Deliver look the same. Accept is green because it is
