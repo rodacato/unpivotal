@@ -58,7 +58,7 @@ opens panels, and stories added and edited inside their panel. The look and the 
 
 ## Behaviour decisions
 
-- **A story opens in its panel, by its title or its arrow, as in Tracker.** The open story keeps a link to
+- **A story opens in its panel with a click on its row.** The open story keeps a link to
   its full page, and both can edit everything. A project name always links to its project.
 - **The top bar changes place, the sidebar changes what is open.** In a project the sidebar toggles
   panels; in My work it picks the view and the space. A bar on the left marks what is open.
@@ -99,9 +99,9 @@ What is built differs from the images on purpose in this:
   **Bloqueadas** panel of a project comes with the other extra panels.
 - **Ajustes de la cuenta** has what is of the whole account: spaces, agents, weeks off, export and import. The settings of a project lead there too, because a file holds whole spaces. **+ Nuevo espacio** closes the list of
   spaces, which is shown also when there is only one.
-- A row of the summary has no arrow, because the summary is read only: its title opens the story. A week also lists what
+- A row of the summary opens nothing in place, because the summary is read only: its title leads to the page of the story. A week also lists what
   moved and was not accepted. The days of an earlier week appear when it is open.
-- A story in a search has its next action but no arrow: its title opens it. It can be in view in its own panel too, and
+- A story in a search has its next action, and its title leads to its page. It can be in view in its own panel too, and
   the same text cannot be open twice. The search help and `etiqueta:` come with labels.
 - **Etiquetas** has no image: it lists the labels of the project by name, each with how many stories in the panels have it,
   and a name searches its stories as a label in a row does. A label with spaces is searched in quotes: `etiqueta:"necesita diseño"`.
@@ -114,15 +114,18 @@ What is built differs from the images on purpose in this:
   panel, so the Icebox is estimated by going down the list. They have no boxes: only the bars, in a darker blue.
   The images have a 0, which the scale no longer has. The one under the pointer fills. Once chosen,
   the points sit in the same column as in the other panels.
+- A row has neither the arrow nor the number beside the bars that the images have, to leave the width to the title: a click
+  anywhere on it that is not a control opens it, and the bars say their points on hover and to a screen reader.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
-- An open story in its panel is laid out as [story-open](story-open.html). Its row becomes its top: the arrow that folds
-  it, the title as a large field, and **Abrir en grande**. Then a tool line: the #N joined to the link icon, which copies
-  the address of its page; the moves in fixed places, Current, Backlog and Icebox with its own list marked, then to the
-  top, up and down, greyed where they do not apply; the history; and the archive icon, which opens a menu with
-  **Archivar** and "Pasar a …" for each other project of its space, one click apart from the moves because neither is
-  harmless (the panel's vote of 17 Dec). **Cerrar** ends the line and folds the story as the arrow does, also refusing
-  to close over unsaved text. The page has the same moves, history and menu, without the #N, which is beside its title,
+- An open story in its panel is laid out as [story-open](story-open.html). Its row becomes its top: the
+  title as a field in plain weight, and **Abrir en grande**. Then a tool line: the #N joined to the link icon, which copies
+  the address of its page; the history; and the archive icon, which opens a menu with **Archivar** and "Pasar a …" for
+  each other project of its space, one click apart because neither is harmless (the panel's vote of 17 Dec). **Cerrar**
+  ends the line and folds the story, refusing to close over unsaved text. The images have the moves there too; the owner
+  took them out, because on the board a story is dragged. The page keeps them, as it has no list to drag in and a touch
+  screen does not drag: Current, Backlog and Icebox with its own list marked, then to the top, up and down, in fixed
+  places, greyed where they do not apply. It has the same history and menu, without the #N, which is beside its title,
   and without Cerrar. A story in progress that leaves Current says in the notice that it stays unstarted.
 - Under the tool line, a box says **Estado** with the next action and the state in words. While the story is open its
   next action lives there and not in the row, so a step has one button and Finish asks once about open tasks. A rejected
@@ -139,7 +142,7 @@ What is built differs from the images on purpose in this:
   text opens again before the story closes. The images place blockers and labels among the data, the notes first, and
   tasks before labels. The panel shows the last three events of the history, with a link to the page for all of them.
 - Against story-open, on purpose: the open story is white under its row, where the image tints it with the colour of its
-  state; the row keeps the arrow pointing down, where the image has it up; the note form stays above the notes, as the
+  state; the note form stays above the notes, as the
   latest note is where the owner left off; a feature without points shows its five points in the Puntos line, unpressed;
   and Bloqueos shows its blockers and the help on Start above its bar, which the image does not draw.
 - A feature dropped on the plan without points asks for them in that place.

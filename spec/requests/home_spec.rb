@@ -87,14 +87,12 @@ RSpec.describe "My work", type: :request do
     expect(group("Sigue")).to include("Nada listo para empezar.")
   end
 
-  it "opens a story of the plan in place with its title, with its own neighbours" do
-    first, second = %w[Primero Segundo].map { |title| add_story(cafe, title) }
+  it "opens a story of the plan in place with its title" do
+    first = add_story(cafe, "Primero")
     get root_path
     get page.at_css("#story-#{first.id} .row-title")["href"]
-    press("Bajar ##{first.number}")
 
-    expect(titles(cafe, "backlog")).to eq(%w[Segundo Primero])
-    expect(group("Sigue")).to include(second.title)
+    expect(page.at_css("#open-#{first.id} .story-close")).to be_present
   end
 
   it "shows one space only, also where the owner left off" do

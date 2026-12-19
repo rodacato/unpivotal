@@ -123,7 +123,7 @@ RSpec.describe "Spaces and projects", type: :request do
       story = add_story(project, "Cobrar en efectivo", panel: "current")
       get project_path(project)
       press("Panel Epics", inside: page.at_css(".sidebar"))
-      get row(story).at_css("a.row-arrow")["href"]
+      get row(story).at_css("a.row-title")["href"]
 
       expect(in_view).to eq(%w[Current Backlog Icebox Epics])
     end

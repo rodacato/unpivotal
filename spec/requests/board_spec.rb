@@ -26,13 +26,14 @@ RSpec.describe "The board", type: :request do
   end
 
   describe "a row" do
-    it "shows the points of a feature as a glyph of bars with their number" do
+    it "shows the points of a feature as a glyph of bars, which says them in words without taking room" do
       story = add_story(project, "Pagar con tarjeta", points: 5)
       get project_path(project)
 
       points = row(story).at_css(".row-points")
       expect(points.css(".points-glyph rect").size).to eq(4)
-      expect(points.text.squish).to eq("5")
+      expect(points.text).to be_blank
+      expect(points.to_h.slice("role", "aria-label", "title").values).to eq([ "img", "5 puntos", "5 puntos" ])
     end
 
     it "shows no points for a bug or a chore" do
@@ -172,8 +173,9 @@ RSpec.describe "The board", type: :request do
 
     it "reorders what is in progress, and says it" do
       first, second = %w[Uno Dos].map { |title| take(add_story(project, title), "start") }
-      get project_path(project, open: first.id)
-      press("Subir ##{first.number}")
+      get project_path(project)
+      patch move_story_path(first), params: { list: "current", place: "top" }, headers: { "Referer" => project_url(project) }
+      follow_redirect!
 
       expect(titles(project, "current")).to eq([ first.title, second.title ])
       expect(notice).to include("cambió de lugar.")
@@ -223,9 +225,10 @@ RSpec.describe "The board", type: :request do
       get project_path(project, open: story.id)
       press("3 puntos")
       expect(notice).to include("##{story.number} quedó en 3 puntos.", "Deshacer")
-      press("Mandar al Backlog")
+      patch move_story_path(story), params: { list: "backlog", place: "end" }, headers: { "Referer" => project_url(project, open: story.id) }
+      follow_redirect!
       expect(notice).to include("pasó al Backlog.")
-      get row(story).at_css(".row-arrow")["href"]
+      get page.at_css("#open-#{story.id} .story-close")["href"]
       expect(panel_text("Icebox")).not_to include(story.title)
 
       %w[Start Finish Deliver].each { |step| press("#{step} ##{story.number}") }
@@ -255,14 +258,14 @@ RSpec.describe "The board", type: :request do
       estimated = add_story(project, "Con puntos", panel: "icebox", points: 5)
       get project_path(project)
 
-      expect(row(estimated).at_css(".row-points").text).to eq("5")
+      expect(row(estimated).at_css(".row-points")["aria-label"]).to eq("5 puntos")
       expect(row(estimated).css(".point")).to be_empty
       expect(row(story).css(".row-actions .point").map { |point| point["title"] }).to eq(%w[1 2 3 5 8])
       expect(row(story).css(".row-actions .point .points-glyph").map { |glyph| glyph.css("rect").size }).to eq([ 1, 2, 3, 4, 5 ])
 
       press("2 puntos", inside: row(story))
       expect(notice).to include("##{story.number} quedó en 2 puntos.")
-      expect(row(story).at_css(".row-points").text).to eq("2")
+      expect(row(story).at_css(".row-points")["aria-label"]).to eq("2 puntos")
       expect(row(story).css(".point")).to be_empty
     end
 
@@ -351,30 +354,27 @@ RSpec.describe "The board", type: :request do
 
     before { get project_path(project, open: story.id) }
 
-    it "opens with its title and closes with its arrow, beside others" do
+    it "opens with its title and closes with its Cerrar, beside others" do
       other = add_story(project, "Otra")
       get project_path(project, open: story.id)
       get row(other).at_css(".row-title")["href"]
       expect(page.css(".story").size).to eq(2)
 
-      get row(story).at_css(".row-arrow")["href"]
+      get page.at_css("#open-#{story.id} .story-close")["href"]
       expect(page.css(".story").map { |open| open["id"] }).to eq([ "open-#{other.id}" ])
     end
 
     it "is one stop for the keyboard and a screen reader when closed: its title, which says it opens" do
       other = add_story(project, "Otra")
       get project_path(project)
-      title, arrow = row(other).at_css(".row-title"), row(other).at_css(".row-arrow")
+      title = row(other).at_css(".row-title")
 
       expect(title.text.squish).to eq("##{other.number}Otra")
       expect(title["aria-expanded"]).to eq("false")
-      expect(%w[aria-hidden tabindex].map { arrow[it] }).to eq([ "true", "-1" ])
+      expect(row(other).css("a").map { it["class"] }).to eq([ "row-title" ])
     end
 
-    it "is closed by an arrow that says so, and keeps the full page one click away" do
-      arrow = row(story).at_css(".row-arrow")
-
-      expect(%w[aria-expanded aria-label tabindex aria-hidden].map { arrow[it] }).to eq([ "true", "Cerrar ##{story.number}", nil, nil ])
+    it "keeps the full page one click away" do
       expect(row(story).at_css("a.open-big[href='#{page_of(story)}']")["aria-label"]).to eq("Abrir en grande")
     end
 
@@ -529,9 +529,10 @@ RSpec.describe "The board", type: :request do
 
     it "goes to the top in one step, which is offered only when it is more than one place away" do
       second, third = %w[Segunda Tercera].map { |title| add_story(project, title) }
-      get project_path(project, open: [ second.id, third.id ].join(","))
-      expect(page.at_css("#open-#{second.id}").css("button").map { it["aria-label"] }).not_to include("Hasta arriba ##{second.number}")
-      expect(page.at_css("#open-#{third.id}").css("button").map { it["aria-label"] }).to include("Hasta arriba ##{third.number}")
+      get page_of(second)
+      expect(page.css("button").map { it["aria-label"] }).not_to include("Hasta arriba ##{second.number}")
+      get page_of(third)
+      expect(page.css("button").map { it["aria-label"] }).to include("Hasta arriba ##{third.number}")
 
       press("Hasta arriba ##{third.number}")
       expect(titles(project, "backlog")).to eq([ "Tercera", "Repetir el último pedido", "Segunda" ])
@@ -556,7 +557,7 @@ RSpec.describe "The board", type: :request do
 
     it "goes up and down one place, and back to the Icebox" do
       last = add_story(project, "Al final")
-      get project_path(project, open: last.id)
+      get page_of(last)
       press("Subir ##{last.number}")
       expect(titles(project, "backlog")).to eq([ "Al final", "Repetir el último pedido" ])
       press("Bajar ##{last.number}")
@@ -581,8 +582,8 @@ RSpec.describe "The board", type: :request do
     it "keeps the ways up and down in their places, so a second click on Hasta arriba never moves it down" do
       add_story(project, "Segunda")
       third = add_story(project, "Tercera")
-      get project_path(project, open: third.id)
-      ways = -> { page.at_css("#open-#{third.id} .toolbar").css(".tool")[3, 3].map { it.name } }
+      get page_of(third)
+      ways = -> { page.at_css(".toolbar").css(".tool")[3, 3].map { it.name } }
       expect(ways.call).to eq(%w[button button span])
 
       press("Hasta arriba ##{third.number}")
@@ -636,7 +637,7 @@ RSpec.describe "The board", type: :request do
 
   it "names the story that each button changes, so an unsaved note can stop it" do
     story = add_story(project)
-    get project_path(project, open: story.id)
+    get page_of(story)
 
     [ start_story_path(story), archive_story_path(story), move_story_path(story) ].each do |path|
       form = page.at_css("form[action='#{path}']")

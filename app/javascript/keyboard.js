@@ -60,11 +60,17 @@ function tab(event) {
 }
 
 function openOrClose(row) {
-  const opener = row.querySelector(".row-arrow") ?? row.querySelector(".row-title")
+  const opener = closerOf(row) ?? row.querySelector(".row-title")
   if (!opener) return
 
-  if (opener.matches(".row-arrow")) focusAfterVisit(() => document.getElementById(row.id))
+  if (opener.matches("[aria-expanded]")) focusAfterVisit(() => document.getElementById(row.id))
   opener.click()
+}
+
+// The Cerrar of the story drawn under its row, when it is open. It returns the focus to the row.
+function closerOf(row) {
+  const story = row?.nextElementSibling
+  return story?.matches(".story") ? story.querySelector("[data-closes-story]") : null
 }
 
 // The description is left out: it opens and closes on its own, after its save.
@@ -135,13 +141,8 @@ document.addEventListener("submit", (event) => {
 function closeOpen(event) {
   const story = event.target.closest?.(".story")
   const row = story ? story.previousElementSibling : event.target.closest?.(".row")
-  const arrow = row?.querySelector(".row-arrow[aria-expanded=true]")
-  if (!arrow) return
-
-  act(event, () => {
-    focusAfterVisit(() => document.getElementById(row.id))
-    arrow.click()
-  })
+  const closer = closerOf(row)
+  if (closer) act(event, () => closer.click())
 }
 
 // A panel that is in view gets the focus; one that is not is opened first, from the sidebar or the rail.
@@ -167,7 +168,7 @@ function focusPanel(panel) {
 
 // A question asked inside a row, such as finishing with tasks open, is open as the story is.
 function isOpen(row) {
-  return row.querySelector(".row-arrow[aria-expanded=true], [aria-modal=true]") !== null
+  return closerOf(row) !== null || row.querySelector("[aria-modal=true]") !== null
 }
 
 function help() {

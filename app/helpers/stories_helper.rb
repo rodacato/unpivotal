@@ -29,9 +29,9 @@ module StoriesHelper
 
   # Only a feature is estimated, so a bug or a chore leaves the column empty and the columns stay aligned.
   def row_points(type, estimate)
-    tag.span(class: "row-points") do
-      safe_join([ points_glyph(estimate), tag.span(estimate, class: "row-points-number") ]) if type == "feature" && estimate
-    end
+    return tag.span(class: "row-points") unless type == "feature" && estimate
+
+    tag.span(points_glyph(estimate), class: "row-points", role: "img", "aria-label": points_count(estimate), title: points_count(estimate))
   end
 
   def story_number(number)

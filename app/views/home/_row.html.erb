@@ -1,7 +1,6 @@
 <% story, record, project = entry.story, entry.record, entry.project %>
 <% open = @state.open?(story) %>
 <div class="row <%= row_tone(story) %>" id="story-<%= story.id %>" tabindex="0">
-  <%= render "stories/row_arrow", story:, record:, open: %>
   <% unless open %>
     <%= type_icon(story.type) %>
     <%= row_points(story.type, story.estimate) %>
