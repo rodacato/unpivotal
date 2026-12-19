@@ -9,6 +9,15 @@ class ProjectList
     @spaces ||= all_spaces.select { |space| projects_of(space).any? }
   end
 
+  # Nobody has made a project yet. With all of them archived, the board is not new.
+  def unused?
+    all_spaces.all? { |space| space.projects.empty? }
+  end
+
+  def all_archived?
+    spaces.empty? && !unused?
+  end
+
   def projects_of(space)
     space.projects.reject(&:archived?).sort_by { |project| project.name.downcase }
   end

@@ -41,13 +41,16 @@ module Journal
         end
       end
 
-      # A story stops being blocked when it is accepted or archived, whatever its blockers say, and so does a story blocker
-      # when the story it waits for is. Each is read as it is today.
+      # A story stops being blocked when it is accepted or archived, alone or with its project, whatever its blockers say, and
+      # so does a story blocker when the story it waits for is. Each is read as it is today.
       def blockers
+        archived = Project.archived.pluck(:id, :archived_at).to_h
         @blockers ||= Blocker.joins(:story).merge(stories).left_joins(:blocking_story)
                              .pluck(:story_id, :created_at, :ended_at, "stories.archived_at", "blocking_stories_blockers.archived_at",
-                                    "stories.accepted_on", "blocking_stories_blockers.accepted_on")
-                             .map do |story_id, from, *ends, accepted_on, blocking_accepted_on|
+                                    "stories.accepted_on", "blocking_stories_blockers.accepted_on",
+                                    "stories.project_id", "blocking_stories_blockers.project_id")
+                             .map do |story_id, from, *ends, accepted_on, blocking_accepted_on, project_id, blocking_project_id|
+          ends.push(archived[project_id], archived[blocking_project_id])
           days = [ *ends.compact.map(&:to_date), accepted_on, blocking_accepted_on ].compact
           Domain::Blocked.new(story_id:, from: from.to_date, until: days.min)
         end

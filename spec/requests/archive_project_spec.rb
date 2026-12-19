@@ -78,6 +78,47 @@ RSpec.describe "Archiving a project", type: :request do
     expect(cafe.reload).to be_paused
   end
 
+  it "counts the week in the velocity when it is back in the same one, as if it had never been away" do
+    archive
+    travel_to BoardHelper::THURSDAY + 2.days
+    tests.reload.restore
+
+    expect(tests.reload.pauses).to be_empty
+  end
+
+  it "does not look like a new board when every project is archived, and says where they are" do
+    [ tests, cafe ].each(&:archive)
+    get root_path
+
+    expect(page.at_css("main").text).not_to include("Crea tu primer proyecto")
+    expect(page.at_css("main a[href='#{settings_path(anchor: "archived-projects")}']").text).to eq("Ajustes de la cuenta")
+    expect(page.at_css(".switcher")).to be_present
+  end
+
+  it "hides a story that moved to it, also from a search of the number it left" do
+    moved = add_story(cafe, "Pagar con puntos")
+    number = moved.number
+    run(:ChangeProject, moved.id, project_id: tests.id).value!
+    found = -> { Search.new(number.to_s, within: Story.where(project: Project.active), aliases_in: Project.active).stories.map(&:title) }
+    expect(found.call).to include("Pagar con puntos")
+
+    archive
+    expect(found.call).not_to include("Pagar con puntos")
+  end
+
+  it "ends what it blocked, and what was blocked in it, in the summaries from that day" do
+    waiting = add_story(cafe, "Cobrar")
+    run(:BlockBy, waiting.id, blocking_id: idea.id)
+    run(:Block, add_story(tests, "Devolver").id, reason: "Espera el banco")
+    blocked = ->(day) { SummaryPage.new(space: nil, day:, week: nil, today: Date.current).blocked.map { |story, _| story.title } }
+    travel_to BoardHelper::THURSDAY + 2.days
+    expect(blocked.call("2026-12-12")).to eq(%w[Cobrar Devolver])
+
+    archive
+    expect(blocked.call("2026-12-12")).to be_empty
+    expect(blocked.call("2026-12-11")).to eq(%w[Cobrar Devolver])
+  end
+
   it "frees a story of another project that waits for one of it, until it is back" do
     waiting = add_story(cafe, "Cobrar")
     run(:BlockBy, waiting.id, blocking_id: idea.id)
@@ -107,6 +148,15 @@ RSpec.describe "Archiving a project", type: :request do
       expect(said[:problem]).to start_with("Pruebas is archived")
     end
     expect(use("read_story", token: board, project: "Pruebas", story: idea.number)[:problem]).to start_with("Pruebas is archived")
+  end
+
+  it "still asks an agent for the space when an active project has the same name" do
+    create_project(name: "Pruebas", space: "Personal")
+    archive
+    token = token_of(create_agent)
+
+    expect(use("context", token:, project: "Pruebas")[:problem]).to include("Say it as Space/Name")
+    expect(use("context", token:, project: "Personal/Pruebas")[:project]).to include(space: "Personal")
   end
 
   it "says nothing of an archived project to a token that never reached it" do

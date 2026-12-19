@@ -5,7 +5,7 @@
   <% end %>
 <% end %>
 
-<% if project_list.spaces.empty? %>
+<% if project_list.unused? %>
   <main class="page">
     <section class="panel form-panel" aria-labelledby="start">
       <div class="panel-head"><h1 class="panel-title" id="start"><%= t(".title") %></h1></div>
@@ -42,7 +42,11 @@
       </div>
       <div class="panel-body">
         <%= render partial: "home/project", collection: @my_work.boards, as: :board %>
-        <% if @my_work.boards.empty? %><p class="panel-empty"><%= t(".no_active_projects") %></p><% end %>
+        <% if project_list.all_archived? %>
+          <p class="panel-empty"><%= t(".all_archived") %> <%= link_to t(".account_settings"), settings_path(anchor: "archived-projects") %>.</p>
+        <% elsif @my_work.boards.empty? %>
+          <p class="panel-empty"><%= t(".no_active_projects") %></p>
+        <% end %>
       </div>
     </section>
   </main>
