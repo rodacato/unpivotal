@@ -1,7 +1,7 @@
 <% story, from = waiting %>
 <div class="row">
   <%= type_icon(story.story_type) %>
-  <span class="row-points"><%= story.estimate || "–" %></span>
+  <%= row_points(story.story_type, story.estimate) %>
   <div class="row-text">
     <%= link_to story_page_path(story), class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
     <div class="blocked"><%= icon "lock", size: 11 %> <%= @page.reasons_of(story) %> · <%= since(from, @page.today) %></div>

@@ -105,8 +105,8 @@ What is built differs from the images on purpose in this:
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images
   have it solid. Only Accept is solid, because it is the owner's decision. The order says which one is next. An Icebox
-  row has no button. A feature without points shows 0 1 2 3 5 8 under its title in every panel, as drawn, so the
-  Icebox is estimated by going down the list. Its points sit in the same column as in the other panels.
+  row has no button. A feature without points shows the six glyphs of 0 1 2 3 5 8 where its button goes, in every
+  panel, so the Icebox is estimated by going down the list. Its points sit in the same column as in the other panels.
 - A story stays where it is dropped, and **Traer lo que cabe** fills the week when the owner asks
   ([ADR 0003](../../docs/adr/0003-current-is-chosen.md)). A row being dragged has the only shadow: it is off the page.
 - An open story, in its panel and on its page, starts with a bar of icons, as in Tracker. The moves that apply come
@@ -131,7 +131,7 @@ What is built differs from the images on purpose in this:
 - In **Shortcuts**, there is no key for a story's step: Enter opens the story, and Tab reaches its Start or Finish there.
   The screen opens with `?` and closes with Esc or **Cerrar**; the search bar's own `?` still explains how to search.
   `x` marks the box of the row in focus, which starts a selection; while stories are selected, Espacio marks it too
-  instead of taking the story. Selecting is no mode: a row's box takes the place of its type on hover or focus, and the
+  instead of taking the story. Selecting is no mode: every row shows its box at its end, after its button, and the
   bar takes the strip with the first box ticked. The box is no stop of Tab, so each story stays one.
 - In **Epics**, an epic's name opens its stories in one more panel, the search `epic:<name>` titled with the epic's
   name. An arrow before the name opens it in place: what it is for, **Editar epic**, and **Subir** and **Bajar** to order

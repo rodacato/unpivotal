@@ -24,14 +24,14 @@ RSpec.describe "Changing several stories at once", type: :request do
     submit(form, hidden(form).merge("ids" => form.css("input[name='ids[]']").map { |input| input["value"] }))
   end
 
-  it "gives every story but an accepted one a box in the place of its type, with no mode to enter first" do
+  it "gives every story but an accepted one a box at the end of its row, with no mode to enter first" do
     take(add_story(cafe, "Ya aceptada", panel: "current"), "start", "finish", "deliver", "accept")
     open = add_story(cafe, "Abierta")
 
     get project_path(cafe, accepted_shown: 1)
 
     expect(boxes.map { |box| box["value"] }).to eq([ open.id.to_s ])
-    expect(page.at_css("#story-#{open.id} > .row-kind > .row-check")["tabindex"]).to eq("-1")
+    expect(page.at_css("#story-#{open.id} > .row-select:last-child > .row-check")["tabindex"]).to eq("-1")
     expect(page.at_css("a:contains('Seleccionar')")).to be_nil
     expect(page.at_css(".strip form#selection").text.squish).to include("Mandar al Backlog Mandar al Icebox Archivar Quitar selección")
   end
