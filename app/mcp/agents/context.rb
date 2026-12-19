@@ -16,12 +16,12 @@ module Agents
       current, backlog = %w[current backlog].map { |list| stories.where(list:).to_a }
       {
         project: { name: project.name, space: project.space.name, repositories: project.repositories.map(&:address).presence, paused: (true if project.paused?) }.compact,
-        you: { agent: agent.handle, name: agent.name, role: agent.role, reach: reach }.compact,
+        you: { agent: agent.handle, name: agent.name, role: agent.role, reach: reach, can: ("only read and leave notes" if token.only_notes?) }.compact,
         lessons: lessons_of(project),
         current: with_progress(current),
         next_in_backlog: backlog.first(NEXT).map { |story| Card.brief(story, token:) },
         more_in_backlog: [ backlog.size - NEXT, 0 ].max,
-        instructions: Server::INSTRUCTIONS
+        instructions: Server.instructions_of(token)
       }
     end
 

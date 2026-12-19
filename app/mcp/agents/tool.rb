@@ -79,7 +79,9 @@ module Agents
       found = token.scope.joins(:repositories).find_by(project_repositories: { address: })
       return unless_archived(found) if found
 
-      raise Problem.new(token.whole_board? ? without_project(address) : outside(address))
+      raise Problem.new(outside(address)) unless token.whole_board?
+
+      raise Problem.new(token.only_notes? ? not_linked(address) : without_project(address))
     end
 
     # The server cannot look at the repository, so the agent looks, and the owner chooses. Other projects are not listed,
@@ -105,6 +107,14 @@ module Agents
       {
         problem: "No project that this token reaches has the repository #{address}.",
         offer_the_owner: [ "Go on without the board in this session. If this repository should be on it, the owner gives you a token that reaches it." ]
+      }
+    end
+
+    # A token of only notes could do nothing of what without_project offers, so only the owner can.
+    def not_linked(address)
+      {
+        problem: "No project has the repository #{address}.",
+        offer_the_owner: [ "Add it themselves in the settings of its project, in Repositorios.", "Name the project, and you read it by its name.", "Go on without the board in this session." ]
       }
     end
 

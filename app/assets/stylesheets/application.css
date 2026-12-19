@@ -907,7 +907,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 
 /* The settings of the whole account */
 
-.settings { align-content: start; align-items: start; }
+.settings { grid-auto-rows: max-content; align-content: start; align-items: start; }
 .settings-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .space-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; padding: 6px 18px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .space-name { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
@@ -918,6 +918,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .space-form .field { flex: 1; min-width: 160px; max-width: 360px; }
 .space-form .button { height: 38px; }
 .space-form .problem { flex-basis: 100%; font-size: 13px; }
+.space-new .help { flex-basis: 100%; }
 .space-rename .space-form { padding: 6px 0; }
 .space-new { padding: 14px 18px; }
 

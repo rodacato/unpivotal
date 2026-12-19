@@ -39,6 +39,9 @@
           <%= form.label :reach, t(".reach"), for: "new-token-reach", class: "step-name" %>
           <%= form.select :reach, reach_options(refused), {}, id: "new-token-reach", class: "field", autocomplete: "off" %>
           <p class="help"><%= t(".reach_help") %></p>
+          <%= form.label :does, t(".does"), for: "new-token-does", class: "step-name" %>
+          <%= form.select :does, does_options(refused), {}, id: "new-token-does", class: "field", autocomplete: "off" %>
+          <p class="help"><%= t(".does_help") %></p>
           <%= form.submit t(".create_token"), class: "button" %>
           <% if refused %><p class="problem" role="alert"><%= refused.errors.full_messages.join(" ") %></p><% end %>
         <% end %>
