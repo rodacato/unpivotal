@@ -80,8 +80,11 @@ opens panels, and stories added and edited inside their panel. The look and the 
 What is built differs from the images on purpose in this:
 
 - A panel, a field or a button appears in the phase that makes it work. Until then it is absent, not disabled.
-- **Cerrar sesión** is at the foot of the sidebar; the images did not place it.
-- A place and a switch do not look alike. A bar on a tint marks where the owner is (**Mi trabajo**, a space, **Ajustes**). A
+- The settings live in the top bar and not in the sidebar, where one icon in one place opened two different pages. In a
+  project a gear beside the switcher says **Ajustes del proyecto**; it loses its words under 1400 px. On every page a
+  person at the far right opens a menu with **Ajustes de la cuenta** and **Cerrar sesión**, and nothing else. The images
+  placed neither.
+- A place and a switch do not look alike. A bar on a tint marks where the owner is (a view of **Mi trabajo**, a space). A
   panel in view is white with a bar and no tint, as in Tracker, and keeps a check at its right, which says it is a switch;
   folded, the bar alone. In the images both have the same bar, and the owner took one for the other.
 - Each panel header starts with the icon of its panel in the sidebar; a search has the magnifier, an epic's stories the epics
@@ -93,8 +96,7 @@ What is built differs from the images on purpose in this:
 - A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. In a panel it
   takes one line and is cut, so the list keeps its rhythm; the open story and My work have it whole. The
   **Bloqueadas** panel of a project comes with the other extra panels.
-- My work has its own **Ajustes** at the foot of its sidebar, for what is of the whole account: spaces, export and
-  import. The settings of a project lead there too, because a file holds whole spaces. **+ Nuevo espacio** closes the list of
+- **Ajustes de la cuenta** has what is of the whole account: spaces, agents, weeks off, export and import. The settings of a project lead there too, because a file holds whole spaces. **+ Nuevo espacio** closes the list of
   spaces, which is shown also when there is only one.
 - A row of the summary has no arrow, because the summary is read only: its title opens the story. A week also lists what
   moved and was not accepted. The days of an earlier week appear when it is open.
@@ -103,7 +105,7 @@ What is built differs from the images on purpose in this:
 - **Etiquetas** has no image: it lists the labels of the project by name, each with how many stories in the panels have it,
   and a name searches its stories as a label in a row does. A label with spaces is searched in quotes: `etiqueta:"necesita diseño"`.
 - **Corregir** is beside the time of each note. The images had no way to correct one.
-- **Ajustes** lists the archived stories, to bring them back.
+- **Ajustes del proyecto** lists the archived stories, to bring them back.
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images
   have it solid. Only Accept is solid, because it is the owner's decision. The order says which one is next. An Icebox

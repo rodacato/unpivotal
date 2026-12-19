@@ -26,11 +26,4 @@
       <% end %>
     </nav>
   <% end %>
-  <div class="sidebar-end">
-    <%= link_to edit_project_path(@project), class: "sidebar-item", title: t(".settings"), "aria-label": t(".project_settings"),
-          "aria-current": ("page" if current_page?(edit_project_path(@project))) do %>
-      <%= icon "settings" %><span class="sidebar-name"><%= t(".settings") %></span>
-    <% end %>
-    <%= render "layouts/sign_out" %>
-  </div>
 </aside>

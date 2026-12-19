@@ -176,7 +176,7 @@ es:
     show:
       title: "Equipo"
       path: "Ruta"
-      settings: "Ajustes"
+      settings: "Ajustes de la cuenta"
       tokens_of: "Tokens de %{name}"
       one_per_computer: "uno por computadora"
       token_for: "Token para %{computer}"
@@ -451,11 +451,14 @@ es:
       space: "Espacio"
       all: "Todos"
       new_space: "+ Nuevo espacio"
-      settings: "Ajustes"
   journal:
     left_off:
       left_off: "Dónde me quedé:"
   layouts:
+    account:
+      account: "Tu cuenta"
+      settings: "Ajustes de la cuenta"
+      sign_out: "Cerrar sesión"
     shortcuts:
       title: "Atajos de teclado"
       stories: "Historias"
@@ -495,7 +498,7 @@ es:
         lesson: "Una nota que evita repetir un error en su proyecto. Los agentes la leen al empezar."
         blocked: "Espera a otra historia o a un motivo escrito, y mientras espere no se puede empezar."
         bring_what_fits: "Si a Current le sobran puntos, sube las historias de arriba del Backlog que caben."
-        archive: "Saca la historia de los paneles. Queda en Ajustes, en Archivadas, por si la quieres de vuelta."
+        archive: "Saca la historia de los paneles. Queda en Ajustes del proyecto, en Archivadas, por si la quieres de vuelta."
       close_button: "Cerrar"
       keys:
         new_story: "a"
@@ -563,13 +566,9 @@ es:
       show: "Mostrar %{name}"
       go_to: "Ir a %{name}"
       panel: "Panel %{name}"
-      settings: "Ajustes"
-      project_settings: "Ajustes del proyecto"
     sidebar_fold:
       unfold: "Abrir la barra lateral"
       fold: "Plegar la barra lateral"
-    sign_out:
-      sign_out: "Cerrar sesión"
     switcher:
       back_to: "Volver a %{name}"
       choose_another: "Elegir otro proyecto"
@@ -581,8 +580,8 @@ es:
       brand: "unpivotal"
       go_home: "unpivotal, ir a Mi trabajo"
       my_work: "Mi trabajo"
-      new_story: "+ Nueva historia"
-      sign_out: "Cerrar sesión"
+      project_settings: "Ajustes del proyecto"
+      new_story: "Nueva historia"
   projects:
     selection:
       none: "Ninguna seleccionada"
@@ -661,7 +660,7 @@ es:
       stories_with: "Historias con la etiqueta %{label}"
       empty: "Sin etiquetas todavía. Agrégalas en los detalles de una historia."
     edit:
-      title: "Ajustes"
+      title: "Ajustes del proyecto"
       name: "Nombre"
       starting_velocity: "Velocidad inicial"
       velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar la primera iteración que cuente."
@@ -706,7 +705,7 @@ es:
       path: "Ruta"
     show:
       paused: "En pausa: sin fechas hasta reanudarlo en"
-      settings: "Ajustes"
+      settings: "Ajustes del proyecto"
       idle: "Sin ritmo reciente."
       idle_help: "Tres semanas sin puntos aceptados. Las fechas vuelven al cerrar una semana con puntos."
       starting_velocity: "La velocidad es la inicial hasta cerrar la primera iteración que cuente."
@@ -746,7 +745,7 @@ es:
       iteration: "Iteración %{number}"
   settings:
     show:
-      title: "Ajustes"
+      title: "Ajustes de la cuenta"
       of_all_spaces: "de todos los espacios"
       spaces: "Espacios"
       spaces_fact: "separan tipos de trabajo, como Personal, Empleo o Freelance"
