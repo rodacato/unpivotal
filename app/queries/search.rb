@@ -77,11 +77,12 @@ class Search
     end
   end
 
-  # The stories searched, and those that left one of the numbers written in a project whose aliases count.
+  # The stories searched, and those that left one of the numbers written in a project whose aliases count, unless
+  # they went to one that is archived now.
   def reached(words)
     numbers = words.filter_map { |word| word.delete_prefix("#")[/\A\d{1,9}\z/]&.to_i }
     left = StoryAlias.where(project_id: @alias_projects, number: numbers).select(:story_id)
-    @within.kept.or(Story.kept.where(id: left))
+    @within.kept.or(Story.kept.where(id: left, project: Project.active))
   end
 
   # Every label and epic named has to be the story's, as every word.

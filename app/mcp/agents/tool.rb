@@ -110,7 +110,6 @@ module Agents
 
     def project_named(text)
       found = token.scope.joins(:space).where("lower(:text) IN (lower(projects.name), lower(spaces.name || '/' || projects.name))", text: text.squish).to_a
-      found = found.reject(&:archived?).presence || found
       return unless_archived(found.first) if found.one?
 
       problem(found.none? ? "There is no project with that name." : "More than one space has a project with that name. Say it as Space/Name.")

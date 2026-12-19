@@ -89,10 +89,11 @@ class SummaryPage
 
   private
 
-  # The same reading as the summary's: the story it waits for, as it is today, was accepted or archived by the period's end.
+  # The same reading as the summary's: the story it waits for, as it is today, was accepted or archived, alone or with its
+  # project, by the period's end.
   def ended_by_its_story?(blocker)
     blocking = blocker.blocking_story or return false
-    ended_on = [ blocking.accepted_on, blocking.archived_at&.to_date ].compact.min
+    ended_on = [ blocking.accepted_on, blocking.archived_at&.to_date, blocking.project.archived_at&.to_date ].compact.min
     !ended_on.nil? && ended_on <= period.ends_on
   end
 

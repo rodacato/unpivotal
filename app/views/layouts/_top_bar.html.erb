@@ -6,9 +6,9 @@
           "aria-current": ("page" if in_my_work? && !in_settings?), data: { shortcut: "W" } do %>
       <span class="brand" aria-current="page"><%= brand %></span>
     <% end %>
-    <%= render "layouts/switcher" if project_list.spaces.any? %>
+    <%= render "layouts/switcher" unless project_list.unused? %>
   </div>
-  <%= render "layouts/search" if project_list.spaces.any? %>
+  <%= render "layouts/search" unless project_list.unused? %>
   <div class="top-bar-end">
     <% if @project&.persisted? %>
       <% adding = on_board? ? board_path(@state, adding: "icebox", focus: nil) : project_path(@project, adding: "icebox") %>

@@ -59,12 +59,15 @@ class Project < ApplicationRecord
     end
   end
 
-  # A pause from before it was archived stays, as the owner left it.
+  # A pause from before it was archived stays, as the owner left it. Back in the same week, it was never away: a pause would
+  # take the whole week out of the velocity.
   def restore
     with_lock do
       next unless archived?
 
-      pauses.where(resumed_on: nil, created_at: archived_at..).update_all(resumed_on: Date.current)
+      meanwhile = pauses.where(resumed_on: nil, created_at: archived_at..)
+      meanwhile.where(paused_on: Iteration.monday_of(Date.current)..).delete_all
+      meanwhile.update_all(resumed_on: Date.current)
       update!(archived_at: nil)
     end
   end
