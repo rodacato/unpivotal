@@ -40,7 +40,7 @@ class ProjectsController < ApplicationController
   end
 
   def project_params
-    params.expect(project: %i[name starting_velocity repository])
+    params.expect(project: %i[name starting_velocity repository_lines])
   end
 
   # A new name wins over the list.

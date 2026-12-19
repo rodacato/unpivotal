@@ -2,7 +2,7 @@
 # plan. It leaves out the owner's password and sessions, and the agents with their tokens. What an agent did is in the history.
 class Export
   # Goes up when a file of before could no longer be read the same way.
-  FORMAT = 1
+  FORMAT = 2
 
   def initialize(spaces, now:)
     @spaces = spaces
@@ -30,7 +30,7 @@ class Export
   end
 
   def project_row(project)
-    project.attributes.merge(pauses: rows(:pauses, project.id), labels: rows(:labels, project.id), epics: rows(:epics, project.id),
+    project.attributes.merge(pauses: rows(:pauses, project.id), repositories: rows(:repositories, project.id), labels: rows(:labels, project.id), epics: rows(:epics, project.id),
                              stories: rows(:stories, project.id) { |story| story_row(story) })
   end
 
@@ -51,6 +51,7 @@ class Export
       {
         projects: projects.order(:id).group_by(&:space_id),
         pauses: ProjectPause.where(project: projects).order(:id).group_by(&:project_id),
+        repositories: ProjectRepository.where(project: projects).order(:id).group_by(&:project_id),
         stories: stories.order(:id).group_by(&:project_id),
         labels: Label.where(project: projects).order(:id).group_by(&:project_id),
         epics: Epic.where(project: projects).order(:id).group_by(&:project_id),

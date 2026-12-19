@@ -389,7 +389,7 @@ p.panel-empty { display: block; }
 .form-wide :is(.form-row, .form-section) { display: grid; grid-template-columns: var(--names) minmax(0, 1fr); column-gap: 24px; align-items: start; }
 .form-wide :is(.form-row, .form-section) > :not(:first-child) { grid-column: 2; }
 .form-wide .form-row > :first-child { margin: 0; padding-top: 9px; }
-.form-wide .form-row > :is(.field, .help, .command) { max-width: 560px; }
+.form-wide .form-row > :is(.field, .text, .help, .command) { max-width: 560px; }
 .form-wide .form-row > input[type="file"] { padding-top: 6px; }
 .form-wide .form-section { row-gap: 10px; padding: 18px; border-top: 1px solid var(--line); font-size: 13px; }
 .form-heading { margin: 0; font-size: 13px; font-weight: 700; }

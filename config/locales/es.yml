@@ -118,6 +118,7 @@ es:
     epics: { one: "1 epic", other: "%{count} epics" }
     stories: { one: "1 historia", other: "%{count} historias" }
     labels: { one: "1 etiqueta que ya nadie usa", other: "%{count} etiquetas que ya nadie usa" }
+    project_repositories: { one: "1 repositorio", other: "%{count} repositorios" }
     project_pauses: { one: "1 pausa", other: "%{count} pausas" }
     projects: { one: "1 proyecto", other: "%{count} proyectos" }
     spaces: { one: "1 espacio", other: "%{count} espacios" }
@@ -373,7 +374,10 @@ es:
         name: "El nombre"
         space: "El espacio"
         starting_velocity: "La velocidad inicial"
-        repository: "El repositorio"
+      project/repositories:
+        address: "El repositorio"
+      project_repository:
+        address: "El repositorio"
       space:
         name: "El nombre del espacio"
       epic:
@@ -398,6 +402,11 @@ es:
           attributes:
             name:
               invalid: "va sin comillas"
+        project_repository:
+          attributes:
+            address:
+              invalid: "%{value} no es una dirección válida"
+              taken: "%{value} ya es de otro proyecto"
         agent_token:
           attributes:
             computer:
@@ -665,9 +674,9 @@ es:
       name: "Nombre"
       starting_velocity: "Velocidad inicial"
       velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar la primera iteración que cuente."
-      repository: "Repositorio"
-      repository_placeholder: "github.com/usuario/repositorio"
-      repository_help: "Opcional. Así un agente que trabaja en ese repositorio encuentra este proyecto. unpivotal no lo consulta."
+      repositories: "Repositorios"
+      repositories_placeholder: "github.com/usuario/web\ngithub.com/usuario/api"
+      repositories_help: "Opcional, uno por línea. Así un agente que trabaja en cualquiera de ellos encuentra este proyecto. unpivotal no los consulta."
       cancel: "Cancelar"
       save: "Guardar"
       paused: "En pausa."

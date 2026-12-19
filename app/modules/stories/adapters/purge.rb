@@ -44,7 +44,7 @@ module Stories
         return [ *of_stories, stories, labels_left_empty ] unless space?
 
         [ *of_stories, stories, Label.where(project_id: projects.select(:id)), Epic.where(project_id: projects.select(:id)),
-          ProjectPause.where(project_id: projects.select(:id)), projects,
+          ProjectPause.where(project_id: projects.select(:id)), ProjectRepository.where(project_id: projects.select(:id)), projects,
           Space.where(id: @target.id) ]
       end
 

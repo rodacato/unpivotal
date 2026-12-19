@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "What an agent writes", type: :request do
   let(:claude) { create_agent(role: "implementation") }
   let(:token) { token_of(claude) }
-  let!(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
+  let!(:cafe) { create_project(repositories: [ "github.com/nube/cafeteria" ]) }
 
   def write(tool, as: token, model: "modelo-inventado", project: cafe.name, **arguments) = use(tool, token: as, model:, **{ project: }.compact, **arguments)
   def everything = [ Story, Note, Task, Label, StoryLabel, Epic, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
@@ -266,7 +266,7 @@ RSpec.describe "What an agent writes", type: :request do
 
   it "creates a project in a space that exists, and no space" do
     said = write("create_project", project: nil, order: "crea el proyecto", name: "Huerto", space: "freelance", repository: "git@github.com:nube/huerto.git")
-    expect(said).to eq(project: "Huerto", space: "Freelance", repository: "github.com/nube/huerto")
+    expect(said).to eq(project: "Huerto", space: "Freelance", repositories: [ "github.com/nube/huerto" ])
     expect(Project.last).to have_attributes(starting_velocity: 5, began_on: Date.current)
 
     expect(write("create_project", project: nil, order: "crea el proyecto", name: "Otro", space: "Secreto")[:problem]).to include("There is no space")
@@ -289,19 +289,30 @@ RSpec.describe "What an agent writes", type: :request do
       write("link_repository", project: "Huerto", repository: "git@github.com:nube/huerto.git", **order)
       expect(said_an_error?).to be(true)
     end
-    expect(Project.find_by(name: "Huerto").repository).to be_nil
+    expect(Project.find_by(name: "Huerto").repositories).to be_empty
 
     said = write("link_repository", project: "huerto", repository: "git@github.com:nube/huerto.git", order: "es el proyecto Huerto")
-    expect(said).to eq(project: "Huerto", space: "Personal", repository: "github.com/nube/huerto")
+    expect(said).to eq(project: "Huerto", space: "Personal", repositories: [ "github.com/nube/huerto" ])
     expect(use("context", token:, repository: "https://github.com/nube/huerto")[:project]).to include(name: "Huerto")
   end
 
-  it "does not write over the repository of a project, nor give one repository to two" do
+  it "adds one more repository to a project that has one, once, and takes none away" do
+    2.times do
+      said = write("link_repository", project: cafe.name, repository: "git@github.com:nube/cafeteria-api.git", order: "es de Cafetería Nube")
+      expect(said[:repositories]).to eq(%w[github.com/nube/cafeteria github.com/nube/cafeteria-api])
+    end
+    expect(use("context", token:, repository: "https://github.com/nube/cafeteria-api")[:project]).to include(name: cafe.name)
+  end
+
+  it "does not give one repository to two projects" do
     create_project(name: "Huerto", space: "Personal")
 
-    expect(write("link_repository", project: cafe.name, repository: "github.com/nube/otro", order: "x")[:problem]).to include("already has the repository github.com/nube/cafeteria")
-    expect(write("link_repository", project: "Huerto", repository: "https://github.com/nube/cafeteria", order: "x")[:problem]).to be_present
-    expect(Project.pluck(:repository).compact).to eq([ "github.com/nube/cafeteria" ])
+    expect(write("link_repository", project: "Huerto", repository: "https://github.com/nube/cafeteria", order: "x")[:problem])
+      .to eq("El repositorio github.com/nube/cafeteria ya es de otro proyecto.")
+    expect(write("create_project", project: nil, name: "Otro", space: "Personal", repository: "https://github.com/nube/cafeteria", order: "x")[:problem])
+      .to eq("El repositorio github.com/nube/cafeteria ya es de otro proyecto.")
+    expect(ProjectRepository.pluck(:address)).to eq([ "github.com/nube/cafeteria" ])
+    expect(Project.exists?(name: "Otro")).to be(false)
   end
 
   it "does not take an address that is empty once it is normalized, to read or to link" do
@@ -311,7 +322,7 @@ RSpec.describe "What an agent writes", type: :request do
       expect(use("context", token:, repository: nothing)).to eq(problem: "That is not the address of a repository. Give the URL of the git remote.")
       expect(write("link_repository", project: "Proyecto secreto", repository: nothing, order: "x")[:problem]).to start_with("That is not the address")
     end
-    expect(Project.find_by(name: "Proyecto secreto").repository).to be_nil
+    expect(Project.find_by(name: "Proyecto secreto").repositories).to be_empty
   end
 
   it "leaves a lesson for whoever comes next" do

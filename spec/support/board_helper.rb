@@ -2,9 +2,9 @@
 module BoardHelper
   THURSDAY = Time.zone.local(2026, 12, 10, 10)
 
-  def create_project(name: "Cafetería Nube", space: "Freelance", **attributes)
+  def create_project(name: "Cafetería Nube", space: "Freelance", repositories: [], **attributes)
     space = Space.find_or_create_by!(name: space)
-    space.projects.create!(name:, began_on: Date.new(2026, 12, 7), **attributes)
+    space.projects.create!(name:, began_on: Date.new(2026, 12, 7), repository_lines: repositories.join("\n"), **attributes)
   end
 
   def add_story(project, title = "Pagar con tarjeta guardada", panel: "backlog", points: 3, **options)

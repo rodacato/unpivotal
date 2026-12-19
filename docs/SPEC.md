@@ -154,12 +154,12 @@ Status and panel names stay in English in the interface.
 35. An agent uses the same rules as the screen. On its own it reads, creates stories, edits their texts, writes notes,
     blocks and unblocks, gives the first points, labels, puts a story in an epic that exists or takes it out, and takes a story as far as Delivered.
     An accepted or rejected story changes its epic only when the owner asks, because that change would keep them from undoing their decision (rule 5).
-    When the owner asks, it also accepts, rejects, undoes, changes points, moves, archives, restores, creates an epic, creates a project and writes the repository of one that has none.
+    When the owner asks, it also accepts, rejects, undoes, changes points, moves, archives, restores, creates an epic, creates a project and adds a repository to one.
 36. What an agent does carries its name, its role and the model that it declares. It is kept as it was that day, so changing an agent
     later changes nothing of what is told.
-37. An agent always says in which project it works: that of its repository, or one that it names. It reads and changes nothing of
+37. An agent always says in which project it works: that of the repository where it is, or one that it names. It reads and changes nothing of
     another one. A number is read in the project that the agent names, so a number meant for another project reaches the
-    story that has it in this one. A repository belongs to one project at most. A token can be limited to
+    story that has it in this one. A project can have several repositories, and a repository belongs to one project at most. A token can be limited to
     one space or one project, and then nothing outside it exists for that token.
 38. Everything is done from the keyboard. Each story is one stop of Tab; Enter opens it in place, where Tab reaches its
     step, and Esc closes it; inside it, Esc first closes the form that was opened, also from its field, and keeps what
@@ -178,6 +178,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | `stories`, `notes` | Project, type, number in its project, title, description, estimate, state, list, position, release date, accepted on | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
 | `story_aliases` | A number that a story had in a project, which still leads to it. Arrives with moving between projects (rule 10) | 2 |
+| `project_repositories` | The address of each repository of a project | 5 |
 | `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer, its scope and its last use | 2 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |

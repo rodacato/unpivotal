@@ -443,6 +443,38 @@ ALTER SEQUENCE public.project_pauses_id_seq OWNED BY public.project_pauses.id;
 
 
 --
+-- Name: project_repositories; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.project_repositories (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    address character varying NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: project_repositories_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.project_repositories_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: project_repositories_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.project_repositories_id_seq OWNED BY public.project_repositories.id;
+
+
+--
 -- Name: projects; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -814,6 +846,13 @@ ALTER TABLE ONLY public.project_pauses ALTER COLUMN id SET DEFAULT nextval('publ
 
 
 --
+-- Name: project_repositories id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_repositories ALTER COLUMN id SET DEFAULT nextval('public.project_repositories_id_seq'::regclass);
+
+
+--
 -- Name: projects id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -963,6 +1002,14 @@ ALTER TABLE ONLY public.owners
 
 ALTER TABLE ONLY public.project_pauses
     ADD CONSTRAINT project_pauses_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: project_repositories project_repositories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_repositories
+    ADD CONSTRAINT project_repositories_pkey PRIMARY KEY (id);
 
 
 --
@@ -1164,6 +1211,20 @@ CREATE INDEX index_project_pauses_on_project_id ON public.project_pauses USING b
 
 
 --
+-- Name: index_project_repositories_on_address; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_project_repositories_on_address ON public.project_repositories USING btree (address);
+
+
+--
+-- Name: index_project_repositories_on_project_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_project_repositories_on_project_id ON public.project_repositories USING btree (project_id);
+
+
+--
 -- Name: index_projects_on_repository; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1331,6 +1392,14 @@ ALTER TABLE ONLY public.agent_tokens
 
 
 --
+-- Name: project_repositories fk_rails_7a810d4121; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_repositories
+    ADD CONSTRAINT fk_rails_7a810d4121 FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
 -- Name: labels fk_rails_7de4989a69; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1473,6 +1542,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261219000000'),
 ('20261218000000'),
 ('20261217000000'),
 ('20261216200000'),

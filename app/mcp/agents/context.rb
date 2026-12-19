@@ -15,7 +15,7 @@ module Agents
       stories = project.stories.kept.where.not(state: "accepted").includes(:labels, :epic, blockers: { blocking_story: :project }).in_order
       current, backlog = %w[current backlog].map { |list| stories.where(list:).to_a }
       {
-        project: { name: project.name, space: project.space.name, repository: project.repository, paused: (true if project.paused?) }.compact,
+        project: { name: project.name, space: project.space.name, repositories: project.repositories.map(&:address).presence, paused: (true if project.paused?) }.compact,
         you: { agent: agent.handle, name: agent.name, role: agent.role, reach: reach }.compact,
         lessons: lessons_of(project),
         current: with_progress(current),

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "The door of the agents", type: :request do
   let(:agent) { create_agent }
   let(:token) { token_of(agent) }
-  let!(:project) { create_project(repository: "github.com/nube/cafeteria") }
+  let!(:project) { create_project(repositories: [ "github.com/nube/cafeteria" ]) }
 
   it "opens to a token, and says who answers and what it can do" do
     answer = ask_mcp("initialize", token:, protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "prueba", version: "1" })

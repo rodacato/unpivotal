@@ -2,15 +2,15 @@ require "rails_helper"
 
 RSpec.describe "N7: a token reaches only its scope", type: :request do
   let(:claude) { create_agent }
-  let!(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
-  let!(:pendientes) { create_project(name: "Mis pendientes", space: "Empleo", repository: "github.com/empleo/pendientes") }
+  let!(:cafe) { create_project(repositories: [ "github.com/nube/cafeteria" ]) }
+  let!(:pendientes) { create_project(name: "Mis pendientes", space: "Empleo", repositories: %w[github.com/empleo/pendientes github.com/empleo/pendientes-api]) }
   let!(:outside) { add_story(pendientes, "Documentar las altas") }
   let!(:blocker) { run(:Block, outside.id, reason: "Espera accesos").value!.data["blocker_id"] }
   let!(:task) { run(:AddTasks, outside.id, text: "Pedir los accesos").value!.data["task_ids"].first }
   let!(:epic) { pendientes.epics.create!(name: "Accesos", position: 1) }
   let!(:image) { run(:AddImage, outside.id, filename: "accesos-Empleo.png", data: TestImages::PNG) }
 
-  def everything = [ Space, Project, Story, Note, Task, Image, Label, StoryLabel, Epic, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Space, Project, ProjectRepository, Story, Note, Task, Image, Label, StoryLabel, Epic, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
   def tools = ask_mcp("tools/list", token: token_of(create_agent(handle: "lista", name: "Lista")))["result"]["tools"].map { |tool| tool["name"] }
 
   # A way to reach the project outside with each tool. A new tool without one makes the first example fail.
@@ -126,11 +126,18 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
     expect(Project.find_by(name: "Huerto").space).to eq(cafe.space)
   end
 
+  it "answers the same for any repository of a project outside as for one that nobody has" do
+    token = token_of(claude, space: cafe.space)
+
+    said = %w[pendientes pendientes-api nadie].map { |name| use("context", token:, repository: "github.com/empleo/#{name}").to_s.sub("empleo/#{name}", "X") }
+    expect(said.uniq.size).to eq(1)
+  end
+
   it "writes no repository with a token that is not of the whole board, so it cannot tell whether one is taken outside" do
     token = token_of(claude, space: cafe.space)
     before = everything
 
-    [ "github.com/empleo/pendientes", "github.com/nube/libre" ].each do |repository|
+    [ "github.com/empleo/pendientes-api", "github.com/nube/libre" ].each do |repository|
       created = use("create_project", token:, model: "x", order: "x", name: "Otro", space: "Freelance", repository:)
       linked = use("link_repository", token:, model: "x", order: "x", project: "Freelance/Cafetería Nube", repository:)
       expect([ created, linked ].map { |said| said[:problem] }).to all(start_with("Only a token of the whole board"))

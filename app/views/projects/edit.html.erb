@@ -17,9 +17,11 @@
         <p class="help" id="velocity-help"><%= t(".velocity_help") %></p>
       </div>
       <div class="form-row">
-        <%= form.label :repository, t(".repository") %>
-        <%= form.text_field :repository, autocomplete: "off", spellcheck: false, maxlength: 200, class: "field", placeholder: t(".repository_placeholder"), "aria-describedby": "repository-help" %>
-        <p class="help" id="repository-help"><%= t(".repository_help") %></p>
+        <%= form.label :repository_lines, t(".repositories") %>
+        <%# 1Password takes it for a field of its own and steals the focus while it is written. %>
+        <%= form.text_area :repository_lines, rows: 3, autocomplete: "off", spellcheck: false, class: "text", placeholder: t(".repositories_placeholder"),
+              "aria-describedby": "repositories-help", data: { "1p-ignore": true } %>
+        <p class="help" id="repositories-help"><%= t(".repositories_help") %></p>
       </div>
       <div class="form-buttons">
         <%= link_to t(".cancel"), @project, class: "button button-outline" %>

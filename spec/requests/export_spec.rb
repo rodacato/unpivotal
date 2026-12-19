@@ -26,6 +26,7 @@ RSpec.describe "Exporting", type: :request do
     projects = spaces.flat_map { |space| space["projects"] }
     stories = projects.flat_map { |project| project["stories"] }
     { "spaces" => spaces, "projects" => projects, "project_pauses" => projects.flat_map { |project| project["pauses"] },
+      "project_repositories" => projects.flat_map { |project| project["repositories"] },
       "labels" => projects.flat_map { |project| project["labels"] }, "epics" => projects.flat_map { |project| project["epics"] },
       "stories" => stories, "weeks_off" => file["weeks_off"] }
       .fetch(kind) { stories.flat_map { |story| story.fetch(kind) } }
@@ -47,6 +48,7 @@ RSpec.describe "Exporting", type: :request do
     blocker = run(:Block, story.id, reason: "Espera los precios").value!.data["blocker_id"]
     run(:Unblock, blocker)
     run(:Archive, add_story(cafe, "Vieja").id)
+    cafe.repositories.create!(address: "github.com/nube/cafeteria")
     cafe.pauses.create!(paused_on: Date.new(2026, 12, 8), resumed_on: Date.new(2026, 12, 9))
     WeekOff.create!(starts_on: Date.new(2026, 12, 21))
 

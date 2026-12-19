@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "What an agent reads", type: :request do
   let(:token) { token_of(create_agent(role: "review")) }
-  let(:cafe) { create_project(repository: "github.com/nube/cafeteria") }
+  let(:cafe) { create_project(repositories: [ "github.com/nube/cafeteria" ]) }
   let(:tasks) { create_project(name: "Mis pendientes", space: "Empleo") }
   let(:codex) { Actor.agent("codex", name: "Codex", tool: "Codex") }
 
@@ -20,7 +20,7 @@ RSpec.describe "What an agent reads", type: :request do
     add_story(cafe, "Idea", panel: "icebox")
 
     said = context(repository: "git@github.com:Nube/cafeteria.git")
-    expect(said[:project]).to eq(name: "Cafetería Nube", space: "Freelance", repository: "github.com/nube/cafeteria")
+    expect(said[:project]).to eq(name: "Cafetería Nube", space: "Freelance", repositories: [ "github.com/nube/cafeteria" ])
     expect(said[:you]).to eq(agent: "claude", name: "Claude", role: "review", reach: "the whole board")
     expect(titles_in(said[:current])).to eq([ "Elegida", "Repetir el último pedido" ])
     expect(said[:current].last).to include(state: "started", in_progress_by: "codex")
@@ -29,6 +29,15 @@ RSpec.describe "What an agent reads", type: :request do
     expect(said[:next_in_backlog].first[:waits_for]).to match([ include(reason: "Espera los precios") ])
     expect(said[:more_in_backlog]).to eq(2)
     expect(said[:instructions]).to include("Work on one story at a time")
+  end
+
+  it "is the same project from any of its repositories, and names them all" do
+    create_project(name: "Tienda", repositories: %w[github.com/nube/web github.com/nube/api github.com/nube/movil])
+
+    %w[web api movil].each do |name|
+      expect(context(repository: "git@github.com:nube/#{name}.git")[:project])
+        .to eq(name: "Tienda", space: "Freelance", repositories: %w[github.com/nube/web github.com/nube/api github.com/nube/movil])
+    end
   end
 
   it "brings the lessons of that project" do
@@ -72,7 +81,7 @@ RSpec.describe "What an agent reads", type: :request do
     add_story(create_project(name: "Otro", space: "Empleo"), "De otro proyecto", panel: "icebox", points: nil)
     expect(accepted.reload.state).to eq("accepted")
     in_order = cafe.stories.kept.where(list: "icebox").where.not(id: accepted.id).in_order.pluck(:number)
-    pages = [ 0, 2 ].map { |skip| use("list_stories", token:, repository: cafe.repository, list: "icebox", skip:) }
+    pages = [ 0, 2 ].map { |skip| use("list_stories", token:, repository: "github.com/nube/cafeteria", list: "icebox", skip:) }
 
     expect(pages.flat_map { |page| page[:stories].map { |card| card[:story] } }).to eq(in_order)
     expect(pages.map { |page| page[:there_are_more] }).to eq([ true, nil ])

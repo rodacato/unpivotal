@@ -194,20 +194,22 @@ RSpec.describe "Spaces and projects", type: :request do
     expect(panel_text("Backlog")).to include("Velocidad 9")
   end
 
-  describe "the repository" do
-    def save_repository(project, repository)
+  describe "the repositories" do
+    def save_repositories(project, *written)
       get edit_project_path(project)
-      submit(page.at_css("main form"), { _method: "patch", project: { repository: } })
+      submit(page.at_css("main form"), { _method: "patch", project: { repository_lines: written.join("\r\n") } })
     end
+
+    def addresses_of(project) = project.repositories.reload.map(&:address)
 
     it "is the same one however its address is written" do
       project = create_project
       [ "https://github.com/Nube/cafeteria.git", "git@github.com:nube/cafeteria.git", "ssh://git@github.com:22/nube/cafeteria",
         "https://persona@github.com/nube/cafeteria/", " github.com/nube/cafeteria " ].each do |address|
-        project.update!(repository: nil)
-        save_repository(project, address)
+        save_repositories(project)
+        save_repositories(project, address)
 
-        expect(project.reload.repository).to eq("github.com/nube/cafeteria")
+        expect(addresses_of(project)).to eq([ "github.com/nube/cafeteria" ])
       end
     end
 
@@ -226,16 +228,27 @@ RSpec.describe "Spaces and projects", type: :request do
       end
     end
 
-    it "can be left out, and belongs to one project" do
-      create_project(name: "Huerto", repository: "github.com/nube/huerto")
+    it "are written one for each line, and a line that goes takes its repository away" do
       project = create_project
-      save_repository(project, " ")
-      expect(project.reload.repository).to be_nil
+      save_repositories(project, "https://github.com/nube/web.git", "", "git@github.com:nube/api.git", "github.com/nube/web")
+      expect(addresses_of(project)).to eq(%w[github.com/nube/web github.com/nube/api])
 
-      save_repository(project, "https://github.com/nube/huerto")
-      expect(page.at_css("[role=alert]").text).to include("El repositorio ya existe.")
-      save_repository(project, "cafetería")
-      expect(page.at_css("[role=alert]").text).to include("El repositorio no tiene una dirección válida.")
+      get edit_project_path(project)
+      expect(page.at_css("textarea").text.strip).to eq("github.com/nube/web\ngithub.com/nube/api")
+      save_repositories(project, "github.com/nube/api", "github.com/nube/movil")
+      expect(addresses_of(project)).to eq(%w[github.com/nube/api github.com/nube/movil])
+      save_repositories(project, " ")
+      expect(addresses_of(project)).to be_empty
+    end
+
+    it "say which line is wrong or belongs to another project, save nothing and keep what was written" do
+      create_project(name: "Huerto", repositories: [ "github.com/nube/huerto" ])
+      project = create_project(repositories: [ "github.com/nube/web" ])
+
+      save_repositories(project, "github.com/nube/api", "cafetería", "https://github.com/nube/huerto")
+      expect(page.at_css("[role=alert]").text).to include("El repositorio cafetería no es una dirección válida.", "El repositorio github.com/nube/huerto ya es de otro proyecto.")
+      expect(page.at_css("textarea").text).to include("cafetería", "https://github.com/nube/huerto")
+      expect(addresses_of(project)).to eq([ "github.com/nube/web" ])
     end
   end
 end

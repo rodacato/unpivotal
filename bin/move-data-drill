@@ -30,6 +30,7 @@ DATABASE_URL="postgresql:///$old" RAILS_ENV=development bin/rails db:schema:load
 DATABASE_URL="postgresql:///$new" RAILS_ENV=development bin/rails db:schema:load >/dev/null
 
 psql -d "$old" -qc "insert into weeks_off (starts_on, created_at, updated_at) values ('2026-12-21', now(), now())"
+psql -d "$old" -qc "insert into project_repositories (project_id, address, created_at, updated_at) select min(id), 'github.com/nube/cafeteria', now(), now() from projects"
 bin/move-data out "$old" >"$dir/all" 2>/dev/null
 digest="$(psql -d "$old" -Atc "select password_digest from owners")"
 [ -n "$digest" ] || fail "The drill had no password to look for"
