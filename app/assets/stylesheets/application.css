@@ -63,6 +63,7 @@
   --points: #7a8fa6;
   --points-choice: #3d5a80;
   --chip: #e6e6e6;
+  --epic: #6b4a9c;
 
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", monospace;
@@ -592,11 +593,11 @@ details.add-bar[open] > summary { margin-bottom: 0; }
 .label-line { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; border-bottom: 1px solid var(--line); }
 .label-name { flex: 1; min-width: 0; padding: 0; border: 0; background: none; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
 .label-count { color: var(--text-secondary); font: 600 12px var(--mono); }
-/* Labels are grey chips and the epic an outlined one, on the second line. A long one is cut on its own, so the +N shows. */
+/* Labels are grey chips and the epic an outlined one in purple, on the second line. A long one is cut on its own, so the +N shows. */
 .row-labels { display: contents; }
 .row-label, .row-epic { max-width: 14em; min-height: 0; overflow: hidden; color: #3d3d3d; font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .row-label { padding: 0 6px; border: 0; background: var(--chip); line-height: 19px; }
-.row-epic { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 1px solid #9a9a9a; background: none; line-height: 17px; }
+.row-epic { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 1px solid #9a9a9a; background: none; color: var(--epic); line-height: 17px; }
 .row-epic-name { overflow: hidden; text-overflow: ellipsis; }
 :is(.row-label, .row-epic):hover { color: var(--text); text-decoration: underline; }
 .row-label-more { color: var(--text-secondary); font-size: 11.5px; white-space: nowrap; }
