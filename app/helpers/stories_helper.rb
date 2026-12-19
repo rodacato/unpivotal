@@ -125,11 +125,18 @@ module StoriesHelper
   # One continuous bar, its length the velocity or what the week holds if more: accepted, in progress, planned, then room.
   # An SVG, because the content security policy refuses the inline style that would give each part its width.
   def pace(week, velocity)
-    width = [ week.planned_points, velocity ].max
+    points_by_state = %i[accepted in_progress planned].to_h { |state| [ state, week.bars.select { |bar| bar.state == state }.sum(&:points) ] }
+    pace_bar(points_by_state, room: velocity)
+  end
+
+  # The same bar for a week or an epic, from its points by state; an epic has no room to show.
+  def pace_bar(points_by_state, room: 0)
+    points = points_by_state.values.sum
+    width = [ points, room ].max
     return if width.zero?
 
     tag.svg(viewBox: "0 0 #{width} 1", preserveAspectRatio: "none", class: "pace-bar") do
-      safe_join([ (pace_room(width) if velocity > week.planned_points), *pace_parts(week) ])
+      safe_join([ (pace_room(width) if room > points), *pace_parts(points_by_state) ])
     end
   end
 
@@ -138,8 +145,7 @@ module StoriesHelper
     tag.rect(x: 0, y: 0, width:, height: 1, class: "pace-room")
   end
 
-  def pace_parts(week)
-    points_by_state = %i[accepted in_progress planned].to_h { |state| [ state, week.bars.select { |bar| bar.state == state }.sum(&:points) ] }
+  def pace_parts(points_by_state)
     start = 0
     points_by_state.reject { |_, points| points.zero? }.map do |state, points|
       part = tag.rect(x: start, y: 0, width: points, height: 1, class: "pace-#{state.to_s.dasherize}")

@@ -1,10 +1,6 @@
 module EpicsHelper
-  # One mark per point, as the pace of a week: accepted, in progress, then planned.
   def epic_pace(summary)
-    bars = { accepted: summary.accepted, in_progress: summary.in_progress, planned: summary.planned }
-    safe_join(bars.flat_map do |state, points|
-      Array.new(points) { |index| tag.span(class: [ "pace-#{state.to_s.dasherize}", ("pace-last" if index == points - 1) ]) }
-    end)
+    pace_bar({ accepted: summary.accepted, in_progress: summary.in_progress, planned: summary.planned })
   end
 
   # "8 de 13 puntos aceptados · 1 bloqueada · 1 idea en el Icebox", saying only what is there.

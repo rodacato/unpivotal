@@ -410,11 +410,6 @@ p.panel-empty { display: block; }
 .band-points { margin-left: auto; }
 .band-gap { margin: 6px 0 0; line-height: 1.35; }
 .pace { display: flex; gap: 1px; height: 6px; margin-top: 7px; }
-.pace span { flex: 1; min-width: 0; }
-.pace .pace-last:not(:last-child) { margin-right: 5px; }
-.pace-accepted { background: var(--pace-accepted); }
-.pace-in-progress { background: var(--in-progress); }
-.pace-planned { background: var(--pace-planned); }
 .pace-bar { flex: 1; min-width: 0; height: 100%; shape-rendering: crispEdges; }
 .pace-bar .pace-accepted { fill: var(--pace-accepted); }
 .pace-bar .pace-in-progress { fill: var(--in-progress); }
