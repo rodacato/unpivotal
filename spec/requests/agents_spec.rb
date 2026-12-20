@@ -113,7 +113,7 @@ RSpec.describe "The team of agents", type: :request do
     guide = page.at_css(".guide")
 
     expect(guide.css(".command").map(&:text)).to include(
-      "printf 'Pega el token y da Enter: '; read -rs UNPIVOTAL_TOKEN_CLAUDE_QA; export UNPIVOTAL_TOKEN_CLAUDE_QA; echo",
+      "printf 'Pega el token y da Enter: '; read -rs UNPIVOTAL_TOKEN_CLAUDE_QA; echo",
       "claude mcp add --transport http --scope user unpivotal http://www.example.com/mcp --header 'Authorization: Bearer ${UNPIVOTAL_TOKEN}'",
       'UNPIVOTAL_TOKEN="$UNPIVOTAL_TOKEN_CLAUDE_QA" claude'
     )
