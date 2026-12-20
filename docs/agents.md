@@ -44,9 +44,11 @@ One session writes the code and another reviews it, and the history tells them a
 
 1. Add a second agent, such as `claude-qa`, and create its token in **its** page with **Solo leer y dejar notas**. A token created in the
    page of the first agent signs as the first.
-2. Keep each token in its own variable. The connection is one, and each session gets the token that it enters with:
+2. Keep each token in its own variable. The first line asks for the token without showing it, and lasts as long as that terminal.
+   The connection is one, and each session gets the token that it enters with:
 
    ```bash
+   printf 'Pega el token y da Enter: '; read -rs UNPIVOTAL_TOKEN_CLAUDE_QA; export UNPIVOTAL_TOKEN_CLAUDE_QA; echo
    UNPIVOTAL_TOKEN="$UNPIVOTAL_TOKEN_CLAUDE_QA" claude
    ```
 

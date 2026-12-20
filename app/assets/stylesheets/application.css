@@ -908,6 +908,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 /* The settings of the whole account */
 
 .settings { grid-auto-rows: max-content; align-content: start; align-items: start; }
+.settings .panel-title { overflow-wrap: anywhere; }
 .settings-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .space-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; padding: 6px 18px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .space-name { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }

@@ -43,6 +43,9 @@ module AgentsHelper
   # Where the guide says to keep the token of an agent, so that two of them fit in one computer.
   def token_variable(agent) = "UNPIVOTAL_TOKEN_#{agent.handle.upcase.tr("-", "_")}"
 
+  # It asks for the token without showing it, so that neither the command nor the history of the terminal has it.
+  def keep_command(variable) = "printf 'Pega el token y da Enter: '; read -rs #{variable}; export #{variable}; echo"
+
   # The tools whose commands the guide knows: that of the agent, or all of them when it uses another.
   def guided_tools(agent)
     known = %w[claude codex]

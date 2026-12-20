@@ -99,7 +99,7 @@ What is built differs from the images on purpose in this:
 - A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. In a panel it
   takes one line and is cut, so the list keeps its rhythm; the open story and My work have it whole. The
   **Bloqueadas** panel of a project comes with the other extra panels.
-- **Ajustes de la cuenta** has what is of the whole account: spaces, agents, weeks off, export and import. The settings of a project lead there too, because a file holds whole spaces. The page of an agent says how to connect it, open until one of its tokens is used. **+ Nuevo espacio** closes the list of
+- **Ajustes de la cuenta** has what is of the whole account: spaces, agents, weeks off, export and import. The settings of a project lead there too, because a file holds whole spaces. The page of an agent says how to connect it, open until one of its tokens is used and each time that one is created. **+ Nuevo espacio** closes the list of
   spaces, which is shown also when there is only one.
 - A row of the summary opens nothing in place, because the summary is read only: its title leads to the page of the story. A week also lists what
   moved and was not accepted. The days of an earlier week appear when it is open.
