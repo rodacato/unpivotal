@@ -5,6 +5,7 @@ into weeks, and an Accept or Reject that only the owner gives.
 
 It is being built in phases. What it does and in which order is in [docs/SPEC.md](docs/SPEC.md); how it
 looks is in [design/north-star](design/north-star/README.md).
+What each version brings is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Run it
 

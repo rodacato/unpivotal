@@ -1,0 +1,76 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are written by hand, for whoever uses or installs
+the app. Before 1.0.0, a minor version may change how it is installed or what an agent can do.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-20
+
+The first version: a private tracker for one person, in the manner of Pivotal Tracker. It replaces an experiment in Rust,
+kept in the `rust-experiment` tag, and shares no data with it.
+
+### Added
+
+#### The board
+
+- Spaces and projects, each project with its Current, Backlog, Icebox, Done, Bloqueadas, Epics and Etiquetas panels side by side.
+- Features, bugs, chores and releases, from Unstarted to Accepted. Accept and Reject belong to the owner, and a
+  rejection needs a reason.
+- Undo for the last state change or move of a story.
+- Stories that open and are edited inside their panel, or on a page of their own.
+- Markdown descriptions and notes, tasks, labels, epics and images.
+- Blockers, as a sentence or as another story of the same space.
+- Selecting several stories to label, put in an epic, move or archive at once.
+- Projects that can be paused, or archived and restored.
+- Everything from the keyboard, with `?` for the list of keys, and a layout for narrow windows.
+- Text that stays on the page, with a retry, when the connection or the server fails.
+
+#### The plan
+
+- A Backlog split into weekly iterations by velocity, which comes from the last three closed weeks that count.
+- Releases that say when they would arrive, whether they are late and what holds them.
+- Weeks off, which the plan and the velocity skip.
+- Which stories change iteration after a move or an estimate.
+- The plans of several projects side by side.
+
+#### Following the work
+
+- Mi trabajo, which opens on what needs the owner, and where they left off.
+- A summary of any day or week, ready to copy.
+- Search in a project, a space or all of them, with `etiqueta:` and `epic:`.
+
+#### Agents
+
+- An MCP server at `/mcp`, so that Claude Code, Codex or agy can read the board and keep it true. See
+  [docs/agents.md](docs/agents.md).
+- Agents with their own name in the history, and a token for each computer, limited to the whole board, one space or one project.
+- Tokens that can only read and leave notes, for an agent that reviews.
+- Decisions of the owner that an agent carries out only with the owner's words, as the agent gives them. They stay in the
+  history of the story; creating an epic or a project, or adding a repository, keeps none.
+- A guide in the page of each agent, with the lines that connect it, how two agents work on one story, and examples of
+  instructions.
+
+#### Data and installation
+
+- Import of a GitHub Projects board from a file, and export of the chosen spaces with their images.
+- Purge of a story or a whole space, from the server.
+- Installation with Kamal and PostgreSQL 19, and a move of the data to another installation. See
+  [docs/deploy.md](docs/deploy.md).
+- A script that writes an encrypted copy of the database. Nothing runs it for you: each installation schedules its own
+  nightly copy and keeps it outside the server.
+
+### Security
+
+- Login with a password or with one GitHub account. While a GitHub account is let in, the password opens nothing.
+  An installation must not face the internet with only its password.
+- No outbound request, except to GitHub when its login is turned on.
+- **Do not go back to code from before this version.** It may not work with this database, because going back does not undo
+  the migrations, and it may ignore the limits of a token and open the whole board to it. If you must, first close
+  the app to every agent with `bin/rails agents:revoke_tokens`.
+
+[Unreleased]: https://github.com/rodacato/unpivotal/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/rodacato/unpivotal/releases/tag/v0.1.0
