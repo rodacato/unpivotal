@@ -49,7 +49,7 @@
       <% end %>
     </div>
   </section>
-  <%= render "agents/guide", agent: @agent %>
+  <%= render "agents/guide", agent: @agent, connecting: @token&.persisted? || not_connected?(@agent) %>
   </div>
   <div class="settings-side">
     <section class="panel" aria-labelledby="agent">

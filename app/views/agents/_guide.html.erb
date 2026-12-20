@@ -4,13 +4,13 @@
 <section class="panel guide" aria-labelledby="guide">
   <div class="panel-head"><h2 class="panel-title" id="guide"><%= t(".title") %></h2></div>
   <p class="guide-first"><%= t(".own_token") %></p>
-  <details class="guide-part" <%= "open" if not_connected?(agent) %>>
+  <details class="guide-part" <%= "open" if connecting %>>
     <summary><%= t(".connect") %></summary>
     <ol class="guide-steps">
       <li>
         <p class="step-name"><%= t(".keep") %></p>
         <p class="help"><%= t(".keep_help") %></p>
-        <%= render "agents/to_copy", text: variable, label: t(".keep_label") %>
+        <%= render "agents/to_copy", text: keep_command(variable), label: t(".keep_label") %>
       </li>
       <li>
         <p class="step-name"><%= t(".add") %></p>
