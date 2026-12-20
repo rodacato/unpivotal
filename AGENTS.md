@@ -53,6 +53,8 @@ The shape is in the [spec](docs/SPEC.md#shape-of-the-code) and the reasons in [A
 - Never push to `main`. Every change reaches it through a PR that says what changed, why, and how it was
   verified.
 - A screen is done when it matches its reference image, or the difference is written down as intended.
+- A change that whoever uses or installs the app would notice adds its line under Unreleased in `CHANGELOG.md`. How a
+  version is cut is in [CONTRIBUTING.md](CONTRIBUTING.md#versions).
 
 ## Local instructions
 

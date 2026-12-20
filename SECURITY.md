@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Only the latest commit on `main` gets fixes. unpivotal is self-hosted: the version that matters is the one on
-your own installation.
+Only the latest release gets fixes, in a new version; `main` has them first. unpivotal is self-hosted: the version
+that matters is the one on your own installation.
 
 ## Reporting a vulnerability
 

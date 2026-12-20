@@ -41,6 +41,10 @@ What each version brings is in [CHANGELOG.md](CHANGELOG.md).
 Write in `.git/private-words` the names that must never be published, one per line: employer, clients,
 people. Git does not track that file. Without it, every push is refused.
 
+## Contribute
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has how to propose a change and how a version is released.
+
 ## License
 
 [MIT](LICENSE)
