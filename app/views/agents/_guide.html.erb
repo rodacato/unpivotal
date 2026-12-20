@@ -1,0 +1,60 @@
+<%# Not drawn in the reference. It is on the page and not in a dialog, because its commands are used in another window. %>
+<% variable = token_variable(agent) %>
+<% tools = guided_tools(agent) %>
+<section class="panel guide" aria-labelledby="guide">
+  <div class="panel-head"><h2 class="panel-title" id="guide"><%= t(".title") %></h2></div>
+  <p class="guide-first"><%= t(".own_token") %></p>
+  <details class="guide-part" <%= "open" if not_connected?(agent) %>>
+    <summary><%= t(".connect") %></summary>
+    <ol class="guide-steps">
+      <li>
+        <p class="step-name"><%= t(".keep") %></p>
+        <p class="help"><%= t(".keep_help") %></p>
+        <%= render "agents/to_copy", text: variable, label: t(".keep_label") %>
+      </li>
+      <li>
+        <p class="step-name"><%= t(".add") %></p>
+        <p class="help"><%= t(".add_help") %></p>
+        <% tools.each do |tool| %>
+          <%= render "agents/to_copy", text: connect_command(tool), label: t(".add_label", tool:) %>
+        <% end %>
+      </li>
+      <li>
+        <p class="step-name"><%= t(".open", name: agent.name_was) %></p>
+        <p class="help"><%= t(".open_help") %></p>
+        <% tools.each do |tool| %>
+          <%= render "agents/to_copy", text: "UNPIVOTAL_TOKEN=\"$#{variable}\" #{tool}", label: t(".open_label", tool:) %>
+        <% end %>
+      </li>
+      <li>
+        <p class="step-name"><%= t(".check") %></p>
+        <p class="help"><%= t(".check_help", handle: agent.handle) %></p>
+        <%= render "agents/to_copy", text: t(".check_question"), label: t(".check_label") %>
+      </li>
+      <li>
+        <p class="step-name"><%= t(".by_itself") %></p>
+        <p class="help"><%= t(".by_itself_help") %></p>
+        <%= render "agents/to_copy", text: "Before you start a task in a repository, call `context` of the unpivotal MCP server and follow its instructions.", label: t(".by_itself_label") %>
+      </li>
+    </ol>
+  </details>
+  <details class="guide-part">
+    <summary><%= t(".together") %></summary>
+    <ol class="guide-steps">
+      <li><%= t(".one_builds") %></li>
+      <li><%= t(".other_reviews") %></li>
+      <li><%= t(".you_decide") %></li>
+    </ol>
+    <p class="help"><%= t(".together_help") %></p>
+  </details>
+  <details class="guide-part">
+    <summary><%= t(".ideas") %></summary>
+    <p class="help"><%= t(".ideas_help") %></p>
+    <p class="step-name"><%= t(".qa") %></p>
+    <p class="help"><%= t(".qa_help") %></p>
+    <%= render "agents/to_copy", text: t(".qa_example").strip, label: t(".qa_label") %>
+    <p class="step-name"><%= t(".product_owner") %></p>
+    <p class="help"><%= t(".product_owner_help") %></p>
+    <%= render "agents/to_copy", text: t(".product_owner_example").strip, label: t(".product_owner_label") %>
+  </details>
+</section>

@@ -40,6 +40,26 @@ module AgentsHelper
     options_for_select([ [ t("agents.show.does_everything"), "everything" ], [ t("agents.show.does_notes"), "notes" ] ], token&.only_notes? ? "notes" : "everything")
   end
 
+  # Where the guide says to keep the token of an agent, so that two of them fit in one computer.
+  def token_variable(agent) = "UNPIVOTAL_TOKEN_#{agent.handle.upcase.tr("-", "_")}"
+
+  # The tools whose commands the guide knows: that of the agent, or all of them when it uses another.
+  def guided_tools(agent)
+    known = %w[claude codex]
+    known.select { |tool| agent.tool.downcase.include?(tool) }.presence || known
+  end
+
+  # It names the variable and never the token, which the tool reads each time that it opens.
+  def connect_command(tool)
+    case tool
+    when "claude" then "claude mcp add --transport http --scope user unpivotal #{mcp_url} --header 'Authorization: Bearer ${UNPIVOTAL_TOKEN}'"
+    when "codex" then "codex mcp add unpivotal --url #{mcp_url} --bearer-token-env-var UNPIVOTAL_TOKEN"
+    end
+  end
+
+  # None of its tokens has been used, so whoever looks at its page still has to connect it.
+  def not_connected?(agent) = agent.tokens.select { |token| token.persisted? && token.live? }.none?(&:last_used_at)
+
   # Whether an agent can enter, and when it last did.
   def agent_access(agent)
     return "apagado" unless agent.on?

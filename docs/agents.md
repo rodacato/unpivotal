@@ -22,8 +22,7 @@ claude mcp add --transport http --scope user unpivotal https://APP_HOST/mcp --he
 codex mcp add unpivotal --url https://APP_HOST/mcp --bearer-token-env-var UNPIVOTAL_TOKEN
 ```
 
-The single quotes matter: with them Claude Code keeps the name of the variable and not the token. Two agents in the same
-computer need two variables, one for each token. agy takes the same address with
+The single quotes matter: with them Claude Code keeps the name of the variable and not the token. agy takes the same address with
 `agy mcp add --header "Authorization: Bearer TOKEN" unpivotal https://APP_HOST/mcp`, which does write the token in its
 settings.
 
@@ -36,6 +35,26 @@ Before you start a task in a repository, call `context` of the unpivotal MCP ser
 ```
 
 The agent asks for your permission as its own settings say. To let it work without asking, allow the tools of `unpivotal` there.
+
+The page of each agent, in **Ajustes de la cuenta → Equipo**, has these lines with the address of your installation, ready to copy.
+
+## Two agents in one story
+
+One session writes the code and another reviews it, and the history tells them apart because each one has its own token:
+
+1. Add a second agent, such as `claude-qa`, and create its token in **its** page with **Solo leer y dejar notas**. A token created in the
+   page of the first agent signs as the first.
+2. Keep each token in its own variable. The connection is one, and each session gets the token that it enters with:
+
+   ```bash
+   UNPIVOTAL_TOKEN="$UNPIVOTAL_TOKEN_CLAUDE_QA" claude
+   ```
+
+3. Ask it which agent it entered as. It has to say `claude-qa`.
+4. The first agent takes the story to Delivered. The second one reads it, checks it and leaves a note. You read the note, and accept or reject.
+
+What the second agent checks is in its own instructions, outside the app, so it can as well be a product owner that reads new stories. The
+page of the agent has an example of both.
 
 ## What to expect
 
