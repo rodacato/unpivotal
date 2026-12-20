@@ -31,7 +31,8 @@ RSpec.describe "N1: nothing leaves the app on its own", type: :request do
 
       expect(policy).to include("default-src 'none'")
       expect(sources).to all(match(/\A'(?:self|none|nonce-[^']+)'\z/))
-      expect(response.body).not_to match(OUTSIDE_ADDRESS)
+      # The page of an agent says the address of this installation, to connect it.
+      expect(response.body.gsub(mcp_url, "")).not_to match(OUTSIDE_ADDRESS)
     end
   end
 

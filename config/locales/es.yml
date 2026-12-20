@@ -208,6 +208,67 @@ es:
       turned_off: "Apagado."
       off_help: "No puede entrar. Al encenderlo, sus tokens vuelven a servir."
       turn_on: "Encender agente"
+    to_copy:
+      copy: "Copiar"
+      copy_it: "Copiar %{what}"
+    guide:
+      title: "Cómo usarlo"
+      own_token: "Cada agente se da de alta aparte y tiene su propio token. Así el historial dice quién hizo qué, aunque dos usen la misma herramienta."
+      connect: "Conectarlo"
+      keep: "Guarda su token en una variable con este nombre"
+      keep_help: "Ponla donde guardas tus contraseñas, nunca en un archivo de un repositorio."
+      keep_label: "el nombre de la variable"
+      add: "Conecta tu herramienta con unpivotal"
+      add_help: "Una vez por computadora. Si ya conectaste otro agente aquí, sáltalo."
+      add_label: "la línea que conecta %{tool}"
+      open: "Ábrela como %{name}"
+      open_help: "Cada sesión entra con el token que le das aquí. Si tu conexión lee otra variable, cambia el nombre de la izquierda."
+      open_label: "la línea que abre %{tool}"
+      check: "Comprueba con quién entró"
+      check_help: "Pregúntaselo. Debe contestar %{handle}. Si dice otro, tomó el token de otro agente."
+      check_question: "¿Con qué agente entraste a unpivotal?"
+      check_label: "la pregunta"
+      by_itself: "Haz que use el tablero sin que se lo pidas"
+      by_itself_help: "Agrega esta línea a las instrucciones de tus repositorios, como AGENTS.md o CLAUDE.md. No la pongas en los de un empleador que no lo haya permitido."
+      by_itself_label: "la línea para tus repositorios"
+      together: "Dos agentes en una historia"
+      one_builds: "Uno la programa, deja su nota y la lleva a Delivered."
+      other_reviews: "Otro, en otra sesión y con su propio token, la revisa y deja una nota con lo que cumple y lo que falla."
+      you_decide: "Tú lees la nota y decides: Accept o Reject."
+      together_help: "Al que revisa dale un token de «Solo leer y dejar notas»: no podrá mover ni aceptar nada, aunque se equivoque."
+      ideas: "Ideas para empezar"
+      ideas_help: "Son ejemplos: cámbialos a tu manera. En Claude Code, guarda uno como ~/.claude/agents/qa.md y agrega --agent qa a la línea que lo abre. En otra herramienta, pégalo al empezar."
+      qa: "QA"
+      qa_help: "Revisa lo que otro agente entregó. Pídele: revisa la 142."
+      qa_label: "las instrucciones de QA"
+      qa_example: |
+        ---
+        name: qa
+        description: Revisa una historia entregada en unpivotal y deja su nota.
+        ---
+
+        Revisas trabajo que no hiciste. El owner lee tu nota antes de decidir.
+
+        1. Lee la historia completa en unpivotal y saca lo que debe cumplir.
+        2. Comprueba cada punto tú mismo. Lo que dice quien la programó es una pista, no una prueba.
+        3. No cambies código ni toques producción.
+        4. Deja una sola nota, con un renglón corto por punto: ❌ lo que falla, ⚪ lo que no pudiste comprobar, ✅ lo que cumple.
+        5. Di qué PR o commit revisaste. No digas si hay que aceptarla.
+      product_owner: "Product owner"
+      product_owner_help: "Lee las ideas antes de que entren al plan. Pídele: revisa el Icebox."
+      product_owner_label: "las instrucciones de product owner"
+      product_owner_example: |
+        ---
+        name: product-owner
+        description: Revisa historias sin empezar en unpivotal y dice qué les falta.
+        ---
+
+        Ayudas al owner a tener historias que se entiendan. No decides qué se hace ni en qué orden.
+
+        1. Lee las historias que te pida en unpivotal.
+        2. Busca las que no dicen para quién son o cómo saber que están listas, las repetidas y las demasiado grandes.
+        3. Deja una nota solo en las que tengan un problema: qué falta y una propuesta, en tres renglones o menos.
+        4. Al terminar, dile al owner cuáles miraría primero y por qué.
   exports:
     no_space: "Elige al menos un espacio."
   imports:

@@ -1,0 +1,9 @@
+<%# A text to take to a terminal or a file. If the browser does not let it be copied, the field appears with it selected. %>
+<div class="to-copy" data-controller="copy">
+  <div class="to-copy-line">
+    <code class="command"><%= text %></code>
+    <button type="button" class="link" data-action="copy#copy" aria-label="<%= t(".copy_it", what: label) %>"><%= t(".copy") %></button>
+  </div>
+  <textarea hidden readonly class="field" data-copy-target="text" autocomplete="off" aria-label="<%= label %>"><%= "\n" + text %></textarea>
+  <span role="status" class="to-copy-answer" data-copy-target="answer"></span>
+</div>

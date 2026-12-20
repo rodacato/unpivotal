@@ -43,7 +43,7 @@ RSpec.describe "The team of agents", type: :request do
 
   it "changes its name and role, and never its handle" do
     get agent_path(claude)
-    submit(page.at_css(".settings-side form"), { _method: "patch", agent: { name: "Claudio", role: "implementation", handle: "otro" } })
+    submit(page.at_css("form[action='#{agent_path(claude)}']"), { _method: "patch", agent: { name: "Claudio", role: "implementation", handle: "otro" } })
 
     expect(claude.reload).to have_attributes(handle: "claude", name: "Claudio", role: "implementation")
     expect { claude.update!(handle: "otro") }.to raise_error(ActiveRecord::ReadonlyAttributeError)
@@ -106,6 +106,39 @@ RSpec.describe "The team of agents", type: :request do
     create_token(claude, computer: "Laptop")
     create_token(claude, computer: "Laptop", does: "notes")
     expect(page.at_css("#new-token-does option[selected]")["value"]).to eq("notes")
+  end
+
+  it "says how to connect an agent with its own variable and the address of this installation, and never with its token" do
+    text = create_token(Agent.create!(handle: "claude-qa", name: "Claude QA", tool: "Claude Code"), computer: "Laptop")
+    guide = page.at_css(".guide")
+
+    expect(guide.css(".command").map(&:text)).to include(
+      "UNPIVOTAL_TOKEN_CLAUDE_QA",
+      "claude mcp add --transport http --scope user unpivotal http://www.example.com/mcp --header 'Authorization: Bearer ${UNPIVOTAL_TOKEN}'",
+      'UNPIVOTAL_TOKEN="$UNPIVOTAL_TOKEN_CLAUDE_QA" claude'
+    )
+    expect(guide.css("textarea").map { |field| field.text.delete_prefix("\n") }).to eq(guide.css(".command").map(&:text))
+    expect(guide.to_s).not_to include(text)
+    expect(guide.text.squish).to include("Debe contestar claude-qa.")
+  end
+
+  it "gives the commands of the tool of the agent, or of every one that it knows" do
+    commands = ->(tool) { get agent_path(claude.tap { |agent| agent.update!(tool:) }); page.css(".guide .command").map(&:text).grep(/mcp add/).map { |text| text[/\w+/] } }
+
+    expect(commands.("Codex CLI")).to eq(%w[codex])
+    expect(commands.("Claude Code")).to eq(%w[claude])
+    expect(commands.("agy")).to eq(%w[claude codex])
+  end
+
+  it "opens the steps to connect until a token is used, and keeps them at hand after that" do
+    get agent_path(claude)
+    expect(page.at_css(".guide-part[open] summary").text).to eq("Conectarlo")
+
+    text = create_token(claude, computer: "Laptop")
+    AgentToken.opened_by(text).used
+    get agent_path(claude)
+    expect(page.css(".guide-part[open]")).to be_empty
+    expect(page.css(".guide-part summary").map(&:text)).to eq([ "Conectarlo", "Dos agentes en una historia", "Ideas para empezar" ])
   end
 
   it "gives one token to each computer, and revoking it leaves the others" do
