@@ -48,7 +48,7 @@ One session writes the code and another reviews it, and the history tells them a
    The connection is one, and each session gets the token that it enters with:
 
    ```bash
-   printf 'Pega el token y da Enter: '; read -rs UNPIVOTAL_TOKEN_CLAUDE_QA; export UNPIVOTAL_TOKEN_CLAUDE_QA; echo
+   printf 'Pega el token y da Enter: '; read -rs UNPIVOTAL_TOKEN_CLAUDE_QA; echo
    UNPIVOTAL_TOKEN="$UNPIVOTAL_TOKEN_CLAUDE_QA" claude
    ```
 

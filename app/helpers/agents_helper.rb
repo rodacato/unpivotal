@@ -44,7 +44,8 @@ module AgentsHelper
   def token_variable(agent) = "UNPIVOTAL_TOKEN_#{agent.handle.upcase.tr("-", "_")}"
 
   # It asks for the token without showing it, so that neither the command nor the history of the terminal has it.
-  def keep_command(variable) = "printf 'Pega el token y da Enter: '; read -rs #{variable}; export #{variable}; echo"
+  # It does not export it: a session of another agent in that terminal would get it too.
+  def keep_command(variable) = "printf 'Pega el token y da Enter: '; read -rs #{variable}; echo"
 
   # The tools whose commands the guide knows: that of the agent, or all of them when it uses another.
   def guided_tools(agent)
