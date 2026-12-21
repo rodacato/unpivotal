@@ -45,6 +45,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 ### Fixed
 
 - An agent can tell which agent it entered as in any folder: `context` names it also when no project is found.
+- A text that is not the address of a repository is refused, instead of being offered as one to create a project with.
+- In a narrow window, a long title without spaces on Cycle y Review wraps instead of pushing columns out of view.
 
 ## [0.1.0] - 2026-12-20
 
