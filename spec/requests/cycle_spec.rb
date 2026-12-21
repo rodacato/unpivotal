@@ -100,6 +100,33 @@ RSpec.describe "Cycle y Review", type: :request do
     expect(page.css(".panel-empty").map(&:text).join).to include("Nada espera tu decisión", "ninguna historia terminó una etapa")
   end
 
+  describe "by agent and model" do
+    let(:claude) { Actor.agent("claude", name: "Claude", tool: "Claude Code", role: "implementation", model: "modelo-a") }
+    let(:codex) { Actor.agent("codex", name: "Codex", tool: "Codex", role: "implementation", model: "modelo-b") }
+
+    def tallies = page.css("section[aria-labelledby='cycle-agents'] tbody tr").map { |row| row.css("th, td").map { |cell| cell.text.squish } }
+
+    def built_by(agent, title, at: monday)
+      story = add_story(cafe, title, panel: "current")
+      %i[Start Finish].each { |step| run(step, story.id, actor: agent, now: at).value! }
+      take(story, "deliver", now: at + 1.hour)
+    end
+
+    it "counts what each one finished and was delivered, rejected or accepted at the first try, and not an accept undone" do
+      take(built_by(claude, "Pagar con tarjeta guardada"), "accept", now: monday + 2.hours)
+      rejected = take(built_by(claude, "Repetir el último pedido"), "reject", now: monday + 2.hours)
+      run(:Finish, rejected.id, actor: codex, now: monday + 5.hours).value!
+      take(rejected, "deliver", "accept", now: monday + 6.hours)
+      undone = take(built_by(codex, "Propina sugerida"), "accept", now: monday + 2.hours)
+      undo(undone)
+      get cycle_path
+
+      expect(tallies).to eq([ [ "Claude", "modelo-a", "2", "1", "1" ], [ "Codex", "modelo-b", "2", "0", "0" ] ])
+    end
+
+    def undo(story) = run(:Undo, Event.where(story_id: story.id).order(:id).last.id, now: monday + 3.hours).value!
+  end
+
   describe "what waits for the owner's decision" do
     let(:qa) { Actor.agent("claude-qa", name: "Claude QA", tool: "Claude Code") }
 

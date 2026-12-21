@@ -13,10 +13,10 @@ module Journal
         "rejected" => { review: :end, comeback: :begin }
       }.freeze
 
-      # One event as this rule reads it: at is its time, on the owner's local date, and unstarted that the story went
-      # back to unstarted with it, which drops every stage that was open.
-      Step = Data.define(:story_id, :kind, :at, :on, :unstarted) do
-        def initialize(story_id:, kind:, at:, on:, unstarted: false)
+      # One event as this rule reads it: at is its time, on the owner's local date, unstarted that the story went back to
+      # unstarted with it, which drops every stage that was open, and actor who did it.
+      Step = Data.define(:story_id, :kind, :at, :on, :unstarted, :actor) do
+        def initialize(story_id:, kind:, at:, on:, unstarted: false, actor: nil)
           super
         end
       end
@@ -100,7 +100,7 @@ module Journal
         end
       end
 
-      private_class_method :standing, :stages_of
+      private_class_method :stages_of
     end
   end
 end

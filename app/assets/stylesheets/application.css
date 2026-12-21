@@ -442,6 +442,13 @@ p.panel-empty { display: block; }
 .cycle { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; }
 .cycle .panel-body { overflow-x: auto; }
 .cycle-filter { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+/* In a narrow window the filter takes a line of its own under the title, which keeps its words on one line. */
+@media (max-width: 700px) {
+  .cycle .panel-head { flex-wrap: wrap; }
+  .cycle .panel-title { white-space: nowrap; }
+  .cycle-filter { flex-basis: 100%; margin-left: 0; }
+  .cycle-project { flex: 1; max-width: none; }
+}
 .cycle-project { width: auto; max-width: 260px; height: 28px; padding: 0 8px; font-size: 12px; }
 .cycle-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .cycle-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

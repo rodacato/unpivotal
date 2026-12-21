@@ -53,6 +53,11 @@ class CyclePage
     @queue ||= ReviewQueue.new(stories)
   end
 
+  # What each agent and model delivered in these weeks, by name and never by how it went.
+  def agents
+    @agents ||= Journal::Domain::Deliveries.by_agent(steps, since: @mondays.last)
+  end
+
   # What the page can narrow to: the projects of its space, or of every space.
   def projects
     (space ? space.projects : Project.all).active.includes(:space).order(:name)
@@ -71,7 +76,7 @@ class CyclePage
       # An import replays a story's steps in one second; they say nothing of how long it took.
       Event.where(story_id: ended).where.not(kind: Journal::Domain::Progress::NEVER_UNDONE).where.not(actor: Actor::UNCOUNTED).order(:id).map do |event|
         Cycle::Step.new(story_id: event.story_id, kind: event.kind, at: event.created_at, on: event.created_at.to_date,
-                        unstarted: event.data.dig("after", "state") == "unstarted")
+                        unstarted: event.data.dig("after", "state") == "unstarted", actor: Actor.of(event))
       end
     end
   end

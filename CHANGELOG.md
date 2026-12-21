@@ -19,6 +19,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - Cycle y Review starts with what waits for the owner's decision in Delivered, since its last delivery and with what the
   review said after it, and lists what is Finished and waits for a deploy. An agent that reviews gives its note a result
   in `add_note`: `passes`, `fails` or `incomplete`. The deploy runs a migration that adds it to the notes.
+- Cycle y Review shows, by agent and declared model, how many stories each one finished and were delivered in the last
+  six weeks, how many were rejected and how many were accepted at the first try. It is ordered by name, not by result.
 
 ### Changed
 
