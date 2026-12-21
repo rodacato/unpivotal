@@ -129,4 +129,13 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
     expect(said[:instructions]).to include("Your token reads it, and nothing else")
     expect(said[:instructions]).not_to include("add_note", "create_story")
   end
+
+  it "reads a token that the previous version created, with no boxes written, from what it said there" do
+    whole, notes = %w[Viejo-completo Viejo-notas].map { |computer| token_of(reviewer, computer:) }
+    AgentToken.where(computer: "Viejo-completo").update_all(can: nil, only_notes: false)
+    AgentToken.where(computer: "Viejo-notas").update_all(can: nil, only_notes: true)
+
+    expect(tools_with(whole)).to include("start", "finish", "create_story")
+    expect(tools_with(notes)).to match_array(%w[context search list_stories read_story read_image list_epics add_note])
+  end
 end

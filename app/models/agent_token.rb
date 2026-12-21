@@ -26,6 +26,9 @@ class AgentToken < ApplicationRecord
     agent.tokens.build(computer:, space:, project:, can: CAN & can).tap { |token| token.write_text && token.save }
   end
 
+  # A token that the previous version created has no can, and is what only_notes says, as it was there.
+  def can = super || (only_notes ? %w[notes] : %w[work])
+
   # Work includes everything else, so such a token is a whole agent.
   def works? = can.include?("work")
   def leaves_notes? = works? || can.include?("notes")

@@ -27,8 +27,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - What a token can do is chosen with boxes, besides reading: **Dejar notas**, **Reportar bugs** (a story of type bug,
   into the Icebox only) and **Trabajar historias**, which is all that an agent does. A token with no box only reads. An
   agent that reviews reports the bugs it finds outside its stories instead of proposing them. Tokens that exist keep
-  exactly what they could do. **Going back to the previous version gives a token that only reads the right to leave
-  notes; a token that reports bugs loses it there.**
+  exactly what they could do, also one that the previous version creates during the deploy. **Going back to the
+  previous version gives a token that only reads, or only reports bugs, the right to leave notes; a token that reports
+  bugs cannot report them there.**
 
 - Current is ordered by state first, as in Pivotal Tracker: Delivered on top, then Finished, Started and Unstarted, with
   the owner's order within each. A story that changes state goes to the end of its new group, and dragging moves it only

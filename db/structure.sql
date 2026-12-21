@@ -63,7 +63,7 @@ CREATE TABLE public.agent_tokens (
     space_id bigint,
     project_id bigint,
     only_notes boolean DEFAULT false NOT NULL,
-    can character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    can character varying[],
     CONSTRAINT agent_tokens_can CHECK ((can <@ ARRAY['notes'::character varying, 'bugs'::character varying, 'work'::character varying])),
     CONSTRAINT agent_tokens_one_scope CHECK (((space_id IS NULL) OR (project_id IS NULL)))
 );
