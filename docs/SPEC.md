@@ -9,6 +9,10 @@ needs. Where this page differs, this page wins. The Rust experiment that came be
 
 ## What it is
 
+**Mission:** one person plans and directs their work while agents keep the board true, and the decision to
+accept stays with that person.
+**Vision:** directing several projects from one place, knowing where to step in.
+
 One private place where one person plans and follows all their work: own products, paid job and
 freelance. It answers five questions: what is this project and where is it going, are we late or is
 there room, what is blocked and why, where did I leave off, and what did I do yesterday, this week and before.
@@ -280,12 +284,13 @@ seeded and the clock is fixed in every check.
 | **3 The plan** | Use releases, Done, weeks off, story blockers and projects side by side, and see what moved after a change | `project`, `project-reorder`, `project-done` and `side-by-side` show the same iterations and the same "1 semana tarde" |
 | **4 The story** | Use markdown, tasks, labels, the search of both and several stories at once, in a narrow window too | `story`, `story-finish-pending`, `search`, `project-select` and `story-save-error` work; losing the connection loses no text |
 | **5 The rest** | Use epics and images, and do everything from the keyboard | `epics` and `shortcuts` work, and the rest of `story`; the two-week trial is read |
+| **6 Cycle and Review** | Open one page, over one project, one space or all, that shows how long stories take from Started to Delivered, how long each waits in Delivered for the owner's decision, and how long a rejected one takes to come back; with the slowest stories first, and who delivered and was rejected, by agent and model | Tables and bars in CSS, no chart library; one rule in the domain turns the history into stage durations, undo and archive included |
 
 If phase 2 is not in daily use by 2027-01-16, the scope is cut instead of the date moved.
 
 A panel appears in the sidebar in the phase that makes it work, never as an empty promise.
 
-Outside V1: REST API and command line, GitHub connection beyond the login, login with Google, teams of people, assignees, charts, reminders, calling an LLM,
+Outside V1: REST API and command line, GitHub connection beyond the login, login with Google, teams of people, assignees, charts (phase 6 shows tables), reminders, calling an LLM,
 accounts for other people, phone app, public demo.
 
 The screens load their fonts from Google only as references; the app serves its own.
