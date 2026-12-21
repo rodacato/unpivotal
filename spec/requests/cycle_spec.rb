@@ -39,7 +39,7 @@ RSpec.describe "Cycle y Review", type: :request do
     seed_week
     get cycle_path
 
-    expect(week_row("7–13 dic")).to eq([ "6 h 3 historias", "2 h 3 historias", "—" ])
+    expect(week_row("7–13 dic")).to eq([ "6 h 3 entregas", "2 h 3 decisiones", "—" ])
     expect(week_row("30 nov–6 dic")).to eq(%w[— — —])
   end
 
@@ -58,8 +58,28 @@ RSpec.describe "Cycle y Review", type: :request do
     take(story, "finish", "deliver", now: monday + 7.hours)
     get cycle_path
 
-    expect(week_row("7–13 dic").last).to eq("5 h 1 historia")
+    expect(week_row("7–13 dic")).to eq([ "1 h 1 entrega", "1 h 1 decisión", "5 h 1 reentrega" ])
     expect(page.at_css("section[aria-labelledby='cycle-slowest'] tbody tr").css("td").map(&:text).last).to eq("1")
+  end
+
+  it "counts each delivery that waited for a decision, also two of one story" do
+    story = take(add_story(cafe), "start", now: monday)
+    take(story, "finish", "deliver", now: monday + 1.hour)
+    take(story, "reject", now: monday + 2.hours)
+    take(story, "finish", "deliver", now: monday + 3.hours)
+    take(story, "accept", now: monday + 6.hours)
+    get cycle_path
+
+    expect(week_row("7–13 dic")[1]).to eq("2 h 2 decisiones")
+  end
+
+  it "leaves out what an import replayed, which took no time" do
+    story = add_story(cafe)
+    %i[Start Finish Deliver].each { |step| run(step, story.id, now: monday, actor: Actor::IMPORT).value! }
+    take(story, "accept", now: monday + 5.hours)
+    get cycle_path
+
+    expect(week_row("7–13 dic")).to eq(%w[— — —])
   end
 
   it "narrows to a space, and to one project" do
