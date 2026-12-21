@@ -14,6 +14,10 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   merge, and the one that built it delivers after the deploy. The page of an agent and
   [docs/agents.md](docs/agents.md#two-agents-in-one-story) say so.
 
+### Fixed
+
+- An agent can tell which agent it entered as in any folder: `context` names it also when no project is found.
+
 ## [0.1.0] - 2026-12-20
 
 The first version: a private tracker for one person, in the manner of Pivotal Tracker. It replaces an experiment in Rust,

@@ -11,12 +11,12 @@ module Agents
     only_reads
 
     def answer(**where)
-      project = find_project(**where)
+      project = project_or_who_asks(**where)
       stories = project.stories.kept.where.not(state: "accepted").includes(:labels, :epic, blockers: { blocking_story: :project }).in_order
       current, backlog = %w[current backlog].map { |list| stories.where(list:).to_a }
       {
         project: { name: project.name, space: project.space.name, repositories: project.repositories.map(&:address).presence, paused: (true if project.paused?) }.compact,
-        you: { agent: agent.handle, name: agent.name, role: agent.role, reach: reach, can: ("only read and leave notes" if token.only_notes?) }.compact,
+        you:,
         lessons: lessons_of(project),
         current: with_progress(current),
         next_in_backlog: backlog.first(NEXT).map { |story| Card.brief(story, token:) },
@@ -26,6 +26,15 @@ module Agents
     end
 
     private
+
+    # The guide tells the owner to ask a new session which agent it entered as, also where no project is found.
+    def project_or_who_asks(**where)
+      find_project(**where)
+    rescue Problem => refused
+      raise Problem.new(refused.answer.merge(you:))
+    end
+
+    def you = { agent: agent.handle, name: agent.name, role: agent.role, reach: reach, can: ("only read and leave notes" if token.only_notes?) }.compact
 
     def reach
       return "the whole board" if token.whole_board?
