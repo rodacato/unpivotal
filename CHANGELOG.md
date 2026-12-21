@@ -10,8 +10,10 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Changed
 
-- With two agents in one story, the one that reviews checks the pull request while the story is Finished, before the
-  merge, and the one that built it delivers after the deploy. The page of an agent and
+- An agent takes a story as far as Finished, and delivers only when the owner asks: Delivered means the story shipped in
+  a deploy. The server's instructions, the spec and [docs/agents.md](docs/agents.md) say so.
+- An agent that reviews checks everything in Delivered at once, on its own computer with the merged code, and proposes
+  the bugs it found in one list. The page of an agent and
   [docs/agents.md](docs/agents.md#two-agents-in-one-story) say so.
 
 ### Fixed

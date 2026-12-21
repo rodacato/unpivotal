@@ -158,7 +158,8 @@ Status and panel names stay in English in the interface.
 
 ### Agents
 35. An agent uses the same rules as the screen. On its own it reads, creates stories, edits their texts, writes notes,
-    blocks and unblocks, gives the first points, labels, puts a story in an epic that exists or takes it out, and takes a story as far as Delivered.
+    blocks and unblocks, gives the first points, labels, puts a story in an epic that exists or takes it out, and takes a story as far as Finished.
+    It delivers only when the owner asks, because Delivered means the story shipped in a deploy, and the owner deploys.
     An accepted or rejected story changes its epic only when the owner asks, because that change would keep them from undoing their decision (rule 5).
     When the owner asks, it also accepts, rejects, undoes, changes points, moves, archives, restores, creates an epic, creates a project and adds a repository to one.
     A token can be limited to reading and leaving notes, for an agent that reviews. It then does nothing else, not even with the owner's words, and marks no lesson.
