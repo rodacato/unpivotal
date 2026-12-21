@@ -7,8 +7,13 @@ module Stories
 
       # The text as it should be now, and whether the history has to tell it.
       Edit = Data.define(:text, :told)
-      # A note as it should be now.
-      Entry = Data.define(:text, :lesson, :told)
+      # A note as it should be now. review is what a reviewer concluded, when the note is a review.
+      Entry = Data.define(:text, :lesson, :told, :review) do
+        def initialize(text:, lesson:, told:, review: nil)
+          super
+        end
+      end
+      REVIEWS = %w[passes fails incomplete].freeze
 
       module_function
 
@@ -42,10 +47,11 @@ module Stories
       private_class_method :same_edit?
 
       # A lesson is a note that its project keeps at hand.
-      def note(body, lesson: false)
+      def note(body, lesson: false, review: nil)
         return Refusal.new(:note_missing) if blank?(body)
+        return Refusal.new(:unknown_review) unless review.nil? || REVIEWS.include?(review)
 
-        Entry.new(text: plain(body).strip, lesson:, told: true)
+        Entry.new(text: plain(body).strip, lesson:, told: true, review:)
       end
 
       # marked says whether the saved note is a lesson, and a correction that does not say leaves it so.

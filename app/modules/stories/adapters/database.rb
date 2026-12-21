@@ -69,7 +69,7 @@ module Stories
       def add_note(story_id, note, actor:, now:)
         story = Story.find(story_id)
         in_project_of(story) do
-          saved = story.notes.create!(body: note.text, lesson: note.lesson, created_at: now)
+          saved = story.notes.create!(body: note.text, lesson: note.lesson, review: note.review, created_at: now)
           tell(story, "note_added", { note_id: saved.id }, actor:, now:)
         end
       end

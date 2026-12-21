@@ -50,4 +50,9 @@ RSpec.describe Stories::Domain::Texts do
     expect(edit("\u00A0 ", field: "title")).to refused(:title_missing)
     expect(described_class.note("\u00A0\n")).to refused(:note_missing)
   end
+
+  it "keeps the result of a review, and takes no result that it does not know" do
+    expect(described_class.note("Revisé el PR 12.", review: "fails").review).to eq("fails")
+    expect(described_class.note("Revisé el PR 12.", review: "approved")).to refused(:unknown_review)
+  end
 end

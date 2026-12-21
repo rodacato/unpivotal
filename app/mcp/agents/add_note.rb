@@ -5,19 +5,24 @@ module Agents
     takes(
       required: %i[story text],
       **STORY,
-      text: { type: "string", description: "Short and complete, for somebody who was not here, in the language of the board." },
-      lesson: { type: "boolean", description: "Whoever works in this project later reads it before starting. The rules of the code belong in its repository instead." }
+      text: { type: "string", description: "Short and complete, for somebody who was not here, in the language of the preferences of the project." },
+      lesson: { type: "boolean", description: "Whoever works in this project later reads it before starting. The rules of the code belong in its repository instead." },
+      result: { type: "string", enum: Stories::Domain::Texts::REVIEWS,
+                description: "Only for an agent that reviews, in the note of its review: what it concluded. passes when everything holds, fails when " \
+                             "something fails, incomplete when nothing fails but something could not be checked. The owner sees it beside the story." }
     )
     only_adds
 
     private
 
-    def change(story:, text:, lesson: false, **where)
+    def change(story:, text:, lesson: false, result: nil, **where)
       # Every agent reads the lessons before it works, so one that only leaves notes does not write them.
       problem("Your token cannot mark a lesson. Leave it as a note, and the owner marks it.") if lesson && token.only_notes?
+      # The result reads as a review of the work, so the agent that did the work cannot give it to itself.
+      problem("Only an agent that reviews gives a result. Leave the note without it.") if result && agent.role != "review"
 
       story = find_story(story, **where)
-      outcome(UseCases::WriteNote.new.call(story.id, body: text, lesson:, actor:), story:)
+      outcome(UseCases::WriteNote.new.call(story.id, body: text, lesson:, review: result, actor:), story:)
     end
   end
 end

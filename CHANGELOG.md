@@ -16,6 +16,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - **Cycle y Review,** a view of My work over one project, one space or all: the median time of each stage in the last six
   weeks (Started to Delivered, Delivered to the owner's decision, Rejected to a new delivery), and the slowest stories
   with their rejects. What was undone does not count, nor the time a story was archived.
+- Cycle y Review starts with what waits for the owner's decision in Delivered, since its last delivery and with what the
+  review said after it, and lists what is Finished and waits for a deploy. An agent that reviews gives its note a result
+  in `add_note`: `passes`, `fails` or `incomplete`. The deploy runs a migration that adds it to the notes.
 
 ### Changed
 
