@@ -52,6 +52,7 @@ es:
     needs_estimate: "Una feature del plan necesita puntos. Elígelos y sigue."
     title_missing: "Escribe el título."
     note_missing: "Escribe la nota."
+    unknown_review: "El resultado de una revisión es passes, fails o incomplete."
     task_missing: "Escribe al menos una tarea."
     too_many_tasks: "Son más de 50 tareas. Agrégalas en partes."
     task_too_long: "Una tarea pasa de 250 caracteres. Acórtala o pártela en dos."
@@ -254,7 +255,7 @@ es:
         1. Lee la historia completa en unpivotal y saca lo que debe cumplir.
         2. Comprueba cada punto tú mismo. Lo que dice quien la programó es una pista, no una prueba.
         3. Prueba en tu computadora, sobre la rama principal ya integrada y con datos inventados. No cambies código ni toques producción.
-        4. Deja una sola nota, con un renglón corto por punto: ❌ lo que falla, ⚪ lo que no pudiste comprobar, ✅ lo que cumple.
+        4. Deja una sola nota, con un renglón corto por punto: ❌ lo que falla, ⚪ lo que no pudiste comprobar, ✅ lo que cumple. Dale su resultado: fails si algo falla, incomplete si nada falla pero algo quedó sin comprobar, passes si todo cumple.
         5. Di qué commit revisaste. No digas si hay que aceptarla.
         6. Lo que encuentres fuera de las historias, propónlo como bugs, en una sola lista al final.
       product_owner: "Product owner"
@@ -503,6 +504,19 @@ es:
       title: "Cycle y Review"
       all_spaces: "Todos los espacios"
       read_only: "solo lectura"
+      delivered: "Espera tu decisión"
+      nothing_delivered: "Nada espera tu decisión. Aquí aparece lo que pases a Delivered, con lo que dijo el QA."
+      waits: "Espera"
+      since: "desde el %{day}"
+      qa: "QA"
+      reviews:
+        passes: "✅ Cumple"
+        fails: "❌ No cumple"
+        incomplete: "⚪ Incompleta"
+      no_review: "Sin revisión"
+      waits_help: "Cuenta desde la última entrega, y el QA vale solo si revisó después. Incluye tus pausas entre sesiones: no es trabajo de nadie."
+      finished: "Terminadas sin desplegar"
+      finished_for: "En Finished"
       weeks: "Cuánto tarda cada etapa"
       project: "Proyecto"
       all_projects: "Todos los proyectos"

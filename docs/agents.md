@@ -56,7 +56,8 @@ One session writes the code and another reviews it, and the history tells them a
 4. The first agent takes the story to Finished: its pull request exists, open or merged. You merge when it suits you, and when you
    deploy you deliver the Finished stories that go in that deploy, yourself or by asking an agent. The second one checks what is
    Delivered, however it got there, on its own computer with the merged code and invented data, never on production. It leaves a note
-   in each story and proposes, in one list, the bugs it found outside them. You read the notes, and accept or reject.
+   in each story, with its result (`passes`, `fails` or `incomplete`), and proposes, in one list, the bugs it found outside them.
+   Cycle y Review lists what waits in Delivered with that result. You read the notes, and accept or reject.
 
 What the second agent checks is in its own instructions, outside the app, so it can as well be a product owner that reads new stories. The
 page of the agent has an example of both.

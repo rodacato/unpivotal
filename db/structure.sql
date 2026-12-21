@@ -352,7 +352,9 @@ CREATE TABLE public.notes (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     lesson boolean DEFAULT false NOT NULL,
-    CONSTRAINT notes_have_a_body CHECK ((body ~ '[^[:space:]]'::text))
+    review character varying,
+    CONSTRAINT notes_have_a_body CHECK ((body ~ '[^[:space:]]'::text)),
+    CONSTRAINT notes_review CHECK (((review)::text = ANY ((ARRAY['passes'::character varying, 'fails'::character varying, 'incomplete'::character varying])::text[])))
 );
 
 
@@ -1538,6 +1540,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261222000000'),
 ('20261221000000'),
 ('20261219210000'),
 ('20261219200000'),

@@ -19,6 +19,19 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
     expect(written.data["author"]).to include("name" => "Claude QA", "role" => "review")
   end
 
+  it "gives its review a result, which is kept apart from the text" do
+    note(result: "incomplete")
+    expect(delivered.notes.last).to have_attributes(body: "Cumple. Revisé el PR 12.", review: "incomplete")
+  end
+
+  it "is refused a result when the agent does not review, and nothing is written" do
+    builder = token_of(create_agent(handle: "codex", name: "Codex", tool: "Codex"))
+    said = use("add_note", token: builder, model: "modelo-inventado", project: cafe.name, story: delivered.number, text: "Todo cumple.", result: "passes")
+
+    expect(said[:problem]).to start_with("Only an agent that reviews gives a result")
+    expect(delivered.notes).to be_empty
+  end
+
   it "is offered only what reads and the notes" do
     expect(tools_with(token)).to match_array(%w[context search list_stories read_story read_image list_epics add_note])
   end

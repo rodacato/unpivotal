@@ -97,6 +97,57 @@ RSpec.describe "Cycle y Review", type: :request do
     get page.at_css("a[aria-label='Cycle y Review']")["href"]
 
     expect(page.at_css(".sidebar a[aria-current='page']")["aria-label"]).to eq("Cycle y Review")
-    expect(page.at_css(".panel-empty").text).to include("ninguna historia terminó una etapa")
+    expect(page.css(".panel-empty").map(&:text).join).to include("Nada espera tu decisión", "ninguna historia terminó una etapa")
+  end
+
+  describe "what waits for the owner's decision" do
+    let(:qa) { Actor.agent("claude-qa", name: "Claude QA", tool: "Claude Code") }
+
+    def waiting(panel) = page.css("section[aria-labelledby='cycle-#{panel}'] tbody tr").map { |row| row.css("th, td").map { |cell| cell.text.squish } }
+
+    def review(story, result, now:)
+      run(:WriteNote, story.id, body: "Revisé main.", review: result, actor: qa, now:).value!
+    end
+
+    it "counts from the last delivery, so a rejected story waits from when it came back" do
+      story = take(add_story(cafe, "Pagar con tarjeta guardada"), "start", now: monday)
+      take(story, "finish", "deliver", now: monday + 1.hour)
+      take(story, "reject", now: monday + 2.hours)
+      take(story, "finish", "deliver", now: monday + 24.hours)
+      get cycle_path
+
+      expect(waiting("delivered")).to eq([ [ "#1Pagar con tarjeta guardada Cafetería Nube", "2 d desde el 8 dic", "Sin revisión" ] ])
+    end
+
+    it "shows a review given after the last delivery, and ignores one from before it" do
+      story = take(add_story(cafe, "Pagar con tarjeta guardada"), "start", now: monday)
+      take(story, "finish", "deliver", now: monday + 1.hour)
+      review(story, "passes", now: monday + 2.hours)
+      take(story, "reject", now: monday + 3.hours)
+      take(story, "finish", "deliver", now: monday + 24.hours)
+      get cycle_path
+      expect(waiting("delivered").first.last).to eq("Sin revisión")
+
+      review(story, "fails", now: monday + 25.hours)
+      get cycle_path
+      expect(waiting("delivered").first.last).to eq("❌ No cumple")
+      expect(page.at_css(".cycle-review")["href"]).to end_with("#note-#{Note.where(story_id: story.id).maximum(:id)}")
+    end
+
+    it "puts the one that waits longest first" do
+      take(add_story(cafe, "Repetir el último pedido"), "start", "finish", "deliver", now: monday + 5.hours)
+      take(add_story(cafe, "Pagar con tarjeta guardada"), "start", "finish", "deliver", now: monday)
+      get cycle_path
+
+      expect(waiting("delivered").map(&:first)).to eq([ "#2Pagar con tarjeta guardada Cafetería Nube", "#1Repetir el último pedido Cafetería Nube" ])
+    end
+
+    it "lists what is Finished and waits for a deploy, and leaves out a chore, which is accepted when finished" do
+      take(add_story(cafe, "Pagar con tarjeta guardada"), "start", "finish", now: monday)
+      take(add_story(cafe, "Rotar las llaves", type: "chore", points: nil), "start", "finish", now: monday)
+      get cycle_path
+
+      expect(waiting("finished")).to eq([ [ "#1Pagar con tarjeta guardada Cafetería Nube", "3 d desde el 7 dic" ] ])
+    end
   end
 end

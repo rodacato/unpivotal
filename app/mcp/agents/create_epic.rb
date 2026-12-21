@@ -5,7 +5,7 @@ module Agents
                 "so there is no other for the same. Then put_in_epic puts each story in it."
     takes_order(
       required: %i[name],
-      name: { type: "string", description: "Up to 80 characters, without double quotes, in the language of the board." },
+      name: { type: "string", description: "Up to 80 characters, without double quotes, in the language of the preferences of the project." },
       description: { type: "string", description: "What it is for, up to 2000 characters." },
       **PROJECT
     )

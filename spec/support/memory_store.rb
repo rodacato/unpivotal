@@ -58,7 +58,7 @@ class MemoryStore
 
   def add_note(story_id, note, actor:, now:)
     id = @notes.size + 1
-    @notes[id] = { story_id:, body: note.text, lesson: note.lesson }
+    @notes[id] = { story_id:, body: note.text, lesson: note.lesson, review: note.review }
     tell(story_id, "note_added", { note_id: id }, actor:, now:)
   end
 

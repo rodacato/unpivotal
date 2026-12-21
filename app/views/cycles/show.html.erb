@@ -3,11 +3,14 @@
   <span><strong><%= @page.project&.name || @space&.name || t(".all_spaces") %></strong> <span class="secondary"><%= t(".read_only") %></span></span>
 <% end %>
 <% stages = Journal::Domain::Cycle::STAGES %>
+<% now = Time.current %>
 
 <main class="work cycle">
-  <section class="panel" aria-labelledby="cycle-weeks">
+  <h1 class="only-read"><%= t(".title") %></h1>
+  <section class="panel" aria-labelledby="cycle-delivered">
     <div class="panel-head">
-      <h1 class="panel-title" id="cycle-weeks"><%= t(".weeks") %></h1>
+      <h2 class="panel-title" id="cycle-delivered"><%= t(".delivered") %></h2>
+      <span class="panel-fact"><%= @page.queue.delivered.size %></span>
       <%= form_with url: cycle_path, method: :get, class: "cycle-filter" do |form| %>
         <%= form.hidden_field :space_id, value: @space&.id if @space %>
         <%= form.label :project_id, t(".project"), class: "only-read" %>
@@ -16,6 +19,68 @@
         <%= form.submit t(".show"), class: "button button-light button-small", name: nil %>
       <% end %>
     </div>
+    <div class="panel-body">
+      <% if @page.queue.delivered.empty? %>
+        <p class="panel-empty"><%= t(".nothing_delivered") %></p>
+      <% else %>
+        <table class="cycle-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= t(".story") %></th>
+              <th scope="col"><%= t(".waits") %></th>
+              <th scope="col"><%= t(".qa") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @page.queue.delivered.each do |waiting| %>
+              <tr>
+                <%= render "cycles/story", story: waiting.story, project_shown: !@page.project %>
+                <td class="cycle-value"><%= duration_text(now - waiting.since) %> <span class="secondary"><%= t(".since", day: l(waiting.since.to_date, format: "%-d %b")) %></span></td>
+                <td>
+                  <% if waiting.review %>
+                    <%= link_to t(".reviews.#{waiting.review.review}"), story_page_path(waiting.story, anchor: "note-#{waiting.review.id}"), class: "cycle-review cycle-review-#{waiting.review.review}" %>
+                  <% else %>
+                    <span class="secondary"><%= t(".no_review") %></span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+      <p class="cycle-help help"><%= t(".waits_help") %></p>
+    </div>
+  </section>
+
+  <% if @page.queue.finished.any? %>
+    <section class="panel" aria-labelledby="cycle-finished">
+      <div class="panel-head">
+        <h2 class="panel-title" id="cycle-finished"><%= t(".finished") %></h2>
+        <span class="panel-fact"><%= @page.queue.finished.size %></span>
+      </div>
+      <div class="panel-body">
+        <table class="cycle-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= t(".story") %></th>
+              <th scope="col"><%= t(".finished_for") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @page.queue.finished.each do |waiting| %>
+              <tr>
+                <%= render "cycles/story", story: waiting.story, project_shown: !@page.project %>
+                <td class="cycle-value"><%= duration_text(now - waiting.since) %> <span class="secondary"><%= t(".since", day: l(waiting.since.to_date, format: "%-d %b")) %></span></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="panel" aria-labelledby="cycle-weeks">
+    <div class="panel-head"><h2 class="panel-title" id="cycle-weeks"><%= t(".weeks") %></h2></div>
     <div class="panel-body">
       <table class="cycle-table">
         <thead>
@@ -60,10 +125,7 @@
           <tbody>
             <% @page.slowest.each do |row| %>
               <tr>
-                <th scope="row">
-                  <%= link_to story_page_path(row.story), class: "row-title" do %><%= story_number(row.story.number) %><%= row.story.title %><% end %>
-                  <% unless @page.project %><span class="secondary"><%= row.story.project.name %></span><% end %>
-                </th>
+                <%= render "cycles/story", story: row.story, project_shown: !@page.project %>
                 <% stages.each do |stage| %><td class="cycle-value"><%= duration_text(row.seconds[stage]) %></td><% end %>
                 <td class="cycle-value"><%= row.rejections %></td>
               </tr>

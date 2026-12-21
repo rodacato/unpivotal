@@ -49,6 +49,10 @@ class CyclePage
 
   def empty? = stages.empty?
 
+  def queue
+    @queue ||= ReviewQueue.new(stories)
+  end
+
   # What the page can narrow to: the projects of its space, or of every space.
   def projects
     (space ? space.projects : Project.all).active.includes(:space).order(:name)

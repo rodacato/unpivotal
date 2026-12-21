@@ -1,0 +1,4 @@
+<th scope="row">
+  <%= link_to story_page_path(story), class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
+  <% if project_shown %><span class="secondary"><%= story.project.name %></span><% end %>
+</th>
