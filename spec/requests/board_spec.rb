@@ -590,6 +590,17 @@ RSpec.describe "The board", type: :request do
       expect(ways.call).to eq(%w[span span button])
     end
 
+    it "greys the ways up and down at the edges of its state in Current, where they would not move it" do
+      add_story(project, "Nueva", panel: "current")
+      started = take(add_story(project, "Empezada", panel: "current"), "start")
+      get page_of(Story.find_by!(title: "Nueva"))
+      ways = -> { page.at_css(".toolbar").css(".tool")[3, 3].map { it.name } }
+      expect(ways.call).to eq(%w[span span span])
+
+      get page_of(started)
+      expect(ways.call).to eq(%w[span span span])
+    end
+
     it "offers only the Icebox to a feature without points, and says what it needs" do
       idea = add_story(project, "Sin puntos", panel: "icebox", points: nil)
       get page_of(idea)
