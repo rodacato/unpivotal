@@ -55,6 +55,7 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
     said = use("context", token:, repository: "github.com/nube/otro")
 
     expect(said[:problem]).to eq("No project has the repository github.com/nube/otro.")
+    expect(said[:you]).to include(agent: "claude-qa", can: "only read and leave notes")
     expect(said.to_s).to include("Repositorios")
     expect(said.to_s).not_to include("link_repository", "create_project")
 

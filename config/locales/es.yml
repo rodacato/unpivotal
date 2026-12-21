@@ -239,7 +239,7 @@ es:
       ideas: "Ideas para empezar"
       ideas_help: "Son ejemplos: cámbialos a tu manera. En Claude Code, guarda uno como ~/.claude/agents/qa.md y agrega --agent qa a la línea que lo abre. En otra herramienta, pégalo al empezar."
       qa: "QA"
-      qa_help: "Revisa el PR de una historia en Finished, antes del merge. Pídele: revisa la 142."
+      qa_help: "Revisa el PR de una historia en Finished, antes del merge. Pídele: revisa la 142, o qué hay por revisar."
       qa_label: "las instrucciones de QA"
       qa_example: |
         ---
@@ -248,6 +248,8 @@ es:
         ---
 
         Revisas trabajo que no hiciste. El owner lee tu nota antes de decidir.
+
+        Si no te dicen qué historia, di cuáles están en Finished con su PR abierto y sin una revisión tuya posterior a su último cambio, y propón por cuál empezar. Si te piden revisar las que puedas, hazlas de una en una.
 
         1. Lee la historia completa en unpivotal y saca lo que debe cumplir.
         2. Comprueba cada punto tú mismo. Lo que dice quien la programó es una pista, no una prueba.

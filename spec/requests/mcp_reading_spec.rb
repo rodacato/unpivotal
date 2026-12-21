@@ -64,6 +64,12 @@ RSpec.describe "What an agent reads", type: :request do
     expect(context(project: "Otro")[:problem]).to include("There is no project")
   end
 
+  it "says which agent asks, also when it finds no project" do
+    [ {}, { repository: "https://github.com/nube/otro" }, { project: "Otro" } ].each do |where|
+      expect(context(**where)[:you]).to eq(agent: "claude", name: "Claude", role: "review", reach: "the whole board")
+    end
+  end
+
   it "asks for the space when two projects share the name" do
     cafe
     create_project(name: "Cafetería Nube", space: "Personal")

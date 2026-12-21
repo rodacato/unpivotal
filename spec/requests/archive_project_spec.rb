@@ -144,7 +144,7 @@ RSpec.describe "Archiving a project", type: :request do
 
     [ [ board, { repository: "git@github.com:nube/pruebas.git" } ], [ board, { project: "Pruebas" } ], [ limited, { project: "Pruebas" } ] ].each do |token, where|
       said = use("context", token:, **where)
-      expect(said.keys).to eq([ :problem ])
+      expect(said.keys).to eq(%i[problem you])
       expect(said[:problem]).to start_with("Pruebas is archived")
     end
     expect(use("read_story", token: board, project: "Pruebas", story: idea.number)[:problem]).to start_with("Pruebas is archived")
