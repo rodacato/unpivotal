@@ -232,19 +232,19 @@ es:
       by_itself_help: "Agrega esta línea a las instrucciones de tus repositorios, como AGENTS.md o CLAUDE.md. No la pongas en los de un empleador que no lo haya permitido."
       by_itself_label: "la línea para tus repositorios"
       together: "Dos agentes en una historia"
-      one_builds: "Uno la programa, deja su nota y la lleva a Delivered."
-      other_reviews: "Otro, en otra sesión y con su propio token, la revisa y deja una nota con lo que cumple y lo que falla."
-      you_decide: "Tú lees la nota y decides: Accept o Reject."
+      one_builds: "Uno la programa, abre su PR, deja su nota y la lleva a Finished."
+      other_reviews: "Otro, en otra sesión y con su propio token, revisa el PR antes del merge y deja una nota con lo que cumple y lo que falla."
+      you_decide: "Lo que falla se corrige antes del merge. Después del deploy, el primero la lleva a Delivered, y tú lees la nota y decides: Accept o Reject."
       together_help: "Al que revisa dale un token de «Solo leer y dejar notas»: no podrá mover ni aceptar nada, aunque se equivoque."
       ideas: "Ideas para empezar"
       ideas_help: "Son ejemplos: cámbialos a tu manera. En Claude Code, guarda uno como ~/.claude/agents/qa.md y agrega --agent qa a la línea que lo abre. En otra herramienta, pégalo al empezar."
       qa: "QA"
-      qa_help: "Revisa lo que otro agente entregó. Pídele: revisa la 142."
+      qa_help: "Revisa el PR de una historia en Finished, antes del merge. Pídele: revisa la 142."
       qa_label: "las instrucciones de QA"
       qa_example: |
         ---
         name: qa
-        description: Revisa una historia entregada en unpivotal y deja su nota.
+        description: Revisa el PR de una historia en Finished en unpivotal, antes del merge, y deja su nota.
         ---
 
         Revisas trabajo que no hiciste. El owner lee tu nota antes de decidir.

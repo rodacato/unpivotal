@@ -53,7 +53,9 @@ One session writes the code and another reviews it, and the history tells them a
    ```
 
 3. Ask it which agent it entered as. It has to say `claude-qa`.
-4. The first agent takes the story to Delivered. The second one reads it, checks it and leaves a note. You read the note, and accept or reject.
+4. The first agent opens its PR and takes the story to Finished. The second one checks the PR before the merge and leaves a note. What
+   fails is fixed before the merge, so main and production never wait on a review. After the deploy the first agent delivers the story;
+   you read the note, and accept or reject.
 
 What the second agent checks is in its own instructions, outside the app, so it can as well be a product owner that reads new stories. The
 page of the agent has an example of both.
