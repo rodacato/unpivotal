@@ -165,7 +165,8 @@ Status and panel names stay in English in the interface.
     It delivers only when the owner asks, because Delivered means the story shipped in a deploy, and the owner deploys.
     An accepted or rejected story changes its epic only when the owner asks, because that change would keep them from undoing their decision (rule 5).
     When the owner asks, it also accepts, rejects, undoes, changes points, moves, archives, restores, creates an epic, creates a project and adds a repository to one.
-    A token can be limited to reading and leaving notes, for an agent that reviews. It then does nothing else, not even with the owner's words, and marks no lesson.
+    A token can be limited to reading, and to leaving notes and reporting bugs on top of it, for an agent that reviews. A bug it reports is a story of
+    type bug in the Icebox, and nothing else. It then does nothing else, not even with the owner's words, and marks no lesson.
 36. What an agent does carries its name, its role and the model that it declares. It is kept as it was that day, so changing an agent
     later changes nothing of what is told.
 37. An agent always says in which project it works: that of the repository where it is, or one that it names. It reads and changes nothing of
@@ -193,7 +194,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
 | `story_aliases` | A number that a story had in a project, which still leads to it. Arrives with moving between projects (rule 10) | 2 |
 | `project_repositories` | The address of each repository of a project | 5 |
-| `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer, its scope, whether it only leaves notes, and its last use | 2 |
+| `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer, its scope, what it can do besides reading, and its last use | 2 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
 

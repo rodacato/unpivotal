@@ -81,7 +81,7 @@ module Agents
 
       raise Problem.new(outside(address)) unless token.whole_board?
 
-      raise Problem.new(token.only_notes? ? not_linked(address) : without_project(address))
+      raise Problem.new(token.works? ? without_project(address) : not_linked(address))
     end
 
     # The server cannot look at the repository, so the agent looks, and the owner chooses. Other projects are not listed,

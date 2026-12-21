@@ -63,6 +63,8 @@ CREATE TABLE public.agent_tokens (
     space_id bigint,
     project_id bigint,
     only_notes boolean DEFAULT false NOT NULL,
+    can character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    CONSTRAINT agent_tokens_can CHECK ((can <@ ARRAY['notes'::character varying, 'bugs'::character varying, 'work'::character varying])),
     CONSTRAINT agent_tokens_one_scope CHECK (((space_id IS NULL) OR (project_id IS NULL)))
 );
 
@@ -1540,6 +1542,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261222200000'),
 ('20261222100000'),
 ('20261222000000'),
 ('20261221000000'),

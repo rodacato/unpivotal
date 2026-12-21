@@ -17,7 +17,7 @@ module Agents
 
     def change(story:, text:, lesson: false, result: nil, **where)
       # Every agent reads the lessons before it works, so one that only leaves notes does not write them.
-      problem("Your token cannot mark a lesson. Leave it as a note, and the owner marks it.") if lesson && token.only_notes?
+      problem("Your token cannot mark a lesson. Leave it as a note, and the owner marks it.") if lesson && !token.works?
       # The result reads as a review of the work, so the agent that did the work cannot give it to itself.
       problem("Only an agent that reviews gives a result. Leave the note without it.") if result && agent.role != "review"
 

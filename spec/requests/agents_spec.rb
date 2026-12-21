@@ -13,9 +13,10 @@ RSpec.describe "The team of agents", type: :request do
     submit(page.at_css(".team-new form"), { agent: { handle: "claude", name: "Claude", tool: "Claude Code", role: "" }.merge(fields) })
   end
 
-  def create_token(agent, computer:, reach: "", does: "everything")
+  # The form always sends the list of boxes, with an empty value first, as the page does.
+  def create_token(agent, computer:, reach: "", can: %w[work])
     get agent_path(agent)
-    submit(page.at_css(".space-new"), { computer:, reach:, does: })
+    submit(page.at_css(".space-new"), { computer:, reach:, can: [ "", *can ] })
     page.at_css("#token-text")&.[]("value")
   end
 
@@ -80,32 +81,41 @@ RSpec.describe "The team of agents", type: :request do
     expect(page.at_css("#new-token-reach option[selected]")["value"]).to eq("project-#{cafe.id}")
 
     [ "proyecto-#{cafe.id}", "project-", nil ].each do |reach|
-      post agent_tokens_path(claude), params: { computer: "Otra", reach:, does: "everything" }.compact
+      post agent_tokens_path(claude), params: { computer: "Otra", reach:, can: [ "", "work" ] }.compact
       expect(response).to have_http_status(:bad_request)
     end
     expect(claude.tokens.count).to eq(1)
   end
 
-  it "lets a token only read and leave notes, says so where tokens are listed, and never changes it" do
+  it "lets a token leave notes and report bugs, says so where tokens are listed, and never changes it" do
     cafe = create_project
-    text = create_token(claude, computer: "Laptop", reach: "project-#{cafe.id}", does: "notes")
+    text = create_token(claude, computer: "Laptop", reach: "project-#{cafe.id}", can: %w[notes bugs])
 
-    expect(AgentToken.opened_by(text)).to be_only_notes
+    expect(AgentToken.opened_by(text)).to have_attributes(can: %w[notes bugs], only_notes: true)
     get agent_path(claude)
-    expect(page.at_css(".space-row").text.squish).to include("Laptop proyecto Freelance / Cafetería Nube, solo para leer y dejar notas")
-    expect { claude.tokens.first.update!(only_notes: false) }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+    expect(page.at_css(".space-row").text.squish).to include("Laptop proyecto Freelance / Cafetería Nube, solo para leer, dejar notas y reportar bugs")
+    expect { claude.tokens.first.update!(can: %w[work]) }.to raise_error(ActiveRecord::ReadonlyAttributeError)
   end
 
-  it "refuses a token that does not say what it can do, and keeps what a refused one was to do" do
-    [ "todo", "", nil ].each do |does|
-      post agent_tokens_path(claude), params: { computer: "Laptop", reach: "", does: }.compact
+  it "lets a token without boxes only read, and one that works stories do everything" do
+    reader = AgentToken.opened_by(create_token(claude, computer: "Laptop", can: []))
+    worker = AgentToken.opened_by(create_token(claude, computer: "Mac"))
+
+    expect([ reader.can, reader.only_notes ]).to eq([ [], true ])
+    expect([ worker.can, worker.only_notes ]).to eq([ %w[work], false ])
+    expect(page.css(".space-row").map { |row| row.text.squish }).to include(a_string_including("Laptop todo el tablero, solo para leer"))
+  end
+
+  it "refuses a token that does not send its boxes or sends one it does not know, and keeps what a refused one was to do" do
+    [ nil, "work", [ "", "everything" ] ].each do |can|
+      post agent_tokens_path(claude), params: { computer: "Laptop", reach: "", can: }.compact
       expect(response).to have_http_status(:bad_request)
     end
     expect(claude.tokens.count).to eq(0)
 
     create_token(claude, computer: "Laptop")
-    create_token(claude, computer: "Laptop", does: "notes")
-    expect(page.at_css("#new-token-does option[selected]")["value"]).to eq("notes")
+    create_token(claude, computer: "Laptop", can: %w[notes])
+    expect(page.css(".token-can input[checked]").map { it["value"] }).to eq(%w[notes])
   end
 
   it "says how to connect an agent with its own variable and the address of this installation, and never with its token" do

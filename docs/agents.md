@@ -9,8 +9,9 @@ Claude Code, Codex and agy can read the board and keep it true while they work. 
    want Claude to write and also to review, add two, as `claude` and `claude-revisor`.
 2. Create a token for each computer, and choose what it opens: the whole board, one space or one project. It is shown once.
    Keep it as a password. In a devcontainer, give it only its project: if it leaks, it opens that and nothing else. To change
-   what a token opens, revoke it and create another. For an agent that only reviews, choose **Solo leer y dejar notas**: it cannot
-   create, move or accept anything, whatever it is told.
+   what a token opens, revoke it and create another. Then mark what it can do besides reading. For an agent that only reviews, mark
+   **Dejar notas** and **Reportar bugs**: it leaves its notes and reports bugs into the Icebox, and cannot move or accept anything,
+   whatever it is told.
 3. In **Ajustes del proyecto** of each one, write its repositories, one for each line. That is how an agent finds the project where it works.
 
 ## In each computer
@@ -42,7 +43,7 @@ The page of each agent, in **Ajustes de la cuenta → Equipo**, has these lines 
 
 One session writes the code and another reviews it, and the history tells them apart because each one has its own token:
 
-1. Add a second agent, such as `claude-qa`, and create its token in **its** page with **Solo leer y dejar notas**. A token created in the
+1. Add a second agent, such as `claude-qa`, and create its token in **its** page with **Dejar notas** and **Reportar bugs**. A token created in the
    page of the first agent signs as the first.
 2. Keep each token in its own variable. The first line asks for the token without showing it, and lasts as long as that terminal.
    The connection is one, and each session gets the token that it enters with:
@@ -56,7 +57,7 @@ One session writes the code and another reviews it, and the history tells them a
 4. The first agent takes the story to Finished: its pull request exists, open or merged. You merge when it suits you, and when you
    deploy you deliver the Finished stories that go in that deploy, yourself or by asking an agent. The second one checks what is
    Delivered, however it got there, on its own computer with the merged code and invented data, never on production. It leaves a note
-   in each story, with its result (`passes`, `fails` or `incomplete`), and proposes, in one list, the bugs it found outside them.
+   in each story, with its result (`passes`, `fails` or `incomplete`), and reports each bug it found outside them into the Icebox.
    Cycle y Review lists what waits in Delivered with that result. You read the notes, and accept or reject.
 
 What the second agent checks is in its own instructions, outside the app, so it can as well be a product owner that reads new stories. The
