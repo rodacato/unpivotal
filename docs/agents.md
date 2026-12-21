@@ -53,9 +53,10 @@ One session writes the code and another reviews it, and the history tells them a
    ```
 
 3. Ask it which agent it entered as. It has to say `claude-qa`.
-4. The first agent opens its PR and takes the story to Finished. The second one checks the PR before the merge and leaves a note. What
-   fails is fixed before the merge, so main and production never wait on a review. After the deploy the first agent delivers the story;
-   you read the note, and accept or reject.
+4. The first agent takes the story to Finished: its pull request exists, open or merged. You merge when it suits you, and when you
+   deploy you deliver the Finished stories that go in that deploy, yourself or by asking an agent. The second one checks what is
+   Delivered, however it got there, on its own computer with the merged code and invented data, never on production. It leaves a note
+   in each story and proposes, in one list, the bugs it found outside them. You read the notes, and accept or reject.
 
 What the second agent checks is in its own instructions, outside the app, so it can as well be a product owner that reads new stories. The
 page of the agent has an example of both.
@@ -64,7 +65,7 @@ page of the agent has an example of both.
 
 | It does on its own | Only when you ask | Never |
 |---|---|---|
-| Finds the story or creates it, estimates it, and takes it to Delivered with a note | Accept, Reject, undo | Delete for good, export, import |
+| Finds the story or creates it, estimates it, and takes it to Finished with a note | Deliver what a deploy ships, accept, reject, undo | Delete for good, export, import |
 | Finishes a chore, labels, and puts a story in an epic that exists | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
 | Writes down what it learned, as a lesson of the project | Create an epic or a project, or add a repository to one | Take off the mark of a lesson |
 
