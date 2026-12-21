@@ -32,7 +32,7 @@
                 <td>
                   <svg class="cycle-bar" <%= "hidden" unless week.medians[stage] %> viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="<%= bar_width(week.medians[stage], @page.longest[stage]) %>" height="6"/></svg>
                   <span class="cycle-value"><%= duration_text(week.medians[stage]) %></span>
-                  <% if week.counts[stage].positive? %><span class="secondary"><%= t(".count", count: week.counts[stage]) %></span><% end %>
+                  <% if week.counts[stage].positive? %><span class="secondary"><%= t(".counts.#{stage}", count: week.counts[stage]) %></span><% end %>
                 </td>
               <% end %>
             </tr>

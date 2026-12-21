@@ -64,7 +64,8 @@ class CyclePage
   def steps
     @steps ||= begin
       ended = Event.where(kind: ENDINGS, created_at: @mondays.last.in_time_zone.., story_id: stories.select(:id)).select(:story_id)
-      Event.where(story_id: ended).where.not(kind: Journal::Domain::Progress::NEVER_UNDONE).order(:id).map do |event|
+      # An import replays a story's steps in one second; they say nothing of how long it took.
+      Event.where(story_id: ended).where.not(kind: Journal::Domain::Progress::NEVER_UNDONE).where.not(actor: Actor::UNCOUNTED).order(:id).map do |event|
         Cycle::Step.new(story_id: event.story_id, kind: event.kind, at: event.created_at, on: event.created_at.to_date,
                         unstarted: event.data.dig("after", "state") == "unstarted")
       end

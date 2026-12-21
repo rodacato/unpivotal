@@ -512,9 +512,16 @@ es:
         started: "Started → Delivered"
         review: "Delivered → tu decisión"
         comeback: "Rejected → nueva entrega"
-      count:
-        one: "1 historia"
-        other: "%{count} historias"
+      counts:
+        started:
+          one: "1 entrega"
+          other: "%{count} entregas"
+        review:
+          one: "1 decisión"
+          other: "%{count} decisiones"
+        comeback:
+          one: "1 reentrega"
+          other: "%{count} reentregas"
       medians_help: "La mediana de cada semana, contada en la semana en que terminó la etapa. Lo deshecho no cuenta, y tampoco el tiempo archivada. Incluye noches, fines de semana y pausas entre sesiones."
       slowest: "Las más lentas"
       story: "Historia"
