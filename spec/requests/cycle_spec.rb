@@ -134,6 +134,15 @@ RSpec.describe "Cycle y Review", type: :request do
       expect(page.at_css(".cycle-review")["href"]).to end_with("#note-#{Note.where(story_id: story.id).maximum(:id)}")
     end
 
+    it "leaves out what an archived project left in Delivered" do
+      take(add_story(garden, "Regar por sectores"), "start", "finish", "deliver", now: monday)
+      take(add_story(cafe, "Pagar con tarjeta guardada"), "start", "finish", "deliver", now: monday)
+      garden.archive
+      get cycle_path
+
+      expect(waiting("delivered").map(&:first)).to eq([ "#1Pagar con tarjeta guardada Cafetería Nube" ])
+    end
+
     it "puts the one that waits longest first" do
       take(add_story(cafe, "Repetir el último pedido"), "start", "finish", "deliver", now: monday + 5.hours)
       take(add_story(cafe, "Pagar con tarjeta guardada"), "start", "finish", "deliver", now: monday)

@@ -9,7 +9,8 @@ class ReviewQueue
   Waiting = Data.define(:story, :since, :review)
 
   def initialize(stories)
-    @stories = stories.kept.where(story_type: TYPES)
+    # An archived project leaves every list, so what it left in Delivered waits for nobody.
+    @stories = stories.kept.where(story_type: TYPES).where(project_id: Project.active.select(:id))
   end
 
   # The one that waits longest first.
