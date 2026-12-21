@@ -8,6 +8,12 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ## [Unreleased]
 
+### Added
+
+- Each project says in its settings in which language agents write its titles, descriptions, notes and tasks, and
+  `context` gives it in `preferences`. A new project starts in Spanish; one that exists takes the language that most of
+  its stories use, and Spanish when that cannot be told.
+
 ### Changed
 
 - An agent takes a story as far as Finished, and delivers only when the owner asks: Delivered means the story shipped in

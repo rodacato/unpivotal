@@ -751,6 +751,11 @@ es:
       repositories: "Repositorios"
       repositories_placeholder: "github.com/usuario/web\ngithub.com/usuario/api"
       repositories_help: "Opcional, uno por línea. Así un agente que trabaja en cualquiera de ellos encuentra este proyecto. unpivotal no los consulta."
+      language: "Idioma de los agentes"
+      language_help: "En el que escriben títulos, descripciones, notas y tareas. El código se queda como está, y lo que ya está escrito no se traduce."
+      languages:
+        es: "Español"
+        en: "Inglés"
       cancel: "Cancelar"
       save: "Guardar"
       paused: "En pausa."

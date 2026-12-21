@@ -490,6 +490,8 @@ CREATE TABLE public.projects (
     updated_at timestamp(6) without time zone NOT NULL,
     next_number integer DEFAULT 1 NOT NULL,
     archived_at timestamp(6) without time zone,
+    language character varying DEFAULT 'es'::character varying NOT NULL,
+    CONSTRAINT projects_language CHECK (((language)::text = ANY ((ARRAY['es'::character varying, 'en'::character varying])::text[]))),
     CONSTRAINT projects_starting_velocity CHECK (((starting_velocity >= 1) AND (starting_velocity <= 100)))
 );
 
@@ -1536,6 +1538,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261221000000'),
 ('20261219210000'),
 ('20261219200000'),
 ('20261219100000'),

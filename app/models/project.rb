@@ -19,6 +19,12 @@ class Project < ApplicationRecord
   normalizes :name, with: ->(name) { name.squish }
   validates :name, presence: true, length: { maximum: 80 }, uniqueness: { scope: :space_id, case_sensitive: false }
   validates :starting_velocity, numericality: { only_integer: true, in: 1..100 }
+  validates :language, inclusion: { in: Language.codes }
+
+  # What agents follow when they write in this project. A new preference is one more key.
+  def preferences
+    { language: Language.name_of(language) }
+  end
 
   # The repositories as the settings write them, one for each line.
   def repository_lines
