@@ -78,6 +78,9 @@ reads, an image reaches whoever runs its model, with what a photo carries inside
 the board a picture that should not leave your computer. An image over 3.75 MB is too large for a model, and the agent is
 told so.
 
+An agent writes in the language that the settings of the project give, Spanish unless you change it there. Code, commands and
+technical names stay as they are, and changing the language translates nothing that is already on the board.
+
 The board, the notes and the summary name the agent. The model is in the history of each story, as declared, because only the
 agent knows it and nobody can check it.
 

@@ -182,6 +182,25 @@ RSpec.describe "Spaces and projects", type: :request do
     expect(panel_text("Backlog")).to include("Velocidad 9")
   end
 
+  it "starts in Spanish for the agents, and their language is chosen in its settings" do
+    fill_project(new_space: "Casa")
+    project = Project.find_by!(name: "Huerto")
+    get edit_project_path(project)
+    expect(page.at_css("select[name='project[language]'] option[selected]").text).to eq("Español")
+
+    submit(page.at_css("main form"), { _method: "patch", project: { name: "Huerto", starting_velocity: 5, language: "en" } })
+    get edit_project_path(project)
+    expect(page.at_css("select[name='project[language]'] option[selected]").text).to eq("Inglés")
+  end
+
+  it "refuses a language that it does not offer" do
+    project = create_project
+    patch project_path(project), params: { project: { name: project.name, starting_velocity: 5, language: "fr" } }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(project.reload.language).to eq("es")
+  end
+
   describe "the repositories" do
     def save_repositories(project, *written)
       get edit_project_path(project)

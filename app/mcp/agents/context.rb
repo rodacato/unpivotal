@@ -6,7 +6,7 @@ module Agents
     LESSONS = 30
 
     description "Start here. What is being done in one project: its current stories in order, the notes of those in progress, " \
-                "what is blocked, what comes next, and its lessons. Give the repository where you work, or the name of the project."
+                "what is blocked, what comes next, its lessons and its preferences. Give the repository where you work, or the name of the project."
     takes(**PROJECT)
     only_reads
 
@@ -16,6 +16,7 @@ module Agents
       current, backlog = %w[current backlog].map { |list| stories.where(list:).to_a }
       {
         project: { name: project.name, space: project.space.name, repositories: project.repositories.map(&:address).presence, paused: (true if project.paused?) }.compact,
+        preferences: project.preferences,
         you:,
         lessons: lessons_of(project),
         current: with_progress(current),

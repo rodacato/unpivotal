@@ -31,6 +31,15 @@ RSpec.describe "What an agent reads", type: :request do
     expect(said[:instructions]).to include("Work on one story at a time")
   end
 
+  it "gives the preferences of the project, and its instructions say to follow them" do
+    create_project(name: "Tienda", language: "en")
+    said = context(project: "Tienda")
+
+    expect(said[:preferences]).to eq(language: "English")
+    expect(said[:instructions]).to include("follow the preferences of the project")
+    expect(said[:instructions]).not_to include("language that the board already uses")
+  end
+
   it "is the same project from any of its repositories, and names them all" do
     create_project(name: "Tienda", repositories: %w[github.com/nube/web github.com/nube/api github.com/nube/movil])
 

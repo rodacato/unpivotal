@@ -26,12 +26,12 @@ class ProjectsController < ApplicationController
   end
 
   def update
-    written = params.expect(project: %i[name starting_velocity repository_lines repositories_shown])
+    written = params.expect(project: %i[name starting_velocity language repository_lines repositories_shown])
     if written.key?(:repository_lines)
       @project.write_repositories(written[:repository_lines], shown: written[:repositories_shown].to_s)
     end
 
-    if @project.update(written.slice(:name, :starting_velocity))
+    if @project.update(written.slice(:name, :starting_velocity, :language))
       redirect_to @project, status: :see_other
     else
       render :edit, status: :unprocessable_content
