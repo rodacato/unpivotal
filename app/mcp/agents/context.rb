@@ -35,7 +35,12 @@ module Agents
       raise Problem.new(refused.answer.merge(you:))
     end
 
-    def you = { agent: agent.handle, name: agent.name, role: agent.role, reach: reach, can: ("only read and leave notes" if token.only_notes?) }.compact
+    def you = { agent: agent.handle, name: agent.name, role: agent.role, reach: reach, can: (limits unless token.works?) }.compact
+
+    def limits
+      *others, last = [ "read", ("leave notes" if token.leaves_notes?), ("report bugs into the Icebox" if token.reports_bugs?) ].compact
+      "only #{others.empty? ? last : "#{others.join(", ")} and #{last}"}"
+    end
 
     def reach
       return "the whole board" if token.whole_board?

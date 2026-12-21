@@ -16,6 +16,9 @@ module Agents
     private
 
     def change(title:, type:, list:, points: nil, description: "", **where)
+      # A token that only reports bugs leaves them where the owner decides what comes of them.
+      problem("Your token only reports bugs, into the Icebox. Ask the owner for anything else.") unless token.works? || (type == "bug" && list == "icebox")
+
       project = find_project(**where)
       case UseCases::Create.new.call(project.id, title:, type:, panel: list, points:, description:, actor:)
       in Success(event) then Card.brief(event.story, token:)

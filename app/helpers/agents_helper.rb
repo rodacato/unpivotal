@@ -15,7 +15,14 @@ module AgentsHelper
   end
 
   # What one token opens, as the list of tokens says it.
-  def token_reach(token) = [ token_place(token), (t("agents.show.only_notes") if token.only_notes?) ].compact.join(", ")
+  def token_reach(token) = [ token_place(token), token_can(token) ].compact.join(", ")
+
+  # Nothing for a token that works stories, which is what an agent does.
+  def token_can(token)
+    return if token.works?
+
+    t("agents.show.only", what: [ t("agents.show.can.read"), *(AgentToken::CAN & token.can).map { |can| t("agents.show.can.#{can}") } ].to_sentence)
+  end
 
   def token_place(token)
     return "todo el tablero" if token.whole_board?
@@ -35,10 +42,8 @@ module AgentsHelper
     )
   end
 
-  # What a token can do. A refused one keeps what was chosen.
-  def does_options(token = nil)
-    options_for_select([ [ t("agents.show.does_everything"), "everything" ], [ t("agents.show.does_notes"), "notes" ] ], token&.only_notes? ? "notes" : "everything")
-  end
+  # What a new token can do, marked: work stories, as an agent does. A refused one keeps what was chosen.
+  def can_marked?(token, can) = token ? token.can.include?(can) : can == "work"
 
   # Where the guide says to keep the token of an agent, so that two of them fit in one computer.
   def token_variable(agent) = "UNPIVOTAL_TOKEN_#{agent.handle.upcase.tr("-", "_")}"

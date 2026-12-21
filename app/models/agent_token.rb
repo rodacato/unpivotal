@@ -6,8 +6,12 @@ class AgentToken < ApplicationRecord
   # Neither of them is the whole board. A scope is chosen once: to widen it, the owner creates another token.
   belongs_to :space, optional: true
   belongs_to :project, optional: true
-  # only_notes is chosen once too: such a token reads and leaves notes, and nothing else.
-  attr_readonly :space_id, :project_id, :only_notes
+  # What it can do is chosen once too. Every token reads; can adds notes, bugs (stories of type bug, into the Icebox)
+  # or work, which is all that an agent does. only_notes is kept for the previous version, which reads it alone.
+  CAN = %w[notes bugs work].freeze
+  attr_readonly :space_id, :project_id, :only_notes, :can
+
+  before_create { self.only_notes = !works? }
 
   scope :live, -> { where(revoked_at: nil) }
 
@@ -18,9 +22,14 @@ class AgentToken < ApplicationRecord
   # The token that was just created, and the only time that its text can be read.
   attr_reader :text
 
-  def self.issue(agent, computer:, space: nil, project: nil, only_notes: false)
-    agent.tokens.build(computer:, space:, project:, only_notes:).tap { |token| token.write_text && token.save }
+  def self.issue(agent, computer:, space: nil, project: nil, can: %w[work])
+    agent.tokens.build(computer:, space:, project:, can: CAN & can).tap { |token| token.write_text && token.save }
   end
+
+  # Work includes everything else, so such a token is a whole agent.
+  def works? = can.include?("work")
+  def leaves_notes? = works? || can.include?("notes")
+  def reports_bugs? = works? || can.include?("bugs")
 
   # The one that a text opens, unless it was revoked or its agent is off.
   def self.opened_by(text)

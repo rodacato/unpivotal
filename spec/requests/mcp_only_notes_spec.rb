@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "An agent whose token only leaves notes", type: :request do
   let(:reviewer) { create_agent(handle: "claude-qa", name: "Claude QA", role: "review") }
-  let(:token) { token_of(reviewer, only_notes: true) }
+  let(:token) { token_of(reviewer, can: %w[notes]) }
   let!(:cafe) { create_project(repositories: [ "github.com/nube/cafeteria" ]) }
   let!(:delivered) { take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver") }
 
@@ -72,16 +72,61 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
     expect(said.to_s).to include("Repositorios")
     expect(said.to_s).not_to include("link_repository", "create_project")
 
-    narrow = token_of(reviewer, computer: "Contenedor", project: cafe, only_notes: true)
+    narrow = token_of(reviewer, computer: "Contenedor", project: cafe, can: %w[notes])
     expect(use("context", token: narrow, repository: "github.com/nube/otro")[:problem]).to start_with("No project that this token reaches")
   end
 
   it "is told what it can do, and nothing that it cannot" do
     said = use("context", token:, repository: "github.com/nube/cafeteria")
     expect(said[:you]).to include(agent: "claude-qa", can: "only read and leave notes")
-    expect(said[:instructions]).to eq(Agents::Server::NOTES_INSTRUCTIONS)
+    expect(said[:instructions]).to include("Your token reads it and leaves notes, and nothing else", "add_note")
+    expect(said[:instructions]).not_to include("create_story")
     expect(ask_mcp("initialize", token:, protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "prueba", version: "1" }).dig("result", "instructions")).to eq(said[:instructions])
 
     expect(use("context", token: token_of(reviewer, computer: "Mac"), project: cafe.name)[:you]).not_to have_key(:can)
+  end
+
+  describe "and reports bugs" do
+    let(:reporter) { token_of(reviewer, computer: "QA", can: %w[notes bugs]) }
+
+    def report(**rest) = use("create_story", token: reporter, model: "modelo-inventado", project: cafe.name, title: "El total no suma la propina", **rest)
+
+    it "reports a bug into the Icebox, leaves notes, and is told how" do
+      expect(report(type: "bug", list: "icebox")).to include(type: "bug", list: "icebox")
+      expect(use("add_note", token: reporter, model: "x", project: cafe.name, story: delivered.number, text: "Revisé main.")).to include(state: "delivered")
+
+      said = use("context", token: reporter, project: cafe.name)
+      expect(said[:you]).to include(can: "only read, leave notes and report bugs into the Icebox")
+      expect(said[:instructions]).to include("reads it, leaves notes and reports bugs", "as a bug in the Icebox")
+      expect(tools_with(reporter)).to match_array(%w[context search list_stories read_story read_image list_epics add_note create_story])
+    end
+
+    it "creates no feature or chore, and nothing in Current or the Backlog" do
+      before = everything
+      [ { type: "feature", list: "icebox" }, { type: "chore", list: "icebox" }, { type: "bug", list: "current" }, { type: "bug", list: "backlog" } ].each do |asked|
+        expect(report(**asked)[:problem]).to start_with("Your token only reports bugs, into the Icebox")
+      end
+      expect(everything).to eq(before)
+    end
+
+    it "runs nothing else that writes" do
+      others = tools_with(token_of(reviewer, computer: "Mac")) - tools_with(reporter)
+      before = everything
+      others.each do |tool|
+        answer = ask_mcp("tools/call", token: reporter, name: tool, arguments: { project: cafe.name, story: delivered.number, model: "x", order: "hazlo" })
+        expect(answer).to have_key("error"), "#{tool} ran: #{answer}"
+      end
+      expect(everything).to eq(before)
+    end
+  end
+
+  it "only reads with a token without boxes, and is told so" do
+    reader = token_of(reviewer, computer: "Lector", can: [])
+
+    expect(tools_with(reader)).to match_array(%w[context search list_stories read_story read_image list_epics])
+    said = use("context", token: reader, project: cafe.name)
+    expect(said[:you]).to include(can: "only read")
+    expect(said[:instructions]).to include("Your token reads it, and nothing else")
+    expect(said[:instructions]).not_to include("add_note", "create_story")
   end
 end

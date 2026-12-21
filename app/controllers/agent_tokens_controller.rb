@@ -2,7 +2,7 @@ class AgentTokensController < ApplicationController
   # Answers with the page instead of going to it, because the text of the token is kept nowhere to be shown later.
   def create
     @agent = Agent.find(params[:agent_id])
-    @token = AgentToken.issue(@agent, computer: params[:computer].to_s, only_notes: only_notes?, **reach)
+    @token = AgentToken.issue(@agent, computer: params[:computer].to_s, can:, **reach)
     response.headers["Cache-Control"] = "no-store"
     render "agents/show", status: @token.persisted? ? :created : :unprocessable_content
   end
@@ -26,12 +26,12 @@ class AgentTokensController < ApplicationController
     end
   end
 
-  # As with reach, what cannot be read is refused, never taken as everything.
-  def only_notes?
-    case params.fetch(:does)
-    when "everything" then false
-    when "notes" then true
-    else raise ActionController::BadRequest, "does"
-    end
+  # The boxes that were marked. The form always sends the list, empty when none was, so a request without it, or with a
+  # value it does not know, is refused instead of taken as anything.
+  def can
+    marked = params.fetch(:can)
+    raise ActionController::BadRequest, "can" unless marked.is_a?(Array) && (marked - [ "" ] - AgentToken::CAN).empty?
+
+    marked - [ "" ]
   end
 end

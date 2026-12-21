@@ -64,6 +64,11 @@ role gives no permission. The owner chooses it when creating the token, as with 
 so a new one stays out until somebody adds it. Refusing the words of the owner was not enough: an agent accepts a chore by finishing it.
 The app does not know what a reviewer or a product owner is. What such an agent looks at is in its own instructions, outside the app.
 
+Amended on 2026-12-22: the choice became boxes, still chosen once. Every token reads; it can also leave notes, report bugs (a story of
+type bug, into the Icebox only) or work stories, which is all that an agent does. A reviewer that found a bug outside the story it
+reviewed could only propose it to the owner. Each box adds its own tools to the closed list. `only_notes` is still written, true for
+any token that cannot work stories, so going back to the previous version leaves those tokens with notes at most.
+
 ## Consequences
 
 - What an agent reads reaches the company that runs its model, also from Empleo. The owner decided it for every space and
