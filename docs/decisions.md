@@ -2,6 +2,15 @@
 
 Calls the owner made after consulting the [panel](EXPERTS.md), too small for an ADR. Newest first.
 
+## 2026-12-21 — Current is ordered by state, as in Tracker
+
+- **Decided:** in Current the state comes first (Accepted, Delivered, Finished, Started, Unstarted) and the owner's order
+  holds within each state. The owner said: "esa regla es cuando se hace drag and drop pero el status de la tarea
+  deberia tener prioridad en el ordenamiento como las dos apps que te menciono pivotal y lite tracker".
+- **Rejected:** sorting only on screen, which would let Subir and Bajar swap a story with a neighbour that is not shown
+  beside it. The stored order is grouped instead, and a migration groups the Current of every project once.
+- **Revisit if:** a story has to stay above others of a more advanced state.
+
 ## 2026-12-21 — A Cycle and Review page of its own, built now
 
 - **Decided:** a page of its own for cycle times and review, over one project, one space or all, as phase 6.

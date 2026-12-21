@@ -54,8 +54,11 @@ Status and panel names stay in English in the interface.
    only during its own iteration.
 6. A feature needs an estimate (1, 2, 3, 5, 8) to enter the Backlog or to start. There is
    no 0: work so small is a 1, or a task of another story. A story that got a 0 before keeps it. Bugs and chores carry
-   no points. Starting a story from another list puts it at the top of Current.
-7. A story stays in the list and the place where the owner drops it. An Icebox story also goes to the end of the Backlog
+   no points. Starting a story from another list puts it at the top of the started stories in Current.
+7. A story stays in the list and the place where the owner drops it, except that Current is ordered by state first, as
+   in Tracker: Accepted, Delivered, Finished, Started (a rejected story is Started again) and Unstarted. Within each
+   state the owner's order holds; a state change takes the story to the end of its new state, or to the top of Current's
+   Started when it comes from another list, and a story is dropped only among those of its state. An Icebox story also goes to the end of the Backlog
    with one action. A feature dropped in the plan without points asks for them in that place, and undoing the move returns
    both. Any story that is not accepted can move. One in progress that leaves Current is Unstarted again, and undoing
    returns its state. Type and estimate are frozen once accepted.

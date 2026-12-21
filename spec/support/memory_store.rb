@@ -21,7 +21,8 @@ class MemoryStore
     @waits = {}
     @events = []
     ids = ->(list) { stories.select { |story| story.list == list && !story.archived }.map(&:id) }
-    @lists = Stories::Domain::Lists.new(**%w[icebox current backlog].to_h { |list| [ list.to_sym, ids.(list) ] })
+    states = stories.select { |story| story.list == "current" }.to_h { |story| [ story.id, story.state ] }
+    @lists = Stories::Domain::Lists.new(**%w[icebox current backlog].to_h { |list| [ list.to_sym, ids.(list) ] }, states:)
   end
 
   attr_reader :lists

@@ -22,6 +22,11 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Changed
 
+- Current is ordered by state first, as in Pivotal Tracker: Delivered on top, then Finished, Started and Unstarted, with
+  the owner's order within each. A story that changes state goes to the end of its new group, and dragging moves it only
+  within its group. The deploy runs a migration that groups the Current of every project, keeping the order inside each
+  state.
+
 - An agent takes a story as far as Finished, and delivers only when the owner asks: Delivered means the story shipped in
   a deploy. The server's instructions, the spec and [docs/agents.md](docs/agents.md) say so.
 - An agent that reviews checks everything in Delivered at once, on its own computer with the merged code, and proposes
