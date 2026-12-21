@@ -31,6 +31,42 @@ RSpec.describe "The use cases of Stories, with the database" do
       expect(titles(project, "icebox")).to eq(%w[G F])
     end
 
+    describe "in Current, by state" do
+      # Current from top to bottom: Entregada (delivered), Lista (finished), Empezada (started), Nueva and Otra (unstarted).
+      before do
+        %w[Otra Nueva Empezada Lista Entregada].each { |title| add_story(project, title, panel: "current") }
+        take(story("Empezada"), "start")
+        take(story("Lista"), "start", "finish")
+        take(story("Entregada"), "start", "finish", "deliver")
+      end
+
+      it "starts grouped by state, the most advanced first" do
+        expect(titles(project, "current")).to eq(%w[Entregada Lista Empezada Nueva Otra])
+      end
+
+      it "takes a delivered story above everything not delivered, and below the others delivered" do
+        take(story("Otra"), "start", "finish", "deliver")
+        expect(titles(project, "current")).to eq(%w[Entregada Otra Lista Empezada Nueva])
+      end
+
+      it "takes a rejected story to the end of those started" do
+        take(story("Entregada"), "reject")
+        expect(titles(project, "current")).to eq(%w[Lista Empezada Entregada Nueva Otra])
+      end
+
+      it "puts back an undone change where the story was" do
+        take(story("Nueva"), "start")
+        undo(story("Nueva"))
+        expect(titles(project, "current")).to eq(%w[Entregada Lista Empezada Nueva Otra])
+      end
+
+      it "moves a story only among those of its state" do
+        expect(move("Otra", :top, to: "current")).to be_success
+        expect(titles(project, "current")).to eq(%w[Entregada Lista Empezada Otra Nueva])
+        expect(move("Otra", story("Entregada").id, to: "current")).to refused(:already_there)
+      end
+    end
+
     it "writes nothing when the story is already there" do
       before = Event.count
       results = [ move("A", :top), move("B", story("A").id), move("C", :end) ]

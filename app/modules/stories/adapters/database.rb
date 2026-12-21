@@ -274,8 +274,10 @@ module Stories
       end
 
       def lists_of(project)
-        ids = project.stories.kept.in_order.pluck(:list, :id).group_by(&:first).transform_values { |rows| rows.map(&:last) }
-        Domain::Lists.new(**ids.symbolize_keys)
+        rows = project.stories.kept.in_order.pluck(:list, :id, :state)
+        ids = rows.group_by(&:first).transform_values { |same| same.map { |row| row[1] } }
+        states = rows.select { |list, _, _| list == "current" }.to_h { |_, id, state| [ id, state ] }
+        Domain::Lists.new(**ids.symbolize_keys, states:)
       end
 
       # At either end only this story is written. In between, the whole list is numbered again.

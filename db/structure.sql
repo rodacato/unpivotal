@@ -1540,6 +1540,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261222100000'),
 ('20261222000000'),
 ('20261221000000'),
 ('20261219210000'),

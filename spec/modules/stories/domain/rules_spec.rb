@@ -111,8 +111,8 @@ RSpec.describe Stories::Domain::Rules do
       end
     end
 
-    it "leaves a story of Current where it is" do
-      expect(described_class.start(story(list: "current")).place).to be_nil
+    it "takes a story of Current to the end of those started" do
+      expect(described_class.start(story(list: "current")).place).to eq(:end)
     end
 
     it "needs an estimate for a feature, and none for a bug or a chore" do

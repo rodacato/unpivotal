@@ -45,7 +45,7 @@ module Stories
         return Refusal.new(:blocked) if story.blocked
         return Refusal.new(:needs_estimate) if story.unestimated?
 
-        Change.new(story: story.with(state: "started", list: "current"), event: "started", place: (:top unless story.list == "current"))
+        Change.new(story: story.with(state: "started", list: "current"), event: "started", place: story.list == "current" ? :end : :top)
       end
 
       # Open tasks ask once (rule 8). Only the owner answers, so an agent is told why and finishes nothing.
@@ -55,14 +55,14 @@ module Stories
         return Refusal.new(:tasks_open) if open_tasks.positive? && !(despite_open_tasks && actor.owner?)
         return finished_chore(story, actor:, today:) if story.chore?
 
-        Change.new(story: story.with(state: "finished", rejection_reason: nil), event: "finished")
+        Change.new(story: story.with(state: "finished", rejection_reason: nil), event: "finished", place: :end)
       end
 
       def deliver(story)
         return Refusal.new(:archived) if story.archived
         return Refusal.new(:wrong_state) unless story.state == "finished"
 
-        Change.new(story: story.with(state: "delivered"), event: "delivered")
+        Change.new(story: story.with(state: "delivered"), event: "delivered", place: :end)
       end
 
       def accept(story, actor:, today:)
@@ -80,7 +80,7 @@ module Stories
         return Refusal.new(:only_the_owner_rejects) unless actor.decides?
         return Refusal.new(:reason_missing) if Texts.blank?(reason)
 
-        Change.new(story: story.with(state: "started", rejection_reason: reason.strip), event: "rejected")
+        Change.new(story: story.with(state: "started", rejection_reason: reason.strip), event: "rejected", place: :end)
       end
 
       # An agent gives the first points on its own. Changing them is a decision of the owner.
@@ -223,7 +223,9 @@ module Stories
 
         before = story.with(**facts_before(event))
         before = before.with(release_on: nil) unless before.release?
-        Change.new(story: before, event: "undone", place: place_before(event, before, lists))
+        # A change told before Current was ordered by state has no place, and the story still has to rejoin its group.
+        regroup = (:end if before.list == "current" && before.state != story.state)
+        Change.new(story: before, event: "undone", place: place_before(event, before, lists) || regroup)
       end
 
       def facts_before(event)
@@ -248,7 +250,7 @@ module Stories
 
       def accepted(story, today:)
         Change.new(story: story.with(state: "accepted", accepted_on: today, rejection_reason: nil, list: "current"),
-                   event: "accepted", place: (:top unless story.list == "current"))
+                   event: "accepted", place: story.list == "current" ? :end : :top)
       end
       private_class_method :finished_chore, :accepted, :facts_before, :place_before, :waits_for?
     end
