@@ -315,10 +315,10 @@ RSpec.describe "What an agent writes", type: :request do
     expect(Project.exists?(name: "Otro")).to be(false)
   end
 
-  it "does not take an address that is empty once it is normalized, to read or to link" do
+  it "does not take what is not an address, to read or to link, and offers no project with it" do
     create_project(name: "Proyecto secreto", space: "Empleo")
 
-    [ "/", "https://", ".git", "git@", ".git.git" ].each do |nothing|
+    [ "/", "https://", ".git", "git@", ".git.git", "no es una url", "github.com/nube", "cafeteria" ].each do |nothing|
       expect(use("context", token:, repository: nothing).except(:you)).to eq(problem: "That is not the address of a repository. Give the URL of the git remote.")
       expect(write("link_repository", project: "Proyecto secreto", repository: nothing, order: "x")[:problem]).to start_with("That is not the address")
     end
