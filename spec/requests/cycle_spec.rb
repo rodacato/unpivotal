@@ -1,0 +1,82 @@
+require "rails_helper"
+
+RSpec.describe "Cycle y Review", type: :request do
+  let(:monday) { Time.zone.local(2026, 12, 7, 9) }
+  let(:cafe) { create_project }
+  let(:garden) { create_project(name: "Huerto", space: "Personal") }
+
+  before do
+    create_owner
+    travel_to BoardHelper::THURSDAY
+    log_in
+  end
+
+  def week_row(dates) = page.css(".cycle-table tbody tr").find { |row| row.at_css("th").text.squish == dates }.css("td").map { |cell| cell.text.squish }
+  def slowest = page.css("section[aria-labelledby='cycle-slowest'] tbody tr").map { |row| row.at_css("th a").text.squish }
+
+  def last_event_of(story) = Event.where(story_id: story.id).order(:id).last
+
+  # Three stories of this week: one plain, one whose first delivery was undone, and one archived while it waited.
+  def seed_week
+    plain = take(add_story(cafe, "Pagar con tarjeta guardada"), "start", now: monday)
+    take(plain, "finish", "deliver", now: monday + 6.hours)
+    take(plain, "accept", now: monday + 30.hours)
+
+    undone = take(add_story(cafe, "Repetir el último pedido"), "start", now: monday)
+    take(undone, "finish", "deliver", now: monday + 3.hours)
+    run(:Undo, last_event_of(undone).id, now: monday + 3.5.hours).value!
+    take(undone, "deliver", now: monday + 48.hours)
+    take(undone, "accept", now: monday + 49.hours)
+
+    archived = take(add_story(garden, "Regar por sectores"), "start", now: monday)
+    take(archived, "finish", "deliver", now: monday + 2.hours)
+    run(:Archive, archived.id, now: monday + 3.hours).value!
+    run(:Restore, archived.id, now: monday + 51.hours).value!
+    take(archived, "accept", now: monday + 52.hours)
+  end
+
+  it "gives the median of each stage of the week, leaving out what was undone and the time archived" do
+    seed_week
+    get cycle_path
+
+    expect(week_row("7–13 dic")).to eq([ "6 h 3 historias", "2 h 3 historias", "—" ])
+    expect(week_row("30 nov–6 dic")).to eq(%w[— — —])
+  end
+
+  it "lists the slowest stories first, with their time in each stage" do
+    seed_week
+    get cycle_path
+
+    expect(slowest).to eq([ "#2Repetir el último pedido", "#1Pagar con tarjeta guardada", "#1Regar por sectores" ])
+    expect(page.at_css("section[aria-labelledby='cycle-slowest'] tbody tr").css("td").map(&:text)).to eq([ "2 d", "1 h", "—", "0" ])
+  end
+
+  it "measures a rejected story until it is delivered again, and counts its rejects" do
+    story = take(add_story(cafe), "start", now: monday)
+    take(story, "finish", "deliver", now: monday + 1.hour)
+    take(story, "reject", now: monday + 2.hours)
+    take(story, "finish", "deliver", now: monday + 7.hours)
+    get cycle_path
+
+    expect(week_row("7–13 dic").last).to eq("5 h 1 historia")
+    expect(page.at_css("section[aria-labelledby='cycle-slowest'] tbody tr").css("td").map(&:text).last).to eq("1")
+  end
+
+  it "narrows to a space, and to one project" do
+    seed_week
+    get cycle_path(space_id: garden.space.id)
+    expect(slowest).to eq([ "#1Regar por sectores" ])
+
+    get cycle_path(project_id: cafe.id)
+    expect(slowest).to eq([ "#2Repetir el último pedido", "#1Pagar con tarjeta guardada" ])
+    expect(page.at_css(".strip strong").text).to eq("Cafetería Nube")
+  end
+
+  it "is a view of My work, and says what fills it while it is empty" do
+    get root_path
+    get page.at_css("a[aria-label='Cycle y Review']")["href"]
+
+    expect(page.at_css(".sidebar a[aria-current='page']")["aria-label"]).to eq("Cycle y Review")
+    expect(page.at_css(".panel-empty").text).to include("ninguna historia terminó una etapa")
+  end
+end

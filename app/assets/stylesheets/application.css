@@ -436,6 +436,28 @@ p.panel-empty { display: block; }
 .period-fact { text-align: right; color: var(--text-secondary); font-weight: 500; }
 .period-days .period { padding-left: 28px; }
 
+/* Cycle y Review */
+
+.cycle { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.cycle .panel-body { overflow-x: auto; }
+.cycle-filter { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.cycle-project { width: auto; max-width: 260px; height: 28px; padding: 0 8px; font-size: 12px; }
+.cycle-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cycle-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.cycle-table thead th { color: var(--text-secondary); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cycle-table tbody th { font-weight: 500; }
+.cycle-table tbody th .secondary { display: block; font-size: 12px; }
+.cycle-table .number { margin-right: 6px; color: var(--text-secondary); font-size: 11.5px; }
+.cycle-table td { width: 18%; }
+.cycle-table td:last-child:not(:has(.cycle-bar)) { width: 8%; }
+.cycle-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cycle-value + .secondary { margin-left: 6px; font-size: 12px; }
+.cycle-bar { display: block; width: 100%; height: 6px; margin-bottom: 5px; background: var(--chip); }
+.cycle-bar rect { fill: var(--points-choice); }
+/* A week without the stage keeps the bar's room, so its dash sits level with the others. */
+.cycle-bar[hidden] { visibility: hidden; }
+.cycle-help { padding: 9px 12px; }
+
 .project-band { border-bottom: 1px solid var(--page); }
 .project-band a { color: #fff; }
 

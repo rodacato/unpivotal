@@ -13,6 +13,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - Each project says in its settings in which language agents write its titles, descriptions, notes and tasks, and
   `context` gives it in `preferences`. A new project starts in Spanish; one that exists takes the language that most of
   its stories use, and Spanish when that cannot be told.
+- **Cycle y Review,** a view of My work over one project, one space or all: the median time of each stage in the last six
+  weeks (Started to Delivered, Delivered to the owner's decision, Rejected to a new delivery), and the slowest stories
+  with their rejects. What was undone does not count, nor the time a story was archived.
 
 ### Changed
 

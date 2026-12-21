@@ -20,7 +20,7 @@ module ApplicationHelper
   end
 
   def in_my_work?
-    %w[home side_by_sides summaries settings spaces agents agent_tokens searches].include?(controller_name)
+    %w[home side_by_sides summaries cycles settings spaces agents agent_tokens searches].include?(controller_name)
   end
 
   # A space or an agent that could not be saved is drawn from its own address.
@@ -35,6 +35,7 @@ module ApplicationHelper
     when "summaries" then summary_path(options.merge(day: params[:day], week: params[:week]).compact)
     when "searches" then search_path(options.compact)
     when "side_by_sides" then side_by_side_path(options.compact)
+    when "cycles" then cycle_path(options.compact)
     else root_path(options.compact)
     end
   end

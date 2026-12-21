@@ -9,6 +9,7 @@ Rails.application.routes.draw do
 
   resource :search, only: %i[show create]
   resource :summary, only: :show
+  resource :cycle, only: :show
 
   resources :projects, except: %i[index destroy] do
     resources :panels, only: :update

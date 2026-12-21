@@ -498,6 +498,28 @@ es:
     format: "%{attribute} %{message}."
     messages:
       blank: "no puede quedar vacío"
+  cycles:
+    show:
+      title: "Cycle y Review"
+      all_spaces: "Todos los espacios"
+      read_only: "solo lectura"
+      weeks: "Cuánto tarda cada etapa"
+      project: "Proyecto"
+      all_projects: "Todos los proyectos"
+      show: "Ver"
+      week: "Semana"
+      stages:
+        started: "Started → Delivered"
+        review: "Delivered → tu decisión"
+        comeback: "Rejected → nueva entrega"
+      count:
+        one: "1 historia"
+        other: "%{count} historias"
+      medians_help: "La mediana de cada semana, contada en la semana en que terminó la etapa. Lo deshecho no cuenta, y tampoco el tiempo archivada. Incluye noches, fines de semana y pausas entre sesiones."
+      slowest: "Las más lentas"
+      story: "Historia"
+      rejections: "Rechazos"
+      empty: "En estas seis semanas ninguna historia terminó una etapa. Aquí aparecen cuando una llega a Delivered."
   home:
     project:
       no_recent_pace: "Sin ritmo reciente"
@@ -529,6 +551,7 @@ es:
       to_do: "Qué me toca"
       side_by_side: "Lado a lado"
       summary: "Resumen"
+      cycle: "Cycle y Review"
       space: "Espacio"
       all: "Todos"
       new_space: "+ Nuevo espacio"
