@@ -126,9 +126,11 @@ class Board
     by_id.fetch(facts.id)
   end
 
-  # Where a story lands one place up and one place down. Nil at either end.
+  # Where a story lands one place up and one place down. Nil at either end, which in Current is the end of its state.
   def places_around(story)
-    ids = facts_in(story.list).reject(&:accepted?).map(&:id)
+    peers = facts_in(story.list).reject(&:accepted?)
+    peers = peers.select { |other| other.state == story.state } if story.list == "current"
+    ids = peers.map(&:id)
     index = ids.index(story.id) or return {}
 
     { up: (index > 1 ? ids[index - 2] : :top if index.positive?), down: ids[index + 1] }.compact

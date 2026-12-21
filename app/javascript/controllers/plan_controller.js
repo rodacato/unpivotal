@@ -4,6 +4,9 @@ import { focusAfterVisit } from "keyboard"
 
 const LIFT = 5 // pixels that tell a drag from a click
 const EDGE = 48 // pixels from the edge of a panel where it starts to scroll
+// The order of Current, as Stories::Domain::Lists::STATE_ORDER keeps it. A story from another list arrives unstarted.
+const STATE_ORDER = ["accepted", "delivered", "finished", "started", "unstarted"]
+const rankOf = (row) => STATE_ORDER.indexOf(row.dataset.state ?? "unstarted")
 
 // Moves a story with the mouse. A copy follows the pointer while the row itself opens the gap where it would land, and
 // there it stays while the server answers. The Lugar line does the same from the keyboard.
@@ -69,11 +72,18 @@ export default class extends Controller {
     const panel = document.elementFromPoint(this.pointer.x, this.pointer.y)?.closest("[data-list]")
     if (!panel) return this.putBack()
 
-    const rows = this.rowsOf(panel).filter((row) => row !== this.row)
+    const rows = this.peersOf(panel, this.row).filter((row) => row !== this.row)
     const next = rows.find((row) => this.pointer.y < row.getBoundingClientRect().top + row.offsetHeight / 2)
     const last = rows.at(-1)
     if (next) next.before(this.row)
     else if (last) this.endOf(last).after(this.row)
+    else this.intoEmptyGroup(panel)
+  }
+
+  // No story of its state is in the panel: it goes where that state begins, before the first of a later one.
+  intoEmptyGroup(panel) {
+    const later = this.rowsOf(panel).find((row) => row !== this.row && rankOf(row) > rankOf(this.row))
+    if (later) later.before(this.row)
     else this.bodyOf(panel).insertBefore(this.row, this.bodyOf(panel).querySelector(".panel-empty, .week-fill"))
   }
 
@@ -153,7 +163,7 @@ export default class extends Controller {
   }
 
   carry(row, step) {
-    const rows = this.rowsOf(row.closest("[data-list]"))
+    const rows = this.peersOf(row.closest("[data-list]"), row)
     const other = rows[rows.indexOf(row) + step]
     if (!other) return
 
@@ -279,6 +289,12 @@ export default class extends Controller {
 
   rowsOf(panel) {
     return [...panel.querySelectorAll("[data-story]")]
+  }
+
+  // Current is ordered by state, so a story moves only among those of its own state there.
+  peersOf(panel, row) {
+    const rows = this.rowsOf(panel)
+    return panel.dataset.list === "current" ? rows.filter((other) => rankOf(other) === rankOf(row)) : rows
   }
 
   bodyOf(panel) {
