@@ -187,7 +187,9 @@ What is built differs from the images on purpose in this:
 its header narrows it to one project. Panels in one column, each with its whole height, and the page scrolls: what
 waits for the owner's decision in Delivered, the oldest first, with the result of its review; what is Finished and
 waits for a deploy, only when there is some; the median of each stage for the last six weeks, with a bar measured
-against the longest of its column; and the slowest stories with their time in each stage and their rejects. Bars are
+against the longest of its column; what each agent and declared model delivered, was rejected and passed at the
+first try, ordered by name so it never reads as a ranking; and the slowest stories with their time in each stage and
+their rejects. Bars are
 SVG, like the pace, because the page allows no inline style.
 
 The import has no image. It has two pages: one to choose the file, and one that says what would enter before saving it.

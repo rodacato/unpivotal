@@ -108,6 +108,39 @@
     </div>
   </section>
 
+  <section class="panel" aria-labelledby="cycle-agents">
+    <div class="panel-head"><h2 class="panel-title" id="cycle-agents"><%= t(".agents") %></h2></div>
+    <div class="panel-body">
+      <% if @page.agents.empty? %>
+        <p class="panel-empty"><%= t(".no_agents") %></p>
+      <% else %>
+        <table class="cycle-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= t(".agent") %></th>
+              <th scope="col"><%= t(".model") %></th>
+              <th scope="col"><%= t(".delivered_count") %></th>
+              <th scope="col"><%= t(".rejected_count") %></th>
+              <th scope="col"><%= t(".first_time") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @page.agents.each do |tally| %>
+              <tr>
+                <th scope="row"><%= tally.name || tally.handle %></th>
+                <td><%= tally.model || t(".no_model") %></td>
+                <td class="cycle-value"><%= tally.delivered %></td>
+                <td class="cycle-value"><%= tally.rejected %></td>
+                <td class="cycle-value"><%= tally.first_time %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+      <p class="cycle-help help"><%= t(".agents_help") %></p>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="cycle-slowest">
     <div class="panel-head"><h2 class="panel-title" id="cycle-slowest"><%= t(".slowest") %></h2></div>
     <div class="panel-body">
