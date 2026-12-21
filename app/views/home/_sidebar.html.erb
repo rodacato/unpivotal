@@ -3,7 +3,8 @@
   <nav aria-label="<%= t(".my_work") %>">
     <% space = { space_id: @space&.id }.compact %>
     <% { t(".to_do") => [ "inbox", root_path(space), controller_name == "home" ], t(".side_by_side") => [ "columns", side_by_side_path(space), controller_name == "side_by_sides" ],
-         t(".summary") => [ "summary", summary_path(space), controller_name == "summaries" ] }.each do |name, (drawing, path, here)| %>
+         t(".summary") => [ "summary", summary_path(space), controller_name == "summaries" ],
+         t(".cycle") => [ "clock", cycle_path(space), controller_name == "cycles" ] }.each do |name, (drawing, path, here)| %>
       <%= link_to path, class: "sidebar-item", title: name, "aria-label": name, "aria-current": ("page" if here) do %>
         <%= icon drawing %><span class="sidebar-name"><%= name %></span>
       <% end %>

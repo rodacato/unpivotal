@@ -183,6 +183,11 @@ What is built differs from the images on purpose in this:
 - After a move, the notice keeps the list the story went to ("pasó al Backlog") and adds which others changed iteration.
   The rows mark both, and the board shows the iteration the story landed in.
 
+**Cycle y Review** has no image. It is a view of My work, after the summary, so the sidebar picks its space; a list in
+its header narrows it to one project. Two tables in one column: the median of each stage for the last six weeks, with a
+bar measured against the longest of its column, and the slowest stories with their time in each stage and their rejects.
+Bars are SVG, like the pace, because the page allows no inline style.
+
 The import has no image. It has two pages: one to choose the file, and one that says what would enter before saving it.
 
 **Ajustes del proyecto** and the import have no image either. Both use a wide form panel, up to 930 px at the left: names in

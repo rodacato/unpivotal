@@ -29,11 +29,11 @@ module Journal
       end
       private_class_method :reopened_in
 
+      # The events of one story that an undo took back.
       def undone_in(events)
         events.reject { |event| NEVER_UNDONE.include?(event.kind) }
               .each_cons(2).filter_map { |event, following| event if following.kind == "undone" }
       end
-      private_class_method :undone_in
     end
   end
 end
