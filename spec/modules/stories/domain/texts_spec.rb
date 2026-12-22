@@ -51,6 +51,26 @@ RSpec.describe Stories::Domain::Texts do
     expect(described_class.note("\u00A0\n")).to refused(:note_missing)
   end
 
+  it "takes a title of 250 characters, a description and a note of 20,000, and refuses one more" do
+    expect(edit("a" * 250, field: "title").text.length).to eq(250)
+    expect(edit("a" * 251, field: "title")).to refused(:title_too_long)
+    expect(edit("a" * 20_000, field: "description").text.length).to eq(20_000)
+    expect(edit("a" * 20_001, field: "description")).to refused(:description_too_long)
+    expect(described_class.note("a" * 20_000).text.length).to eq(20_000)
+    expect(described_class.note("a" * 20_001)).to refused(:note_too_long)
+  end
+
+  it "measures a note after taking away the spaces at its ends" do
+    expect(described_class.note("#{"a" * 20_000}\n\n  ").text.length).to eq(20_000)
+  end
+
+  it "leaves alone a description saved longer than the limit, until it changes" do
+    long = "a" * 30_000
+
+    expect(edit(long, saved: long, was: long, field: "description")).to have_attributes(text: long, told: false)
+    expect(edit("#{long}b", saved: long, was: long, field: "description")).to refused(:description_too_long)
+  end
+
   it "keeps the result of a review, and takes no result that it does not know" do
     expect(described_class.note("Revisé el PR 12.", review: "fails").review).to eq("fails")
     expect(described_class.note("Revisé el PR 12.", review: "approved")).to refused(:unknown_review)

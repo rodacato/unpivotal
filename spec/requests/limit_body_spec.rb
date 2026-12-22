@@ -36,15 +36,29 @@ RSpec.describe "A body that is too large", type: :request do
     expect { post imports_path, params: field, headers: { "Content-Type" => "multipart/form-data; boundary=x" } }.to raise_error(Rack::Multipart::Error, /limit/i)
   end
 
-  it "leaves room to correct a long text, which travels twice, and for a long note" do
+  it "leaves room to shorten a text saved longer than the limit, which travels twice, and for the longest note" do
     create_owner
     log_in
     long = "á" * 100_000
-    story = add_story(create_project, description: long)
-    patch story_path(story), params: { field: "description", text: long.chop, was: long }.to_json, headers: { "Content-Type" => "application/json" }
-    post story_notes_path(story), params: { body: long }
+    story = add_story(create_project)
+    story.update_columns(description: long)
+    patch story_path(story), params: { field: "description", text: long[0, 20_000], was: long }.to_json, headers: { "Content-Type" => "application/json" }
+    post story_notes_path(story), params: { body: "á" * 20_000 }
 
-    expect(story.reload.description.size).to eq(99_999)
-    expect(story.notes.first.body.size).to eq(100_000)
+    expect(story.reload.description.size).to eq(20_000)
+    expect(story.notes.first.body.size).to eq(20_000)
+  end
+
+  it "refuses from the page a note or a description that is too long, says the limit, and saves nothing" do
+    create_owner
+    log_in
+    story = add_story(create_project, description: "Uno")
+    patch story_path(story), params: { field: "description", text: "a" * 20_001, was: "Uno" }.to_json, headers: { "Content-Type" => "application/json" }
+    expect(response.parsed_body["message"]).to include("20,000")
+
+    post story_notes_path(story), params: { body: "a" * 20_001 }
+    follow_redirect!
+    expect(page.text).to include("La nota pasa de 20,000 caracteres")
+    expect([ story.reload.description, story.notes.count ]).to eq([ "Uno", 0 ])
   end
 end
