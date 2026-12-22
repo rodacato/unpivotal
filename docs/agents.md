@@ -54,8 +54,9 @@ One session writes the code and another reviews it, and the history tells them a
    ```
 
 3. Ask it which agent it entered as. It has to say `claude-qa`.
-4. The first agent takes the story to Finished: its pull request exists, open or merged. You merge when it suits you, and when you
-   deploy you deliver the Finished stories that go in that deploy, yourself or by asking an agent. The second one checks what is
+4. The first agent takes the story to Finished: its pull request exists, open or merged, and its link is in the story
+   (`link_pull_request`). You merge when it suits you, and when you deploy you deliver the Finished stories that go in that
+   deploy, yourself or by asking an agent. The second one checks what is
    Delivered, however it got there, on its own computer with the merged code and invented data, never on production. It leaves a note
    in each story, with its result (`passes`, `fails` or `incomplete`), and reports each bug it found outside them into the Icebox.
    Cycle y Review lists what waits in Delivered with that result, and the row of each story says it too. You read the notes, and

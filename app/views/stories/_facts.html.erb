@@ -1,5 +1,5 @@
-<%# Detalles on the page: one line with the type as one control, the points and the epic. The date of a release goes
-    under it. The open story has them in its box instead (_open_facts). %>
+<%# Detalles on the page: one line with the type as one control, the points and the epic. The date of a release, or
+    the link to the pull request of any other story, goes under it. The open story has them in its box (_open_facts). %>
 <div class="story-data">
   <%= render "stories/type", story:, record: %>
   <% if story.feature? || @state.choosing_points?(story) %>
@@ -13,5 +13,10 @@
   <div class="fact">
     <%= label_tag "release-on-#{story.id}", t(".date"), class: "label" %>
     <div><%= render "stories/release_date", story:, record: %></div>
+  </div>
+<% else %>
+  <div class="fact">
+    <%= label_tag "pull-request-#{story.id}", t("stories.open_facts.pull_request"), class: "label" %>
+    <%= render "stories/pull_request", story:, record: %>
   </div>
 <% end %>

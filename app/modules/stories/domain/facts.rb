@@ -1,9 +1,11 @@
 module Stories
   module Domain
     # What the rules need to know about a story.
-    Facts = Data.define(:id, :type, :state, :list, :estimate, :rejection_reason, :accepted_on, :archived, :blocked, :release_on, :epic_id) do
+    Facts = Data.define(:id, :type, :state, :list, :estimate, :rejection_reason, :accepted_on, :archived, :blocked, :release_on, :epic_id,
+                        :pull_request) do
       def initialize(id:, type: "feature", state: "unstarted", list: "backlog", estimate: nil,
-                     rejection_reason: nil, accepted_on: nil, archived: false, blocked: false, release_on: nil, epic_id: nil)
+                     rejection_reason: nil, accepted_on: nil, archived: false, blocked: false, release_on: nil, epic_id: nil,
+                     pull_request: nil)
         super
       end
 

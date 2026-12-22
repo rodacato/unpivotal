@@ -169,6 +169,7 @@ module StoriesHelper
     when "type_changed" then t("history.type_changed", type: TYPE_NAMES.fetch(after["type"], after["type"]))
     when "rejected" then t("history.rejected", reason: after["rejection_reason"])
     when "dated" then after["release_on"] ? t("history.dated", day: l(Date.iso8601(after["release_on"]), format: "%-d %b %Y")) : t("history.undated")
+    when "pull_request_linked" then after["pull_request"] ? t("history.pull_request_linked", link: pull_request_name(after["pull_request"])) : t("history.pull_request_removed")
     when "edited" then t("history.edited.#{event.data["field"]}")
     when "tasks_added" then t("history.tasks_added", count: event.data["task_ids"].size)
     when "task_done", "task_reopened", "task_corrected", "task_removed" then t("history.#{event.kind}", task: task_words(event))
@@ -177,6 +178,12 @@ module StoriesHelper
     when "epic_changed" then epic_text("history", after)
     else t("history.#{event.kind}")
     end
+  end
+
+  # «PR #49» for a pull request or merge request, otherwise the address without its scheme.
+  def pull_request_name(url)
+    number = url[%r{/(?:pull|pulls|merge_requests)/(\d+)}, 1]
+    number ? t("stories.pull_request.short", number:) : url.delete_prefix("https://").delete_prefix("http://").truncate(40)
   end
 
   # The text that the task has now. One that was removed is read from the event that removed it.

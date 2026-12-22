@@ -612,6 +612,7 @@ CREATE TABLE public.stories (
     number integer NOT NULL,
     release_on date,
     epic_id bigint,
+    pull_request character varying,
     CONSTRAINT stories_accepted_on CHECK ((((state)::text = 'accepted'::text) = (accepted_on IS NOT NULL))),
     CONSTRAINT stories_estimate CHECK ((estimate = ANY (ARRAY[0, 1, 2, 3, 5, 8]))),
     CONSTRAINT stories_have_a_title CHECK (((title)::text ~ '[^[:space:]]'::text)),
@@ -620,6 +621,7 @@ CREATE TABLE public.stories (
     CONSTRAINT stories_only_features_have_points CHECK ((((story_type)::text = 'feature'::text) OR (estimate IS NULL))),
     CONSTRAINT stories_only_releases_have_a_date CHECK (((release_on IS NULL) OR ((story_type)::text = 'release'::text))),
     CONSTRAINT stories_plan_is_estimated CHECK ((((list)::text = 'icebox'::text) OR ((story_type)::text <> 'feature'::text) OR (estimate IS NOT NULL))),
+    CONSTRAINT stories_pull_request_is_a_web_address CHECK ((((pull_request)::text ~ '^https?://'::text) AND (char_length((pull_request)::text) <= 500))),
     CONSTRAINT stories_state CHECK (((state)::text = ANY (ARRAY[('unstarted'::character varying)::text, ('started'::character varying)::text, ('finished'::character varying)::text, ('delivered'::character varying)::text, ('accepted'::character varying)::text]))),
     CONSTRAINT stories_type CHECK (((story_type)::text = ANY (ARRAY[('feature'::character varying)::text, ('bug'::character varying)::text, ('chore'::character varying)::text, ('release'::character varying)::text])))
 );
@@ -1542,6 +1544,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261223000000'),
 ('20261222200000'),
 ('20261222100000'),
 ('20261222000000'),

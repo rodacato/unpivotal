@@ -100,6 +100,7 @@ es:
     story_number_missing: "No hay una historia con ese título que pueda entrar. Escribe su #N, o elígela de la lista."
     story_not_in_project: "No hay una historia #%{number} en este proyecto."
     already_so: "Ya estaba así."
+    not_a_web_address: "Pega el link completo, que empiece con https://, de hasta 500 caracteres."
     place_is_gone: "El plan cambió en otra ventana. Vuelve a moverla."
     iteration_closed: "Esa semana ya cerró: el Accept se queda."
     nothing_to_undo: "Ya no se puede deshacer: la historia cambió después."
@@ -394,6 +395,8 @@ es:
     undone: "Se deshizo lo anterior"
     dated: "Fecha de entrega: %{day}"
     undated: "Sin fecha de entrega"
+    pull_request_linked: "Link al PR: %{link}"
+    pull_request_removed: "Sin link al PR"
   summary:
     steps:
       started: "Start"
@@ -420,6 +423,7 @@ es:
       other: "quedó en %{count} puntos."
     type_changed: "ahora es %{type}."
     dated: "tiene otra fecha de entrega."
+    pull_request_linked: "cambió su link al PR."
     moved:
       backlog: "pasó al Backlog."
       current: "pasó a Current."
@@ -1002,11 +1006,15 @@ es:
       no_points: "Un bug o un chore no llevan puntos: no cuentan en la velocidad."
     release_date:
       date_help: "Opcional. Dice si la entrega va tarde."
+    pull_request:
+      placeholder: "Pega el link al PR"
+      short: "PR #%{number}"
     open_facts:
       type: "Tipo"
       points: "Puntos"
       epic: "Epic"
       release_on: "Entrega"
+      pull_request: "PR"
     last_change:
       text: "Actualizada: %{at} · por %{by}"
       owner: "ti"

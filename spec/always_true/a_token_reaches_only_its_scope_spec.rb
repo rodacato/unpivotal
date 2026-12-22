@@ -36,6 +36,7 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
       "block" => { **on_story, reason: "Otra cosa" },
       "unblock" => { **on_story, blocker: },
       "start" => on_story, "finish" => on_story, "deliver" => on_story,
+      "link_pull_request" => { **on_story, url: "https://github.com/empleo/pendientes/pull/1" },
       "accept" => { **on_story, **with_words }, "reject" => { **on_story, reason: "No", **with_words },
       "undo" => { **on_story, change: outside.events.last.id, **with_words },
       "move" => { **on_story, list: "icebox", **with_words },

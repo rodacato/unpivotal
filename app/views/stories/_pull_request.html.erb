@@ -1,0 +1,8 @@
+<%= form_with url: pull_request_story_path(record), method: :patch, class: "pull-request",
+      data: { turbo_action: "replace", controller: "submit-on-change", action: "change->submit-on-change#submit" } do %>
+  <% if story.pull_request %>
+    <%= link_to pull_request_name(story.pull_request), story.pull_request, class: "pull-request-link", target: "_blank", rel: "noopener noreferrer" %>
+  <% end %>
+  <%= url_field_tag :pull_request, story.pull_request, id: "pull-request-#{story.id}", class: "field field-link", autocomplete: "off",
+        placeholder: t(".placeholder"), maxlength: Stories::Domain::Rules::LONGEST_LINK, disabled: story.archived %>
+<% end %>

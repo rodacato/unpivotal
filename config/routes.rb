@@ -41,6 +41,7 @@ Rails.application.routes.draw do
       patch :estimate
       patch :type
       patch :release_date
+      patch :pull_request
       patch :move
       patch :project
       patch :epic

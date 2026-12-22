@@ -10,6 +10,9 @@ module Stories
       # What only the owner says, so only the owner takes it back. An agent says it for them when it brings their words.
       DECISIONS = %w[accepted rejected].freeze
 
+      # Also checked by the database.
+      LONGEST_LINK = 500
+
       # A story named in a blocker: project is nil for the project of the story that waits.
       Reference = Data.define(:project, :number)
 
@@ -161,6 +164,19 @@ module Stories
         return Refusal.new(:already_so) if story.release_on == on
 
         Change.new(story: story.with(release_on: on), event: "dated")
+      end
+
+      # One link per story, kept and shown, never followed by the app (N1). url is nil to take it away.
+      def link_pull_request(story, url:)
+        return Refusal.new(:archived) if story.archived
+        return Refusal.new(:not_a_web_address) unless url.nil? || web_address?(url)
+        return Refusal.new(:already_so) if story.pull_request == url
+
+        Change.new(story: story.with(pull_request: url), event: "pull_request_linked")
+      end
+
+      def web_address?(text)
+        text.length <= LONGEST_LINK && text.match?(%r{\Ahttps?://[^\s/?#]+\S*\z})
       end
 
       def archive(story)

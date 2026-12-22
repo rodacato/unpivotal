@@ -21,6 +21,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   in `add_note`: `passes`, `fails` or `incomplete`. The deploy runs a migration that adds it to the notes.
 - Cycle y Review shows, by agent and declared model, how many stories each one finished and were delivered in the last
   six weeks, how many were rejected and how many were accepted at the first try. It is ordered by name, not by result.
+- A story keeps the link to its pull request, shown as «PR #49» in the open story and on its page, which opens it in
+  another tab. An agent saves it with `link_pull_request`, and `read_story` gives it. The app never reads the link. The
+  deploy runs a migration that adds it to the stories.
 - The row of a story in Delivered, on the board and in My work, says the result of the review given after its last
   delivery, the same one as Cycle y Review, and leads to its note. Without one, the row is as before.
 

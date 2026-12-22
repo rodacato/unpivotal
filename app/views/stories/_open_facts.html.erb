@@ -1,5 +1,5 @@
-<%# One line each for the type, the points, the epic when the project has epics, and a release's date; then who changed
-    the story last, from its newest event. %>
+<%# One line each for the type, the points, the epic when the project has epics, and a release's date or the link to
+    the pull request of any other story; then who changed the story last, from its newest event. %>
 <div class="story-box story-facts">
   <div class="story-box-line">
     <span class="story-box-key"><%= t(".type") %></span>
@@ -25,6 +25,11 @@
     <div class="story-box-line">
       <%= label_tag "release-on-#{story.id}", t(".release_on"), class: "story-box-key" %>
       <%= render "stories/release_date", story:, record: %>
+    </div>
+  <% else %>
+    <div class="story-box-line">
+      <%= label_tag "pull-request-#{story.id}", t(".pull_request"), class: "story-box-key" %>
+      <%= render "stories/pull_request", story:, record: %>
     </div>
   <% end %>
   <p class="story-box-foot"><%= last_change(record) %></p>

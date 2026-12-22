@@ -242,7 +242,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   days and one command ends them all. The server opens no port for it, and the database publishes none.
 - It is opened only from computers that the owner uses.
 - V1 makes one outbound request, and only if the installation turns it on: asking GitHub who is logging in. It asks for no
-  permission and sends nothing of what the app holds. The page makes none. Fonts and scripts are served by the
+  permission and sends nothing of what the app holds. A story may keep the link to its pull request: the owner opens
+  it in another tab, and the app never reads it. The page makes none. Fonts and scripts are served by the
   app, and the content security policy allows nothing else, except the form of that login. Importing reads a file that the owner
   exports with their own tools. It waits in a private folder, and is deleted on importing or on cancelling. After an
   hour it no longer works, and it is deleted the next time the import is used.

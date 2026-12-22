@@ -331,6 +331,29 @@ RSpec.describe Stories::Domain::Rules do
     end
   end
 
+  describe "the link to a pull request" do
+    let(:url) { "https://github.com/nube/huerto/pull/49" }
+
+    it "is set, changed and taken away" do
+      linked = described_class.link_pull_request(story, url:)
+
+      expect(linked).to have_attributes(event: "pull_request_linked", story: have_attributes(pull_request: url))
+      expect(described_class.link_pull_request(linked.story, url: "#{url}0").story.pull_request).to eq("#{url}0")
+      expect(described_class.link_pull_request(linked.story, url: nil).story.pull_request).to be_nil
+      expect(described_class.link_pull_request(linked.story, url:)).to refused(:already_so)
+    end
+
+    it "is only an http or https address, of at most 500 characters" do
+      [ "github.com/nube/huerto/pull/49", "javascript:alert(1)", "ftp://nube.mx/pr", "https:// nube.mx", "https://", "https://#{"a" * 493}" ]
+        .each { |text| expect(described_class.link_pull_request(story, url: text)).to refused(:not_a_web_address) }
+      expect(described_class.link_pull_request(story, url: "http://#{"a" * 493}").story.pull_request.length).to eq(500)
+    end
+
+    it "is not changed on an archived story" do
+      expect(described_class.link_pull_request(story(archived: true), url:)).to refused(:archived)
+    end
+  end
+
   describe "the date of a release" do
     let(:day) { Date.new(2026, 12, 20) }
 
