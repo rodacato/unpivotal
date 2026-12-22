@@ -12,6 +12,7 @@
       <%= link_to board_path(@state.toggle(story)), class: "row-title", "aria-expanded": false,
             data: { turbo_action: "replace" } do %><%= story_number(record.number) %><%= record.title %><% end %>
     <% end %>
+    <% unless open %><%= render "stories/review", story:, record:, board: entry.board %><% end %>
     <% if story.in_progress? && (agent = agent_name(entry.board.working_on(story))) %><div class="row-agent"><%= agent %></div><% end %>
     <% unless open %><%= render "stories/blocked", story:, record: %><% end %>
     <% if story.rejection_reason && !open %><div class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></div><% end %>

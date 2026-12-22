@@ -1,0 +1,4 @@
+<% if (review = board.review_of(story)) %>
+  <%= link_to t("stories.review.#{review.review}"), story_page_path(record, anchor: "note-#{review.id}"),
+        class: "row-review cycle-review-#{review.review}", draggable: false %>
+<% end %>
