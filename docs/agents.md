@@ -58,7 +58,8 @@ One session writes the code and another reviews it, and the history tells them a
    deploy you deliver the Finished stories that go in that deploy, yourself or by asking an agent. The second one checks what is
    Delivered, however it got there, on its own computer with the merged code and invented data, never on production. It leaves a note
    in each story, with its result (`passes`, `fails` or `incomplete`), and reports each bug it found outside them into the Icebox.
-   Cycle y Review lists what waits in Delivered with that result. You read the notes, and accept or reject.
+   Cycle y Review lists what waits in Delivered with that result, and the row of each story says it too. You read the notes, and
+   accept or reject.
 
 What the second agent checks is in its own instructions, outside the app, so it can as well be a product owner that reads new stories. The
 page of the agent has an example of both.

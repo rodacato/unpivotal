@@ -1133,6 +1133,10 @@ es:
       no_date: "sin fecha"
       select: "Seleccionar #%{number}"
       rejected: "Rechazada:"
+    review:
+      passes: "✅ Revisión: cumple"
+      fails: "❌ Revisión: no cumple"
+      incomplete: "⚪ Revisión incompleta"
     show:
       story: "Historia %{number}"
       title: "Título"

@@ -37,6 +37,15 @@ class Board
     @working_on[story.id]
   end
 
+  # The note with the result of the review given after the last delivery of a story in Delivered, as Cycle y Review
+  # shows it. Nil before one.
+  def review_of(story)
+    return unless story.state == "delivered"
+
+    @reviews ||= ReviewQueue.new(project.stories).delivered.to_h { |waiting| [ waiting.story.id, waiting.review ] }
+    @reviews[story.id]
+  end
+
   # The first story of the plan that can start.
   def next_up
     (current.stories + backlog).find { |story| story.unstarted? && !story.blocked }

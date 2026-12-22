@@ -593,6 +593,10 @@ p.panel-empty { display: block; }
 .release-badge { flex-shrink: 0; align-self: center; padding: 3px 8px; border: 1px solid var(--line); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .release-badge-late { border-color: var(--problem); background: var(--problem); color: #fff; }
 .row-agent { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+.row-review { font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.row-review:hover { text-decoration: underline; }
+/* In My work the facts go one under the other. */
+.row-text > .row-review { display: block; }
 .blocked { color: var(--problem); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .work .blocked { display: block; }
 /* One line keeps the rhythm of the list. The whole reason is in the open story and in My work. */
