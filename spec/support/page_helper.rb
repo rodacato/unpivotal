@@ -13,8 +13,11 @@ module PageHelper
     project_story_page_path(story.project_id, story.number, **options)
   end
 
+  # As a wide window shows it: the title that opens the list of panels is there only in a narrow one.
   def panel_text(name)
-    panel(name)&.text.to_s.squish
+    shown = panel(name)&.dup
+    shown&.css(".panel-switch")&.each(&:remove)
+    shown&.text.to_s.squish
   end
 
   def row(story)

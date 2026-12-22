@@ -235,3 +235,8 @@ of the one in view, without changing the panels kept for a wide window. A search
 the panel in view; closing the search brings it back, and an icon of the rail closes it. The search gets a row of its own
 under the top bar, the strip and the selection bar wrap, and a row's buttons go under its title when it would have less
 than 120 px. The spaces of My work move to a row above the page. Checked at 375 and 800 px.
+
+On 2026-12-21 the title of the panel in view became a button with a chevron that opens the list of every panel, in the
+style of the project switcher. A newcomer at 406 px did not see that the rail changes panels, and looked at the
+panel's name instead. The rail stays as the one-tap way. Labels under the rail's icons lost: the rail would grow to
+about 64 px and leave a panel of 311 px, under the 327 px that a row needs. They come back if a row fits 311 px.
