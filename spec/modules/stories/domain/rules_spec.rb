@@ -83,8 +83,14 @@ RSpec.describe Stories::Domain::Rules do
   end
 
   describe "creating" do
-    def create(title: "Pedir a domicilio", type: "feature", panel: "icebox", points: nil)
-      described_class.create(title:, type:, panel:, points:)
+    def create(title: "Pedir a domicilio", type: "feature", panel: "icebox", points: nil, description: "")
+      described_class.create(title:, type:, panel:, points:, description:)
+    end
+
+    it "takes a title of 250 characters and a description of 20,000, and refuses one more" do
+      expect(create(title: "a" * 250, description: "b" * 20_000)).to have_attributes(place: :top)
+      expect(create(title: "a" * 251)).to refused(:title_too_long)
+      expect(create(description: "b" * 20_001)).to refused(:description_too_long)
     end
 
     it "needs only a title in the Icebox, and goes on top" do

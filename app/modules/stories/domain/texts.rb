@@ -4,6 +4,8 @@ module Stories
     module Texts
       FIELDS = %w[title description].freeze
       ONE_EVENT_EVERY = 30 * 60
+      # A mistaken agent, or a leaked token, would otherwise fill a story. A text saved before stays as it was.
+      LONGEST = { "title" => 250, "description" => 20_000, "note" => 20_000 }.freeze
 
       # The text as it should be now, and whether the history has to tell it.
       Edit = Data.define(:text, :told)
@@ -26,6 +28,10 @@ module Stories
         text.encode(universal_newline: true)
       end
 
+      def too_long?(text, field)
+        text.length > LONGEST.fetch(field)
+      end
+
       def one_line(text)
         text.gsub(/[[:space:]]+/, " ").strip
       end
@@ -35,6 +41,7 @@ module Stories
         text = field == "title" ? one_line(text) : plain(text)
         return Refusal.new(:title_missing) if field == "title" && blank?(text)
         return Edit.new(text:, told: false) if text == saved
+        return Refusal.new(:"#{field}_too_long") if too_long?(text, field)
         return Refusal.new(:changed_elsewhere) if plain(saved) != plain(was)
 
         Edit.new(text:, told: !same_edit?(last_told, actor:, now:))
@@ -51,7 +58,10 @@ module Stories
         return Refusal.new(:note_missing) if blank?(body)
         return Refusal.new(:unknown_review) unless review.nil? || REVIEWS.include?(review)
 
-        Entry.new(text: plain(body).strip, lesson:, told: true, review:)
+        text = plain(body).strip
+        return Refusal.new(:note_too_long) if too_long?(text, "note")
+
+        Entry.new(text:, lesson:, told: true, review:)
       end
 
       # marked says whether the saved note is a lesson, and a correction that does not say leaves it so.

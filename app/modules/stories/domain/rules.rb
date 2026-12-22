@@ -18,9 +18,11 @@ module Stories
 
       module_function
 
-      def create(title:, type:, panel:, points: nil)
+      def create(title:, type:, panel:, points: nil, description: "")
         place = ENTRANCES[panel] or return Refusal.new(:unknown_list)
         return Refusal.new(:title_missing) if Texts.blank?(title)
+        return Refusal.new(:title_too_long) if Texts.too_long?(Texts.one_line(title), "title")
+        return Refusal.new(:description_too_long) if Texts.too_long?(Texts.plain(description), "description")
         return Refusal.new(:unknown_type) unless Facts::TYPES.include?(type)
         return Refusal.new(:unknown_estimate) unless points.nil? || Facts::ESTIMATES.include?(points)
 

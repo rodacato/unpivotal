@@ -129,6 +129,20 @@ RSpec.describe "What an agent writes", type: :request do
       expect(story.reload.description).to eq("Del dueño")
     end
 
+    it "is refused when too long, says the limit, and writes nothing" do
+      read = version
+      before = everything
+      [
+        [ "add_note", { story: story.number, text: "a" * 200_000 }, "20,000" ],
+        [ "edit_story", { story: story.number, text_version: read, title: "Pagar", description: "a" * 20_001 }, "20,000" ],
+        [ "create_story", { title: "a" * 251, type: "bug", list: "icebox" }, "250" ],
+        [ "create_story", { title: "Pagar", type: "bug", list: "icebox", description: "a" * 20_001 }, "20,000" ]
+      ].each do |tool, arguments, limit|
+        expect(write(tool, **arguments)).to include(why: a_string_including(limit)), tool
+      end
+      expect(everything).to eq(before)
+    end
+
     it "keeps one edit for each author, also within half an hour" do
       codex = token_of(create_agent(handle: "codex", name: "Codex", tool: "Codex"))
       edit = ->(text, **by) { write("edit_story", story: story.number, text_version: version, description: text, **by) }

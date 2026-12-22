@@ -47,6 +47,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - An agent can tell which agent it entered as in any folder: `context` names it also when no project is found.
 - A text that is not the address of a repository is refused, instead of being offered as one to create a project with.
 - In a narrow window, a long title without spaces on Cycle y Review wraps instead of pushing columns out of view.
+- A title has at most 250 characters, and a description or a note 20,000, from the page, from an agent and from an
+  import. A longer one is refused with the limit, and nothing is saved. A text saved longer before stays as it was
+  until it is edited. An import of a story past the limit is refused with that story's title.
 
 ## [0.1.0] - 2026-12-20
 
