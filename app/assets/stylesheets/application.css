@@ -719,6 +719,10 @@ details.add-bar[open] > summary { margin-bottom: 0; }
 .story-box-line .point { width: 26px; height: 24px; }
 .story-box-line > .label { flex: 1; text-align: right; }
 .story-box-line .release-date { flex-wrap: wrap; justify-content: flex-end; }
+.pull-request { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.story-box-line .pull-request { flex: 1; justify-content: flex-end; }
+.pull-request .field-link { flex: 1; max-width: 260px; min-width: 0; height: 28px; font-size: 13px; }
+.pull-request-link { flex: none; font-weight: 600; }
 .story-box-foot { margin: 0; padding: 6px; background: #efefef; color: var(--text-secondary); font-size: 12px; text-align: center; }
 .tool {
   position: relative;

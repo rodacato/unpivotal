@@ -87,6 +87,10 @@ class StoriesController < ApplicationController
     answer UseCases::DateRelease.new.call(id, on:, actor: Current.actor)
   end
 
+  def pull_request
+    answer UseCases::LinkPullRequest.new.call(id, url: params[:pull_request], actor: Current.actor)
+  end
+
   def move
     place = { "top" => :top, "end" => :end }.fetch(params[:place]) { params[:place].to_i }
     answer telling_what_moved { UseCases::Move.new.call(id, to: params[:list].to_s, place:, points:, actor: Current.actor) }

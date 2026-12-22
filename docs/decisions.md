@@ -2,6 +2,23 @@
 
 Calls the owner made after consulting the [panel](EXPERTS.md), too small for an ADR. Newest first.
 
+## 2026-12-22 — From LiteTracker, only the link to the pull request before the trial
+
+- **Decided:** after a walk through LiteTracker, the link to the pull request of a story (#76) is built before the
+  two-week trial (#32), one per story, kept and shown but never read by the app. The owner chose "Hacer la #76 antes"
+  and "Uno solo".
+- **Later, after #32:** cloning a story, a compact density of the board, reviews by type (extending the review note, not
+  a second model) and description templates.
+- **Rejected:** integrations (GitHub commits, Sentry, Slack), Analytics, settings that make each project plan
+  differently (iteration length, point scale, priority field, auto-planning) and followers or mentions. They break the
+  spec's one outbound request, the decision of 2026-12-21, or the one ordered list.
+- **Dissent:** mara (UX): "Antes de #32 solo dos cosas, y ambas quitan texto de la fila en lugar de agregar controles:
+  (2) el campo CODE (link a PR/rama) como un chip de una sola línea, y (4) clonar historia como acción de teclado, sin
+  botón por fila."
+- **Revisit if:** the trial shows stories retyped almost alike (cloning), more than 150 visible stories with cramped rows
+  (density), or a link that is almost never filled (take it out of the story).
+- Council: nadia (claude), elena (claude), mara (claude), full.
+
 ## 2026-12-21 — Current is ordered by state, as in Tracker
 
 - **Decided:** in Current the state comes first (Accepted, Delivered, Finished, Started, Unstarted) and the owner's order

@@ -32,7 +32,7 @@ class Story < ApplicationRecord
   def facts
     Stories::Domain::Facts.new(
       id:, type: story_type, state:, list:, estimate:, rejection_reason:, accepted_on:, archived: archived_at.present?, blocked: blockers.any?, release_on:,
-      epic_id:
+      epic_id:, pull_request:
     )
   end
 end

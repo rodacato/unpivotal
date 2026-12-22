@@ -76,7 +76,7 @@ RSpec.describe "An open story laid out as story-open", type: :request do
     run(:AddTasks, story.id, text: "Probarlo", now: BoardHelper::THURSDAY + 2.hours, actor: Actor.agent("claude", name: "Claude"))
     get project_path(project, open: story.id)
 
-    expect(facts.css(".story-box-key").map(&:text)).to eq(%w[Tipo Puntos Epic])
+    expect(facts.css(".story-box-key").map(&:text)).to eq(%w[Tipo Puntos Epic PR])
     expect(facts.at_css("#type-#{story.id} [selected]").text).to eq("Feature")
     expect(facts.at_css("[aria-pressed=true]").text).to eq("3")
     expect(facts.at_css("#epic-#{story.id} [selected]").text).to eq("Pedidos")
