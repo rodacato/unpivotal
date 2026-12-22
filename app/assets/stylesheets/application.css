@@ -719,10 +719,11 @@ details.add-bar[open] > summary { margin-bottom: 0; }
 .story-box-line .point { width: 26px; height: 24px; }
 .story-box-line > .label { flex: 1; text-align: right; }
 .story-box-line .release-date { flex-wrap: wrap; justify-content: flex-end; }
-.pull-request { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.story-box-line .pull-request { flex: 1; justify-content: flex-end; }
-.pull-request .field-link { flex: 1; max-width: 260px; min-width: 0; height: 28px; font-size: 13px; }
-.pull-request-link { flex: none; font-weight: 600; }
+/* In a narrow window the field goes under a long link, which is cut instead of covering the label. */
+.pull-request { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; min-width: 0; }
+.story-box-line .pull-request { flex: 1; }
+.pull-request .field-link { flex: 1 1 160px; max-width: 260px; height: 28px; font-size: 13px; }
+.pull-request-link { max-width: 100%; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .story-box-foot { margin: 0; padding: 6px; background: #efefef; color: var(--text-secondary); font-size: 12px; text-align: center; }
 .tool {
   position: relative;
@@ -1065,6 +1066,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 
   .strip { flex-wrap: wrap; gap: 6px 12px; height: auto; min-height: 40px; padding: 6px 8px; white-space: normal; }
   .strip > .selection { flex-basis: 100%; }
+  .path + .left-off { flex-shrink: 1; min-width: 0; }
   .selection { flex-wrap: wrap; gap: 6px; }
   .selection strong { min-width: 0; }
   .selection-clear { margin-left: 0; }
