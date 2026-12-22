@@ -33,6 +33,22 @@ RSpec.describe "The board in a narrow window", type: :request do
     expect(cafe.reload.open_panels).to eq(kept)
   end
 
+  it "opens from the title of the panel in view the list of every panel, which chooses one like the rail" do
+    kept = cafe.open_panels
+    get project_path(cafe)
+
+    expect(page.at_css("#panel-current .panel-switch")["popovertarget"]).to eq("panel-menu")
+    menu = page.css("#panel-menu a")
+    expect(menu.map { |link| link.text.squish }).to eq(Project::PANELS.map { |panel| Project.panel_name(panel) })
+    expect(menu.map { |link| link["href"] }).to eq(rail.map { |link| link["href"] })
+    expect(menu.select { |link| link["aria-current"] }.map { |link| link.text.squish }).to eq([ "Current" ])
+
+    get menu.find { |link| link.text.squish == "Icebox" }["href"]
+    expect(focused).to eq([ "Icebox" ])
+    expect(page.css("#panel-menu a[aria-current]").map { |link| link.text.squish }).to eq([ "Icebox" ])
+    expect(cafe.reload.open_panels).to eq(kept)
+  end
+
   it "draws a panel chosen in the rail for the narrow window only, so a wide one keeps its panels and their toggles" do
     cafe.update!(open_panels: %w[current backlog icebox])
 

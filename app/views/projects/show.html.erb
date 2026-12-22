@@ -30,7 +30,11 @@
              <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %><%= " data-narrow-only" unless panels.include?(panel) %>
              <% if panel == @state.opened %>data-controller="reveal"<% end %>>
       <div class="panel-head">
-        <h2 class="panel-title"><%= icon panel %><%= name %></h2>
+        <%# A narrow window shows one panel, and its title is where a newcomer looks for the others. %>
+        <h2 class="panel-title">
+          <span class="panel-title-text"><%= icon panel %><%= name %></span>
+          <button type="button" class="panel-switch" popovertarget="panel-menu" title="<%= t(".change_panel") %>"><%= icon panel %><%= name %><%= icon "down", size: 12 %></button>
+        </h2>
         <% if panel == "backlog" && @board.forecast? %>
           <%= render "projects/velocity", velocity: @board.velocity %>
         <% end %>
@@ -55,6 +59,14 @@
       </div>
     </section>
   <% end %>
+  <nav id="panel-menu" class="switcher panel-menu" popover aria-label="<%= t(".change_panel") %>">
+    <% Project::PANELS.each do |panel| %>
+      <%= link_to board_path(@state, focus: panel, searching: false), class: "switcher-item", data: { turbo_action: "replace" }, "aria-current": ("true" if panel == focused) do %>
+        <span class="switcher-tick"><%= icon "check", size: 12 if panel == focused %></span>
+        <%= icon panel %><span class="switcher-item-name"><%= Project.panel_name(panel) %></span>
+      <% end %>
+    <% end %>
+  </nav>
   <% if @search %>
     <section class="panel" aria-label="<%= t(".search_panel") %>" id="panel-search"<%= " data-focused" if focused == "search" %> data-controller="reveal" data-reveal-of-value="<%= @search.text %>">
       <div class="panel-head">

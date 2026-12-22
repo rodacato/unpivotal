@@ -29,6 +29,12 @@ document.addEventListener("submit", (event) => {
   if (menu) menu.open = false
 })
 
+// So does a list in a popover once one of its links is chosen, as the list of panels that stays on the same page.
+document.addEventListener("click", (event) => {
+  const popover = event.target.closest?.("[popover]:popover-open")
+  if (popover && event.target.closest("a")) popover.hidePopover()
+})
+
 // The button of a step becomes the next step in the same place, so the second click of a double click is ignored.
 document.addEventListener("click", (event) => {
   if (event.detail > 1 && event.target.closest(".step")) event.preventDefault()

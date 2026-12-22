@@ -1027,6 +1027,8 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 
 /* Two rules, not one :is(): it would weigh as its heaviest selector and win over the narrow rules that show these again. */
 .sidebar-one, .spaces-row { display: none; }
+.panel-switch { display: none; }
+.panel-title-text { display: contents; }
 .panel[data-narrow-only] { display: none; }
 
 @media (max-width: 900px) {
@@ -1062,6 +1064,11 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
   .board { grid-auto-columns: minmax(0, 1fr); padding: 8px; overflow-x: hidden; }
   .board > .panel:not([data-focused]) { display: none; }
   .board > .panel[data-focused] { display: flex; }
+  /* The title opens the list of panels. Without anchor positioning the list opens in the middle of the window. */
+  .panel-title-text { display: none; }
+  .panel-switch { display: inline-flex; align-items: center; gap: 8px; margin-left: -8px; padding: 5px 8px; border: 0; background: rgb(255 255 255 / 10%); color: #fff; font: inherit; cursor: pointer; anchor-name: --panel-switch; }
+  .panel-switch:hover, .board:has(#panel-menu:popover-open) .panel-switch { background: rgb(255 255 255 / 20%); }
+  .switcher.panel-menu { position-anchor: --panel-switch; inset: auto; top: anchor(bottom); left: anchor(left); width: 230px; }
   .panel-buttons .button_to:has(> .panel-close) { display: none; }
   /* When the title would have less than this, its buttons go under it. */
   .row { flex-wrap: wrap; }

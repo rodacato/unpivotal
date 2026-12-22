@@ -880,6 +880,7 @@ es:
       add_in: "Agregar en %{panel}"
       close: "Cerrar %{panel}"
       search_panel: "Búsqueda"
+      change_panel: "Cambiar de panel"
       search: "Buscar"
       close_search: "Cerrar la búsqueda"
       search_space: "Buscar en todo %{space}"
