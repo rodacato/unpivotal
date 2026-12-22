@@ -64,6 +64,13 @@ RSpec.describe Stories::Domain::Texts do
     expect(described_class.note("#{"a" * 20_000}\n\n  ").text.length).to eq(20_000)
   end
 
+  it "lets a note saved longer than the limit be marked as a lesson, and refuses to change its text without shortening it" do
+    long = "a" * 30_000
+
+    expect(described_class.correct_note(long, false, body: long, was: long, lesson: true)).to have_attributes(text: long, lesson: true, told: true)
+    expect(described_class.correct_note(long, false, body: "#{long}b", was: long)).to refused(:note_too_long)
+  end
+
   it "leaves alone a description saved longer than the limit, until it changes" do
     long = "a" * 30_000
 
