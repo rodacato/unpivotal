@@ -65,10 +65,13 @@ module Stories
       end
 
       # marked says whether the saved note is a lesson, and a correction that does not say leaves it so.
+      # The text that is already saved is not measured again, so a note saved longer than the limit can still be marked.
       def correct_note(saved, marked, body:, was:, lesson: nil)
-        corrected = note(body, lesson: lesson.nil? ? marked : lesson)
+        lesson = marked if lesson.nil?
+        return Entry.new(text: saved, lesson:, told: lesson != marked) if !blank?(body) && plain(body).strip == saved
+
+        corrected = note(body, lesson:)
         return corrected if corrected.is_a?(Refusal)
-        return corrected.with(told: corrected.lesson != marked) if corrected.text == saved
         return Refusal.new(:changed_elsewhere) if saved != plain(was)
 
         corrected
