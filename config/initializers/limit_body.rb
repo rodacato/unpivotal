@@ -14,10 +14,17 @@ class LimitBody
   def call(env)
     return @app.call(env) if env["CONTENT_LENGTH"].to_i <= most_for(env)
 
-    [ 413, { "content-type" => "application/json" }, [ { message: I18n.t("too_large") }.to_json ] ]
+    [ 413, { "content-type" => "application/json" }, [ { message: too_large }.to_json ] ]
   end
 
   private
+
+  # In the owner's language, as everything else: InterfaceLanguage runs in the controllers, after this. Being first, this
+  # runs before the executor that gives the connection back, so it has to give it back itself.
+  def too_large
+    locale = ActiveRecord::Base.with_connection { Owner.pick(:locale) } || I18n.default_locale
+    I18n.with_locale(locale) { I18n.t("too_large") }
+  end
 
   # Without a boundary it is not a file, and Rack would read it all as the fields of a form.
   def most_for(env)

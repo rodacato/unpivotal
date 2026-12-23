@@ -20,6 +20,13 @@ RSpec.describe "A body that is too large", type: :request do
     end
   end
 
+  it "says it in English when the owner chose English" do
+    create_owner.update!(locale: "en")
+    send_json("/mcp", 1.megabyte)
+
+    expect(response.parsed_body["message"]).to include("too large")
+  end
+
   it "has room only for a file where a board is imported" do
     create_owner
     log_in
