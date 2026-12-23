@@ -5,9 +5,22 @@ module SummariesHelper
   end
 
   def period_title(period, today)
-    return { 0 => "Hoy", 1 => "Ayer" }.fetch((today - period.starts_on).to_i) { l(period.starts_on, format: "%A").capitalize } if period.day?
+    period.day? ? day_title(period, today) : week_title(period, today)
+  end
 
-    { 0 => "Esta semana", 7 => "Semana pasada" }.fetch((Iteration.monday_of(today) - period.starts_on).to_i, "Semana")
+  def day_title(period, today)
+    recent = recent_day(period, today)
+    recent ? t("summaries.period.#{recent}") : l(period.starts_on, format: "%A").capitalize
+  end
+
+  def week_title(period, today)
+    week = { 0 => "this_week", 7 => "last_week" }.fetch((Iteration.monday_of(today) - period.starts_on).to_i, "week")
+    t("summaries.period.#{week}")
+  end
+
+  # Today and yesterday are named, any other day by its weekday.
+  def recent_day(period, today)
+    { 0 => "today", 1 => "yesterday" }[(today - period.starts_on).to_i]
   end
 
   # Completes the title, which already has the weekday of any day before yesterday.
@@ -20,27 +33,26 @@ module SummariesHelper
   # "Ayer, sábado 12", as the list of days names them.
   def day_name(period, today)
     weekday = l(period.starts_on, format: "%A %-d")
-    title = period_title(period, today)
-    %w[Hoy Ayer].include?(title) ? "#{title}, #{weekday}" : weekday.capitalize
+    recent_day(period, today) ? "#{period_title(period, today)}, #{weekday}" : weekday.capitalize
   end
 
   def day_count(summary)
-    counts = [ (pluralize(summary.accepted.size, "aceptada", plural: "aceptadas") if summary.accepted.any?),
-               ("#{summary.progressed.size} con avance" if summary.progressed.any?),
-               (pluralize(summary.newly_blocked.size, "bloqueada", plural: "bloqueadas") if summary.newly_blocked.any?) ].compact
-    counts.any? ? counts.join(" · ") : "sin cambios"
+    counts = [ (t("summaries.counts.accepted", count: summary.accepted.size) if summary.accepted.any?),
+               (t("summaries.counts.progressed", count: summary.progressed.size) if summary.progressed.any?),
+               (t("summaries.counts.newly_blocked", count: summary.newly_blocked.size) if summary.newly_blocked.any?) ].compact
+    counts.any? ? counts.join(" · ") : t("summaries.counts.no_changes")
   end
 
   def points_count(points)
-    pluralize(points, "punto", plural: "puntos")
+    t("points", count: points)
   end
 
   def accepted_count(stories)
-    "#{pluralize(stories.size, "aceptada", plural: "aceptadas")} · #{points_count(stories.sum { |story| story.estimate.to_i })}"
+    "#{t("summaries.counts.accepted", count: stories.size)} · #{points_count(stories.sum { |story| story.estimate.to_i })}"
   end
 
   def since(date, today)
-    "desde el #{l(date, format: today - date < 7 ? "%A" : "%-d %b")}"
+    t("summaries.since", day: l(date, format: today - date < 7 ? "%A" : "%-d %b"))
   end
 
   def steps_text(steps)
@@ -53,16 +65,16 @@ module SummariesHelper
 
   # The same summary as plain text, to paste it anywhere.
   def summary_text(page)
-    lines = [ "#{period_title(page.period, page.today)} · #{period_dates(page.period, page.today)} · #{page.space&.name || "Todos los espacios"}" ]
-    lines << "" << "Accepted: #{accepted_count(page.accepted)}" if page.accepted.any?
+    lines = [ "#{period_title(page.period, page.today)} · #{period_dates(page.period, page.today)} · #{page.space&.name || t("summaries.show.all_spaces")}" ]
+    lines << "" << t("summaries.text.accepted", stories: accepted_count(page.accepted)) if page.accepted.any?
     page.accepted.each { |story| lines.push("- ##{story.number} #{story.title} (#{story.project.name})", *notes_text(page, story)) }
-    lines << "" << "Con avance: #{page.progressed.size}" if page.progressed.any?
+    lines << "" << t("summaries.text.progressed", count: page.progressed.size) if page.progressed.any?
     page.progressed.each do |entry|
       lines.push("- ##{entry.story.number} #{entry.story.title} (#{entry.story.project.name}): #{steps_text(entry.steps)}", *notes_text(page, entry.story))
     end
-    lines << "" << "Sigue bloqueado: #{page.blocked.size}" if page.blocked.any?
+    lines << "" << t("summaries.text.still_blocked", count: page.blocked.size) if page.blocked.any?
     lines += page.blocked.map { |story, from| "- ##{story.number} #{story.title} (#{story.project.name}): #{page.reasons_of(story)}, #{since(from, page.today)}" }
-    lines << "" << "Sin cambios." if page.empty?
+    lines << "" << t("summaries.text.no_changes") if page.empty?
     lines.join("\n")
   end
 end

@@ -1,18 +1,18 @@
 require "i18n/tasks"
 
-RSpec.describe "config/locales/es.yml" do
+RSpec.describe "config/locales" do
   let(:i18n) { I18n::Tasks::BaseTask.new }
 
-  it "has every key that the code reads" do
+  it "has every key that the code reads, in Spanish and in English" do
     missing = i18n.missing_keys
 
-    expect(missing).to be_empty, "Missing from es.yml: #{missing.key_names.join(", ")}"
+    expect(missing).to be_empty, "Missing: #{missing.key_names.join(", ")}"
   end
 
   it "has no key that the code no longer reads" do
     unused = i18n.unused_keys
 
-    expect(unused).to be_empty, "Unused in es.yml (or add it to ignore_unused in config/i18n-tasks.yml): #{unused.key_names.join(", ")}"
+    expect(unused).to be_empty, "Unused (or add it to ignore_unused in config/i18n-tasks.yml): #{unused.key_names.join(", ")}"
   end
 
   it "gives a text the same variables wherever it is translated" do

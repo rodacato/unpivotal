@@ -57,6 +57,14 @@ RSpec.describe "Searching", type: :request do
     expect(found).to eq([ card.title, "Cobrar en caja", "Pagar la renta" ])
   end
 
+  it "reads label: as etiqueta:, the word of the English interface" do
+    run(:AddLabel, card.id, text: "pagos")
+    add_story(cafe, "Pagos sin etiqueta")
+
+    search("label:pagos")
+    expect(found).to eq([ card.title ])
+  end
+
   it "finds a story by its number" do
     add_story(cafe, "Otra")
     search("##{card.number}")

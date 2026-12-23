@@ -128,7 +128,7 @@ module Agents
     def unless_archived(project)
       return project unless project.archived?
 
-      problem("#{project.name} is archived, so nothing is read or written in it. Only the owner restores it, in Ajustes de la cuenta. Go on without the board.")
+      problem("#{project.name} is archived, so nothing is read or written in it. Only the owner restores it, in the settings of the account. Go on without the board.")
     end
 
     def problem(message)

@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 import { sayProblem } from "notice"
+import { textFor } from "texts"
 
 // One request takes up to 11 MB, so images that weigh more together are refused here, before they travel.
 const LARGEST = 10 * 1024 * 1024
-const TOO_BIG = "Una imagen llega hasta 10 MB, y las que mandes juntas también. Agrégalas de una en una."
 
 // Sends the images dropped on the box, pasted anywhere on the page or chosen with the picker, all through the same form.
 export default class extends Controller {
@@ -44,7 +44,7 @@ export default class extends Controller {
     if (files.length === 0) return
     if (files.reduce((total, file) => total + file.size, 0) > LARGEST) {
       this.inputTarget.value = ""
-      return sayProblem(TOO_BIG)
+      return sayProblem(textFor("image_too_big"))
     }
 
     this.element.requestSubmit()

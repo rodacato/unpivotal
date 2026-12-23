@@ -390,6 +390,8 @@ CREATE TABLE public.owners (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     sidebar_folded boolean DEFAULT false NOT NULL,
+    locale character varying DEFAULT 'es'::character varying NOT NULL,
+    CONSTRAINT owners_locale_is_known CHECK (((locale)::text = ANY (ARRAY[('es'::character varying)::text, ('en'::character varying)::text]))),
     CONSTRAINT owners_only_one CHECK (only_one)
 );
 
@@ -1544,6 +1546,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261223100000'),
 ('20261223000000'),
 ('20261222200000'),
 ('20261222100000'),

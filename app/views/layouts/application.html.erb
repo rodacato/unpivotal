@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="<%= t(".lang") %>">
   <head>
     <title><%= [ content_for(:title), t(".brand") ].compact_blank.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -19,6 +19,7 @@
   </head>
 
   <%= tag.body data: { login_path: (new_session_path if signed_in?) } do %>
+    <%= render "layouts/texts" %>
     <%= render "layouts/icons" %>
     <% if signed_in? %>
       <%= render "layouts/top_bar" %>

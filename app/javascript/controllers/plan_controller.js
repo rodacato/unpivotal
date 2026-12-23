@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { stopForDraft } from "drafts"
 import { focusAfterVisit } from "keyboard"
+import { textFor } from "texts"
 
 const LIFT = 5 // pixels that tell a drag from a click
 const EDGE = 48 // pixels from the edge of a panel where it starts to scroll
@@ -159,7 +160,7 @@ export default class extends Controller {
     this.row = this.taken = row
     this.home = { parent: row.parentElement, next: row.nextSibling, ...this.placeOf(row) }
     row.dataset.taken = ""
-    this.say(`Tomaste #${row.dataset.number}. Muévela con las flechas y suéltala con Espacio.`)
+    this.say(textFor("taken", { number: row.dataset.number }))
   }
 
   carry(row, step) {
@@ -215,7 +216,7 @@ export default class extends Controller {
   // A feature needs points to enter the plan, so the question waits under it, where it was dropped.
   ask(row) {
     const question = this.questionTarget.content.firstElementChild.cloneNode(true)
-    const text = `¿Cuántos puntos para #${row.dataset.number}?`
+    const text = textFor("how_many_points", { number: row.dataset.number })
     question.querySelector(".landing-text").textContent = text
     question.setAttribute("aria-label", text)
     row.after(question)

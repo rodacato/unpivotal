@@ -3,6 +3,6 @@
 <% if place&.story == record && place.note %>
   <%= link_to "#note-#{place.note.id}", class: "story-left-off" do %>
     <%= icon "clock", size: 13 %>
-    <span><strong><%= t(".left_off") %></strong> <%= [ moment(place.at), agent_name(place.by) ].compact.join(" · ") %> · «<%= truncate(markdown_words(place.note.body), length: 120) %>»</span>
+    <span><strong><%= t(".left_off") %></strong> <%= [ moment(place.at), agent_name(place.by) ].compact.join(" · ") %> · <%= t("quote_html", text: truncate(markdown_words(place.note.body), length: 120)) %></span>
   <% end %>
 <% end %>

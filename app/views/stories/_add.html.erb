@@ -12,7 +12,7 @@
     </p>
   </div>
   <div class="story-data">
-    <%= form.select :type, StoriesHelper::TYPE_OPTIONS, {}, id: "add-type-#{panel}", class: "select", autocomplete: "off", "aria-label": t(".type"), data: { keeps_draft: true } %>
+    <%= form.select :type, type_options, {}, id: "add-type-#{panel}", class: "select", autocomplete: "off", "aria-label": t(".type"), data: { keeps_draft: true } %>
     <div class="points add-points" role="radiogroup" aria-label="<%= t(".points") %>">
       <% Stories::Domain::Facts::ESTIMATES.each do |points| %>
         <label class="point">

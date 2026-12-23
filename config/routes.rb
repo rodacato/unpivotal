@@ -60,6 +60,7 @@ Rails.application.routes.draw do
   resources :imports, except: %i[index edit]
 
   resource :settings, only: :show
+  resource :locale, only: :update
   resources :spaces, only: %i[create update]
   post "weeks_off", to: "weeks_off#create", as: :weeks_off
   delete "weeks_off/:id", to: "weeks_off#destroy", as: :week_off

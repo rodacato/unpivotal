@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { watch, forget } from "saving"
+import { textFor } from "texts"
 
 const PAUSE = 800
 
@@ -47,7 +48,7 @@ export default class extends Controller {
     const text = this.element.value
     if (text === this.element.defaultValue) return
 
-    this.say("Guardando…")
+    this.say(textFor("saving"))
     try {
       const response = await fetch(this.urlValue, {
         method: "PATCH",
@@ -59,7 +60,7 @@ export default class extends Controller {
         },
         body: JSON.stringify({ field: this.fieldValue, text, was: this.element.defaultValue })
       })
-      if (response.type === "opaqueredirect") return this.fail("No se guardó: tu sesión terminó. Copia tu texto y vuelve a entrar.")
+      if (response.type === "opaqueredirect") return this.fail(textFor("session_ended"))
 
       const answer = await response.json()
       if (!response.ok) return this.fail(answer.message)
@@ -68,9 +69,9 @@ export default class extends Controller {
       if (tidy && this.element.value === text) this.element.value = answer.text
       this.element.defaultValue = answer.text
       this.showSaved(answer.html)
-      this.say("Guardado")
+      this.say(textFor("saved"))
     } catch {
-      this.fail("No se pudo guardar. Tu texto sigue aquí.", true)
+      this.fail(textFor("failed_save"), true)
     }
   }
 
@@ -85,13 +86,13 @@ export default class extends Controller {
     if (!this.status) return
 
     this.status.classList.add("saved-problem")
-    this.status.replaceChildren(text ?? "No se guardó.")
+    this.status.replaceChildren(text ?? textFor("not_saved"))
     if (!canRetry) return
 
     const retry = document.createElement("button")
     retry.type = "button"
     retry.className = "link"
-    retry.textContent = "Reintentar"
+    retry.textContent = textFor("retry")
     retry.addEventListener("click", () => this.save())
     this.status.append(" ", retry)
   }

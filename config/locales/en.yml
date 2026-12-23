@@ -1,0 +1,1382 @@
+en:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " and "
+      last_word_connector: ", and "
+  date:
+    abbr_day_names:
+    - Sun
+    - Mon
+    - Tue
+    - Wed
+    - Thu
+    - Fri
+    - Sat
+    abbr_month_names:
+    -
+    - Jan
+    - Feb
+    - Mar
+    - Apr
+    - May
+    - Jun
+    - Jul
+    - Aug
+    - Sep
+    - Oct
+    - Nov
+    - Dec
+    day_names:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+    - Friday
+    - Saturday
+    month_names:
+    -
+    - January
+    - February
+    - March
+    - April
+    - May
+    - June
+    - July
+    - August
+    - September
+    - October
+    - November
+    - December
+    order:
+    - :month
+    - :day
+    - :year
+    formats:
+      default: "%m/%d/%Y"
+      today: "%A, %b %-d"
+  time:
+    am: AM
+    pm: PM
+  too_large: 'Not saved: it''s too large. The limit is 1 MB, and 10 MB for a board or images.'
+  sessions:
+    create:
+      wrong_password: That's not the password. Try again.
+      needs_git_hub: You log in here with GitHub, and the server started without LOGIN_GITHUB_ID and LOGIN_GITHUB_SECRET. Start it with both.
+      too_many_attempts: Too many attempts. Wait three minutes and try again.
+    new:
+      title: Log in
+      brand: unpivotal
+      with_git_hub: Log in with GitHub
+      password: Password
+      enter: Log in
+  setups:
+    wrong_password: The password must be 12 characters or more and the same both times.
+    show:
+      title: Set up
+      brand: unpivotal
+      welcome_git_hub: 'Welcome. Connect your GitHub account to get started: it will be the only one that can log in.'
+      connect_git_hub: Connect my GitHub account
+      welcome_password: Welcome. Choose the password you'll log in with.
+      password: Password (12 characters or more)
+      again: Again
+      create: Create and log in
+  git_hub_logins:
+    unknown_account: That GitHub account can't log in here.
+    failed: Couldn't log in with GitHub. Try again.
+    'off': 'Log in with GitHub is off: the server started without LOGIN_GITHUB_ID and LOGIN_GITHUB_SECRET. Start it with both to use it.'
+  refusals:
+    wrong_state: This story already changed. This is how it is now.
+    archived: It's archived. Restore it to keep working on it.
+    needs_estimate: A feature in the plan needs points. Choose them and go on.
+    title_missing: Write the title.
+    note_missing: Write the note.
+    title_too_long: The title is over 250 characters. Shorten it.
+    description_too_long: The description is over 20,000 characters. Shorten it or split it into another story.
+    note_too_long: The note is over 20,000 characters. Shorten it or split it in two.
+    unknown_review: The result of a review is passes, fails or incomplete.
+    task_missing: Write at least one task.
+    too_many_tasks: That's more than 50 tasks. Add them in parts.
+    task_too_long: A task is over 250 characters. Shorten it or split it in two.
+    task_gone: That task is no longer there. This is how the story is now.
+    image_gone: That image is no longer there. This is how the story is now.
+    image_missing: Choose an image.
+    image_too_big: An image can be up to 10 MB.
+    image_kind: Only PNG, JPEG, WebP or GIF images are accepted.
+    label_missing: Write the label.
+    label_too_long: A label can be up to 40 characters.
+    label_unwritable: A label can't have commas, colons or quotes.
+    tasks_open: 'It still has unfinished tasks. Only the owner does Finish like this: check them off with check_task, or leave a note with what''s missing.'
+    blocked: It's blocked. Remove what it's waiting for to start it.
+    blocker_missing: Write what it's waiting for.
+    accepted_is_done: 'It''s already accepted: it''s not waiting for anything.'
+    only_releases_have_a_date: Only a release has a date.
+    unreadable_date: Choose a date from the calendar.
+    blocks_itself: A story can't wait for itself.
+    cycle: "%{story} already waits for this story: they would wait for each other in a circle."
+    unknown_story: There is no story %{story}.
+    unknown_project: 'There is no project “%{name}” in this space. There are: %{names}. A sentence doesn''t end in #N.'
+    reason_missing: Write what's missing to accept it.
+    only_the_owner_accepts: Only the owner accepts. An agent needs the words it was asked with.
+    only_the_owner_rejects: Only the owner rejects. An agent needs the words it was asked with.
+    only_the_owner_changes_points: It already has points, and only the owner changes them. An agent needs the words it was asked with.
+    only_the_owner_undoes: Only the owner undoes what they accepted or rejected. An agent needs the words it was asked with.
+    accepted_is_frozen: 'It''s already accepted: its type and points don''t change.'
+    only_features_have_points: Only a feature has points.
+    unknown_estimate: Choose 1, 2, 3, 5 or 8 points.
+    unknown_type: That type doesn't exist.
+    unknown_list: That panel doesn't exist.
+    unknown_step: That step doesn't exist.
+    unknown_field: That field isn't edited here.
+    too_late_for_that_type: It can no longer be that type in its current state.
+    accepted_stays: 'It''s already accepted: it stays in its week.'
+    already_there: It's already in that place.
+    other_space: That project belongs to another space, and a story never changes space.
+    project_gone: That project no longer exists or is archived.
+    not_in_that_epic: The story isn't in that epic.
+    only_the_owner_regroups: Changing its epic would make it impossible to undo what the owner accepted or rejected. An agent needs the words it was asked with.
+    epic_gone: That epic isn't in this project, or no longer exists.
+    story_number_missing: 'There''s no story with that title that can go in. Write its #N, or choose it from the list.'
+    story_not_in_project: 'There is no story #%{number} in this project.'
+    already_so: It was already like that.
+    not_a_web_address: Paste the full link, starting with https://, up to 500 characters.
+    place_is_gone: The plan changed in another window. Move it again.
+    iteration_closed: 'That week is already closed: the Accept stays.'
+    nothing_to_undo: 'It can no longer be undone: the story changed afterwards.'
+    changed_elsewhere: This text changed in another window. Copy yours and reload.
+  plan_gap:
+    text: "%{iterations}: their points are %{sources}."
+    iterations:
+      one: Iteration %{numbers} has no stories that end there
+      other: Iterations %{numbers} have no stories that end there
+    current: what Current has over the velocity
+    from: from %{source}
+  purge:
+    events:
+      one: 1 history change
+      other: "%{count} history changes"
+    blockers:
+      one: 1 blocker
+      other: "%{count} blockers"
+    notes:
+      one: 1 note
+      other: "%{count} notes"
+    tasks:
+      one: 1 task
+      other: "%{count} tasks"
+    images:
+      one: 1 image
+      other: "%{count} images"
+    story_labels:
+      one: 1 applied label
+      other: "%{count} applied labels"
+    story_aliases:
+      one: 1 old number
+      other: "%{count} old numbers"
+    epics:
+      one: 1 epic
+      other: "%{count} epics"
+    stories:
+      one: 1 story
+      other: "%{count} stories"
+    labels:
+      one: 1 label nobody uses anymore
+      other: "%{count} labels nobody uses anymore"
+    project_repositories:
+      one: 1 repository
+      other: "%{count} repositories"
+    project_pauses:
+      one: 1 pause
+      other: "%{count} pauses"
+    projects:
+      one: 1 project
+      other: "%{count} projects"
+    spaces:
+      one: 1 space
+      other: "%{count} spaces"
+    waiting_outside:
+      one: 1 blocker of another story would stop waiting for it and would say “%{words}”.
+      other: "%{count} blockers of other stories would stop waiting for it and would say “%{words}”."
+  weeks_off:
+    added: 'Done: the week of %{week} is off in every project.'
+    removed: 'Done: the week of %{week} counts again.'
+    no_day: Choose a day of the week you won't work.
+  week_points:
+    planned: "%{points} of %{velocity} planned"
+    in_progress: "%{stories} in progress"
+    accepted: "%{points} accepted"
+    open: "%{points} to finish"
+    room: room for %{points} more
+  shifts:
+    just_moved: Just moved
+    moved_here: Moved to this week
+    moved: "#%{number} moved to Iteration %{iteration}."
+    entered: "#%{number} entered Iteration %{iteration}."
+    other: "#%{number} moved to Iteration %{iteration}."
+    more: And %{stories} more changed iteration.
+  browser:
+    failed_save: Couldn't save. Your text is still here.
+    not_done: 'Couldn''t do it: no connection, or the server failed. Try again.'
+    leaving: You have unsaved text. Leave anyway and lose it?
+    retry: Retry
+    close_notice: Close notice
+    saving: Saving…
+    saved: Saved
+    not_saved: Not saved.
+    session_ended: 'Not saved: your session ended. Copy your text and log in again.'
+    too_large: 'Not saved: it''s too large. The limit is 1 MB, and 10 MB for a board or images.'
+    image_too_big: An image can be up to 10 MB, and so can the ones you send together. Add them one at a time.
+    copied: Copied
+    copy_from_here: Copy it from here
+    unsaved_text: You have unsaved text in %{number}. Save it or delete it, then go on.
+    unsaved_note: 'You have an unsaved note in #%{number}. Save it or delete it, then go on.'
+    unsaved_block: 'You have an unsaved blocker in #%{number}. Save it or delete it, then go on.'
+    unsaved_tasks: 'You have unsaved tasks in #%{number}. Save them or delete them, then go on.'
+    taken: 'You picked up #%{number}. Move it with the arrow keys and drop it with Space.'
+    how_many_points: 'How many points for #%{number}?'
+  epics:
+    facts:
+      accepted:
+        one: "%{accepted} of 1 point accepted"
+        other: "%{accepted} of %{count} points accepted"
+      blocked:
+        one: 1 blocked
+        other: "%{count} blocked"
+      ideas:
+        one: 1 idea in the Icebox
+        other: "%{count} ideas in the Icebox"
+  selections:
+    left:
+      one: "%{numbers} stayed in the Icebox: it needs points."
+      other: "%{numbers} stayed in the Icebox: they need points."
+    labelled:
+      one: 1 story has the label %{label}.
+      other: "%{count} stories have the label %{label}."
+    unchanged:
+      one: '1 story stayed as it was: it changed since you chose it.'
+      other: "%{count} stories stayed as they were: they changed since you chose them."
+  events:
+    undo_all:
+      undone:
+        one: 1 story went back to how it was.
+        other: "%{count} stories went back to how they were."
+      some_undone: "%{count} of %{of} went back. The rest changed afterwards and stay as they are."
+  spaces:
+    created: 'Done: the space %{name} now exists. Add its first project.'
+    renamed: 'Done: it''s now called %{name}.'
+  moment:
+    today: today
+    yesterday: yesterday
+  project_status:
+    paused: paused
+    no_stories: no stories
+    nothing_in_progress: nothing in progress
+    in_progress: "%{count} in progress"
+  panels:
+    current: Current
+    backlog: Backlog
+    icebox: Icebox
+    done: Done
+    blocked: Blocked
+    epics: Epics
+    labels: Labels
+  story_types:
+    feature: Feature
+    bug: Bug
+    chore: Chore
+    release: Release
+  points:
+    one: "%{count} point"
+    other: "%{count} points"
+  quote_html: "“%{text}”"
+  agents:
+    saved: 'Done: %{name} was saved.'
+    revoked: 'Done: the token for %{computer} no longer opens anything.'
+    out_of_reach: Another story
+    corrected_by: corrected by %{name}
+    corrected_by_you: corrected by you
+    keep_prompt: 'Paste the token and press Enter: '
+    reach:
+      whole_board: the whole board
+      project: project %{space} / %{project}
+      space: space %{space}
+    reach_options:
+      all: Everything
+      whole_board: The whole board
+      a_space: One space
+      a_project: One project
+    access:
+      turned_off: 'off'
+      no_token: no token
+    roles:
+      implementation: Implementation
+      review: Review
+    fields:
+      handle: Handle
+      handle_placeholder: claude-reviewer
+      handle_help: Lowercase letters, numbers and hyphens. It stays in the history and never changes.
+      name: Name
+      name_placeholder: Claude
+      tool: Tool
+      tool_placeholder: Claude Code, Codex, agy
+      role: Role
+      no_role: No role
+      role_help: Says what it does. It doesn't change what it can do.
+    show:
+      title: Team
+      path: Path
+      settings: Account settings
+      tokens_of: Tokens for %{name}
+      one_per_computer: one per computer
+      token_for: Token for %{computer}
+      copy_it_now: 'Copy it now: it won''t be shown again. Keep it like a password, because it opens %{reach}.'
+      copy_token: Copy token
+      last_used: 'last used: %{moment}'
+      unused: unused
+      revoke: Revoke
+      revoke_token_of: Revoke the token for %{computer}
+      no_tokens: Without tokens, this agent can't get in.
+      new_token: New token
+      computer_placeholder: Which computer
+      reach: What it opens
+      reach_help: 'In a container, give it only its project: if the token leaks, it opens that and nothing else.'
+      does: What it can do, besides reading
+      can_choices:
+        notes: Leave notes
+        bugs: Report bugs
+        work: Work on stories
+      can_help:
+        notes: One note per story, and the result if it reviews.
+        bugs: 'Only bugs, and only to the Icebox: it doesn''t move, estimate or edit.'
+        work: Everything an agent does. Includes the rest.
+      does_help: 'For a reviewing agent: leave notes and report bugs. With no boxes checked, it only reads. It can''t be changed later: for something else, create another token.'
+      only: only to %{what}
+      can:
+        read: read
+        notes: leave notes
+        bugs: report bugs
+      create_token: Create token
+      agent: Agent
+      keeps_past: What it already did keeps the name and role it had that day.
+      save: Save
+      turn_off_help: When off, it can't get in with any token. Its history stays.
+      turn_off: Turn off agent
+      turned_off: Off.
+      off_help: It can't get in. When you turn it on, its tokens work again.
+      turn_on: Turn on agent
+    to_copy:
+      copy: Copy
+      copy_it: Copy %{what}
+    guide:
+      title: How to use it
+      own_token: Each agent is added separately and has its own token. That way the history says who did what, even if two use the same tool.
+      connect: Connect it
+      keep: Keep its token in its variable
+      keep_help: 'Run this line in zsh or bash and paste the token when it asks: it doesn''t show when you paste it. It lasts as long as that terminal, so stay there for steps 2 and 3. Also keep the token with your passwords, to use it in another terminal. Never put it in a file in a repository.'
+      keep_label: the line that keeps the token
+      add: Connect your tool to unpivotal
+      add_help: Once per computer and per tool. If you already connected this tool here, skip it.
+      add_label: the line that connects %{tool}
+      open: Open it as %{name}
+      open_help: Each session gets in with the token you give it here. If your connection reads another variable, change the name on the left.
+      open_label: the line that opens %{tool}
+      check: Check who it got in as
+      check_help: Ask it. It should answer %{handle}. If it says another, it took another agent's token.
+      check_question: Which agent did you get into unpivotal as?
+      check_label: the question
+      by_itself: Make it use the board without you asking
+      by_itself_help: Add this line to your repositories' instructions, like AGENTS.md or CLAUDE.md. Don't put it in an employer's repositories unless they allowed it.
+      by_itself_label: the line for your repositories
+      together: Two agents on one story
+      one_builds: 'One writes the code, leaves its note and takes it to Finished: its PR already exists. When you deploy, you, or an agent you ask, move to Delivered what goes in that deploy.'
+      other_reviews: Another, in another session and with its own token, reviews everything in Delivered at once and leaves a note on each story with what passes and what fails. Each bug it finds outside them it reports in the Icebox, and you decide what happens to it.
+      you_decide: 'You read the note and decide: Accept or Reject.'
+      together_help: 'Give the reviewer a token with “Leave notes” and “Report bugs”: it won''t be able to move or accept anything, even if it makes a mistake.'
+      ideas: Ideas to start with
+      ideas_help: 'They''re examples: change them your way. In Claude Code, save one as ~/.claude/agents/qa.md and add --agent qa to the line that opens it. In another tool, paste it at the start.'
+      qa: QA
+      qa_help: 'Reviews what''s in Delivered, all together. Ask it: review what was delivered, what''s there to review, or review 142.'
+      qa_label: the QA instructions
+      qa_example: |
+        ---
+        name: qa
+        description: Reviews what's in Delivered in unpivotal and leaves a note on each story.
+        ---
+
+        You review work you didn't do. The owner reads your note before deciding.
+
+        If you're not told which story, say which ones are in Delivered without a review from you after their last delivery, and suggest which to start with. If you're asked to review what was delivered, do it all in one pass, with one note per story.
+
+        1. Read the whole story in unpivotal and pull out what it must meet.
+        2. Check each point yourself. What the person who coded it says is a hint, not proof.
+        3. Test on your computer, on the main branch already merged and with made-up data. Don't change code or touch production.
+        4. Leave a single note, with one short line per point: ❌ what fails, ⚪ what you couldn't check, ✅ what passes. Give it its result: fails if something fails, incomplete if nothing fails but something went unchecked, passes if everything passes.
+        5. Say which commit you reviewed. Don't say whether it should be accepted.
+        6. Whatever you find outside the stories, search for it first and report it as a bug in the Icebox, one per problem. At the end, say which ones you reported.
+      product_owner: Product owner
+      product_owner_help: 'Reads ideas before they go into the plan. Ask it: review the Icebox.'
+      product_owner_label: the product owner instructions
+      product_owner_example: |
+        ---
+        name: product-owner
+        description: Reviews unstarted stories in unpivotal and says what they're missing.
+        ---
+
+        You help the owner have stories that are easy to understand. You don't decide what gets done or in what order.
+
+        1. Read the stories the owner asks you for in unpivotal.
+        2. Look for the ones that don't say who they're for or how to know they're ready, the duplicates and the ones that are too big.
+        3. Leave a note only on the ones with a problem: what's missing and a proposal, in three lines or fewer.
+        4. When you're done, tell the owner which ones you'd look at first and why.
+  exports:
+    no_space: Choose at least one space.
+  imports:
+    done:
+      one: 'Done: 1 story came in.'
+      other: 'Done: %{count} stories came in.'
+    refusals:
+      no_file: Choose the board file.
+      too_big: The file is over 10 MB.
+      not_json: That file isn't JSON. Export it with the command below.
+      not_a_board: That file isn't a GitHub board. Export it with the command below.
+      empty_board: That board has nothing in it.
+      cut_short: The file has %{count} of %{total}. Export it again with --limit %{total}.
+      item_is_wrong: Item %{number} in the file has no title or is missing its content.
+      file_is_gone: 'The file is no longer there: it''s kept for one hour. Choose it again.'
+      story_is_wrong: 'Nothing came in. “%{title}” was refused: %{why}'
+    items:
+      see_which: See which
+    new:
+      title: Import
+      intro: Takes a GitHub Projects board, which comes in as a new project. Before saving you'll see what would come in.
+      step_export: 1. Export the file on your computer
+      command: gh project item-list NUMBER --owner USER --limit 1000 --format json > board.json
+      file_help: unpivotal doesn't connect to GitHub. The file is deleted when you import or cancel. If you leave it halfway, it expires in one hour and is deleted the next time you import.
+      step_choose: 2. Choose it here
+      cancel: Cancel
+      preview: See what would come in
+    show:
+      title: What would come in
+      nothing_saved_yet: nothing is saved yet
+      current: Current
+      in_progress: in progress
+      backlog: Backlog
+      icebox: Icebox
+      waiting_for_points:
+        one: "%{count} was ready or in progress and waits for its points at the top."
+        other: "%{count} were ready or in progress and wait for their points at the top."
+      left_out: Doesn't come in
+      done: "%{done} already done"
+      and_pull_requests:
+        one: " and %{count} pull request"
+        other: " and %{count} pull requests"
+      states: States
+      unknown_states: I don't know %{states}. What was there goes to the Icebox.
+      nothing_open: Nothing open is left to import.
+      choose_another: Choose another file
+      name: Project name
+      space: Space
+      space_help: One that already exists, or the name of a new one. A project never changes space.
+      starting_velocity: Starting velocity
+      velocity_help: How many points you think you'll get accepted per week. The velocity uses it until the first iteration that counts closes.
+      cancel: Cancel
+      import:
+        one: Import %{count} story
+        other: Import %{count} stories
+  history:
+    created:
+      icebox: Created in the Icebox
+      current: Created in Current
+      backlog: Created in the Backlog
+    started: Start
+    finished: Finish
+    delivered: Deliver
+    accepted: Accept
+    rejected: 'Reject: %{reason}'
+    estimated:
+      one: 'Estimated: 1 point'
+      other: 'Estimated: %{count} points'
+    type_changed: Now a %{type}
+    same: Picked what it already had
+    moved:
+      current: Moves to Current
+      backlog: Moves to the Backlog
+      icebox: Back to the Icebox
+      place: Changes place
+      stopped: "%{move}, unstarted"
+      with_points:
+        one: "%{move}, with 1 point"
+        other: "%{move}, with %{count} points"
+    changed_project: Moves to %{project}, into the Icebox. It was %{was}
+    epic_changed:
+      in: 'Epic: %{epic}'
+      out: No epic
+    edited:
+      title: Title edited
+      description: Description edited
+    note_added: New note
+    note_corrected: Note corrected
+    tasks_added:
+      one: 'New task: %{count}'
+      other: 'New tasks: %{count}'
+    task_done: 'Task done: %{task}'
+    task_reopened: 'Task reopened: %{task}'
+    task_corrected: 'Task corrected: %{task}'
+    task_removed: 'Task removed: %{task}'
+    image_added: 'New image: %{image}'
+    image_removed: 'Image removed: %{image}'
+    label_added: 'Label: %{label}'
+    label_removed: Label %{label} removed
+    blocked: 'Blocked: %{reason}'
+    unblocked: 'No longer waiting: %{reason}'
+    blocked_by: Blocked by %{story}
+    unblocked_by: No longer waiting on %{story}
+    archived: Archived
+    restored: Restored
+    undone: The last change was undone
+    dated: 'Due date: %{day}'
+    undated: No due date
+    pull_request_linked: 'PR link: %{link}'
+    pull_request_removed: No PR link
+  summary:
+    steps:
+      started: Start
+      finished: Finish
+      delivered: Deliver
+      accepted: Accept
+      rejected: Reject
+      note_added: Note
+      blocked: Blocked
+      unblocked: Unblocked
+      task_done: Task
+  done:
+    created:
+      icebox: is in the Icebox.
+      current: is in Current.
+      backlog: is in the Backlog.
+    started: is in Started.
+    finished: is in Finished.
+    delivered: is in Delivered.
+    accepted: is accepted.
+    rejected: went back to Started with your reason.
+    estimated:
+      one: is now 1 point.
+      other: is now %{count} points.
+    type_changed: is now a %{type}.
+    dated: has a new due date.
+    pull_request_linked: has a new PR link.
+    moved:
+      backlog: moved to the Backlog.
+      current: moved to Current.
+      icebox: went back to the Icebox.
+      stopped:
+        backlog: went back to the Backlog, unstarted.
+        icebox: went back to the Icebox, unstarted.
+      place: changed place.
+    changed_project: moved to %{project}, at the top of the Icebox. It was %{was}.
+    epic_changed:
+      in: is in the epic %{epic}.
+      out: has no epic.
+    fitted:
+      one: 1 story came into Current.
+      other: "%{count} stories came into Current."
+    note_added: has a new note.
+    note_corrected: has its note corrected.
+    tasks_added: has new tasks.
+    task_done: has a task done.
+    task_reopened: has a task open again.
+    task_corrected: has a task corrected.
+    task_removed: has one task less.
+    image_added: has a new image.
+    image_removed: has one image less.
+    label_added: has a new label.
+    label_removed: has one label less.
+    blocked: is blocked.
+    unblocked: is no longer waiting on that.
+    archived: was archived.
+    restored: is back.
+    undone: is as it was.
+  activerecord:
+    attributes:
+      project:
+        name: The name
+        space: The space
+        starting_velocity: The starting velocity
+      project/repositories:
+        address: The repository
+      project_repository:
+        address: The repository
+      space:
+        name: The name of the space
+      epic:
+        name: The name of the epic
+        description: What it is for
+      agent:
+        handle: The handle
+        name: The name
+        tool: The tool
+        role: The role
+      agent_token:
+        computer: That computer
+      owner:
+        password: The password
+    errors:
+      models:
+        agent:
+          attributes:
+            handle:
+              invalid: only takes lowercase letters, numbers and hyphens
+        epic:
+          attributes:
+            name:
+              invalid: goes without quotes
+        project_repository:
+          attributes:
+            address:
+              invalid: "%{value} is not a valid address"
+              taken: "%{value} already belongs to another project"
+        agent_token:
+          attributes:
+            computer:
+              blank: needs a name
+              taken: already has a token. Revoke it first
+      messages:
+        blank: can't be empty
+        inclusion: doesn't exist
+        invalid: doesn't have a valid address
+        required: is required
+        too_short: must have at least %{count} characters
+        too_long: is too long
+        confirmation: doesn't match
+        taken: already exists
+        in: must be between 1 and 100
+        not_a_number: must be a number
+        not_an_integer: must be a whole number
+        record_invalid: 'Couldn''t save: %{errors}'
+  errors:
+    format: "%{attribute} %{message}."
+    messages:
+      blank: can't be empty
+  cycles:
+    show:
+      title: Cycle and Review
+      all_spaces: All spaces
+      read_only: read only
+      delivered: Waiting for your decision
+      nothing_delivered: Nothing is waiting for your decision. What you move to Delivered shows up here, with what QA said.
+      waits: Waiting
+      since: since %{day}
+      qa: QA
+      reviews:
+        passes: "✅ Passes"
+        fails: "❌ Fails"
+        incomplete: "⚪ Incomplete"
+      no_review: No review
+      waits_help: 'Counts from the last delivery, and QA only counts if it reviewed after that. Includes your breaks between sessions: that is nobody''s work.'
+      finished: Finished, not deployed
+      finished_for: In Finished
+      weeks: How long each stage takes
+      project: Project
+      all_projects: All projects
+      show: Show
+      week: Week
+      stages:
+        started: Started → Delivered
+        review: Delivered → your decision
+        comeback: Rejected → new delivery
+      counts:
+        started:
+          one: 1 delivery
+          other: "%{count} deliveries"
+        review:
+          one: 1 decision
+          other: "%{count} decisions"
+        comeback:
+          one: 1 redelivery
+          other: "%{count} redeliveries"
+      medians_help: The median of each week, counted in the week the stage ended. Undone changes don't count, and neither does time archived. Includes nights, weekends and breaks between sessions.
+      agents: By agent and model
+      no_agents: In these six weeks no agent finished anything that got delivered.
+      agent: Agent
+      model: Declared model
+      no_model: not declared
+      delivered_count: Delivered
+      rejected_count: Rejections
+      first_time: First time
+      agents_help: Each delivery counts for whoever took it to Finished. The model is the one the agent said; nobody checks it. It helps you see where to step in, not to compare.
+      slowest: The slowest
+      story: Story
+      rejections: Rejections
+      empty: In these six weeks no story finished a stage. They show up here once one reaches Delivered.
+  home:
+    project:
+      no_recent_pace: No recent pace
+    row:
+      rejected: 'Rejected:'
+    show:
+      title: My work
+      start_here: Start here.
+      all_archived: All your projects are archived. You can restore them in
+      account_settings: Account settings
+      first_project: 'Create your first project and tell it which space it belongs to: Personal, Empleo, Freelance or whatever you like.'
+      create_project: Create project
+      import_board: Import
+      to_do: What needs me
+      all_spaces: all spaces
+      to_decide: Your call
+      nothing_to_decide: Nothing is waiting for your decision.
+      to_finish: Started and Finished
+      nothing_in_progress: Nothing in progress.
+      blocked: Blocked
+      next_up: Next up
+      next_up_fact: the first thing in each project
+      nothing_next: Nothing ready to start. Open a project and send something from the Icebox to the Backlog.
+      projects: Projects
+      iteration: iteration %{dates}
+      no_active_projects: No active projects here.
+    sidebar:
+      my_work: My work
+      to_do: What needs me
+      side_by_side: Side by side
+      summary: Summary
+      cycle: Cycle and Review
+      space: Space
+      all: All
+      new_space: "+ New space"
+  locales:
+    changed: 'Done: the interface is in English.'
+    unknown: That language doesn't exist here. Choose Español or English.
+  journal:
+    left_off:
+      left_off: 'Where I left off:'
+  layouts:
+    account:
+      account: Your account
+      settings: Account settings
+      sign_out: Sign out
+    shortcuts:
+      title: Keyboard shortcuts
+      stories: Stories
+      places: Go to and panels
+      new_story: New story
+      search: Search
+      next_story: Go to the next story
+      take: Pick up or drop the story
+      move: Move it
+      select: Select it with others
+      open: Open the story
+      close: Close what is open
+      my_work: My work
+      current: Current
+      backlog: Backlog
+      icebox: Icebox
+      done: Done
+      epics: Epics
+      help: This help
+      words: Words
+      terms:
+        space: Space
+        icebox: Icebox
+        current: Current
+        backlog: Backlog
+        starting_velocity: Starting velocity
+        lesson: Lesson
+        blocked: Blocked
+        bring_what_fits: Bring what fits
+        archive: Archive
+      meanings:
+        space: Separates kinds of work, like Personal, Empleo or Freelance. Each project lives in one.
+        icebox: Ideas that don't have a place in the plan yet.
+        current: What you chose to do this week.
+        backlog: 'What comes after this week, in order: the top goes first.'
+        starting_velocity: Your estimate of points per week for a project. Velocity uses it until the first iteration that counts is closed.
+        lesson: A note that keeps a mistake from happening again in its project. Agents read it when they start.
+        blocked: Waits on another story or a written reason, and while it waits it can't be started.
+        bring_what_fits: If Current has points to spare, brings up the stories at the top of the Backlog that fit.
+        archive: Takes the story off the panels. It stays in Project settings, under Archived stories, in case you want it back.
+      close_button: Close
+      keys:
+        new_story: a
+        search: "/"
+        next_story: Tab
+        take: Space
+        move: "↑ ↓"
+        select: x
+        open: Enter
+        close: Esc
+        my_work: Shift w
+        current: Shift c
+        backlog: Shift b
+        icebox: Shift i
+        done: Shift d
+        epics: Shift e
+        help: "?"
+    application:
+      lang: en
+      brand: unpivotal
+      today: 'Today:'
+    notice:
+      close: Close notice
+      undo: Undo
+      changed:
+        backlog:
+          one: 1 story moved to the bottom of the Backlog.
+          other: "%{count} stories moved to the bottom of the Backlog, in their order."
+        icebox:
+          one: 1 story went back to the top of the Icebox.
+          other: "%{count} stories went back to the top of the Icebox, in their order."
+        archive:
+          one: 1 story archived.
+          other: "%{count} stories archived."
+        project:
+          one: 1 story moved to %{project}, at the top of the Icebox.
+          other: "%{count} stories moved to %{project}, at the top of the Icebox, in their order."
+        epic:
+          one: 1 story is now in the epic %{epic}.
+          other: "%{count} stories are now in the epic %{epic}."
+        no_epic:
+          one: 1 story now has no epic.
+          other: "%{count} stories now have no epic."
+    search:
+      in_project: in the project
+      in_space: in %{space}
+      everything: everything
+      search: Search %{where}
+      how: How to search
+      question_mark: "?"
+      number: "#142"
+      label: label:payments
+      spaced_label: label:"needs design"
+      epic: epic:payments
+      words: Words
+      words_help: Each one has to be in the title, the description, a note, a task or a label. Case and accents don't matter.
+      number_help: The story with that number, in every project you search.
+      label_help: Only the stories with that label. Combines with words.
+      spaced_label_help: A label with spaces goes in quotes.
+      epic_help: Only the stories in that epic. With spaces, also in quotes.
+    sidebar:
+      panels: Project panels
+      panels_in_view: Panels in view
+      go_to_board: Go to the board
+      hide: Hide %{name}
+      show: Show %{name}
+      go_to: Go to %{name}
+      panel: "%{name} panel"
+      project_settings: Project settings
+    sidebar_fold:
+      unfold: Open the sidebar
+      fold: Fold the sidebar
+    switcher:
+      back_to: Back to %{name}
+      choose_another: Choose another project
+      change_project: "%{name}, change project"
+      projects: Projects
+      import_board: Import
+      new_project: New project
+    top_bar:
+      brand: unpivotal
+      go_home: unpivotal, go to My work
+      my_work: My work
+      new_story: New story
+  project_archives:
+    archived: "%{name} was archived. You can restore it in Account settings."
+    restored: "%{name} is back."
+  projects:
+    selection:
+      none: None selected
+      one: 1 selected
+      other: "%{count} selected"
+      backlog: Send to the Backlog
+      icebox: Send to the Icebox
+      archive: Archive
+      clear: Clear selection
+      label: Label
+      label_field: Label for the selected ones
+      put: Add
+      epic: Choose epic
+      no_epic: No epic
+      project: Move to another project
+      to: Move to %{project}
+      arrives: They land at the top of its Icebox, unstarted.
+    backlog:
+      empty: This is what comes after this week, in order. Drag an idea from the Icebox.
+    band:
+      iteration: Iteration %{number}
+      week_off: Week off
+      accepted_points: "%{points} accepted"
+    blocked:
+      empty: Nothing is waiting. This is where anything that can't start until something else finishes shows up.
+    current:
+      hide: Hide
+      show: Show
+      accepted:
+        one: "%{count} accepted"
+        other: "%{count} accepted"
+      points:
+        one: "%{count} point"
+        other: "%{count} points"
+      empty: This is what you chose to do this week. Drag a story here, or start it from where it is.
+      bring_what_fits: Bring what fits
+      fitting_stories:
+        one: "%{count} story from the Backlog"
+        other: "%{count} stories from the Backlog"
+    done:
+      iteration: Iteration %{number}
+      accepted_points: "%{points} accepted"
+      accepted_stories:
+        one: "%{count} story accepted"
+        other: "%{count} stories accepted"
+      earlier_in: Earlier work is in the
+      weekly_summary: summary of each week
+      empty: What was accepted in earlier iterations stays here, newest first.
+    epics:
+      empty: An epic groups stories that belong together, and tells you how far along they are and when they'd be done.
+      first: Create the first epic
+      ends_on: Would be done on %{day}
+      open: Open %{epic}
+      close: Close %{epic}
+      stories_of: Stories in the epic %{epic}
+      edit: Edit epic
+      up: Move up
+      down: Move down
+      up_named: Move %{epic} up
+      down_named: Move %{epic} down
+    epic_stories:
+      new_placeholder: New story in this epic · goes to the top of the Icebox
+      new_label: Title of a new story in %{epic}
+      add: Add
+      bring_placeholder: 'Bring in a story: its title or #N'
+      bring_label: 'Story that joins %{epic}, by its title or its #N'
+      bring: Bring in
+    epic_form:
+      name: Name
+      description: What it's for
+      description_placeholder: Optional, in markdown
+      cancel: Cancel
+      create: Create epic
+      save: Save
+    labels:
+      stories_with: Stories with the label %{label}
+      empty: No labels yet. Add them in a story's details.
+    edit:
+      title: Project settings
+      name: Name
+      starting_velocity: Starting velocity
+      velocity_help: How many points you expect to get accepted per week. Velocity uses it until the first iteration that counts closes.
+      repositories: Repositories
+      repositories_placeholder: |-
+        github.com/user/web
+        github.com/user/api
+      repositories_help: Optional, one per line. That way an agent working in any of them finds this project. unpivotal doesn't query them.
+      language: Agents' language
+      language_help: The one they write titles, descriptions, notes and tasks in. Code stays as it is, and what's already written isn't translated.
+      languages:
+        es: Spanish
+        en: English
+      cancel: Cancel
+      save: Save
+      paused: Paused.
+      paused_help: It shows no dates, and these weeks don't lower the velocity.
+      resume: Resume project
+      pause_heading: Pause
+      pause_help: While paused it shows no dates, and those weeks don't lower the velocity.
+      pause: Pause project
+      export: Export
+      exported_with: This project goes out in its space's file,
+      go_export: Go to export
+      lessons: Lessons
+      lessons_fact: agents read them when they start
+      no_lessons: Mark a note as a lesson so a mistake isn't repeated in this project.
+      archived: Archived stories
+      restore: Restore
+      restore_number: 'Restore #%{number}'
+      no_archived: The stories you archive stay here, in case you want them back.
+      archive_heading: Archive project
+      archive_help: It leaves your lists and searches, and agents can no longer reach it. It keeps everything, including its name and repositories, and you can restore it whenever you want.
+      archive_project: Archive project
+      project_archived: Archived.
+      project_archived_help: It doesn't show up in your lists or searches, and agents can't reach it.
+      restore_project: Restore project
+    icebox:
+      start_here: Start here.
+      first_idea: Write down your first idea; one line is enough.
+      add_story: Add story
+      empty: No saved ideas. This is where the ones that don't have a place in the plan yet go.
+    new:
+      title: New project
+      name: Name
+      space: Space
+      choose_one: Choose one
+      or_new_space: Or create a space
+      space_placeholder: Personal
+      space_help: It separates kinds of work. A project never changes space.
+      starting_velocity: Starting velocity
+      velocity_help: How many points you expect to get accepted per week. Velocity uses it until the first iteration that counts closes.
+      cancel: Cancel
+      create: Create project
+    path:
+      path: Path
+    show:
+      archived: 'Archived: it doesn''t show up in your lists. Restore it in'
+      paused: 'Paused: no dates until you resume it in'
+      settings: Project settings
+      idle: No recent rhythm.
+      idle_help: Three weeks with no points accepted. Dates come back when a week closes with points.
+      starting_velocity: Velocity is the starting one until the first iteration that counts closes.
+      settling_velocity:
+        one: Velocity comes from a single week; it settles once three close.
+        other: Velocity comes from %{count} weeks; it settles once three close.
+      velocity: Velocity
+      add: "+ Add"
+      add_in: Add in %{panel}
+      close: Close %{panel}
+      search_panel: Search
+      change_panel: Switch panel
+      search: Search
+      close_search: Close search
+      search_space: Search all of %{space}
+      no_panels: Open a panel in the sidebar.
+      new_epic: "+ New epic"
+      epic: epic
+      points:
+        one: "%{count} point"
+        other: "%{count} points"
+      cancel: Cancel
+  searches:
+    label_filter: label
+    results:
+      write_above: Type what you're looking for above.
+      first_stories: The first %{most} stories
+      stories:
+        one: "%{count} story"
+        other: "%{count} stories"
+      nothing_found: 'Nothing with those words. It searches titles, descriptions, notes, tasks and labels, or by number: #142.'
+    show:
+      title: Search
+      all_spaces: All spaces
+      where: titles, descriptions and notes, without what's archived
+      search_all_spaces: Search all spaces
+    story:
+      accepted: Accepted
+      iteration: Iteration %{number}
+  settings:
+    archived_projects:
+      title: Archived projects
+      restore: Restore
+      restore_named: Restore %{name}
+    show:
+      title: Account settings
+      of_all_spaces: of all spaces
+      spaces: Spaces
+      spaces_fact: separate kinds of work, like Personal, Job or Freelance
+      new_space: New space
+      name_placeholder: Its name
+      create_space: Create space
+      export: Export
+      nothing_to_export: There's nothing to export yet.
+      export_help: 'Download a .tar file with everything in the spaces you choose: a JSON with projects, stories, notes, blockers and history, archived items too, and their images next to it. Your weeks off go too.'
+      not_encrypted: 'The file isn''t encrypted: anyone who opens it can read it. It can''t be imported back yet.'
+      download: Download
+      import: Import
+      import_help: Bring in a GitHub Projects board as a new project. Before saving you'll see what would come in.
+      import_board: Import
+    space:
+      no_projects: no projects
+      projects:
+        one: "%{count} project"
+        other: "%{count} projects"
+      add_project: Add project
+      add_project_in: Add project in %{space}
+      rename_label: Rename %{space}
+      rename: Rename
+      name: Space name
+      save: Save
+    team:
+      team: Team
+      team_fact: the agents that keep your board
+      add_agent: Add agent
+      add: Add
+    language:
+      language: Language
+      language_fact: of the interface, for you and for the agents
+      choose: Interface language
+      save: Save
+    weeks_off:
+      weeks_off: Weeks off
+      weeks_off_fact: they don't count in the velocity and the plan skips them, in every project
+      remove: Remove
+      remove_week: Remove the week of %{week}
+      add_week: Add week
+      mark_off: Mark as off
+  side_by_sides:
+    show:
+      title: Side by side
+      heading: Side by side · %{space}
+      all_spaces: all spaces
+      no_active_projects: There are no active projects here.
+  stories:
+    add:
+      story_title: Story title
+      enter_key: Enter
+      enter_saves: saves and gets another one ready
+      esc_key: Esc
+      esc_cancels: cancels
+      type: Type
+      points: Points
+      blocked: Blocked
+      blocker_placeholder: 'What it''s waiting on, in one sentence, or #N'
+      blocker_label: 'What the new story is waiting on: a sentence, or another story''s number'
+      description: Description
+      description_placeholder: What it does and when it's done
+      placeholder:
+        icebox: Title · goes to the top of the Icebox
+        current: Title · goes to the very top of Current
+        backlog: Title · goes to the end of the Backlog
+      needs_points: a feature needs points
+      no_points: 'A bug or a chore carries no points: they don''t count toward velocity.'
+      cancel: Cancel
+      save: Save
+    blocked:
+      blocked_by: Blocked by %{stories}
+      blocked: 'Blocked:'
+      no_start: No Start
+    blockers:
+      blockers: Blockers
+      no_start: No Start while it's still blocked.
+      only_warns: 'It already started: the blocker only warns.'
+      paused: 'On hold: %{story} is no longer open'
+      blocked_by: Blocked by %{story}
+      remove: Remove
+      remove_blocker: 'Remove the blocker: %{blocker}'
+      add_another: Add another blocker
+      add: Add blocker
+      placeholder: 'What it''s waiting on, in one sentence, or #N'
+      reason_label: 'What #%{number} is waiting on: a sentence, or another story''s number'
+      block: Block
+      none: None
+    facts:
+      date: Date
+      no_points: 'A bug or a chore carries no points: they don''t count toward velocity.'
+    release_date:
+      date_help: Optional. It tells you if the release is late.
+    pull_request:
+      placeholder: Paste the link to the PR
+      short: 'PR #%{number}'
+    open_facts:
+      type: Type
+      points: Points
+      epic: Epic
+      release_on: Release
+      pull_request: PR
+    last_change:
+      text: 'Updated: %{at} · by %{by}'
+      owner: you
+      import: the import
+    finish_pending:
+      title:
+        one: One task is still unfinished
+        other: "%{count} tasks are still unfinished"
+      one_left_html: “%{task}” is still missing in <span class="number">#%{number}</span> %{title}.
+      many_left_html: 'These are still missing in <span class="number">#%{number}</span> %{title}:'
+      finish_anyway:
+        one: Finish without that task
+        other: Finish without those tasks
+      keep_working: Keep working
+    forecast:
+      ready: Ready to accept
+      blocked: "%{story} blocked"
+      date_passed: the date already passed and %{missing} is left
+      iteration_off: iteration %{iteration} is a week off and %{missing} is left
+      iteration_full: iteration %{iteration} is full and %{missing} is left
+      arrives: Would arrive on %{day}
+    history:
+      all: See the whole history (%{count})
+      declared_model: " · declared model: %{model}"
+      by_your_order: 'At your request, according to the agent: “%{order}”'
+    holds:
+      holds: Blocks
+    labels:
+      labels: Labels
+      placeholder: Add label
+      remove: Remove the label %{label}
+      new_label: 'New label for #%{number}'
+      none: None
+    left_off_line:
+      left_off: Where I left off
+    lateness:
+      weeks_late:
+        one: "%{count} week late"
+        other: "%{count} weeks late"
+      on_time: On time
+    next_step:
+      reject: Reject
+      reject_number: 'Reject #%{number}'
+      step_number: "%{step} #%{number}"
+    note:
+      lesson: Lesson
+      left_off: Where I left off
+      correct_note_of: Correct the note from %{moment}
+      correct: Correct
+      note: Note
+      save: Save
+    notes:
+      notes: Notes
+      placeholder: Write a note
+      new_note: New note
+      save: Save note
+      lesson: Lesson
+      older:
+        one: See %{count} earlier
+        other: See %{count} earlier
+    description:
+      description: Description
+      placeholder: What it does and when it's done
+      edit: Edit
+      done: Done
+    open:
+      status: Status
+      archived: Archived
+      rejected: 'Rejected:'
+      history: History
+    open_title:
+      title: Title
+    open_big:
+      open_big: Open full size
+    toolbar:
+      actions: 'Actions for #%{number}'
+      moves: Move
+      close: Close
+      close_number: 'Close #%{number}'
+      top: To the top
+      top_number: "#%{number} to the top"
+      up: Move up
+      down: Move down
+      move_number: "%{move} #%{number}"
+      to_current: Move to Current
+      to_backlog: Send to the Backlog
+      to_icebox: Back to the Icebox
+      in_current: In Current
+      in_backlog: In the Backlog
+      in_icebox: In the Icebox
+      needs_points: "%{move}: choose its points first"
+      history: History
+      more: 'Archive #%{number} or move it to another project'
+      more_tip: Archive or move
+      archive: Archive
+      archive_number: 'Archive #%{number}'
+      to_project: Move to %{project}
+      to_project_number: 'Move #%{number} to %{project}'
+      arrives: It lands at the top of its Icebox, unstarted.
+    epic:
+      epic: Epic
+      none: No epic
+    points:
+      points_of: 'Points for #%{number}'
+      points:
+        one: "%{count} point"
+        other: "%{count} points"
+    reject:
+      what_is_missing: What's missing to accept it?
+      reject: Reject and return to Started
+      cancel: Cancel
+      reason_kept: The reason stays in the history.
+    row_labels:
+      stories_with: Stories with the label %{label}
+    row_epic:
+      stories_of: Stories in the epic %{epic}
+    copied_number:
+      copy: 'Copy the link to #%{number}'
+      tip: Copy link
+      copied: 'Copied the link to #%{number}.'
+      by_hand: 'Couldn''t copy it. Copy it from here:'
+    row:
+      release: 'Release: %{title}'
+      no_date: no date
+      select: 'Select #%{number}'
+      rejected: 'Rejected:'
+    review:
+      passes: "✅ Review: passes"
+      fails: "❌ Review: doesn't pass"
+      incomplete: "⚪ Review incomplete"
+    show:
+      story: Story %{number}
+      title: Title
+      archived: Archived
+      restore: Restore
+      rejected: 'Rejected:'
+      details: Details
+      arrival: Arrival
+      iteration: Iteration
+      place: Place
+      out_of_panels: Out of the panels until it's restored.
+      history: History
+      latest_first: newest first
+    images:
+      images: Images
+      open: Open %{image}
+      remove: Remove
+      remove_named: Remove the image %{image}
+      add: Drag, paste or choose an image
+      kinds: PNG, JPEG, WebP or GIF, up to 10 MB
+    tasks:
+      tasks: Tasks
+      count: "(%{done}/%{total})"
+      placeholder: New task
+      add_bar: Add task
+      add: Add
+      new_tasks: 'New tasks for #%{number}'
+      help: One per line; Add saves them. A pasted list, with - or [x], works too.
+      correct: Correct
+      correct_task: 'Correct the task: %{task}'
+      task: Task
+      save_correction: Save
+      remove: Remove
+      remove_task: 'Remove the task: %{task}'
+    type:
+      release: Release
+      type_of: 'Type of #%{number}'
+  summaries:
+    period:
+      today: Today
+      yesterday: Yesterday
+      this_week: This week
+      last_week: Last week
+      week: Week
+    counts:
+      accepted:
+        one: "%{count} accepted"
+        other: "%{count} accepted"
+      progressed: "%{count} with progress"
+      newly_blocked:
+        one: "%{count} blocked"
+        other: "%{count} blocked"
+      no_changes: no changes
+    since: since %{day}
+    text:
+      accepted: 'Accepted: %{stories}'
+      progressed: 'With progress: %{count}'
+      still_blocked: 'Still blocked: %{count}'
+      no_changes: No changes.
+    accepted:
+      accepted: Accepted
+      accepted_on: Accepted on %{day}
+    notes:
+      note: 'Note at %{time}:'
+      note_by_agent: 'Note from %{name} at %{time}:'
+    show:
+      title: Summary
+      all_spaces: All spaces
+      read_only: read only, comes from the history
+      copy: Copy summary
+      accepted: Accepted
+      progressed: With progress
+      still_blocked_one: Still blocked
+      still_blocked_many: Still blocked
+      no_changes_day: No changes this day.
+      no_changes_week: No changes this week.
+      what_shows_here: What you accept, what moves forward and your notes show up here.
+      periods: Days and weeks
+      this_week: This week · %{dates}
+      whole_week: The whole week
+      earlier_weeks: Earlier weeks

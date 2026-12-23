@@ -3,8 +3,6 @@ module Agents
   module Card
     module_function
 
-    OUT_OF_REACH = "Otra historia".freeze
-
     # token is the one that asks, so a blocker names no project that it does not reach.
     def brief(story, token:)
       {
@@ -40,7 +38,7 @@ module Agents
     def waits_for(blocker, story, token)
       blocking = blocker.blocking_story
       return { blocker: blocker.id, reason: blocker.reason } unless blocking
-      return { blocker: blocker.id, reason: OUT_OF_REACH } unless token.projects.exists?(blocking.project_id)
+      return { blocker: blocker.id, reason: I18n.t("agents.out_of_reach") } unless token.projects.exists?(blocking.project_id)
 
       { blocker: blocker.id, story: blocking.number, project: (blocking.project.name if blocking.project_id != story.project_id) }.compact
     end

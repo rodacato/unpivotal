@@ -1,6 +1,6 @@
-# Checked by spec/i18n_spec.rb. Only Spanish exists: the interface is es-MX (docs/SPEC.md).
+# Checked by spec/i18n_spec.rb. Spanish is the base, and English must have every one of its keys (docs/SPEC.md).
 base_locale: es
-locales: [es]
+locales: [es, en]
 
 data:
   read:

@@ -4,8 +4,9 @@ class Search
   LONGEST = 100
   MOST = 200
   # etiqueta:pagos, or etiqueta:"con espacios", keeps only the stories with that label, and epic:pagos those of an epic with
-  # that name in each project searched. One pattern reads both, so a quoted name may hold the other's word.
-  FILTER = /(?<=\A|\s)(etiqueta|epic):(?:"([^"]*)"?|(\S*))/i
+  # that name in each project searched. One pattern reads both, so a quoted name may hold the other's word. label: is
+  # etiqueta: in English, and either works whatever the language of the interface.
+  FILTER = /(?<=\A|\s)(etiqueta|label|epic):(?:"([^"]*)"?|(\S*))/i
 
   HOLDS = <<~SQL
     unaccent(stories.title || ' ' || stories.description) ILIKE unaccent(:part)
@@ -30,7 +31,8 @@ class Search
 
   # What a search writes to find the stories of a label.
   def self.for_label(name)
-    name.include?(" ") ? %(etiqueta:"#{name}") : "etiqueta:#{name}"
+    filter = I18n.t("searches.label_filter")
+    name.include?(" ") ? %(#{filter}:"#{name}") : "#{filter}:#{name}"
   end
 
   # The same for an epic, whose name has no quotes.

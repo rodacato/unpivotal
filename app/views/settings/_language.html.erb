@@ -1,0 +1,8 @@
+<section class="panel" aria-labelledby="language">
+  <div class="panel-head"><h2 class="panel-title" id="language"><%= t(".language") %></h2><span class="panel-fact"><%= t(".language_fact") %></span></div>
+  <%= form_with url: locale_path, method: :patch, class: "space-form" do |form| %>
+    <%= form.label :locale, t(".choose"), for: "interface-locale", class: "step-name" %>
+    <%= form.select :locale, Owner::LOCALES.map { |code, name| [ name, code ] }, { selected: I18n.locale.to_s }, id: "interface-locale", class: "field" %>
+    <%= form.submit t(".save"), class: "button" %>
+  <% end %>
+</section>
