@@ -1,4 +1,4 @@
 <%= link_to story_page_path(place.story), class: "left-off" do %>
   <%= icon "clock", size: 13 %>
-  <span><strong><%= t(".left_off") %></strong> <span class="number">#<%= place.story.number %></span> · <%= [ moment(place.at), agent_name(place.by) ].compact.join(" · ") %><% if local_assigns[:with_note] && place.note %> · «<%= truncate(markdown_words(place.note.body), length: 120) %>»<% end %></span>
+  <span><strong><%= t(".left_off") %></strong> <span class="number">#<%= place.story.number %></span> · <%= [ moment(place.at), agent_name(place.by) ].compact.join(" · ") %><% if local_assigns[:with_note] && place.note %> · <%= t("quote_html", text: truncate(markdown_words(place.note.body), length: 120)) %><% end %></span>
 <% end %>

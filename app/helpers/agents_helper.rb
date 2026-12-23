@@ -10,7 +10,7 @@ module AgentsHelper
   def signature(signed)
     return if signed.nil?
 
-    corrected = signed.corrected && "corregida por #{signed.corrected.owner? ? "ti" : signed.corrected.name}"
+    corrected = signed.corrected && (signed.corrected.owner? ? t("agents.corrected_by_you") : t("agents.corrected_by", name: signed.corrected.name))
     [ agent_name(signed.wrote), corrected ].compact.join(", ").presence
   end
 
@@ -25,9 +25,9 @@ module AgentsHelper
   end
 
   def token_place(token)
-    return "todo el tablero" if token.whole_board?
+    return t("agents.reach.whole_board") if token.whole_board?
 
-    token.project ? "proyecto #{token.project.space.name} / #{token.project.name}" : "espacio #{token.space.name}"
+    token.project ? t("agents.reach.project", space: token.project.space.name, project: token.project.name) : t("agents.reach.space", space: token.space.name)
   end
 
   # The whole board first, then each space, then each project under its space. A refused token keeps what was chosen.
@@ -35,9 +35,9 @@ module AgentsHelper
     chosen = ("space-#{token.space_id}" if token&.space_id) || ("project-#{token.project_id}" if token&.project_id) || ""
     spaces = Space.includes(:projects).order(:name)
     grouped_options_for_select(
-      [ [ "Todo", [ [ "Todo el tablero", "" ] ] ],
-        [ "Un espacio", spaces.map { |space| [ space.name, "space-#{space.id}" ] } ],
-        [ "Un proyecto", spaces.flat_map { |space| space.projects.reject(&:archived?).sort_by(&:name).map { |project| [ "#{space.name} / #{project.name}", "project-#{project.id}" ] } } ] ],
+      [ [ t("agents.reach_options.all"), [ [ t("agents.reach_options.whole_board"), "" ] ] ],
+        [ t("agents.reach_options.a_space"), spaces.map { |space| [ space.name, "space-#{space.id}" ] } ],
+        [ t("agents.reach_options.a_project"), spaces.flat_map { |space| space.projects.reject(&:archived?).sort_by(&:name).map { |project| [ "#{space.name} / #{project.name}", "project-#{project.id}" ] } } ] ],
       chosen
     )
   end
@@ -50,7 +50,7 @@ module AgentsHelper
 
   # It asks for the token without showing it, so that neither the command nor the history of the terminal has it.
   # It does not export it: a session of another agent in that terminal would get it too.
-  def keep_command(variable) = "printf 'Pega el token y da Enter: '; read -rs #{variable}; echo"
+  def keep_command(variable) = "printf '#{t("agents.keep_prompt")}'; read -rs #{variable}; echo"
 
   # The tools whose commands the guide knows: that of the agent, or all of them when it uses another.
   def guided_tools(agent)
@@ -71,12 +71,12 @@ module AgentsHelper
 
   # Whether an agent can enter, and when it last did.
   def agent_access(agent)
-    return "apagado" unless agent.on?
+    return t("agents.access.turned_off") unless agent.on?
 
     live = agent.tokens.select(&:live?)
-    return "sin token" if live.empty?
+    return t("agents.access.no_token") if live.empty?
 
     last = live.filter_map(&:last_used_at).max
-    last ? "último uso: #{moment(last)}" : "sin usar"
+    last ? t("agents.show.last_used", moment: moment(last)) : t("agents.show.unused")
   end
 end

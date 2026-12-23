@@ -20,7 +20,8 @@ A feature that helps none of them is not in V1.
 
 ## Words
 
-Status and panel names stay in English in the interface.
+The interface is in Mexican Spanish, or in English when the owner chooses it in the settings of the account; that choice
+also sets the language of what the app answers to agents. Status and panel names stay in English in both.
 
 | Word | Means |
 |---|---|

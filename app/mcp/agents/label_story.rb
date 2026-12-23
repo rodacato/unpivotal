@@ -5,7 +5,7 @@ module Agents
     takes(
       required: %i[story label],
       **STORY,
-      label: { type: "string", description: "The label, as in pagos or necesita diseño." },
+      label: { type: "string", description: "The label, as in payments or needs design." },
       remove: { type: "boolean", description: "true to take the label away from the story." }
     )
     only_adds

@@ -1,4 +1,5 @@
 class ApplicationController < ActionController::Base
+  include InterfaceLanguage
   include Authentication
 
   # Asking for what a story already has is not a mistake to explain.

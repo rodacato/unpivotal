@@ -3,7 +3,11 @@ class Owner < ApplicationRecord
   has_many :sessions, dependent: :delete_all
   has_many :identities, dependent: :delete_all
 
+  # Each name is written in its own language, so whoever cannot read the current one still finds theirs.
+  LOCALES = { "es" => "Español", "en" => "English" }.freeze
+
   validates :password, length: { minimum: 12 }, allow_nil: true
+  validates :locale, inclusion: { in: LOCALES.keys }
 
   # For whoever only uses GitHub, and never needs to know a password.
   def self.create_without_password!

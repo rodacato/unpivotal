@@ -1,9 +1,8 @@
 class Project < ApplicationRecord
   PANELS = %w[current backlog icebox done blocked epics labels].freeze
-  # Status and panel names stay in English, except those that the spec names in Spanish.
-  PANEL_NAMES = { "blocked" => "Bloqueadas", "labels" => "Etiquetas" }.freeze
-
-  def self.panel_name(panel) = PANEL_NAMES.fetch(panel) { panel.capitalize }
+  # A panel is named by its key in PANELS everywhere but on screen. In Spanish its name stays in English, except those
+  # that the spec names in Spanish.
+  def self.panel_name(panel) = I18n.t("panels.#{panel}")
 
   belongs_to :space
   has_many :stories, dependent: :restrict_with_error

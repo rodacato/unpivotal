@@ -2,6 +2,7 @@ import "@hotwired/turbo-rails"
 import "controllers"
 import { saveEverything } from "saving"
 import { sayProblem } from "notice"
+import { textFor } from "texts"
 import { stopForDraft, stopForWriting } from "drafts"
 import { failSave, retrying, unsentText, leaveAnyway } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
@@ -139,7 +140,7 @@ document.addEventListener("turbo:before-fetch-response", (event) => {
   if (response.status !== 413) return
 
   event.preventDefault()
-  sayProblem("No se guardó: es demasiado grande. El límite es 1 MB, y 10 MB para un tablero o unas imágenes.")
+  sayProblem(textFor("too_large"))
 })
 
 // When the session ended, the answer to a form is the login page. Drawing it would lose what was written.
@@ -149,5 +150,5 @@ document.addEventListener("turbo:before-fetch-response", (event) => {
   if (!form || !response.redirected || new URL(response.url).pathname !== document.body.dataset.loginPath) return
 
   event.preventDefault()
-  sayProblem("No se guardó: tu sesión terminó. Copia tu texto y vuelve a entrar.")
+  sayProblem(textFor("session_ended"))
 })

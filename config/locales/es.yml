@@ -134,6 +134,39 @@ es:
     added: "Listo: la semana del %{week} es libre en todos los proyectos."
     removed: "Listo: la semana del %{week} vuelve a contar."
     no_day: "Elige un día de la semana que no vas a trabajar."
+  week_points:
+    planned: "%{points} de %{velocity} planeados"
+    in_progress: "%{stories} en curso"
+    accepted: "%{points} aceptados"
+    open: "%{points} por terminar"
+    room: "caben %{points} más"
+  shifts:
+    just_moved: "Recién movida"
+    moved_here: "Pasó a esta semana"
+    moved: "#%{number} pasó a la iteración %{iteration}."
+    entered: "#%{number} entró a la iteración %{iteration}."
+    other: "#%{number} pasó a la %{iteration}."
+    more: "Y %{stories} más cambiaron de iteración."
+  browser:
+    failed_save: "No se pudo guardar. Tu texto sigue aquí."
+    not_done: "No se pudo hacer: no hay conexión o el servidor falló. Inténtalo de nuevo."
+    leaving: "Tienes texto sin guardar. ¿Salir de todos modos y perderlo?"
+    retry: "Reintentar"
+    close_notice: "Cerrar aviso"
+    saving: "Guardando…"
+    saved: "Guardado"
+    not_saved: "No se guardó."
+    session_ended: "No se guardó: tu sesión terminó. Copia tu texto y vuelve a entrar."
+    too_large: "No se guardó: es demasiado grande. El límite es 1 MB, y 10 MB para un tablero o unas imágenes."
+    image_too_big: "Una imagen llega hasta 10 MB, y las que mandes juntas también. Agrégalas de una en una."
+    copied: "Copiado"
+    copy_from_here: "Cópialo de aquí"
+    unsaved_text: "Tienes texto sin guardar en %{number}. Guárdalo o bórralo, y sigue."
+    unsaved_note: "Tienes una nota sin guardar en #%{number}. Guárdala o bórrala, y sigue."
+    unsaved_block: "Tienes un bloqueo sin guardar en #%{number}. Guárdalo o bórralo, y sigue."
+    unsaved_tasks: "Tienes tareas sin guardar en #%{number}. Guárdalas o bórralas, y sigue."
+    taken: "Tomaste #%{number}. Muévela con las flechas y suéltala con Espacio."
+    how_many_points: "¿Cuántos puntos para #%{number}?"
   epics:
     facts:
       accepted:
@@ -164,9 +197,50 @@ es:
   spaces:
     created: "Listo: ya existe el espacio %{name}. Agrégale su primer proyecto."
     renamed: "Listo: ahora se llama %{name}."
+  moment:
+    today: "hoy"
+    yesterday: "ayer"
+  project_status:
+    paused: "en pausa"
+    no_stories: "sin historias"
+    nothing_in_progress: "nada en curso"
+    in_progress: "%{count} en curso"
+  panels:
+    current: "Current"
+    backlog: "Backlog"
+    icebox: "Icebox"
+    done: "Done"
+    blocked: "Bloqueadas"
+    epics: "Epics"
+    labels: "Etiquetas"
+  story_types:
+    feature: "Feature"
+    bug: "Bug"
+    chore: "Chore"
+    release: "Entrega"
+  points:
+    one: "%{count} punto"
+    other: "%{count} puntos"
+  quote_html: "«%{text}»"
   agents:
     saved: "Listo: se guardó %{name}."
     revoked: "Listo: el token de %{computer} ya no abre nada."
+    out_of_reach: "Otra historia"
+    corrected_by: "corregida por %{name}"
+    corrected_by_you: "corregida por ti"
+    keep_prompt: "Pega el token y da Enter: "
+    reach:
+      whole_board: "todo el tablero"
+      project: "proyecto %{space} / %{project}"
+      space: "espacio %{space}"
+    reach_options:
+      all: "Todo"
+      whole_board: "Todo el tablero"
+      a_space: "Un espacio"
+      a_project: "Un proyecto"
+    access:
+      turned_off: "apagado"
+      no_token: "sin token"
     roles:
       implementation: "Implementación"
       review: "Revisión"
@@ -602,6 +676,9 @@ es:
       space: "Espacio"
       all: "Todos"
       new_space: "+ Nuevo espacio"
+  locales:
+    changed: "Listo: la interfaz está en español."
+    unknown: "Ese idioma no existe aquí. Elige Español o English."
   journal:
     left_off:
       left_off: "Dónde me quedé:"
@@ -668,6 +745,7 @@ es:
         epics: "Shift e"
         help: "?"
     application:
+      lang: "es-MX"
       brand: "unpivotal"
       today: "Hoy:"
     notice:
@@ -896,6 +974,7 @@ es:
         other: "%{count} puntos"
       cancel: "Cancelar"
   searches:
+    label_filter: "etiqueta"
     results:
       write_above: "Escribe arriba qué buscas."
       first_stories: "Las primeras %{most} historias"
@@ -948,6 +1027,11 @@ es:
       team_fact: "los agentes que mantienen tu tablero"
       add_agent: "Agregar agente"
       add: "Agregar"
+    language:
+      language: "Idioma"
+      language_fact: "el de la interfaz, para ti y para los agentes"
+      choose: "Idioma de la interfaz"
+      save: "Guardar"
     weeks_off:
       weeks_off: "Semanas libres"
       weeks_off_fact: "no cuentan en la velocidad y el plan se las salta, en todos los proyectos"
@@ -1183,6 +1267,27 @@ es:
       release: "Entrega"
       type_of: "Tipo de #%{number}"
   summaries:
+    period:
+      today: "Hoy"
+      yesterday: "Ayer"
+      this_week: "Esta semana"
+      last_week: "Semana pasada"
+      week: "Semana"
+    counts:
+      accepted:
+        one: "%{count} aceptada"
+        other: "%{count} aceptadas"
+      progressed: "%{count} con avance"
+      newly_blocked:
+        one: "%{count} bloqueada"
+        other: "%{count} bloqueadas"
+      no_changes: "sin cambios"
+    since: "desde el %{day}"
+    text:
+      accepted: "Accepted: %{stories}"
+      progressed: "Con avance: %{count}"
+      still_blocked: "Sigue bloqueado: %{count}"
+      no_changes: "Sin cambios."
     accepted:
       accepted: "Accepted"
       accepted_on: "Accepted el %{day}"

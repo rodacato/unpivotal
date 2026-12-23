@@ -1,5 +1,6 @@
 # Where agents come in. It shares nothing with the pages: no session, no cookie and no form, only a token.
 class McpController < ActionController::API
+  include InterfaceLanguage
   before_action { @token = AgentToken.opened_by(request.authorization.to_s[/\ABearer (\S+)\z/i, 1]) }
   # Whoever has no token is counted together, so nobody outside can spend what is of an agent.
   rate_limit to: 120, within: 1.minute, by: -> { @token&.id || "unknown" }

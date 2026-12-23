@@ -48,6 +48,13 @@ RSpec.describe "What an agent writes", type: :request do
     expect(everything).to eq(before)
   end
 
+  it "says why in English when the owner chose English for the interface" do
+    create_owner.update!(locale: "en")
+    story = add_story(cafe, "Sin puntos", panel: "icebox", points: nil)
+
+    expect(write("start", story: story.number)).to include(refused: "needs_estimate", why: /needs points/)
+  end
+
   it "has no way to purge, to export or to say that it is somebody else" do
     delivered = take(add_story(cafe), "start", "finish", "deliver")
     before = everything

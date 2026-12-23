@@ -1,10 +1,7 @@
 import { sayProblem } from "notice"
+import { textFor } from "texts"
 
-const DRAFTS = {
-  "note-text": (number) => `Tienes una nota sin guardar en #${number}. Guárdala o bórrala, y sigue.`,
-  "block-reason": (number) => `Tienes un bloqueo sin guardar en #${number}. Guárdalo o bórralo, y sigue.`,
-  "task-text": (number) => `Tienes tareas sin guardar en #${number}. Guárdalas o bórralas, y sigue.`
-}
+const DRAFTS = { "note-text": "unsaved_note", "block-reason": "unsaved_block", "task-text": "unsaved_tasks" }
 
 // Closing an open story takes every field in it off the page. One that saves on its own is saved before any visit.
 export function stopForWriting(story) {
@@ -14,7 +11,7 @@ export function stopForWriting(story) {
   if (!field) return false
 
   const number = open.querySelector(".number-text, .number")?.textContent ?? ""
-  sayProblem(`Tienes texto sin guardar en ${number}. Guárdalo o bórralo, y sigue.`)
+  sayProblem(textFor("unsaved_text", { number }))
   for (let folded = field.closest("details"); folded; folded = folded.parentElement.closest("details")) folded.open = true
   field.focus()
   return true
@@ -26,7 +23,7 @@ export function stopForDraft(story) {
     const field = document.getElementById(`${name}-${story}`)
     if (!field?.value.trim()) continue
 
-    sayProblem(problem(field.dataset.number))
+    sayProblem(textFor(problem, { number: field.dataset.number }))
     field.closest("details")?.setAttribute("open", "")
     field.focus()
     return true

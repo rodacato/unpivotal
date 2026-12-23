@@ -46,9 +46,9 @@ The shape is in the [spec](docs/SPEC.md#shape-of-the-code) and the reasons in [A
 
 ## Workflow
 
-- Commits, code and docs are in English. The interface is in Mexican Spanish, with status and panel names in
-  English.
-- Routes, URL parameters and code are in English; only text on screen is in es-MX.
+- Commits, code and docs are in English. The interface is in Mexican Spanish by default and in English when the owner
+  chooses it, with status and panel names in English in both. A new text goes into `es.yml` and `en.yml` together.
+- Routes, URL parameters and code are in English; only text on screen changes with the language.
 - No AI attribution anywhere: no co-author trailers, no "generated with".
 - Never push to `main`. Every change reaches it through a PR that says what changed, why, and how it was
   verified.

@@ -1,6 +1,5 @@
 module StoriesHelper
-  TYPE_NAMES = { "feature" => "Feature", "bug" => "Bug", "chore" => "Chore", "release" => "Entrega" }.freeze
-  TYPE_OPTIONS = TYPE_NAMES.invert.to_a.freeze
+  TYPES = %w[feature bug chore release].freeze
   # One bar per step of the scale, so 5 and 8 are told apart at a glance.
   POINT_BARS = { 1 => 1, 2 => 2, 3 => 3, 5 => 4, 8 => 5 }.freeze
 
@@ -10,8 +9,13 @@ module StoriesHelper
     POINT_BARS.select { |step, _| step <= points }.values.last || 0
   end
 
+  # A type that the app no longer has, as an old event may hold, is said as it was saved.
   def type_name(type)
-    TYPE_NAMES.fetch(type, type)
+    TYPES.include?(type) ? t("story_types.#{type}") : type
+  end
+
+  def type_options
+    TYPES.map { |type| [ type_name(type), type ] }
   end
 
   # The icon of a type with its name on hover: a ★ alone reads as a favourite. The name is a title of its place, so a
@@ -120,7 +124,7 @@ module StoriesHelper
   end
 
   def in_words(items)
-    items.to_sentence(words_connector: ", ", two_words_connector: " y ", last_word_connector: " y ")
+    items.to_sentence
   end
 
   # One continuous bar, its length the velocity or what the week holds if more: accepted, in progress, planned, then room.
@@ -166,7 +170,7 @@ module StoriesHelper
     when "changed_project" then t("history.changed_project", **project_change(event))
     when "blocked", "unblocked" then blocker_text(event)
     when "estimated" then t("history.estimated", count: after["estimate"])
-    when "type_changed" then t("history.type_changed", type: TYPE_NAMES.fetch(after["type"], after["type"]))
+    when "type_changed" then t("history.type_changed", type: type_name(after["type"]))
     when "rejected" then t("history.rejected", reason: after["rejection_reason"])
     when "dated" then after["release_on"] ? t("history.dated", day: l(Date.iso8601(after["release_on"]), format: "%-d %b %Y")) : t("history.undated")
     when "pull_request_linked" then after["pull_request"] ? t("history.pull_request_linked", link: pull_request_name(after["pull_request"])) : t("history.pull_request_removed")
@@ -215,9 +219,9 @@ module StoriesHelper
   # How a row says that the last change of the plan took it to another week: the story moved, or one that it pushed.
   def shift_mark(story)
     shifted = flash[:shifted] or return
-    return "Recién movida" if shifted.dig("moved", "id") == story.id
+    return t("shifts.just_moved") if shifted.dig("moved", "id") == story.id
 
-    "Pasó a esta semana" if shifted["marked"].include?(story.id)
+    t("shifts.moved_here") if shifted["marked"].include?(story.id)
   end
 
   # What the notice adds after a change of the plan: the iteration of the moved story, unless the notice already says
@@ -226,13 +230,14 @@ module StoriesHelper
     moved = shifted["moved"]
     list_told = event.kind == "moved" && event.data.dig("after", "list")
     told = [ (moved_text(moved) if moved && !list_told),
-             *shifted["told"].map { |number, iteration| "##{number} pasó a la #{iteration}." },
-             ("Y #{shifted["more"]} más cambiaron de iteración." if shifted["more"].positive?) ].compact
+             *shifted["told"].map { |number, iteration| t("shifts.other", number:, iteration:) },
+             (t("shifts.more", stories: shifted["more"]) if shifted["more"].positive?) ].compact
     told.join(" ").presence
   end
 
   def moved_text(moved)
-    "##{moved["number"]} #{moved["entered"] ? "entró a" : "pasó a"} la iteración #{moved["iteration"]}."
+    number, iteration = moved.values_at("number", "iteration")
+    moved["entered"] ? t("shifts.entered", number:, iteration:) : t("shifts.moved", number:, iteration:)
   end
 
   # What just happened, with the number first as everywhere else.
@@ -241,7 +246,7 @@ module StoriesHelper
     key = event.kind == "moved" ? [ "moved", ("stopped" if after["state"]), after["list"] || "place" ].compact.join(".") : event.kind
     key = "created.#{after["list"]}" if event.kind == "created"
     words = event.kind == "changed_project" ? project_change(event) : {}
-    text = event.kind == "epic_changed" ? epic_text("done", after) : t("done.#{key}", count: after["estimate"].to_i, type: TYPE_NAMES[after["type"]], **words)
+    text = event.kind == "epic_changed" ? epic_text("done", after) : t("done.#{key}", count: after["estimate"].to_i, type: type_name(after["type"]), **words)
     safe_join([ story_number(event.story.number), " ", text ])
   end
 

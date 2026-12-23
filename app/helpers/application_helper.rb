@@ -48,22 +48,35 @@ module ApplicationHelper
 
   def week_points(week, velocity)
     waiting = week.in_progress_without_points
-    points = week.offset.zero? ? current_points(week, velocity) : [ "#{week.planned_points} de #{velocity} planeados" ]
-    [ ("#{waiting} en curso" if waiting.positive?), *points ].compact.join(" · ")
+    points = week.offset.zero? ? current_points(week, velocity) : [ t("week_points.planned", points: week.planned_points, velocity:) ]
+    [ (t("week_points.in_progress", stories: waiting) if waiting.positive?), *points ].compact.join(" · ")
   end
 
   # Current says what it holds, not its points out of the velocity: working with agents, a week can pass it many times over.
   def current_points(week, velocity)
     room = velocity - week.planned_points
-    [ ("#{week.accepted_points} aceptados" if week.accepted_points.positive?), "#{week.open_points} por terminar",
-      ("caben #{room} más" if room.positive?) ]
+    [ (t("week_points.accepted", points: week.accepted_points) if week.accepted_points.positive?),
+      t("week_points.open", points: week.open_points), (t("week_points.room", points: room) if room.positive?) ]
+  end
+
+  # The texts that scripts show, in the language of the page. Each key is named here so that i18n-tasks sees it used.
+  def browser_texts
+    {
+      failed_save: t("browser.failed_save"), not_done: t("browser.not_done"), leaving: t("browser.leaving"),
+      retry: t("browser.retry"), close_notice: t("browser.close_notice"), saving: t("browser.saving"),
+      saved: t("browser.saved"), not_saved: t("browser.not_saved"), session_ended: t("browser.session_ended"),
+      too_large: t("browser.too_large"), image_too_big: t("browser.image_too_big"), copied: t("browser.copied"),
+      copy_from_here: t("browser.copy_from_here"), unsaved_text: t("browser.unsaved_text"),
+      unsaved_note: t("browser.unsaved_note"), unsaved_block: t("browser.unsaved_block"),
+      unsaved_tasks: t("browser.unsaved_tasks"), taken: t("browser.taken"), how_many_points: t("browser.how_many_points")
+    }
   end
 
   def moment(time)
     time = time.in_time_zone
     day = case Date.current - time.to_date
-    when 0 then "hoy"
-    when 1 then "ayer"
+    when 0 then t("moment.today")
+    when 1 then t("moment.yesterday")
     when 2..6 then l(time, format: "%A %-d,")
     else l(time, format: time.year == Date.current.year ? "%-d %b," : "%-d %b %Y,")
     end
@@ -71,10 +84,10 @@ module ApplicationHelper
   end
 
   def project_status(project)
-    return "en pausa" if project.paused?
-    return "sin historias" if project_list.empty?(project)
+    return t("project_status.paused") if project.paused?
+    return t("project_status.no_stories") if project_list.empty?(project)
 
     count = project_list.in_progress(project)
-    count.zero? ? "nada en curso" : "#{count} en curso"
+    count.zero? ? t("project_status.nothing_in_progress") : t("project_status.in_progress", count:)
   end
 end

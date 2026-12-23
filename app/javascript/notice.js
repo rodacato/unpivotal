@@ -1,3 +1,5 @@
+import { textFor } from "texts"
+
 // Says a problem that only the browser knows, in the place where the server says its own.
 export function sayProblem(text) {
   document.getElementById("notice").replaceChildren(notice(text, { className: "notice notice-problem", role: "alert" }))
@@ -21,7 +23,7 @@ function notice(text, { className, role }) {
   const close = document.createElement("button")
   close.type = "button"
   close.dataset.action = "notice#close"
-  close.setAttribute("aria-label", "Cerrar aviso")
+  close.setAttribute("aria-label", textFor("close_notice"))
   close.textContent = "×"
   const message = document.createElement("span")
   message.textContent = text
