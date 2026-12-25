@@ -69,6 +69,15 @@ RSpec.describe "Finding a place from the project menu", type: :request do
       expect(new_project_links).to eq("Nuevo proyecto" => new_project_path)
     end
 
+    it "opens all of them where the one chosen has no projects yet, and offers to make its first" do
+      learning = Space.create!(name: "Aprendizaje")
+      get root_path(space_id: learning.id)
+
+      expect(open_spaces).to eq(%w[Personal Freelance])
+      expect(folded_spaces).to be_empty
+      expect(new_project_links).to eq("Nuevo proyecto en Aprendizaje" => new_project_path(space_id: learning.id))
+    end
+
     it "leaves a paused project out of the total, as its own line does" do
       cafe.pauses.create!(paused_on: Date.current)
       get project_path(garden)

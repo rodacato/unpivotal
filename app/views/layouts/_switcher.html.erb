@@ -24,8 +24,9 @@
           data: { finder_target: "text", action: "input->finder#write" } %>
     <kbd><%= t(".key") %></kbd>
   <% end %>
+  <% unfolded = project_list.spaces.include?(space_here) ? [ space_here ] : project_list.spaces %>
   <% project_list.spaces.each do |space| %>
-    <% if space_here.nil? || space == space_here %>
+    <% if unfolded.include?(space) %>
       <section data-finder-target="group">
         <h2 class="switcher-group"><%= space.name %></h2>
         <%= render "layouts/switcher_projects", space:, here: %>
