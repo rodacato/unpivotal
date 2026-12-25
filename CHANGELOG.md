@@ -71,8 +71,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - A week off that crosses New Year shows the year in which it ends.
 - The points of a week and the stories that moved are told in the singular when they are one.
 - Adding a label, a blocker or a story of an epic that was already there says so and empties the field.
-- Closing a panel, or adding in another one, no longer loses the new story or epic that was being written: it says so and
-  stops. **Cancelar** and Esc still discard it.
+- Closing a panel, adding in another one or choosing another in a narrow window no longer loses the new story or epic that
+  was being written: it says so and stops. **Cancelar** and Esc still discard it.
 - In the settings of the account, the labels of the language and of the weeks off no longer touch the edge of the panel.
 - Closing a panel or hiding the accepted stories no longer loses what was being written in an open story: it says so and
   stops, as Cerrar does.

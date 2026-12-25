@@ -664,6 +664,13 @@ RSpec.describe "The board", type: :request do
     expect(page.at_css("#panel-backlog #add-title-backlog")).to be_present
   end
 
+  it "marks the panels that are in view only for now, so what is written in them can stop the link that takes them away" do
+    project.update!(open_panels: %w[current])
+    get project_path(project, adding: "backlog", focus: "epics")
+
+    expect(page.css("main .panel[data-passing]").map { |section| section["id"] }).to eq(%w[panel-backlog panel-epics])
+  end
+
   describe "a text that saves on its own" do
     let!(:story) { add_story(project, "Título") }
 
