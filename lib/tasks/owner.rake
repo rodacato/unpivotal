@@ -15,7 +15,8 @@ namespace :owner do
     confirmation = IO.console.getpass("Otra vez: ")
 
     owner = Owner.first_or_initialize
-    if owner.update(password:, password_confirmation: confirmation)
+    # Rails takes an empty password as one that does not change.
+    if password.present? && owner.update(password:, password_confirmation: confirmation)
       owner.identities.delete_all
       owner.sessions.delete_all
       puts "Contraseña guardada. Ninguna cuenta de GitHub puede entrar."
