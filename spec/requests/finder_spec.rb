@@ -60,6 +60,16 @@ RSpec.describe "Finding a place from the project menu", type: :request do
     expect(page.at_css("#finder-stories a")["href"]).to eq(page_of(near))
   end
 
+  it "finds those of the project in view even when the others fill the limit of a search" do
+    stub_const("Search::MOST", 2)
+    away = create_project(name: "Huerto", space: "Personal")
+    2.times { |time| add_story(away, "Pagar las semillas #{time}") }
+    near = add_story(cafe, "Pagar con tarjeta", panel: "icebox")
+
+    find_stories("pagar", here: cafe.id)
+    expect(found.first).to eq("##{near.number} Pagar con tarjeta")
+  end
+
   it "puts the story with the number written before those that only mention it" do
     first = add_story(cafe, "Abrir la caja")
     9.times { |time| add_story(cafe, "Mesa #{first.number} turno #{time}") }

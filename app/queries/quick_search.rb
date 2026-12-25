@@ -5,8 +5,10 @@ class QuickSearch
 
   def initialize(text, here: nil)
     @projects = Project.active
-    @search = Search.new(text, within: Story.where(project: @projects), aliases_in: @projects)
     @here = here.to_s
+    @search = Search.new(text, within: Story.where(project: @projects), aliases_in: @projects)
+    # On its own, because a search of every project can stop at its limit before it reaches this one.
+    @near = Search.new(text, within: Story.where(project: @projects.where(id: @here)))
   end
 
   def text = @search.text
@@ -18,7 +20,7 @@ class QuickSearch
   private
 
   def ranked
-    @ranked ||= (numbered + @search.stories).uniq.each_with_index.sort_by { |story, place| [ *rank(story), place ] }.map(&:first)
+    @ranked ||= (numbered + @near.stories + @search.stories).uniq.each_with_index.sort_by { |story, place| [ *rank(story), place ] }.map(&:first)
   end
 
   def rank(story)

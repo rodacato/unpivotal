@@ -16,7 +16,7 @@
   <% end %>
 </div>
 <nav id="switcher" class="switcher" popover aria-label="<%= t(".projects") %>" data-controller="finder"
-     data-action="toggle->finder#toggled keydown->finder#key turbo:frame-load->finder#show turbo:morph@document->finder#write">
+     data-action="toggle->finder#toggled keydown->finder#key turbo:frame-load->finder#show turbo:before-morph-attribute->finder#keep turbo:morph@document->finder#write">
   <%= form_with url: finder_path, id: "finder", class: "finder", role: "search", data: { finder_target: "form", turbo_frame: "finder-stories" } do |form| %>
     <%= hidden_field_tag(:here, here.id, id: nil) if here %>
     <%= icon "search", size: 14 %>

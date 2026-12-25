@@ -33,12 +33,14 @@ export default class extends Controller {
 
   write() {
     clearTimeout(this.waiting)
+    this.opening = null
     if (this.asksForStories) this.waiting = setTimeout(() => this.formTarget.requestSubmit(), PAUSE)
-    else this.storiesTarget.replaceChildren()
     this.show()
   }
 
+  // Also after each answer, which can arrive when its text is no longer there.
   show() {
+    if (!this.asksForStories) this.storiesTarget.replaceChildren()
     const words = plain(this.text).split(" ").filter(Boolean)
     this.itemTargets.filter((item) => "words" in item.dataset).forEach((item) => {
       const known = plain(item.dataset.words)
@@ -51,6 +53,21 @@ export default class extends Controller {
     const items = this.items
     this.itemTargets.forEach((item) => item.toggleAttribute("data-first", words.length > 0 && item === items[0]))
     this.noneTarget.hidden = words.length === 0 || items.length > 0 || (this.asksForStories && !this.answered)
+    if (this.opening && this.answered) this.open()
+  }
+
+  // Enter before the stories arrive waits for them, unless the text changes.
+  open() {
+    if (!this.text) return
+
+    const first = this.items[0]
+    this.opening = !first && this.asksForStories && !this.answered
+    first?.click()
+  }
+
+  // A refresh never replaces what is being written, but it can translate the rest of the field.
+  keep(event) {
+    if (event.target === this.textTarget && event.detail.attributeName === "value") event.preventDefault()
   }
 
   key(event) {
@@ -60,7 +77,7 @@ export default class extends Controller {
     if (event.key === "Escape") this.act(event, () => this.close())
     else if (event.key === "ArrowDown") this.act(event, () => this.move(1))
     else if (event.key === "ArrowUp") this.act(event, () => this.move(-1))
-    else if (event.key === "Enter" && inText) this.act(event, () => { if (this.text) this.items[0]?.click() })
+    else if (event.key === "Enter" && inText) this.act(event, () => this.open())
     else if (!inText && (event.key === "Backspace" || (event.key.length === 1 && event.key !== " "))) this.writeOn(event)
   }
 
