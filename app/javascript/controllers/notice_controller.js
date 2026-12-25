@@ -12,6 +12,11 @@ export default class extends Controller {
     this.showLanding()
   }
 
+  // A notice with no event, as one that says that nothing changed, can take the place of another without one.
+  emptiedValueChanged() {
+    this.empty()
+  }
+
   // A refresh keeps what is written in every form. Only the one that was just saved starts again.
   empty() {
     const form = document.getElementById(this.emptiedValue)
