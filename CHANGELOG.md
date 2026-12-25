@@ -67,6 +67,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Fixed
 
+- Importing a board keeps the order of the stories that enter Current.
 - A search with exactly 200 stories no longer says that there are more.
 - Cycle y Review leaves out the stories of archived projects.
 - The summary no longer tells a story as blocked on the day in which the one it waited for was archived in the evening.
