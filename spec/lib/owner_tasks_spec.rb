@@ -77,4 +77,12 @@ RSpec.describe "owner tasks" do
       expect(Identity.count).to eq(0)
     end
   end
+
+  it "takes no empty password, and changes nothing" do
+    owner.sessions.create!
+    owner.identities.create!(provider: "github", uid: "1234567")
+
+    expect { type_password("", "") }.to raise_error(SystemExit).and output(/No se guardó/).to_stderr
+    expect([ Session.count, Identity.count ]).to eq([ 1, 1 ])
+  end
 end
