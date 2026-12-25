@@ -679,6 +679,10 @@ es:
   locales:
     changed: "Listo: la interfaz está en español."
     unknown: "Ese idioma no existe aquí. Elige Español o English."
+  finders:
+    create:
+      stories: "Historias"
+      see_all: "Ver todas"
   journal:
     left_off:
       left_off: "Dónde me quedé:"
@@ -699,6 +703,8 @@ es:
       select: "Elegirla con otras"
       open: "Abrir la historia"
       close: "Cerrar lo que está abierto"
+      find: "Ir a un proyecto, página o historia"
+      find_anywhere: "Lo mismo, también al escribir"
       my_work: "Mi trabajo"
       current: "Current"
       backlog: "Backlog"
@@ -737,6 +743,8 @@ es:
         select: "x"
         open: "Enter"
         close: "Esc"
+        find: p
+        find_anywhere: "⌘/Ctrl k"
         my_work: "Shift w"
         current: "Shift c"
         backlog: "Shift b"
@@ -806,6 +814,11 @@ es:
       projects: "Proyectos"
       import_board: "Importar"
       new_project: "Nuevo proyecto"
+      find: "Proyecto, página, acción o historia"
+      key: "⌘/Ctrl K"
+      pages: "Páginas"
+      actions: "Acciones"
+      none: "Nada con esas palabras."
     top_bar:
       brand: "unpivotal"
       go_home: "unpivotal, ir a Mi trabajo"

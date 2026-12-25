@@ -180,8 +180,13 @@ also sets the language of what the app answers to agents. Status and panel names
 38. Everything is done from the keyboard. Each story is one stop of Tab; Enter opens it in place, where Tab reaches its
     step, and Esc closes it; inside it, Esc first closes the form that was opened, also from its field, and keeps what
     was written there. Espacio takes a story, ↑ and ↓ carry it inside its panel, and Espacio lets it go. `a` adds a
-    story, `/` searches, Shift and a letter go to My work or a panel, and `?` shows them all. A key never acts while
-    something is being written, nor with Ctrl, Cmd or Alt.
+    story, `/` searches, `p` opens the project menu, Shift and a letter go to My work or a panel, and `?` shows them all. A
+    key never acts while something is being written, nor with Ctrl, Cmd or Alt, except Cmd+K, or Ctrl+K outside a Mac,
+    which opens the project menu also from a field.
+39. The project menu has a field that narrows it by project or space, whatever the capitals and accents, and never changes
+    its order. What is written there also finds the pages, the actions that only lead to a place, and the first stories of
+    every project, those of the project in view before the others. Nothing chosen in it changes a story, because Enter
+    opens the first match.
 
 ## Data
 

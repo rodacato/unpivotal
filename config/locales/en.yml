@@ -747,6 +747,10 @@ en:
   locales:
     changed: 'Done: the interface is in English.'
     unknown: That language doesn't exist here. Choose Español or English.
+  finders:
+    create:
+      stories: Stories
+      see_all: See all
   journal:
     left_off:
       left_off: 'Where I left off:'
@@ -767,6 +771,8 @@ en:
       select: Select it with others
       open: Open the story
       close: Close what is open
+      find: Go to a project, page or story
+      find_anywhere: The same, also while writing
       my_work: My work
       current: Current
       backlog: Backlog
@@ -805,6 +811,8 @@ en:
         select: x
         open: Enter
         close: Esc
+        find: p
+        find_anywhere: "⌘/Ctrl k"
         my_work: Shift w
         current: Shift c
         backlog: Shift b
@@ -874,6 +882,11 @@ en:
       projects: Projects
       import_board: Import
       new_project: New project
+      find: Project, page, action or story
+      key: "⌘/Ctrl K"
+      pages: Pages
+      actions: Actions
+      none: Nothing with those words.
     top_bar:
       brand: unpivotal
       go_home: unpivotal, go to My work

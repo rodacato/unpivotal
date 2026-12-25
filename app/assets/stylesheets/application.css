@@ -222,6 +222,18 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
   background: #fff;
   color: var(--text);
 }
+.switcher { scroll-padding: 48px 0 8px; }
+.switcher [hidden] { display: none; }
+.finder { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-bottom: 1px solid var(--line); background: #fff; }
+.finder:focus-within { box-shadow: inset 0 0 0 2px var(--frame); }
+.finder input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13px; }
+.finder kbd { flex-shrink: 0; color: var(--text-secondary); font-family: var(--mono); font-size: 11px; }
+.switcher:has(#finder-text:focus) [data-first] { background: var(--line); }
+#finder-stories .switcher-item { padding-block: 6px; }
+.switcher [data-stale] { opacity: .5; }
+.switcher button.switcher-item { width: 100%; font-size: inherit; text-align: left; }
+.switcher .number { margin-right: 4px; }
+.switcher-none { margin: 0; padding: 14px 14px 14px 38px; color: var(--text-secondary); font-size: 13px; }
 .switcher-group { margin: 0; padding: 12px 14px 4px 38px; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
 .switcher-item {
   display: flex;

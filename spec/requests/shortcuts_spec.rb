@@ -22,6 +22,7 @@ RSpec.describe "Keyboard shortcuts", type: :request do
       [ "Nueva historia", [ "a" ] ], [ "Buscar", [ "/" ] ], [ "Ir a la siguiente historia", [ "Tab" ] ],
       [ "Tomar o soltar la historia", [ "Espacio" ] ], [ "Moverla de lugar", [ "↑", "↓" ] ], [ "Elegirla con otras", [ "x" ] ], [ "Abrir la historia", [ "Enter" ] ],
       [ "Cerrar lo que está abierto", [ "Esc" ] ],
+      [ "Ir a un proyecto, página o historia", [ "p" ] ], [ "Lo mismo, también al escribir", [ "⌘/Ctrl", "k" ] ],
       [ "Mi trabajo", %w[Shift w] ], [ "Current", %w[Shift c] ], [ "Backlog", %w[Shift b] ], [ "Icebox", %w[Shift i] ],
       [ "Done", %w[Shift d] ], [ "Epics", %w[Shift e] ], [ "Esta ayuda", [ "?" ] ]
     ])
@@ -38,12 +39,13 @@ RSpec.describe "Keyboard shortcuts", type: :request do
     expect(words.values).to all(be_present)
   end
 
-  it "marks what a, / and Shift w act on, on the board and on a story" do
+  it "marks what a, p, / and Shift w act on, on the board and on a story" do
     story = add_story(cafe)
 
     [ project_path(cafe), page_of(story) ].each do |path|
       get path
       expect(page.at_css("[data-shortcut=a]").text).to eq("+ Nueva historia")
+      expect(page.at_css("#switcher[popover] #finder-text")).to be_present
       expect(page.at_css("[data-shortcut='/']")["name"]).to eq("text")
       expect(page.at_css("[data-shortcut=W]")["href"]).to eq(root_path)
     end

@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   resource :sidebar, only: :update
 
   resource :search, only: %i[show create]
+  resource :finder, only: :create
   resource :summary, only: :show
   resource :cycle, only: :show
 
