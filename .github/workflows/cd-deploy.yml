@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "setup only the first time on a server; redeploy restarts without building; database: read docs/deploy.md first"
+        description: "setup only the first time on a server; redeploy restarts without building; proxy updates Kamal's proxy; database: read docs/deploy.md first"
         type: choice
-        options: [deploy, setup, redeploy, database]
+        options: [deploy, setup, redeploy, proxy, database]
         default: deploy
 
 concurrency:
@@ -88,5 +88,6 @@ jobs:
         run: |
           case "$ACTION" in
             database) bin/kamal accessory reboot postgres ;;
+            proxy) bin/kamal proxy reboot -y ;;
             *) bin/kamal "$ACTION" ;;
           esac
