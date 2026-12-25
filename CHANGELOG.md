@@ -40,6 +40,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Changed
 
+- The project menu opens the space in view and folds each other one into a line with how many stories it has in
+  progress, which opens with a click or Enter. **Nuevo proyecto** says in which space it goes. What is written in the
+  menu still finds everything, and with **Todos** chosen in My work every space is open.
 - Kamal 2.13 deploys the app, and needs `kamal-proxy` v0.10.5 or later on the server. If the deploy stops because the
   proxy is too old, run **CD · Deploy** with the new action `proxy`, which leaves the app without answering for a moment,
   and deploy again.

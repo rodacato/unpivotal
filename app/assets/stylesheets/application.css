@@ -234,7 +234,14 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .switcher button.switcher-item { width: 100%; font-size: inherit; text-align: left; }
 .switcher .number { margin-right: 4px; }
 .switcher-none { margin: 0; padding: 14px 14px 14px 38px; color: var(--text-secondary); font-size: 13px; }
-.switcher-group { margin: 0; padding: 12px 14px 4px 38px; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+/* At the edge, with what it holds under it a step in, so a space is never read as one more project. */
+.switcher-group { margin: 0; padding: 12px 14px 4px; font-size: 13px; font-weight: 700; }
+summary.switcher-group { display: flex; align-items: center; gap: 6px; width: auto; min-height: 38px; padding-block: 0; text-decoration: none; }
+summary.switcher-group:hover { background: var(--strip); }
+.switcher-fold-name { min-width: 0; margin: 0; font: inherit; overflow-wrap: anywhere; }
+.switcher-group .icon { flex-shrink: 0; }
+details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
+.switcher-group .switcher-status { margin-left: auto; }
 .switcher-item {
   display: flex;
   align-items: center;
@@ -252,8 +259,9 @@ a.top-bar-place:hover { background: rgb(255 255 255 / 16%); color: #fff; }
 .switcher-foot {
   display: flex;
   justify-content: space-between;
+  gap: 14px;
   margin-top: 10px;
-  padding: 8px 14px 8px 38px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
   font-size: 13px;
   font-weight: 500;

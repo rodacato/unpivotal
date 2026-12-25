@@ -87,7 +87,19 @@ module ApplicationHelper
     return t("project_status.paused") if project.paused?
     return t("project_status.no_stories") if project_list.empty?(project)
 
-    count = project_list.in_progress(project)
+    in_progress_words(project_list.in_progress(project))
+  end
+
+  def space_status(space) = in_progress_words(project_list.in_progress_in(space))
+
+  # The space of the project in view, or the one chosen in My work. Nil is all of them.
+  def space_here
+    @project&.persisted? ? @project.space : @space
+  end
+
+  private
+
+  def in_progress_words(count)
     count.zero? ? t("project_status.nothing_in_progress") : t("project_status.in_progress", count:)
   end
 end

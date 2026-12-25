@@ -187,10 +187,13 @@ also sets the language of what the app answers to agents. Status and panel names
     story, `/` searches, `p` opens the project menu, Shift and a letter go to My work or a panel, and `?` shows them all. A
     key never acts while something is being written, nor with Ctrl, Cmd or Alt, except Cmd+K, or Ctrl+K outside a Mac,
     which opens the project menu also from a field.
-39. The project menu has a field that narrows it by project or space, whatever the capitals and accents, and never changes
-    its order. What is written there also finds the pages, the actions that only lead to a place, and the first stories of
-    every project, those of the project in view before the others. Nothing chosen in it changes a story, because Enter
-    opens the first match.
+39. The project menu has a field that narrows it by project or space, whatever the capitals and accents, and never
+    changes its order. The space in view, which is that of the open project or the one chosen in My work, is open in it,
+    and each other one is a line with how many stories it has in progress, which opens it. With no space in view all are
+    open, and while something is written all are searched. Nothing is remembered once it closes. A new project goes to
+    the space in view, which its link names. What is written there also finds the pages, the actions that only lead to a
+    place, and the first stories of every project, those of the project in view before the others. Nothing chosen in it
+    changes a story, because Enter opens the first match.
 
 ## Data
 

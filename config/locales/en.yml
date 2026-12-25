@@ -888,6 +888,7 @@ en:
       projects: Projects
       import_board: Import
       new_project: New project
+      new_project_in: New project in %{space}
       find: Project, page, action or story
       key: "⌘/Ctrl K"
       pages: Pages
