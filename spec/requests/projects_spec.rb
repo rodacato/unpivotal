@@ -205,6 +205,14 @@ RSpec.describe "Spaces and projects", type: :request do
     end
   end
 
+  it "leaves no new space behind when the project is refused" do
+    get new_project_path
+    [ { name: "  " }, { name: "Huerto", starting_velocity: 0 } ].each do |wrong|
+      expect { post projects_path, params: { project: { starting_velocity: 5, new_space: "Casa", **wrong } } }.not_to change(Space, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
   it "refuses a language that it does not offer" do
     project = create_project
     patch project_path(project), params: { project: { name: project.name, starting_velocity: 5, language: "fr" } }

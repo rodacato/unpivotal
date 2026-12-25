@@ -14,11 +14,10 @@ class ProjectsController < ApplicationController
   end
 
   def create
-    @project = Project.new(project_params.merge(space: chosen_space, began_on: Date.current))
-    if @project.space&.errors&.any? || !@project.save
-      render :new, status: :unprocessable_content
-    else
+    if create_with_its_space
       redirect_to @project
+    else
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -46,6 +45,15 @@ class ProjectsController < ApplicationController
 
   def project_params
     params.expect(project: %i[name starting_velocity])
+  end
+
+  # A project that is refused takes back the space that was created for it.
+  def create_with_its_space
+    Project.transaction do
+      @project = Project.new(project_params.merge(space: chosen_space, began_on: Date.current))
+      saved = @project.space&.errors.blank? && @project.save
+      saved || raise(ActiveRecord::Rollback)
+    end
   end
 
   # A new name wins over the list.
