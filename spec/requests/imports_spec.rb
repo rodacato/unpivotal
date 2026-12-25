@@ -90,4 +90,14 @@ RSpec.describe "Importing a board", type: :request do
 
     expect(response).to redirect_to(new_session_path)
   end
+
+  it "keeps in Current the order of the preview" do
+    items = %w[P1 P2 P3].flat_map { |priority| [ "In progress", "In review", "Delivered" ].map { |status| github_item("#{status} #{priority}", status:, priority:, kind: "Bug") } }
+    choose(github_board(*items))
+    shown = page.css(".import-plan .fact").first.css("li").map { |item| item.text.squish }
+    import
+
+    expect(titles(Project.last, "current")).to eq([ "Delivered", "In review", "In progress" ].flat_map { |status| %w[P1 P2 P3].map { |priority| "#{status} #{priority}" } })
+    expect(shown).to eq(titles(Project.last, "current"))
+  end
 end
