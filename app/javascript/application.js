@@ -104,13 +104,16 @@ document.addEventListener("click", (event) => {
   if ([...document.querySelectorAll(hides)].some(stopForWriting)) event.preventDefault()
 }, true)
 
-// One story is added at a time, so a link that adds in another panel takes the form of this one away.
+// One story is added at a time, so adding in another panel takes the form of this one away. A panel that the project keeps
+// closed is in view only while the address adds in it or focuses it. The form's own Cancelar discards it on purpose.
 document.addEventListener("click", (event) => {
-  const link = event.target.closest?.("a[href*='adding=']")
-  if (!link) return
+  const link = event.target.closest?.("a[href*='adding='], a[href*='focus=']")
+  if (!link || link.closest(".add")) return
 
-  const panel = new URL(link.href).searchParams.get("adding")
-  if (stopForWriting(document.querySelector(`.add:not(#add-${CSS.escape(panel)})`))) event.preventDefault()
+  const next = new URL(link.href).searchParams
+  const staying = [`add-${next.get("adding")}`, `panel-${next.get("adding")}`, `panel-${next.get("focus")}`]
+  const leaving = [...document.querySelectorAll(".add, .panel[data-passing]")].filter((each) => !staying.includes(each.id))
+  if (leaving.some(stopForWriting)) event.preventDefault()
 }, true)
 
 // The button that sent a form, so a failed one can offer to send it again from the same button. While a form is

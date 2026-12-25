@@ -27,7 +27,7 @@
     <% name = Project.panel_name(panel) %>
     <% plan = Stories::Domain::Facts::LISTS.include?(panel) %>
     <section class="panel" aria-label="<%= name %>" id="panel-<%= panel %>" tabindex="-1"
-             <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %><%= " data-narrow-only" unless panels.include?(panel) %>
+             <% if plan %>data-list="<%= panel %>"<% end %><%= " data-focused" if panel == focused %><%= " data-narrow-only" unless panels.include?(panel) %><%= " data-passing" unless @project.open_panels.include?(panel) %>
              <% if panel == @state.opened %>data-controller="reveal"<% end %>>
       <div class="panel-head">
         <%# A narrow window shows one panel, and its title is where a newcomer looks for the others. %>
