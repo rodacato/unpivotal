@@ -4,9 +4,9 @@ const PAUSE = 200
 
 // The project menu, narrowed by what is written in it. Projects, pages and actions are already on the page and are only
 // hidden; the stories come from the server. The focus is the choice: ↑ and ↓ move it, and from the field Enter opens the
-// first match, which is marked.
+// first match, which is marked. The spaces that the owner is not in come folded, and all open while something is written.
 export default class extends Controller {
-  static targets = ["form", "text", "item", "group", "stories", "none", "foot"]
+  static targets = ["form", "text", "item", "group", "fold", "stories", "none", "foot"]
 
   connect() {
     this.clear()
@@ -28,6 +28,7 @@ export default class extends Controller {
 
   clear() {
     this.textTarget.value = ""
+    this.narrowed = true
     this.write()
   }
 
@@ -47,6 +48,8 @@ export default class extends Controller {
       item.hidden = words.length ? !words.every((word) => known.includes(word)) : "onlyFound" in item.dataset
     })
     this.groupTargets.forEach((group) => { group.hidden = !group.querySelector("[data-finder-target=item]:not([hidden])") })
+    if (words.length || this.narrowed) this.foldTargets.forEach((fold) => { fold.open = words.length > 0 })
+    this.narrowed = words.length > 0
     this.footTarget.hidden = words.length > 0
     this.storiesTarget.toggleAttribute("data-stale", !this.answered)
 
@@ -88,11 +91,11 @@ export default class extends Controller {
   }
 
   move(step) {
-    const items = this.items
-    const at = items.indexOf(document.activeElement)
+    const stops = this.text ? this.items : this.stops
+    const at = stops.indexOf(document.activeElement)
     const next = (at === -1 && this.text ? 0 : at) + step
     if (next < 0) this.textTarget.focus()
-    else items[Math.min(next, items.length - 1)]?.focus()
+    else stops[Math.min(next, stops.length - 1)]?.focus()
   }
 
   act(event, action) {
@@ -102,7 +105,13 @@ export default class extends Controller {
 
   // What can be chosen now. Stories found for an earlier text cannot.
   get items() {
-    return this.itemTargets.filter((item) => !item.closest("[hidden], [data-stale]"))
+    return this.itemTargets.filter((item) => !item.closest("[hidden], [data-stale], details:not([open])"))
+  }
+
+  // With nothing written, the line of a folded space is one more stop, where Enter opens it.
+  get stops() {
+    const items = this.items
+    return [...this.element.querySelectorAll("summary, [data-finder-target=item]")].filter((stop) => stop.matches("summary") || items.includes(stop))
   }
 
   get text() {

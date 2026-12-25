@@ -820,6 +820,7 @@ es:
       projects: "Proyectos"
       import_board: "Importar"
       new_project: "Nuevo proyecto"
+      new_project_in: "Nuevo proyecto en %{space}"
       find: "Proyecto, página, acción o historia"
       key: "⌘/Ctrl K"
       pages: "Páginas"

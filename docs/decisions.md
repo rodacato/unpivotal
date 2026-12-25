@@ -2,6 +2,23 @@
 
 Calls the owner made after consulting the [panel](EXPERTS.md), too small for an ADR. Newest first.
 
+## 2026-12-25 — The project menu folds the spaces that are not in view
+
+- **Decided:** the menu opens the space of the project in view, or the one chosen in My work, and each other space is one
+  line with its total in progress. With all of them chosen, all are open. "Nuevo proyecto" names its space, and Cmd+K
+  searches everything. The owner asked for it to be "congruente, simple, facil de entender", and said that more projects
+  and more spaces are coming.
+- **Rejected:** the whole list with clearer headings only, which the panel preferred 3 of 4 with the number of projects
+  of that day, before the owner said that it would grow. A mode for each space, as in Slack, because it has to be
+  remembered and hides the view of all the work. References from a space to projects of another, which all four refused.
+- **Dissent, which won:** dhh: "B, with no stored state: the current space is open, each other one is a single native
+  `<details>` line, and in 'Todos' all are open, as today. Say 'New project in Personal', fix the headings, and let Cmd+K
+  search everything. References: R0, a wall with links through it is not a wall."
+- **Revisit if:** more than about one in five openings of the menu end in a project of another space (open them all), or
+  the owner often shares the screen and Cmd+K finding everything gets in the way (a mode). References only with three or
+  more real cases that Cmd+K did not solve.
+- Council: mara (claude), elena (codex), nadia (agy), dhh (claude), full.
+
 ## 2026-12-22 — From LiteTracker, only the link to the pull request before the trial
 
 - **Decided:** after a walk through LiteTracker, the link to the pull request of a story (#76) is built before the

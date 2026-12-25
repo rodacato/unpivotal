@@ -25,16 +25,20 @@
     <kbd><%= t(".key") %></kbd>
   <% end %>
   <% project_list.spaces.each do |space| %>
-    <section data-finder-target="group">
-      <h2 class="switcher-group"><%= space.name %></h2>
-      <% project_list.projects_of(space).each do |project| %>
-        <%= link_to project, class: "switcher-item", "aria-current": ("page" if project == here), data: { finder_target: "item", words: "#{project.name} #{space.name}" } do %>
-          <span class="switcher-tick"><%= icon "check", size: 12 if project == here %></span>
-          <span class="switcher-item-name"><%= project.name %></span>
-          <span class="switcher-status"><%= project_status(project) %></span>
-        <% end %>
-      <% end %>
-    </section>
+    <% if space_here.nil? || space == space_here %>
+      <section data-finder-target="group">
+        <h2 class="switcher-group"><%= space.name %></h2>
+        <%= render "layouts/switcher_projects", space:, here: %>
+      </section>
+    <% else %>
+      <details data-finder-target="group fold" data-action="toggle->finder#show">
+        <summary class="switcher-group">
+          <h2 class="switcher-fold-name"><%= space.name %></h2><%= icon "down", size: 12 %>
+          <span class="switcher-status"><%= space_status(space) %></span>
+        </summary>
+        <%= render "layouts/switcher_projects", space:, here: %>
+      </details>
+    <% end %>
   <% end %>
   <%# Shown only once something is written, so the menu opens as a list of projects. %>
   <% { t(".pages") => finder_pages, t(".actions") => finder_actions }.each do |name, places| %>
@@ -53,6 +57,6 @@
   <p class="switcher-none" role="status" data-finder-target="none" hidden><%= t(".none") %></p>
   <div class="switcher-foot" data-finder-target="foot">
     <%= link_to t(".import_board"), new_import_path %>
-    <%= link_to t(".new_project"), new_project_path(space_id: here&.space_id || @space&.id) %>
+    <%= link_to space_here ? t(".new_project_in", space: space_here.name) : t(".new_project"), new_project_path(space_id: space_here&.id) %>
   </div>
 </nav>

@@ -148,8 +148,11 @@ What is built differs from the images on purpose in this:
   latest note is where the owner left off; a feature without points shows its five points in the Puntos line, unpressed;
   and Bloqueos shows its blockers and the help on Start above its bar, which the image does not draw.
 - A feature dropped on the plan without points asks for them in that place.
-- The project menu starts with a field, which the image does not draw. While it is empty the menu is as drawn. Once
-  something is written, only what matches stays, in the groups **Páginas**, **Acciones** and **Historias** after the
+- The project menu opens only the space in view, and each other one is a line with its total in progress, where the
+  image draws every project of every space. The spaces go at the edge and their projects a step in, so neither reads as
+  the other. **Nuevo proyecto** names the space in view.
+- The project menu starts with a field, which the image does not draw. Once something is written, only
+  what matches stays, in the groups **Páginas**, **Acciones** and **Historias** after the
   projects, and the links at its foot go away because they are among the actions.
 - In **Shortcuts**, a **Palabras** section, which the image does not draw, goes under the two columns: one line for
   each word a newcomer does not know (Espacio, Icebox, Current, Backlog, Velocidad inicial, Aprendizaje, Bloqueada,

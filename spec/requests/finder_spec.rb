@@ -25,7 +25,7 @@ RSpec.describe "Finding a place from the project menu", type: :request do
       "Ajustes del proyecto" => edit_project_path(cafe), "Mi trabajo" => root_path, "Lado a lado" => side_by_side_path,
       "Resumen" => summary_path, "Cycle y Review" => cycle_path, "Ajustes de la cuenta" => settings_path
     )
-    expect(places("Acciones").keys).to eq([ "Nueva historia", "Nuevo proyecto", "Importar" ])
+    expect(places("Acciones").keys).to eq([ "Nueva historia", "Nuevo proyecto en Freelance", "Importar" ])
   end
 
   it "offers nothing of a project where none is in view" do
@@ -34,6 +34,47 @@ RSpec.describe "Finding a place from the project menu", type: :request do
 
     expect(places("Páginas").keys).not_to include("Ajustes del proyecto")
     expect(places("Acciones").keys).to eq([ "Nuevo proyecto", "Importar" ])
+  end
+
+  describe "the spaces" do
+    let!(:garden) { create_project(name: "Huerto", space: "Personal") }
+
+    def open_spaces = page.css("#switcher section:not([hidden]) h2").map(&:text)
+    def folded_spaces = page.css("#switcher details:not([open]) summary").map { |line| line.text.squish }
+    def new_project_links = page.css("#switcher a[href^='#{new_project_path}']").to_h { |link| [ link.text.squish, link["href"] ] }
+
+    before { take(add_story(cafe), "start") }
+
+    it "opens that of the project in view, and folds each other one with what it has in progress" do
+      get project_path(garden)
+
+      expect(open_spaces).to eq([ "Personal" ])
+      expect(folded_spaces).to eq([ "Freelance 1 en curso" ])
+      expect(new_project_links).to eq("Nuevo proyecto en Personal" => new_project_path(space_id: garden.space_id))
+    end
+
+    it "opens the one chosen in My work" do
+      get root_path(space_id: cafe.space_id)
+
+      expect(open_spaces).to eq([ "Freelance" ])
+      expect(folded_spaces).to eq([ "Personal nada en curso" ])
+      expect(new_project_links).to eq("Nuevo proyecto en Freelance" => new_project_path(space_id: cafe.space_id))
+    end
+
+    it "opens all of them where none is in view" do
+      get root_path
+
+      expect(open_spaces).to eq(%w[Personal Freelance])
+      expect(folded_spaces).to be_empty
+      expect(new_project_links).to eq("Nuevo proyecto" => new_project_path)
+    end
+
+    it "leaves a paused project out of the total, as its own line does" do
+      cafe.pauses.create!(paused_on: Date.current)
+      get project_path(garden)
+
+      expect(folded_spaces).to eq([ "Freelance nada en curso" ])
+    end
   end
 
   it "knows each place by its name in both languages" do

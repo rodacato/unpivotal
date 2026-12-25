@@ -26,6 +26,11 @@ class ProjectList
     in_progress_by_project.fetch(project.id, 0)
   end
 
+  # What its projects say one by one, so a paused one adds nothing.
+  def in_progress_in(space)
+    projects_of(space).reject(&:paused?).sum { |project| in_progress(project) }
+  end
+
   def empty?(project)
     with_stories.exclude?(project.id)
   end

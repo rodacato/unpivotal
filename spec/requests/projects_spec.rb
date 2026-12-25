@@ -60,7 +60,7 @@ RSpec.describe "Spaces and projects", type: :request do
 
     get project_path(nube)
     switcher = page.at_css("#switcher")
-    expect(switcher.css("section:not([hidden]) h2").map(&:text)).to eq(%w[Personal Freelance])
+    expect(switcher.css("section:not([hidden]) h2, details h2").map(&:text)).to eq(%w[Personal Freelance])
     expect(switcher.at_css("[aria-current]").text.squish).to eq("Cafetería Nube 1 en curso")
     expect(switcher.at_css("a[href='#{project_path(huerto)}']").text.squish).to eq("Huerto sin historias")
   end

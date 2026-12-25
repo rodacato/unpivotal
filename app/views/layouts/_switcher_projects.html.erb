@@ -1,0 +1,7 @@
+<% project_list.projects_of(space).each do |project| %>
+  <%= link_to project, class: "switcher-item", "aria-current": ("page" if project == here), data: { finder_target: "item", words: "#{project.name} #{space.name}" } do %>
+    <span class="switcher-tick"><%= icon "check", size: 12 if project == here %></span>
+    <span class="switcher-item-name"><%= project.name %></span>
+    <span class="switcher-status"><%= project_status(project) %></span>
+  <% end %>
+<% end %>
