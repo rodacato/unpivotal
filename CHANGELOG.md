@@ -67,6 +67,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Fixed
 
+- The summary no longer tells a story as blocked on the day in which the one it waited for was archived in the evening.
 - The summary and Cycle y Review no longer count a step that was undone after the link to its pull request was saved.
 - An agent can tell which agent it entered as in any folder: `context` names it also when no project is found.
 - A text that is not the address of a repository is refused, instead of being offered as one to create a project with.
