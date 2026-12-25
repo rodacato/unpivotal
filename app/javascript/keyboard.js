@@ -97,7 +97,7 @@ function closerOf(row) {
 }
 
 // The description is left out: it opens and closes on its own, after its save.
-const FOLDED_FORM = "details:has(> form):not([data-description-target]), details.menu"
+const FOLDED_FORM = "details:has(> form):not([data-description-target]), details.menu, details.selection-more"
 
 // A folded form takes the focus in its field once opened, so what is typed next never reaches a key of the page.
 document.addEventListener("click", (event) => {
@@ -113,7 +113,9 @@ document.addEventListener("click", (event) => {
 function dismiss(event) {
   const target = event.target
   const form = target.closest?.("form")
-  const folded = form ? (form.closest("details.menu") ?? form.parentElement) : target.closest?.("summary")?.parentElement
+  // The menus of the selection are inside its form, and not around it.
+  const folded = target.closest?.("details.selection-more") ??
+    (form ? (form.closest("details.menu") ?? form.parentElement) : target.closest?.("summary")?.parentElement)
   if (folded?.matches(FOLDED_FORM) && folded.open) {
     act(event, () => {
       folded.open = false
