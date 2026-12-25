@@ -2,7 +2,7 @@ class ApplicationController < ActionController::Base
   include InterfaceLanguage
   include Authentication
 
-  # Asking for what a story already has is not a mistake to explain.
+  # Asking for what a story already has is not a mistake. Only a form with something written says it, and starts again.
   NOTHING_CHANGED = %i[already_so already_there].freeze
 
   allow_browser versions: :modern
@@ -31,10 +31,11 @@ class ApplicationController < ActionController::Base
   # Returns to the same view after a use case, with what happened or why it was refused. emptied is the form that starts
   # again when its text was saved. words fill the sentence of a refusal.
   def answer(result, drop: [], emptied: nil, words: {})
-    return redirect_to(same_view(drop:), status: :see_other) if result.failure? && NOTHING_CHANGED.include?(result.failure.reason)
-    return refuse(result.failure, words:) if result.failure?
+    return refuse(result.failure, words:) if result.failure? && !NOTHING_CHANGED.include?(result.failure.reason)
 
-    flash[:done] = result.value!&.id
+    event = result.value_or(nil)
+    flash[:done] = event&.id
+    flash[:said] = t("refusals.already_so") if event.nil? && emptied
     flash[:emptied] = emptied
     redirect_to same_view(drop:), status: :see_other
   end
