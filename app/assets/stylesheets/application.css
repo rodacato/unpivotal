@@ -985,7 +985,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .space-form .problem { flex-basis: 100%; font-size: 13px; }
 .space-new .help { flex-basis: 100%; }
 .space-rename .space-form { padding: 6px 0; }
-.space-new { padding: 14px 18px; }
+:is(.space-new, .panel > .space-form) { padding: 14px 18px; }
 .token-can { display: grid; flex-basis: 100%; gap: 6px; margin: 0; padding: 0; border: 0; }
 .token-can legend { margin-bottom: 6px; padding: 0; }
 .token-can-choice { display: flex; align-items: baseline; gap: 8px; font-size: 13px; cursor: pointer; }

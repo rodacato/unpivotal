@@ -235,7 +235,7 @@ en:
     image_too_big: An image can be up to 10 MB, and so can the ones you send together. Add them one at a time.
     copied: Copied
     copy_from_here: Copy it from here
-    unsaved_text: You have unsaved text in %{number}. Save it or delete it, then go on.
+    unsaved_text: You have unsaved text in %{place}. Save it or delete it, then go on.
     unsaved_note: 'You have an unsaved note in #%{number}. Save it or delete it, then go on.'
     unsaved_block: 'You have an unsaved blocker in #%{number}. Save it or delete it, then go on.'
     unsaved_tasks: 'You have unsaved tasks in #%{number}. Save them or delete them, then go on.'

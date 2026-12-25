@@ -3,15 +3,14 @@ import { textFor } from "texts"
 
 const DRAFTS = { "note-text": "unsaved_note", "block-reason": "unsaved_block", "task-text": "unsaved_tasks" }
 
-// Closing an open story takes every field in it off the page. One that saves on its own is saved before any visit.
-export function stopForWriting(story) {
-  const open = document.getElementById(`open-${story}`)
-  const field = open && [...open.querySelectorAll("input[type=text], textarea")]
+// What leaves the page, a story or a whole panel, takes every field in it. One that saves on its own is saved before any visit.
+export function stopForWriting(leaving) {
+  const field = leaving && [...leaving.querySelectorAll("input[type=text], textarea")]
     .find((each) => !each.matches("[data-controller~=autosave]") && each.value.trim() && each.value !== each.defaultValue)
   if (!field) return false
 
-  const number = open.querySelector(".number-text, .number")?.textContent ?? ""
-  sayProblem(textFor("unsaved_text", { number }))
+  const number = field.closest(".story")?.querySelector(".number-text, .number")?.textContent
+  sayProblem(textFor("unsaved_text", { place: number ?? field.closest(".panel")?.ariaLabel ?? "" }))
   for (let folded = field.closest("details"); folded; folded = folded.parentElement.closest("details")) folded.open = true
   field.focus()
   return true
