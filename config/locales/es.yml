@@ -904,6 +904,8 @@ es:
       languages:
         es: "Español"
         en: "Inglés"
+      confidential: "Confidencial"
+      confidential_help: "A los agentes se les pide no escribir aquí datos de clientes o personas, credenciales, código, trazas ni direcciones internas. Es una petición: unpivotal no revisa lo que escriben."
       cancel: "Cancelar"
       save: "Guardar"
       paused: "En pausa."

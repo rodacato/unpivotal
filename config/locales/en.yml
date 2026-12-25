@@ -974,6 +974,8 @@ en:
       languages:
         es: Spanish
         en: English
+      confidential: Confidential
+      confidential_help: "Agents are asked not to write data of clients or people, credentials, code, traces or internal addresses here. It's a request: unpivotal doesn't check what they write."
       cancel: Cancel
       save: Save
       paused: Paused.

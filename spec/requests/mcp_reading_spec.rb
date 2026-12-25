@@ -40,6 +40,14 @@ RSpec.describe "What an agent reads", type: :request do
     expect(said[:instructions]).not_to include("language that the board already uses")
   end
 
+  it "asks in the preferences of a confidential project what not to write, and says nothing of it in the others" do
+    create_project(name: "Del trabajo", confidential: true)
+    cafe
+
+    expect(context(project: "Del trabajo")[:preferences][:confidential]).to include("no data of clients or people", "credentials", "code", "traces", "internal addresses")
+    expect(context(project: "Cafetería Nube")[:preferences]).to eq(language: "Spanish")
+  end
+
   it "is the same project from any of its repositories, and names them all" do
     create_project(name: "Tienda", repositories: %w[github.com/nube/web github.com/nube/api github.com/nube/movil])
 

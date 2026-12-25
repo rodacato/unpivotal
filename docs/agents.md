@@ -85,6 +85,10 @@ told so.
 An agent writes in the language that the settings of the project give, Spanish unless you change it there. Code, commands and
 technical names stay as they are, and changing the language translates nothing that is already on the board.
 
+Mark a project of your job as **Confidencial** in its settings, and `context` asks every agent to write no data of clients or people,
+credentials, code, traces or internal addresses in it. It is a request that an agent can ignore, and one that never calls
+`context` does not receive it. Whether your employer allows notes of your work here is still yours to know.
+
 The board, the notes and the summary name the agent. The model is in the history of each story, as declared, because only the
 agent knows it and nobody can check it.
 
