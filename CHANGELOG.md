@@ -68,6 +68,12 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   import. A longer one is refused with the limit, and nothing is saved. A text saved longer before stays as it was
   until it is edited. An import of a story past the limit is refused with that story's title.
 
+### Security
+
+- Kamal is updated to 2.13.0, because the proxy that it installed could be exhausted by slow connections
+  (GHSA-4php-9m4f-pxp7). **Before the next deploy, run `bin/kamal proxy reboot`:** a deploy stops while the server runs a
+  proxy older than v0.10.5. It interrupts the app for a moment.
+
 ## [0.1.0] - 2026-12-20
 
 The first version: a private tracker for one person, in the manner of Pivotal Tracker. It replaces an experiment in Rust,
