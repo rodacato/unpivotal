@@ -50,6 +50,11 @@ export default class extends Controller {
     this.element.requestSubmit()
   }
 
+  // Choosing the same image again is a change only if the field is empty. A failed form keeps it, to send it again.
+  sent(event) {
+    if (event.detail.success) this.inputTarget.value = ""
+  }
+
   sendFiles(files) {
     const chosen = new DataTransfer()
     for (const file of files) chosen.items.add(file)

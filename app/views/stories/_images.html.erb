@@ -18,7 +18,7 @@
   <% end %>
   <% if editable %>
     <%= form_with url: story_images_path(record), class: "image-add", multipart: true,
-          data: { turbo_action: "replace", controller: "image-drop", action: "dragover->image-drop#over dragleave->image-drop#leave drop->image-drop#drop paste@window->image-drop#paste" } do |form| %>
+          data: { turbo_action: "replace", controller: "image-drop", action: "dragover->image-drop#over dragleave->image-drop#leave drop->image-drop#drop paste@window->image-drop#paste turbo:submit-end->image-drop#sent" } do |form| %>
       <label class="image-drop" for="images-<%= record.id %>">
         <%= t(".add") %>
         <span class="secondary"><%= t(".kinds") %></span>
