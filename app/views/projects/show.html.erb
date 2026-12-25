@@ -48,7 +48,7 @@
           <% if panel == "epics" %>
             <%= link_to t(".new_epic"), board_path(@state, epic: "new"), class: "panel-button", data: { turbo_action: "replace" } %>
           <% end %>
-          <%= button_to "×", project_panel_path(@project, panel), method: :patch, params: { open: false }, form: { data: { turbo_action: "replace" } }, form_class: "button_to", class: "panel-button panel-close", "aria-label": t(".close", panel: name) %>
+          <%= button_to "×", project_panel_path(@project, panel), method: :patch, params: { open: false }, form: { data: { turbo_action: "replace" } }, form_class: "button_to", class: "panel-button panel-close", "aria-label": t(".close", panel: name), data: { hides: "#panel-#{panel} .story" } %>
         </span>
       </div>
       <div class="panel-body">
