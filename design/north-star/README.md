@@ -1,7 +1,7 @@
 # unpivotal visual north star
 
 The owner picked this direction on 2026-12-12 from three layouts, three brand colours and three
-icons. It is for the next unpivotal, a personal tracker with its own data. Every new screen must look like it belongs with these twenty-five. All data in them
+icons. It is for the next unpivotal, a personal tracker with its own data. Every new screen must look like it belongs with these twenty-seven. All data in them
 is invented.
 
 The structure follows Pivotal Tracker: a project switcher and search in the top bar, a sidebar that
@@ -97,18 +97,18 @@ What is built differs from the images on purpose in this:
 - The top bar always shows the two places, the brand, which is **Mi trabajo**, and the last project, so one click leaves
   either of them. The images have a link with that name beside the brand: two doors to one page, which the owner took out.
 - A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. In a panel it
-  takes one line and is cut, so the list keeps its rhythm; the open story and My work have it whole. The
-  **Bloqueadas** panel of a project comes with the other extra panels.
+  takes one line and is cut, so the list keeps its rhythm; the open story and My work have it whole.
 - **Ajustes de la cuenta** has what is of the whole account: spaces, agents, weeks off, export and import. The settings of a project lead there too, because a file holds whole spaces. The page of an agent says how to connect it, open until one of its tokens is used and each time that one is created. **+ Nuevo espacio** closes the list of
   spaces, which is shown also when there is only one.
 - A row of the summary opens nothing in place, because the summary is read only: its title leads to the page of the story. A week also lists what
   moved and was not accepted. The days of an earlier week appear when it is open.
 - A story in a search has its next action, and its title leads to its page. It can be in view in its own panel too, and
-  the same text cannot be open twice. The search help and `etiqueta:` come with labels.
+  the same text cannot be open twice.
 - **Etiquetas** has no image: it lists the labels of the project by name, each with how many stories in the panels have it,
   and a name searches its stories as a label in a row does. A label with spaces is searched in quotes: `etiqueta:"necesita diseño"`.
 - **Corregir** is beside the time of each note. The images had no way to correct one.
 - **Ajustes del proyecto** lists the archived stories, to bring them back.
+- [capture](capture.html) is not built. The project menu leads to a new story, but writes none.
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images
   have it solid. Only Accept is solid, because it is the owner's decision. The order says which one is next. An Icebox
@@ -170,7 +170,7 @@ What is built differs from the images on purpose in this:
 - **Seleccionar** in the strip turns on the boxes, and the bar takes the strip until **Quitar selección**. The image
   shows no way in. Its buttons wait for a box. An accepted story has none. Sent to the Backlog, a feature without points
   stays in the Icebox and the notice names it, where the image asks for its points in place. **Etiquetar** opens a field
-  and **Mover a otro proyecto** the other projects of the space, each under its button. Elegir epic comes with epics.
+  and **Mover a otro proyecto** the other projects of the space, each under its button.
 - An empty panel, and a search that finds nothing, says what lives there under a box of fixed size kept for a drawing.
   The drawings are pending; until then the box holds three faint graphite bars.
 - The band says "6 en curso" when nothing in progress has points, because the pace bar would look empty.

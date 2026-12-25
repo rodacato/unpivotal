@@ -48,6 +48,9 @@ A chore has no review, so an agent that finishes one accepts it. Everything unde
 the owner asked, and the history keeps them, except to create an epic or a project or add a repository to one, because the history is of stories. For Accept, Reject,
 their undo and the points that a story already has, it is the domain that refuses without them.
 
+Amended on 2026-12-21: an agent takes a story on its own only as far as Finished, and delivers when the owner asks. Delivered
+means that the story shipped in a deploy, and the owner deploys. It needs no words in the history.
+
 **6. A project knows its repositories.** It can have several, such as its front end and its API, and each one belongs to
 one project. An agent asks for the context of the repository where it is working and gets that
 project alone. Every later request names its project too, and a number is read only in that project ([ADR 0006](0006-story-numbers-per-project.md)). It reads
