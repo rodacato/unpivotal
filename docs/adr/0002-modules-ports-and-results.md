@@ -82,7 +82,7 @@ One pull request each, always with the application working:
 | 5 | Listeners, and the board live in two windows | Events, dry-container, Action Cable, Turbo Streams |
 | 6 | Autosave in smaller pieces | Stimulus: values, targets, outlets |
 
-Planning moves when its code is next touched.
+Planning moves when its code is next touched. By 2026-12-25 step 5 is not built: there are no listeners and no live board.
 
 ## Consequences
 

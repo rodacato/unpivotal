@@ -1,6 +1,7 @@
 # unpivotal V1 — specification
 
-Status: approved by the owner on 2026-12-12. Phase in progress: 5. How it looks is in the
+Status: approved by the owner on 2026-12-12. Phase in progress: 5, which ends when the two-week trial is
+read; phase 6 is already built. How it looks is in the
 [visual north star](../design/north-star/README.md); why this stack is in
 [ADR 0001](adr/0001-stack.md). Behaviour starts from Pivotal Tracker's, as its
 [help center](https://litetracker.com/help/) describes it, without what only a team or a configurable tool
@@ -26,7 +27,7 @@ also sets the language of what the app answers to agents. Status and panel names
 | Word | Means |
 |---|---|
 | **Space** | A wall between kinds of work: Personal, Empleo, Freelance. It holds projects. Opening one shows My work for that space only. |
-| **My work** | Three views over one space or all: what needs me, projects side by side, and the summary. |
+| **My work** | Four views over one space or all: what needs me, projects side by side, the summary, and Cycle y Review. |
 | **Project** | One ordered list of stories with its own velocity. |
 | **Story** | One unit of work: a *feature*, *bug*, *chore* or *release*. Its number is unique within its project and never reused there ([ADR 0006](adr/0006-story-numbers-per-project.md)). |
 | **Icebox** | Stories with no place in the plan. |
@@ -141,9 +142,8 @@ also sets the language of what the app answers to agents. Status and panel names
 
 ### Finding and grouping
 30. Search covers titles, descriptions, notes, tasks and labels, in one project, one space or all, in plan
-    order. Every word has to be there, whatever its capitals and accents, and a number finds every story that has it, each with its project. `etiqueta:` narrows
-    it to a label, and `epic:` to an epic by its name, which has no quotes so that it can always be written. Tasks and
-    labels join it in phase 4, when they exist.
+    order. Every word has to be there, whatever its capitals and accents, and a number finds every story that has it, each with its project. `etiqueta:` or `label:`
+    narrows it to a label, and `epic:` to an epic by its name, which has no quotes so that it can always be written.
 31. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
     planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
     apart. An epic belongs to one project, and a story is in one epic of its project or in none; changing it is in its
@@ -199,14 +199,16 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 
 | Table | Holds | Phase |
 |---|---|---|
+| `owners`, `identities`, `sessions` | The only owner, with the language of the interface; the GitHub account that enters; what is open | 0 |
 | `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses, when a project was archived, the language of its agents, whether it is confidential | 1 |
-| `stories`, `notes` | Project, type, number in its project, title, description, estimate, state, list, position, release date, accepted on | 1 |
+| `stories`, `notes` | Project, type, number in its project, title, description, estimate, state, list, position, release date, accepted on, link to its pull request; whether a note is a lesson, and the result of a review | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
 | `story_aliases` | A number that a story had in a project, which still leads to it. Arrives with moving between projects (rule 10) | 2 |
 | `project_repositories` | The address of each repository of a project | 5 |
 | `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer, its scope, what it can do besides reading, and its last use | 2 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
+| `images` | The bytes of each image of a story ([ADR 0007](adr/0007-images-in-the-database.md)) | 5 |
 
 - `accepted on` is the owner's local date, so changing the time zone later moves nothing.
 - A text event names the field that changed, not its contents. Saves of one field by the same author within 30 minutes
@@ -243,8 +245,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   the owner gave to that agent.
 - An agent enters only through `/mcp` and only with its token. There is one for each computer, it is shown once, the app
   keeps its digest, and the owner can revoke it at any time. It opens the whole board, one space or one project, as the owner
-  chose when creating it, and does all that an agent does or only reads and
-  leaves notes. What an agent reads reaches whoever runs its model. [ADR 0005](adr/0005-agents.md) says why.
+  chose when creating it. It always reads, and the owner chooses then whether it also leaves notes, reports bugs or works
+  stories, which is all that an agent does. What an agent reads reaches whoever runs its model. [ADR 0005](adr/0005-agents.md) says why.
 - Nobody enters with only a password from the internet. Each installation puts an identity check in front of the app,
   turns on the login with GitHub, or both. With GitHub on, one account enters, and while it is let in the password
   opens nothing, even if GitHub is off. A new installation opens on a first setup, and whoever finishes it is the

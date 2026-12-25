@@ -9,7 +9,8 @@ Claude Code, Codex and agy can read the board and keep it true while they work. 
    want Claude to write and also to review, add two, as `claude` and `claude-revisor`.
 2. Create a token for each computer, and choose what it opens: the whole board, one space or one project. It is shown once.
    Keep it as a password. In a devcontainer, give it only its project: if it leaks, it opens that and nothing else. To change
-   what a token opens, revoke it and create another. Then mark what it can do besides reading. For an agent that only reviews, mark
+   what a token opens, revoke it and create another. Then mark what it can do besides reading: **Trabajar historias** for one
+   that does the work, which includes the rest. For an agent that only reviews, mark
    **Dejar notas** and **Reportar bugs**: it leaves its notes and reports bugs into the Icebox, and cannot move or accept anything,
    whatever it is told.
 3. In **Ajustes del proyecto** of each one, write its repositories, one for each line. That is how an agent finds the project where it works.
@@ -89,7 +90,7 @@ agent that writes code or reviews has to name each project.
 | Writes down what it learned, as a lesson of the project | Create an epic or a project, or add a repository to one | Take off the mark of a lesson |
 
 To ask is to say it: "acepta la 142", "manda eso al Icebox". The agent copies your words, and the history of the story shows them.
-They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `accept`,
+They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `deliver`, `accept`,
 `reject`, `undo`, `move`, `archive`, `restore`, `create_epic`, `create_project` and `link_repository` out of those that your agent may use without permission.
 
 An agent sees the images of a story too: `read_story` lists them, and `read_image` shows one when it asks. Like every text it
