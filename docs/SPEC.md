@@ -189,11 +189,11 @@ also sets the language of what the app answers to agents. Status and panel names
     which opens the project menu also from a field.
 39. The project menu has a field that narrows it by project or space, whatever the capitals and accents, and never
     changes its order. The space in view, which is that of the open project or the one chosen in My work, is open in it,
-    and each other one is a line with how many stories it has in progress, which opens it. With no space in view all are
-    open, and while something is written all are searched. Nothing is remembered once it closes. A new project goes to
-    the space in view, which its link names. What is written there also finds the pages, the actions that only lead to a
-    place, and the first stories of every project, those of the project in view before the others. Nothing chosen in it
-    changes a story, because Enter opens the first match.
+    and each other one is a line with how many stories it has in progress, which opens it. With no space in view, or
+    one without projects, all are open, and while something is written all are searched. Nothing is remembered once it
+    closes. A new project goes to the space in view, which its link names. What is written there also finds the pages,
+    the actions that only lead to a place, and the first stories of every project, those of the project in view before
+    the others. Nothing chosen in it changes a story, because Enter opens the first match.
 
 ## Data
 
