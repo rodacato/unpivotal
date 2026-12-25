@@ -66,4 +66,11 @@ RSpec.describe "Weeks off", type: :request do
     end
     expect(WeekOff.count).to eq(0)
   end
+
+  it "names the year in which the week ends when it crosses New Year" do
+    WeekOff.create!(starts_on: Date.new(2026, 12, 28))
+    get settings_path
+
+    expect(page.at_css("[aria-labelledby='weeks-off'] .space-name").text).to eq("28 dic–3 ene 2027")
+  end
 end
