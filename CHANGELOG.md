@@ -67,6 +67,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Fixed
 
+- A new project that is refused no longer leaves its new space behind.
 - `bin/rails owner:password` refuses an empty password, instead of saying that it was saved.
 - Importing a board keeps the order of the stories that enter Current.
 - A search with exactly 200 stories no longer says that there are more.
