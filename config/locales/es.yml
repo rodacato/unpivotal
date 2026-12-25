@@ -167,7 +167,7 @@ es:
     image_too_big: "Una imagen llega hasta 10 MB, y las que mandes juntas también. Agrégalas de una en una."
     copied: "Copiado"
     copy_from_here: "Cópialo de aquí"
-    unsaved_text: "Tienes texto sin guardar en %{number}. Guárdalo o bórralo, y sigue."
+    unsaved_text: "Tienes texto sin guardar en %{place}. Guárdalo o bórralo, y sigue."
     unsaved_note: "Tienes una nota sin guardar en #%{number}. Guárdala o bórrala, y sigue."
     unsaved_block: "Tienes un bloqueo sin guardar en #%{number}. Guárdalo o bórralo, y sigue."
     unsaved_tasks: "Tienes tareas sin guardar en #%{number}. Guárdalas o bórralas, y sigue."

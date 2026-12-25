@@ -656,6 +656,14 @@ RSpec.describe "The board", type: :request do
     end
   end
 
+  it "names the panel that each button closes, so a new story being written in it can stop it" do
+    get project_path(project, adding: "backlog")
+
+    closing = page.css("[data-hides]").map { |button| button["data-hides"] }.tally
+    expect(closing["#panel-backlog"]).to eq(2)
+    expect(page.at_css("#panel-backlog #add-title-backlog")).to be_present
+  end
+
   describe "a text that saves on its own" do
     let!(:story) { add_story(project, "Título") }
 

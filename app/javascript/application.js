@@ -90,19 +90,27 @@ document.addEventListener("submit", (event) => {
 document.addEventListener("click", (event) => {
   const story = event.target.closest?.("[data-closes-story]")?.dataset.closesStory
   if (!story) return
-  if (!stopForWriting(story)) return focusAfterVisit(() => document.getElementById(`story-${story}`))
+  if (!stopForWriting(document.getElementById(`open-${story}`))) return focusAfterVisit(() => document.getElementById(`story-${story}`))
 
   event.preventDefault()
   focusAfterVisit(null)
 }, true)
 
-// So does closing its panel, or hiding the accepted ones. data-hides says which stories leave the page.
+// So does closing a panel, or hiding the accepted ones. data-hides says what leaves the page.
 document.addEventListener("click", (event) => {
   const hides = event.target.closest?.("[data-hides]")?.dataset.hides
   if (!hides) return
 
-  const open = [...document.querySelectorAll(hides)].map((story) => story.id.replace("open-", ""))
-  if (open.some(stopForWriting)) event.preventDefault()
+  if ([...document.querySelectorAll(hides)].some(stopForWriting)) event.preventDefault()
+}, true)
+
+// One story is added at a time, so a link that adds in another panel takes the form of this one away.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("a[href*='adding=']")
+  if (!link) return
+
+  const panel = new URL(link.href).searchParams.get("adding")
+  if (stopForWriting(document.querySelector(`.add:not(#add-${CSS.escape(panel)})`))) event.preventDefault()
 }, true)
 
 // The button that sent a form, so a failed one can offer to send it again from the same button. While a form is
