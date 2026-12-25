@@ -1,0 +1,107 @@
+import { Controller } from "@hotwired/stimulus"
+
+const PAUSE = 200
+
+// The project menu, narrowed by what is written in it. Projects, pages and actions are already on the page and are only
+// hidden; the stories come from the server. The focus is the choice: ↑ and ↓ move it, and from the field Enter opens the
+// first match, which is marked.
+export default class extends Controller {
+  static targets = ["form", "text", "item", "group", "stories", "none", "foot"]
+
+  connect() {
+    this.clear()
+  }
+
+  disconnect() {
+    clearTimeout(this.waiting)
+  }
+
+  // On a touch screen the keyboard would cover the list, so there it waits for a touch on the field.
+  toggled(event) {
+    if (event.newState === "closed") this.clear()
+    else if (!matchMedia("(pointer: coarse)").matches) this.textTarget.focus()
+  }
+
+  close() {
+    this.element.hidePopover()
+  }
+
+  clear() {
+    this.textTarget.value = ""
+    this.write()
+  }
+
+  write() {
+    clearTimeout(this.waiting)
+    if (this.asksForStories) this.waiting = setTimeout(() => this.formTarget.requestSubmit(), PAUSE)
+    else this.storiesTarget.replaceChildren()
+    this.show()
+  }
+
+  show() {
+    const words = plain(this.text).split(" ").filter(Boolean)
+    this.itemTargets.filter((item) => "words" in item.dataset).forEach((item) => {
+      const known = plain(item.dataset.words)
+      item.hidden = words.length ? !words.every((word) => known.includes(word)) : "onlyFound" in item.dataset
+    })
+    this.groupTargets.forEach((group) => { group.hidden = !group.querySelector("[data-finder-target=item]:not([hidden])") })
+    this.footTarget.hidden = words.length > 0
+    this.storiesTarget.toggleAttribute("data-stale", !this.answered)
+
+    const items = this.items
+    this.itemTargets.forEach((item) => item.toggleAttribute("data-first", words.length > 0 && item === items[0]))
+    this.noneTarget.hidden = words.length === 0 || items.length > 0 || (this.asksForStories && !this.answered)
+  }
+
+  key(event) {
+    if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
+
+    const inText = event.target === this.textTarget
+    if (event.key === "Escape") this.act(event, () => this.close())
+    else if (event.key === "ArrowDown") this.act(event, () => this.move(1))
+    else if (event.key === "ArrowUp") this.act(event, () => this.move(-1))
+    else if (event.key === "Enter" && inText) this.act(event, () => { if (this.text) this.items[0]?.click() })
+    else if (!inText && (event.key === "Backspace" || (event.key.length === 1 && event.key !== " "))) this.writeOn(event)
+  }
+
+  // A letter typed on an item goes on writing in the field, and never reaches the keys of the page.
+  writeOn(event) {
+    event.stopPropagation()
+    this.textTarget.focus()
+  }
+
+  move(step) {
+    const items = this.items
+    const at = items.indexOf(document.activeElement)
+    const next = (at === -1 && this.text ? 0 : at) + step
+    if (next < 0) this.textTarget.focus()
+    else items[Math.min(next, items.length - 1)]?.focus()
+  }
+
+  act(event, action) {
+    event.preventDefault()
+    action()
+  }
+
+  // What can be chosen now. Stories found for an earlier text cannot.
+  get items() {
+    return this.itemTargets.filter((item) => !item.closest("[hidden], [data-stale]"))
+  }
+
+  get text() {
+    return this.textTarget.value.trim().replace(/\s+/g, " ")
+  }
+
+  // One letter is in almost every story, but one digit can be the number of one.
+  get asksForStories() {
+    return this.text.length > 1 || /^\d$/.test(this.text)
+  }
+
+  get answered() {
+    return this.storiesTarget.querySelector("[data-text]")?.dataset.text === this.text
+  }
+}
+
+function plain(text) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+}

@@ -2,7 +2,7 @@
 <dialog id="shortcuts" class="shortcuts" aria-labelledby="shortcuts-title">
   <h2 id="shortcuts-title" class="shortcuts-title"><%= t(".title") %></h2>
   <div class="shortcuts-columns">
-    <% { stories: %w[new_story search next_story take move select open close], places: %w[my_work current backlog icebox done epics help] }.each do |group, names| %>
+    <% { stories: %w[new_story search next_story take move select open close], places: %w[find find_anywhere my_work current backlog icebox done epics help] }.each do |group, names| %>
       <section>
         <h3 class="shortcuts-group"><%= t(".#{group}") %></h3>
         <dl class="shortcuts-list">

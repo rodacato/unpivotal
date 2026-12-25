@@ -1,11 +1,13 @@
 // The keys of the shortcuts screen (rule 38). A key never acts while something is being written, nor with Ctrl, Cmd or Alt,
-// so the browser's own shortcuts and every field keep working.
+// so the browser's own shortcuts and every field keep working. The one exception is Cmd+K, or Ctrl+K outside a Mac, which
+// opens the project menu from anywhere. On a Mac, Ctrl+K stays with the field, where it deletes to the end of the line.
 //
 // Each story is one stop of Tab: from a row, Tab goes to the next row, or into the story opened under it. Enter opens a
 // story in place and Esc closes it. What each other key does is named on the page itself, in data-shortcut.
 
 const WRITING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=hidden]), textarea, select, [contenteditable]"
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]):not([tabindex='-1']), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])"
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform)
 const PANEL_KEYS = { C: "current", B: "backlog", I: "icebox", D: "done", E: "epics" }
 
 // What gets the focus once the page that a key asked for is drawn. A visit that never came, stopped to keep a draft or
@@ -24,7 +26,9 @@ document.addEventListener("turbo:load", () => {
 })
 
 document.addEventListener("keydown", (event) => {
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
+  if (event.defaultPrevented || event.isComposing) return
+  if (isFinderKey(event)) return toggleFinder(event)
+  if (event.ctrlKey || event.metaKey || event.altKey) return
   if (event.key === "Tab") return tab(event)
   if (event.key === "Escape" && dismiss(event)) return
   if (event.target.closest?.(WRITING) || document.querySelector("dialog[open], [aria-modal=true]")) return
@@ -33,11 +37,30 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && row === event.target) return act(event, () => openOrClose(row))
   if (event.key === "Escape") return closeOpen(event)
   if (event.key === "?") return act(event, () => help().showModal())
+  if (event.key === "p") return toggleFinder(event)
   if (PANEL_KEYS[event.key]) return act(event, () => goToPanel(PANEL_KEYS[event.key]))
 
   const target = shown(`[data-shortcut="${CSS.escape(event.key)}"]`)
   if (target) act(event, () => (target.matches(WRITING) ? target.focus() : target.click()))
 })
+
+function isFinderKey(event) {
+  const held = MAC ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey
+  return held && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k"
+}
+
+// The field takes the focus at once: the menu says that it opened a moment later, and a letter typed in between would go
+// to the text that was being written. Closing it returns the focus to where it was.
+function toggleFinder(event) {
+  const finder = document.getElementById("switcher")
+  if (!finder || document.querySelector("dialog[open], [aria-modal=true]")) return
+
+  act(event, () => {
+    if (event.repeat) return
+    finder.togglePopover()
+    if (finder.matches(":popover-open")) finder.querySelector("#finder-text").focus()
+  })
+}
 
 // From inside a closed row, Tab skips its buttons; coming into a row from elsewhere, it stops on the row itself. An open
 // story is being worked on, so its row's buttons, its step among them, are stops of their own.

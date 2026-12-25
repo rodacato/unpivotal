@@ -15,18 +15,43 @@
     </button>
   <% end %>
 </div>
-<nav id="switcher" class="switcher" popover aria-label="<%= t(".projects") %>">
-  <% project_list.spaces.each do |space| %>
-    <h2 class="switcher-group"><%= space.name %></h2>
-    <% project_list.projects_of(space).each do |project| %>
-      <%= link_to project, class: "switcher-item", "aria-current": ("page" if project == here) do %>
-        <span class="switcher-tick"><%= icon "check", size: 12 if project == here %></span>
-        <span class="switcher-item-name"><%= project.name %></span>
-        <span class="switcher-status"><%= project_status(project) %></span>
-      <% end %>
-    <% end %>
+<nav id="switcher" class="switcher" popover aria-label="<%= t(".projects") %>" data-controller="finder"
+     data-action="toggle->finder#toggled keydown->finder#key turbo:frame-load->finder#show turbo:morph@document->finder#write">
+  <%= form_with url: finder_path, id: "finder", class: "finder", role: "search", data: { finder_target: "form", turbo_frame: "finder-stories" } do |form| %>
+    <%= hidden_field_tag(:here, here.id, id: nil) if here %>
+    <%= icon "search", size: 14 %>
+    <%= form.search_field :text, id: "finder-text", maxlength: Search::LONGEST, autocomplete: "off", spellcheck: false, placeholder: t(".find"), "aria-label": t(".find"),
+          data: { finder_target: "text", action: "input->finder#write" } %>
+    <kbd><%= t(".key") %></kbd>
   <% end %>
-  <div class="switcher-foot">
+  <% project_list.spaces.each do |space| %>
+    <section data-finder-target="group">
+      <h2 class="switcher-group"><%= space.name %></h2>
+      <% project_list.projects_of(space).each do |project| %>
+        <%= link_to project, class: "switcher-item", "aria-current": ("page" if project == here), data: { finder_target: "item", words: "#{project.name} #{space.name}" } do %>
+          <span class="switcher-tick"><%= icon "check", size: 12 if project == here %></span>
+          <span class="switcher-item-name"><%= project.name %></span>
+          <span class="switcher-status"><%= project_status(project) %></span>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+  <%# Shown only once something is written, so the menu opens as a list of projects. %>
+  <% { t(".pages") => finder_pages, t(".actions") => finder_actions }.each do |name, places| %>
+    <section data-finder-target="group" hidden>
+      <h2 class="switcher-group"><%= name %></h2>
+      <% places.each do |place| %>
+        <%= link_to place.path, class: "switcher-item", hidden: true, data: { finder_target: "item", only_found: true, words: place.words, turbo_action: place.turbo_action } do %>
+          <span class="switcher-tick"></span>
+          <span class="switcher-item-name"><%= place.name %></span>
+          <span class="switcher-status"><%= place.fact %></span>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+  <turbo-frame id="finder-stories" data-finder-target="stories"></turbo-frame>
+  <p class="switcher-none" role="status" data-finder-target="none" hidden><%= t(".none") %></p>
+  <div class="switcher-foot" data-finder-target="foot">
     <%= link_to t(".import_board"), new_import_path %>
     <%= link_to t(".new_project"), new_project_path(space_id: here&.space_id || @space&.id) %>
   </div>

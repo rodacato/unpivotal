@@ -28,7 +28,7 @@ RSpec.describe "Where the settings are", type: :request do
       get path
       expect(account).to eq([ "Ajustes de la cuenta", "Cerrar sesión" ])
       expect(page.css(".sidebar").text).not_to include("Ajustes de la cuenta", "Cerrar sesión")
-      expect(page.css(".top-bar").text).not_to include("Ajustes del proyecto")
+      expect(page.css(".top-bar a:not([data-only-found])").map(&:text)).not_to include(a_string_including("Ajustes del proyecto"))
     end
   end
 

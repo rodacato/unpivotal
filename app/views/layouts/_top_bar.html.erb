@@ -11,8 +11,7 @@
   <%= render "layouts/search" unless project_list.unused? %>
   <div class="top-bar-end">
     <% if @project&.persisted? %>
-      <% adding = on_board? ? board_path(@state, adding: "icebox", focus: nil) : project_path(@project, adding: "icebox") %>
-      <%= link_to adding, class: "button button-light", "aria-label": t(".new_story"), data: { turbo_action: ("replace" if on_board?), shortcut: "a" } do %>+ <span class="button-words"><%= t(".new_story") %></span><% end %>
+      <%= link_to new_story_path_here, class: "button button-light", "aria-label": t(".new_story"), data: { turbo_action: ("replace" if on_board?), shortcut: "a" } do %>+ <span class="button-words"><%= t(".new_story") %></span><% end %>
     <% end %>
     <%= render "layouts/account" %>
   </div>

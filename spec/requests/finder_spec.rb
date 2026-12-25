@@ -1,0 +1,110 @@
+require "rails_helper"
+
+# What narrows the menu runs in the browser. These examples hold what it narrows and what the server finds.
+RSpec.describe "Finding a place from the project menu", type: :request do
+  let(:cafe) { create_project }
+
+  before do
+    create_owner
+    travel_to BoardHelper::THURSDAY
+    log_in
+  end
+
+  def places(heading)
+    group = page.css("#switcher section").find { |section| section.at_css("h2").text == heading }
+    group.css("a").to_h { |link| [ link.at_css(".switcher-item-name").text, link["href"] ] }
+  end
+
+  def find_stories(text, here: nil) = post(finder_path, params: { text:, here: })
+  def found = page.css("#finder-stories a").map { |link| link.at_css(".switcher-item-name").text.squish }
+
+  it "leads to every page, and to the settings of the project in view" do
+    get project_path(cafe)
+
+    expect(places("Páginas")).to eq(
+      "Ajustes del proyecto" => edit_project_path(cafe), "Mi trabajo" => root_path, "Lado a lado" => side_by_side_path,
+      "Resumen" => summary_path, "Cycle y Review" => cycle_path, "Ajustes de la cuenta" => settings_path
+    )
+    expect(places("Acciones").keys).to eq([ "Nueva historia", "Nuevo proyecto", "Importar" ])
+  end
+
+  it "offers nothing of a project where none is in view" do
+    cafe
+    get root_path
+
+    expect(places("Páginas").keys).not_to include("Ajustes del proyecto")
+    expect(places("Acciones").keys).to eq([ "Nuevo proyecto", "Importar" ])
+  end
+
+  it "knows each place by its name in both languages" do
+    get project_path(cafe)
+
+    words = page.css("#switcher [data-only-found]").map { |link| link["data-words"] }
+    expect(words).to include(a_string_including("Ajustes de la cuenta", "Account settings"), a_string_including("Nueva historia", "New story"))
+  end
+
+  it "holds only links, so no choice changes a story" do
+    get project_path(cafe)
+
+    expect(page.css("#switcher form").map { |form| form["action"] }).to eq([ finder_path ])
+    expect(page.css("#switcher [data-finder-target=item]").map(&:name).uniq).to eq([ "a" ])
+  end
+
+  it "finds the stories of every project, those of the project in view first, and says whose they are" do
+    away = add_story(create_project(name: "Huerto", space: "Personal"), "Pagar las semillas")
+    near = add_story(cafe, "Pagar con tarjeta")
+
+    find_stories("pagar", here: cafe.id)
+    expect(found).to eq([ "##{near.number} Pagar con tarjeta", "##{away.number} Pagar las semillas" ])
+    expect(page.css("#finder-stories .switcher-status").map(&:text)).to eq([ "Cafetería Nube", "Huerto" ])
+    expect(page.at_css("#finder-stories a")["href"]).to eq(page_of(near))
+  end
+
+  it "puts the story with the number written before those that only mention it" do
+    first = add_story(cafe, "Abrir la caja")
+    9.times { |time| add_story(cafe, "Mesa #{first.number} turno #{time}") }
+
+    find_stories("##{first.number}")
+    expect(found.first).to eq("##{first.number} Abrir la caja")
+  end
+
+  it "shows a few and leads to all of them, searched in every project" do
+    (QuickSearch::MOST + 1).times { |time| add_story(cafe, "Mesa #{time}") }
+
+    find_stories("mesa", here: cafe.id)
+    expect(found.size).to eq(QuickSearch::MOST)
+    all = page.at_css("#finder-stories button")
+    expect(all["formaction"]).to eq(search_path)
+
+    post all["formaction"], params: { text: "mesa", here: cafe.id }
+    follow_redirect!
+    expect(page.css(".row-found").size).to eq(QuickSearch::MOST + 1)
+  end
+
+  it "leaves out archived stories and those of an archived project" do
+    archived = create_project(name: "Huerto")
+    add_story(archived, "Pagar las semillas")
+    post project_archive_path(archived)
+    run(:Archive, add_story(cafe, "Pagar con vales").id)
+
+    find_stories("pagar")
+    expect(found).to be_empty
+  end
+
+  it "keeps the last search of the owner as it was" do
+    add_story(cafe, "Pagar con tarjeta")
+    post search_path, params: { text: "tarjeta" }
+    find_stories("otra cosa")
+
+    get search_path
+    expect(page.at_css("h1").text).to eq("tarjeta")
+  end
+
+  it "answers nothing without a session" do
+    add_story(cafe, "Pagar con tarjeta")
+    delete session_path
+    find_stories("pagar")
+
+    expect(response).to redirect_to(new_session_path)
+  end
+end

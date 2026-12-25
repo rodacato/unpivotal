@@ -1,0 +1,20 @@
+<turbo-frame id="finder-stories">
+  <div data-text="<%= @found.text %>">
+    <% if @found.stories.any? %>
+      <h2 class="switcher-group"><%= t(".stories") %></h2>
+      <% @found.stories.each do |story| %>
+        <%= link_to story_page_path(story), class: "switcher-item", data: { finder_target: "item", turbo_frame: "_top" } do %>
+          <%= type_icon(story.story_type) %>
+          <span class="switcher-item-name"><%= story_number(story.number) %> <%= story.title %></span>
+          <span class="switcher-status"><%= story.project.name %></span>
+        <% end %>
+      <% end %>
+      <% if @found.more? %>
+        <button type="submit" form="finder" formaction="<%= search_path %>" class="switcher-item" data-turbo-frame="_top" data-finder-target="item" data-action="finder#close">
+          <span class="switcher-tick"><%= icon "search", size: 12 %></span>
+          <span class="switcher-item-name"><%= t(".see_all") %></span>
+        </button>
+      <% end %>
+    <% end %>
+  </div>
+</turbo-frame>
