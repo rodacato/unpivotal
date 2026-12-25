@@ -4,9 +4,10 @@ import { textFor } from "texts"
 const DRAFTS = { "note-text": "unsaved_note", "block-reason": "unsaved_block", "task-text": "unsaved_tasks" }
 
 // What leaves the page, a story or a whole panel, takes every field in it. One that saves on its own is saved before any visit.
-export function stopForWriting(leaving) {
+// What is discarded on purpose does not count.
+export function stopForWriting(leaving, discarded = null) {
   const field = leaving && [...leaving.querySelectorAll("input[type=text], textarea")]
-    .find((each) => !each.matches("[data-controller~=autosave]") && each.value.trim() && each.value !== each.defaultValue)
+    .find((each) => !discarded?.contains(each) && !each.matches("[data-controller~=autosave]") && each.value.trim() && each.value !== each.defaultValue)
   if (!field) return false
 
   const number = field.closest(".story")?.querySelector(".number-text, .number")?.textContent

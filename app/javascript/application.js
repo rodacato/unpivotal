@@ -36,7 +36,7 @@ document.addEventListener("click", (event) => {
   if (!popover || !event.target.closest("a")) return
 
   popover.hidePopover()
-  if (popover.id === "panel-menu") backToPanelSwitch = true
+  if (popover.id === "panel-menu" && !event.defaultPrevented) backToPanelSwitch = true
 })
 
 // The new page has no element that had the focus, so a panel chosen from the list gives it to the title of that panel.
@@ -101,19 +101,19 @@ document.addEventListener("click", (event) => {
   const hides = event.target.closest?.("[data-hides]")?.dataset.hides
   if (!hides) return
 
-  if ([...document.querySelectorAll(hides)].some(stopForWriting)) event.preventDefault()
+  if ([...document.querySelectorAll(hides)].some((each) => stopForWriting(each))) event.preventDefault()
 }, true)
 
 // One story is added at a time, so adding in another panel takes the form of this one away. A panel that the project keeps
-// closed is in view only while the address adds in it or focuses it. The form's own Cancelar discards it on purpose.
+// closed is in view only while the address adds in it or focuses it. The form's own Cancelar discards only that form.
 document.addEventListener("click", (event) => {
-  const link = event.target.closest?.("a[href*='adding='], a[href*='focus=']")
-  if (!link || link.closest(".add")) return
+  const link = event.target.closest?.("a[href*='adding='], a[href*='focus='], .add a")
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 
   const next = new URL(link.href).searchParams
   const staying = [`add-${next.get("adding")}`, `panel-${next.get("adding")}`, `panel-${next.get("focus")}`]
   const leaving = [...document.querySelectorAll(".add, .panel[data-passing]")].filter((each) => !staying.includes(each.id))
-  if (leaving.some(stopForWriting)) event.preventDefault()
+  if (leaving.some((each) => stopForWriting(each, link.closest(".add")))) event.preventDefault()
 }, true)
 
 // The button that sent a form, so a failed one can offer to send it again from the same button. While a form is
