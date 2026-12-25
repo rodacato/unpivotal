@@ -178,7 +178,9 @@ also sets the language of what the app answers to agents. Status and panel names
     its page, so that a panel outside the app can show them. A paused project is not in them, as in My work.
     Each project has preferences that an agent receives with its context and follows. The first is the language in which it writes titles,
     descriptions, notes and tasks; code, commands and technical names stay as they are. A new project starts in Spanish, and changing the language
-    translates nothing that is already written. A preference is added only when a case asks for it.
+    translates nothing that is already written. The second says that the project is confidential, off until the owner marks it: its agents are
+    asked to write no data of clients or people, credentials, code, traces or internal addresses in it. It asks and does not prevent, because the
+    app does not read what they write to refuse it. A preference is added only when a case asks for it.
 38. Everything is done from the keyboard. Each story is one stop of Tab; Enter opens it in place, where Tab reaches its
     step, and Esc closes it; inside it, Esc first closes the form that was opened, also from its field, and keeps what
     was written there. Espacio takes a story, ↑ and ↓ carry it inside its panel, and Espacio lets it go. `a` adds a
@@ -197,7 +199,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 
 | Table | Holds | Phase |
 |---|---|---|
-| `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses, when a project was archived, the language of its agents | 1 |
+| `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses, when a project was archived, the language of its agents, whether it is confidential | 1 |
 | `stories`, `notes` | Project, type, number in its project, title, description, estimate, state, list, position, release date, accepted on | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
 | `story_aliases` | A number that a story had in a project, which still leads to it. Arrives with moving between projects (rule 10) | 2 |

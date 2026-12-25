@@ -20,9 +20,14 @@ class Project < ApplicationRecord
   validates :starting_velocity, numericality: { only_integer: true, in: 1..100 }
   validates :language, inclusion: { in: Language.codes }
 
+  # It asks and does not prevent: the app reads no text to refuse it.
+  CONFIDENTIAL = "This project is confidential. In titles, descriptions, notes, tasks and blockers, write no data of clients or people, " \
+                 "credentials, code, logs or traces, and no internal addresses besides the repository. Say what happens in general words, and " \
+                 "leave the detail where the work is.".freeze
+
   # What agents follow when they write in this project. A new preference is one more key.
   def preferences
-    { language: Language.name_of(language) }
+    { language: Language.name_of(language), confidential: (CONFIDENTIAL if confidential?) }.compact
   end
 
   # The repositories as the settings write them, one for each line.

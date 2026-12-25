@@ -193,6 +193,18 @@ RSpec.describe "Spaces and projects", type: :request do
     expect(page.at_css("select[name='project[language]'] option[selected]").text).to eq("Inglés")
   end
 
+  it "is not confidential until its settings say so, and can stop being it" do
+    project = create_project
+    get edit_project_path(project)
+    expect(page.at_css("input[type=checkbox][name='project[confidential]']")["checked"]).to be_nil
+
+    [ "1", "0" ].each do |marked|
+      submit(page.at_css("main form"), { _method: "patch", project: { confidential: marked } })
+      get edit_project_path(project)
+      expect(page.at_css("input[type=checkbox][name='project[confidential]']")["checked"].present?).to be(marked == "1")
+    end
+  end
+
   it "refuses a language that it does not offer" do
     project = create_project
     patch project_path(project), params: { project: { name: project.name, starting_velocity: 5, language: "fr" } }

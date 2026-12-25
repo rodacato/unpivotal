@@ -29,6 +29,10 @@
         <%= form.select :language, Language.codes.map { |code| [ t(".languages.#{code}"), code ] }, {}, class: "field field-short", "aria-describedby": "language-help" %>
         <p class="help" id="language-help"><%= t(".language_help") %></p>
       </div>
+      <div class="form-row">
+        <label class="choice"><%= form.check_box :confidential, autocomplete: "off", "aria-describedby": "confidential-help" %> <%= t(".confidential") %></label>
+        <p class="help" id="confidential-help"><%= t(".confidential_help") %></p>
+      </div>
       <div class="form-buttons">
         <%= link_to t(".cancel"), @project, class: "button button-outline" %>
         <%= form.submit t(".save"), class: "button" %>
