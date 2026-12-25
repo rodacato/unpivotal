@@ -30,9 +30,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - The row of a story in Delivered, on the board and in My work, says the result of the review given after its last
   delivery, the same one as Cycle y Review, and leads to its note. Without one, the row is as before.
 
-- A token that does not work stories can ask for `my_work`: the stories in progress or blocked of every project that it
-  reaches, in one request, each with its project and the address of its page. It is for a panel outside the app;
-  [docs/agents.md](docs/agents.md#a-panel-of-your-own) has an example.
+- A token with no box marked, which only reads, can ask for `my_work`: the stories in progress or blocked of every
+  project that it reaches, in one request, each with its project and the address of its page. It is for a panel outside
+  the app; [docs/agents.md](docs/agents.md#a-panel-of-your-own) has an example.
 
 ### Changed
 

@@ -1,6 +1,6 @@
 module Agents
   # For a panel outside the app that shows the work of the owner. It is the only tool that reads several projects at once,
-  # so a token that works stories does not have it (ADR 0005).
+  # so only a token that does nothing but read has it (ADR 0005).
   class MyWork < Tool
     IN_PROGRESS = %w[started finished delivered rejected].freeze
     LISTS = %w[current backlog icebox].freeze

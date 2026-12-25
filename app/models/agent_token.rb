@@ -33,6 +33,7 @@ class AgentToken < ApplicationRecord
   def works? = can.include?("work")
   def leaves_notes? = works? || can.include?("notes")
   def reports_bugs? = works? || can.include?("bugs")
+  def only_reads? = can.empty?
 
   # The one that a text opens, unless it was revoked or its agent is off.
   def self.opened_by(text)

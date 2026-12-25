@@ -7,9 +7,9 @@ module Agents
       CreateProject, LinkRepository
     ].freeze
 
-    # All that a token that does not work stories has, besides AddNote for notes and CreateStory for bugs. A new tool
-    # stays out of them until somebody writes it here.
-    READING_TOOLS = [ Context, Search, ListStories, ReadStory, ReadImage, ListEpics, MyWork ].freeze
+    # All that a token that does not work stories has, besides AddNote for notes, CreateStory for bugs and MyWork for one
+    # that only reads. A new tool stays out of them until somebody writes it here.
+    READING_TOOLS = [ Context, Search, ListStories, ReadStory, ReadImage, ListEpics ].freeze
 
     # Claude Code cuts them at 4,096 characters. Not every agent reads them, so the context repeats them.
     INSTRUCTIONS = <<~TEXT.freeze
@@ -33,6 +33,7 @@ module Agents
 
     def tools_of(token)
       return TOOLS if token.works?
+      return READING_TOOLS + [ MyWork ] if token.only_reads?
 
       READING_TOOLS + (token.leaves_notes? ? [ AddNote ] : []) + (token.reports_bugs? ? [ CreateStory ] : [])
     end

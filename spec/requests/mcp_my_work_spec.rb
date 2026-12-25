@@ -50,10 +50,12 @@ RSpec.describe "The work of every project that a token reaches", type: :request 
     expect(titles).to be_empty
   end
 
-  it "is not offered to a token that works stories, which keeps to one project" do
-    names = ask_mcp("tools/list", token: token_of(agent, computer: "Mac"))["result"]["tools"].map { |tool| tool["name"] }
+  it "is offered to no token that does more than read, which has to name each project" do
+    [ %w[notes], %w[bugs], %w[notes bugs], %w[work] ].each do |can|
+      names = ask_mcp("tools/list", token: token_of(agent, computer: can.join(" "), can:))["result"]["tools"].map { |tool| tool["name"] }
 
-    expect(names).to include("context")
-    expect(names).not_to include("my_work")
+      expect(names).to include("context")
+      expect(names).not_to include("my_work")
+    end
   end
 end

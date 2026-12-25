@@ -70,8 +70,8 @@ reviewed could only propose it to the owner. Each box adds its own tools to the 
 any token that cannot work stories, so going back to the previous version leaves those tokens with notes at most.
 
 Amended on 2026-12-24: `my_work` reads the stories in progress or blocked of every project in the scope, for a panel in the owner's
-terminal. It is the one tool that names no project, and only a token that does not work stories has it, so a session that writes
-code still sees one project at a time.
+terminal. It is the one tool that names no project, and only a token with no box has it. A session that writes code or reviews reads
+text of others, so it still has to name each project.
 
 ## Consequences
 
