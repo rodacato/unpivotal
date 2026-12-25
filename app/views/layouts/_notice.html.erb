@@ -5,7 +5,8 @@
       <button type="button" data-action="notice#close" aria-label="<%= t(".close") %>">×</button>
     </div>
   <% elsif flash[:said] %>
-    <div class="notice" role="status" data-controller="notice" data-turbo-temporary>
+    <%# Its own id makes it a new notice each time, so it empties the form also when it says the same twice. %>
+    <div class="notice" id="said-<%= SecureRandom.hex(4) %>" role="status" data-controller="notice" data-turbo-temporary data-notice-emptied-value="<%= flash[:emptied] %>">
       <%= icon "check", size: 12 %>
       <span><%= flash[:said] %></span>
       <button type="button" data-action="notice#close" aria-label="<%= t(".close") %>">×</button>

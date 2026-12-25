@@ -67,6 +67,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Fixed
 
+- Adding a label, a blocker or a story of an epic that was already there says so and empties the field.
 - Closing a panel or hiding the accepted stories no longer loses what was being written in an open story: it says so and
   stops, as Cerrar does.
 - A new project that is refused no longer leaves its new space behind.
