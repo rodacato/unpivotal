@@ -33,7 +33,7 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
   end
 
   it "is offered only what reads and the notes" do
-    expect(tools_with(token)).to match_array(%w[context search list_stories read_story read_image list_epics my_work add_note])
+    expect(tools_with(token)).to match_array(%w[context search list_stories read_story read_image list_epics add_note])
   end
 
   it "runs no other tool, with the words of the owner or without them, and writes nothing" do
@@ -98,7 +98,7 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
       said = use("context", token: reporter, project: cafe.name)
       expect(said[:you]).to include(can: "only read, leave notes and report bugs into the Icebox")
       expect(said[:instructions]).to include("reads it, leaves notes and reports bugs", "as a bug in the Icebox")
-      expect(tools_with(reporter)).to match_array(%w[context search list_stories read_story read_image list_epics my_work add_note create_story])
+      expect(tools_with(reporter)).to match_array(%w[context search list_stories read_story read_image list_epics add_note create_story])
     end
 
     it "creates no feature or chore, and nothing in Current or the Backlog" do
@@ -136,6 +136,6 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
     AgentToken.where(computer: "Viejo-notas").update_all(can: nil, only_notes: true)
 
     expect(tools_with(whole)).to include("start", "finish", "create_story")
-    expect(tools_with(notes)).to match_array(%w[context search list_stories read_story read_image list_epics my_work add_note])
+    expect(tools_with(notes)).to match_array(%w[context search list_stories read_story read_image list_epics add_note])
   end
 end

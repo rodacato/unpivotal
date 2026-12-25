@@ -77,8 +77,8 @@ curl -s https://APP_HOST/mcp -H "Authorization: Bearer $UNPIVOTAL_TOKEN_PANEL" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"my_work","arguments":{}}}'
 ```
 
-The stories come as JSON inside `result.content[0].text`. A token that works stories does not have this tool, so an agent that
-writes code keeps to its project.
+The stories come as JSON inside `result.content[0].text`. A token with any box marked does not have this tool, so an
+agent that writes code or reviews has to name each project.
 
 ## What to expect
 

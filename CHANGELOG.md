@@ -32,9 +32,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - The project menu opens with Cmd+K, or Ctrl+K outside a Mac, also while writing, and with `p`. What is written in it
   finds projects, pages, actions such as **Nueva historia**, and stories of every project.
 
-- A token that does not work stories can ask for `my_work`: the stories in progress or blocked of every project that it
-  reaches, in one request, each with its project and the address of its page. It is for a panel outside the app;
-  [docs/agents.md](docs/agents.md#a-panel-of-your-own) has an example.
+- A token with no box marked, which only reads, can ask for `my_work`: the stories in progress or blocked of every
+  project that it reaches, in one request, each with its project and the address of its page. It is for a panel outside
+  the app; [docs/agents.md](docs/agents.md#a-panel-of-your-own) has an example.
 
 ### Changed
 
