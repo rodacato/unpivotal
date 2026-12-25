@@ -1,8 +1,9 @@
 <section class="panel" aria-labelledby="weeks-off">
   <div class="panel-head"><h2 class="panel-title" id="weeks-off"><%= t(".weeks_off") %></h2><span class="panel-fact"><%= t(".weeks_off_fact") %></span></div>
   <% WeekOff.in_order.each do |week| %>
+    <% dates = Iteration.new(number: nil, starts_on: week.starts_on) %>
     <div class="space-row">
-      <span class="space-name"><%= week_dates(Iteration.new(number: nil, starts_on: week.starts_on)) %> <%= week.starts_on.year %></span>
+      <span class="space-name"><%= week_dates(dates) %> <%= dates.ends_on.year %></span>
       <%= button_to t(".remove"), week_off_path(week), method: :delete, class: "link", "aria-label": t(".remove_week", week: l(week.starts_on, format: "%-d %b %Y")) %>
     </div>
   <% end %>
