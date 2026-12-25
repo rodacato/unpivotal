@@ -94,6 +94,7 @@ old one stays.
 | `bin/kamal sign-out` | End every session |
 | `bin/kamal app exec --reuse 'bin/rails agents:revoke_tokens'` | Close the app to every agent. If you think that somebody entered, run it too: ending the sessions does not close the tokens |
 | `bin/kamal app exec --reuse --interactive 'bin/rails purge:story PROJECT=Personal/unpivotal STORY=142'` | Delete a story for good |
+| `bin/kamal proxy details`, `bin/kamal proxy reboot` | See the version of the proxy, and replace it with the one that this Kamal asks for. A deploy that says that kamal-proxy is too old needs it. It interrupts the app for a moment |
 | `bin/kamal app versions`, `bin/kamal rollback VERSION` | Go back to an earlier version. It does not undo migrations |
 
 A rollback starts the app with the values of your shell, so it also needs the secrets and, if you use it, the two of the
