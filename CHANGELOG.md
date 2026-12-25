@@ -34,7 +34,6 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   delivery, the same one as Cycle y Review, and leads to its note. Without one, the row is as before.
 - The project menu opens with Cmd+K, or Ctrl+K outside a Mac, also while writing, and with `p`. What is written in it
   finds projects, pages, actions such as **Nueva historia**, and stories of every project.
-
 - A token with no box marked, which only reads, can ask for `my_work`: the stories in progress or blocked of every
   project that it reaches, in one request, each with its project and the address of its page. It is for a panel outside
   the app; [docs/agents.md](docs/agents.md#a-panel-of-your-own) has an example.
@@ -46,19 +45,16 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   and deploy again.
 - In a narrow window, the title of the panel in view opens the list of every panel, so the other panels can be found
   without knowing that the rail of icons changes them.
-
 - What a token can do is chosen with boxes, besides reading: **Dejar notas**, **Reportar bugs** (a story of type bug,
   into the Icebox only) and **Trabajar historias**, which is all that an agent does. A token with no box only reads. An
   agent that reviews reports the bugs it finds outside its stories instead of proposing them. Tokens that exist keep
   exactly what they could do, also one that the previous version creates during the deploy. **Going back to the
   previous version gives a token that only reads, or only reports bugs, the right to leave notes; a token that reports
   bugs cannot report them there.**
-
 - Current is ordered by state first, as in Pivotal Tracker: Delivered on top, then Finished, Started and Unstarted, with
   the owner's order within each. A story that changes state goes to the end of its new group, and dragging moves it only
   within its group. The deploy runs a migration that groups the Current of every project, keeping the order inside each
   state.
-
 - An agent takes a story as far as Finished, and delivers only when the owner asks: Delivered means the story shipped in
   a deploy. The server's instructions, the spec and [docs/agents.md](docs/agents.md) say so.
 - An agent that reviews checks everything in Delivered at once, on its own computer with the merged code, and proposes
@@ -94,8 +90,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 ### Security
 
 - Kamal is updated to 2.13.0, because the proxy that it installed could be exhausted by slow connections
-  (GHSA-4php-9m4f-pxp7). **Before the next deploy, run `bin/kamal proxy reboot`:** a deploy stops while the server runs a
-  proxy older than v0.10.5. It interrupts the app for a moment.
+  (GHSA-4php-9m4f-pxp7). A server with a proxy older than v0.10.5 needs the action `proxy`, as **Changed** says.
 
 ## [0.1.0] - 2026-12-20
 

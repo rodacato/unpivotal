@@ -66,7 +66,9 @@ It replaces what the new database has. Then run `bin/rails db:prepare` in the co
 
 ## Deploy tooling from the container
 
-This repo has no deploy tooling yet.
+GitHub Actions deploys, not this container. `bin/kamal` is here for the commands that
+[docs/deploy.md](../docs/deploy.md#every-time-after-that) lists. It needs the values that the guide names in your shell and
+your SSH key, and the container has neither on its own.
 
 ## Security model
 
