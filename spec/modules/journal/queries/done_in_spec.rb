@@ -15,4 +15,13 @@ RSpec.describe Journal::Queries::DoneIn do
       expect(day(thursday.to_date).progressed.fetch(story.id)).not_to include(undone)
     end
   end
+
+  it "stops telling a story as blocked on the owner's day in which the one it waits for was archived, however late" do
+    waiting, blocking = add_story(project, "Espera"), add_story(project, "Bloquea")
+    run(:BlockBy, waiting.id, blocking_id: blocking.id, now: thursday - 1.day).value!
+    run(:Archive, blocking.id, now: thursday.change(hour: 21)).value!
+
+    expect(day(thursday.to_date - 1).blocked.keys).to eq([ waiting.id ])
+    expect(day(thursday.to_date).blocked).to be_empty
+  end
 end

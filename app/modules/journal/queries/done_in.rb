@@ -51,7 +51,8 @@ module Journal
                                     "stories.project_id", "blocking_stories_blockers.project_id")
                              .map do |story_id, from, *ends, accepted_on, blocking_accepted_on, project_id, blocking_project_id|
           ends.push(archived[project_id], archived[blocking_project_id])
-          days = [ *ends.compact.map(&:to_date), accepted_on, blocking_accepted_on ].compact
+          # A time of a joined table comes in UTC, and the day is the owner's.
+          days = [ *ends.compact.map { |time| time.in_time_zone.to_date }, accepted_on, blocking_accepted_on ].compact
           Domain::Blocked.new(story_id:, from: from.to_date, until: days.min)
         end
       end
