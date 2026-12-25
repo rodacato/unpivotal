@@ -59,7 +59,7 @@ class Search
   end
 
   def stories
-    @stories ||= text.empty? ? [] : found.includes(:labels, :epic, { blockers: { blocking_story: :project } }, project: :space).order(Arel.sql(IN_ORDER)).limit(MOST).to_a
+    read.first(MOST)
   end
 
   def points
@@ -67,10 +67,15 @@ class Search
   end
 
   def cut?
-    stories.size == MOST
+    read.size > MOST
   end
 
   private
+
+  # One more than those shown, which says whether any was left out.
+  def read
+    @read ||= text.empty? ? [] : found.includes(:labels, :epic, { blockers: { blocking_story: :project } }, project: :space).order(Arel.sql(IN_ORDER)).limit(MOST + 1).to_a
+  end
 
   def found
     words = text.gsub(FILTER, " ")
