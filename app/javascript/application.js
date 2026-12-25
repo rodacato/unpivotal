@@ -100,14 +100,17 @@ document.addEventListener("click", (event) => {
 // being sent, the page it answers with is the one asked for, so it is never stopped as leaving.
 let sending = 0
 
+// The search of the project menu sends nothing that was written, so leaving while it runs still asks.
+const counts = (event) => event.detail.formSubmission.formElement.id !== "finder"
+
 document.addEventListener("turbo:submit-start", (event) => {
   event.target.lastSubmitter = event.detail.formSubmission.submitter
   retrying(event.target)
-  sending += 1
+  if (counts(event)) sending += 1
 })
 
-document.addEventListener("turbo:submit-end", () => {
-  sending = Math.max(0, sending - 1)
+document.addEventListener("turbo:submit-end", (event) => {
+  if (counts(event)) sending = Math.max(0, sending - 1)
 })
 
 // Without a connection a form is not sent; when the server fails, its page would replace the text. Both keep it.
