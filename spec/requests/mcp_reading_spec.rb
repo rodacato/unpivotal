@@ -44,7 +44,7 @@ RSpec.describe "What an agent reads", type: :request do
     create_project(name: "Del trabajo", confidential: true)
     cafe
 
-    expect(context(project: "Del trabajo")[:preferences][:confidential]).to include("no data of clients or people", "credentials", "code", "traces", "internal addresses")
+    expect(context(project: "Del trabajo")[:preferences][:confidential]).to include("no data of clients or people", "credentials", "code", "traces", "internal addresses", "words of the owner")
     expect(context(project: "Cafetería Nube")[:preferences]).to eq(language: "Spanish")
   end
 

@@ -21,9 +21,10 @@ class Project < ApplicationRecord
   validates :language, inclusion: { in: Language.codes }
 
   # It asks and does not prevent: the app reads no text to refuse it.
-  CONFIDENTIAL = "This project is confidential. In titles, descriptions, notes, tasks and blockers, write no data of clients or people, " \
-                 "credentials, code, logs or traces, and no internal addresses besides the repository. Say what happens in general words, and " \
-                 "leave the detail where the work is.".freeze
+  CONFIDENTIAL = "This project is confidential. In everything that you write on the board, write no data of clients or people, credentials, " \
+                 "code, logs or traces, and no internal addresses besides the repository. Say what happens in general words, and leave the " \
+                 "detail where the work is. This also holds when you copy the words of the owner, in order or in the reason of a reject: " \
+                 "put [...] in place of each such part and copy the rest as it is.".freeze
 
   # What agents follow when they write in this project. A new preference is one more key.
   def preferences
