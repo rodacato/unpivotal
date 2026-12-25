@@ -7,7 +7,7 @@
     <div class="band-facts">
       <h3 class="band-title"><%= t(".iteration", number: iteration.number) %></h3>
       <span><%= week_dates(iteration) %></span>
-      <span class="band-points"><%= points.positive? ? t(".accepted_points", points:) : t(".accepted_stories", count: stories.size) %></span>
+      <span class="band-points"><%= points.positive? ? t(".accepted_points", count: points) : t(".accepted_stories", count: stories.size) %></span>
     </div>
     <div class="pace" aria-hidden="true"><%= pace(week, 0) %></div>
   </div>

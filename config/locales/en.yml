@@ -205,16 +205,22 @@ en:
   week_points:
     planned: "%{points} of %{velocity} planned"
     in_progress: "%{stories} in progress"
-    accepted: "%{points} accepted"
+    accepted:
+      one: "%{count} accepted"
+      other: "%{count} accepted"
     open: "%{points} to finish"
-    room: room for %{points} more
+    room:
+      one: room for %{count} more
+      other: room for %{count} more
   shifts:
     just_moved: Just moved
     moved_here: Moved to this week
     moved: "#%{number} moved to Iteration %{iteration}."
     entered: "#%{number} entered Iteration %{iteration}."
     other: "#%{number} moved to Iteration %{iteration}."
-    more: And %{stories} more changed iteration.
+    more:
+      one: And %{count} more changed iteration.
+      other: And %{count} more changed iteration.
   browser:
     failed_save: Couldn't save. Your text is still here.
     not_done: 'Couldn''t do it: no connection, or the server failed. Try again.'
@@ -917,7 +923,9 @@ en:
     band:
       iteration: Iteration %{number}
       week_off: Week off
-      accepted_points: "%{points} accepted"
+      accepted_points:
+        one: "%{count} accepted"
+        other: "%{count} accepted"
     blocked:
       empty: Nothing is waiting. This is where anything that can't start until something else finishes shows up.
     current:
@@ -936,7 +944,9 @@ en:
         other: "%{count} stories from the Backlog"
     done:
       iteration: Iteration %{number}
-      accepted_points: "%{points} accepted"
+      accepted_points:
+        one: "%{count} accepted"
+        other: "%{count} accepted"
       accepted_stories:
         one: "%{count} story accepted"
         other: "%{count} stories accepted"

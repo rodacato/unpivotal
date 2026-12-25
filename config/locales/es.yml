@@ -137,16 +137,22 @@ es:
   week_points:
     planned: "%{points} de %{velocity} planeados"
     in_progress: "%{stories} en curso"
-    accepted: "%{points} aceptados"
+    accepted:
+      one: "%{count} aceptado"
+      other: "%{count} aceptados"
     open: "%{points} por terminar"
-    room: "caben %{points} más"
+    room:
+      one: "cabe %{count} más"
+      other: "caben %{count} más"
   shifts:
     just_moved: "Recién movida"
     moved_here: "Pasó a esta semana"
     moved: "#%{number} pasó a la iteración %{iteration}."
     entered: "#%{number} entró a la iteración %{iteration}."
     other: "#%{number} pasó a la %{iteration}."
-    more: "Y %{stories} más cambiaron de iteración."
+    more:
+      one: "Y %{count} más cambió de iteración."
+      other: "Y %{count} más cambiaron de iteración."
   browser:
     failed_save: "No se pudo guardar. Tu texto sigue aquí."
     not_done: "No se pudo hacer: no hay conexión o el servidor falló. Inténtalo de nuevo."
@@ -849,7 +855,9 @@ es:
     band:
       iteration: "Iteración %{number}"
       week_off: "Semana libre"
-      accepted_points: "%{points} aceptados"
+      accepted_points:
+        one: "%{count} aceptado"
+        other: "%{count} aceptados"
     blocked:
       empty: "Nada espera. Aquí aparece lo que no puede empezar hasta que algo termine."
     current:
@@ -868,7 +876,9 @@ es:
         other: "%{count} historias del Backlog"
     done:
       iteration: "Iteración %{number}"
-      accepted_points: "%{points} aceptados"
+      accepted_points:
+        one: "%{count} aceptado"
+        other: "%{count} aceptados"
       accepted_stories:
         one: "%{count} historia aceptada"
         other: "%{count} historias aceptadas"

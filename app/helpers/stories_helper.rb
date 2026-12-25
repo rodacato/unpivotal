@@ -231,7 +231,7 @@ module StoriesHelper
     list_told = event.kind == "moved" && event.data.dig("after", "list")
     told = [ (moved_text(moved) if moved && !list_told),
              *shifted["told"].map { |number, iteration| t("shifts.other", number:, iteration:) },
-             (t("shifts.more", stories: shifted["more"]) if shifted["more"].positive?) ].compact
+             (t("shifts.more", count: shifted["more"]) if shifted["more"].positive?) ].compact
     told.join(" ").presence
   end
 

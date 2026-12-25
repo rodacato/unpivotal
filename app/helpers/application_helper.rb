@@ -55,8 +55,8 @@ module ApplicationHelper
   # Current says what it holds, not its points out of the velocity: working with agents, a week can pass it many times over.
   def current_points(week, velocity)
     room = velocity - week.planned_points
-    [ (t("week_points.accepted", points: week.accepted_points) if week.accepted_points.positive?),
-      t("week_points.open", points: week.open_points), (t("week_points.room", points: room) if room.positive?) ]
+    [ (t("week_points.accepted", count: week.accepted_points) if week.accepted_points.positive?),
+      t("week_points.open", points: week.open_points), (t("week_points.room", count: room) if room.positive?) ]
   end
 
   # The texts that scripts show, in the language of the page. Each key is named here so that i18n-tasks sees it used.

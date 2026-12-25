@@ -8,7 +8,7 @@
     <% elsif @board.forecast? %>
       <span class="band-points"><%= week_points(week, @board.velocity.points) %></span>
     <% elsif week.accepted_points.positive? %>
-      <span class="band-points"><%= t(".accepted_points", points: week.accepted_points) %></span>
+      <span class="band-points"><%= t(".accepted_points", count: week.accepted_points) %></span>
     <% end %>
   </div>
   <div class="pace" aria-hidden="true"><%= pace(week, @board.forecast? ? @board.velocity.points : 0) %></div>
