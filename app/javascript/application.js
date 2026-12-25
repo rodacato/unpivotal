@@ -96,6 +96,15 @@ document.addEventListener("click", (event) => {
   focusAfterVisit(null)
 }, true)
 
+// So does closing its panel, or hiding the accepted ones. data-hides says which stories leave the page.
+document.addEventListener("click", (event) => {
+  const hides = event.target.closest?.("[data-hides]")?.dataset.hides
+  if (!hides) return
+
+  const open = [...document.querySelectorAll(hides)].map((story) => story.id.replace("open-", ""))
+  if (open.some(stopForWriting)) event.preventDefault()
+}, true)
+
 // The button that sent a form, so a failed one can offer to send it again from the same button. While a form is
 // being sent, the page it answers with is the one asked for, so it is never stopped as leaving.
 let sending = 0

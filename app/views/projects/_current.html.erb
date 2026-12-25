@@ -1,7 +1,8 @@
 <% week = @board.current %>
 <%= render "projects/band", week: %>
 <% if week.accepted.any? %>
-  <%= link_to board_path(@state, accepted_shown: !@state.accepted_shown), class: "accepted-toggle", data: { turbo_action: "replace" },
+  <%= link_to board_path(@state, accepted_shown: !@state.accepted_shown), class: "accepted-toggle",
+        data: { turbo_action: "replace", hides: (week.accepted.map { |story| "#open-#{story.id}" }.join(",") if @state.accepted_shown) },
         "aria-expanded": @state.accepted_shown do %>
     <span class="row-arrow"><%= icon @state.accepted_shown ? "down" : "right", size: 12 %></span>
     <%= @state.accepted_shown ? t(".hide") : t(".show") %> <%= t(".accepted", count: week.accepted.size) %> · <%= t(".points", count: week.accepted_points) %>
