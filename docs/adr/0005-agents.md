@@ -69,6 +69,10 @@ type bug, into the Icebox only) or work stories, which is all that an agent does
 reviewed could only propose it to the owner. Each box adds its own tools to the closed list. `only_notes` is still written, true for
 any token that cannot work stories, so going back to the previous version leaves those tokens with notes at most.
 
+Amended on 2026-12-24: `my_work` reads the stories in progress or blocked of every project in the scope, for a panel in the owner's
+terminal. It is the one tool that names no project, and only a token that does not work stories has it, so a session that writes
+code still sees one project at a time.
+
 ## Consequences
 
 - What an agent reads reaches the company that runs its model, also from Empleo. The owner decided it for every space and

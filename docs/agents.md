@@ -65,6 +65,21 @@ One session writes the code and another reviews it, and the history tells them a
 What the second agent checks is in its own instructions, outside the app, so it can as well be a product owner that reads new stories. The
 page of the agent has an example of both.
 
+## A panel of your own
+
+A status line, a terminal panel or any program can show your work without opening the browser. Give it an agent of its own and
+a token with no box marked, which only reads, and ask for `my_work`: the stories in progress or blocked of every project that
+the token reaches, each with its project and the address of its page. One request is enough, without starting a session:
+
+```bash
+curl -s https://APP_HOST/mcp -H "Authorization: Bearer $UNPIVOTAL_TOKEN_PANEL" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"my_work","arguments":{}}}'
+```
+
+The stories come as JSON inside `result.content[0].text`. A token that works stories does not have this tool, so an agent that
+writes code keeps to its project.
+
 ## What to expect
 
 | It does on its own | Only when you ask | Never |

@@ -174,6 +174,8 @@ also sets the language of what the app answers to agents. Status and panel names
     another one. A number is read in the project that the agent names, so a number meant for another project reaches the
     story that has it in this one. A project can have several repositories, and a repository belongs to one project at most. A token can be limited to
     one space or one project, and then nothing outside it exists for that token.
+    Only a token that does not work stories can ask for the stories in progress or blocked of all the projects it reaches at once, each with the address of
+    its page, so that a panel outside the app can show them. A paused project is not in them, as in My work.
     Each project has preferences that an agent receives with its context and follows. The first is the language in which it writes titles,
     descriptions, notes and tasks; code, commands and technical names stay as they are. A new project starts in Spanish, and changing the language
     translates nothing that is already written. A preference is added only when a case asks for it.
