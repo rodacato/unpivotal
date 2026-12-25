@@ -67,6 +67,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Fixed
 
+- Esc closes the menus of the bar that appears when stories are selected.
 - A week off that crosses New Year shows the year in which it ends.
 - The points of a week and the stories that moved are told in the singular when they are one.
 - Adding a label, a blocker or a story of an epic that was already there says so and empties the field.
