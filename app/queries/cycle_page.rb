@@ -87,8 +87,8 @@ class CyclePage
 
   def stories
     return project.stories if project
-    return Story.joins(:project).where(projects: { space_id: space.id }) if space
 
-    Story.all
+    # An archived project leaves every list (rule 13).
+    Story.where(project_id: (space ? space.projects : Project).active.select(:id))
   end
 end
