@@ -5,10 +5,10 @@ module Journal
       KINDS = %w[started finished delivered accepted rejected note_added blocked unblocked task_done].freeze
 
       # An undo takes back the last change of its story. Texts, notes and tasks are corrected instead, and a blocker, a label
-      # or an image is added or removed.
+      # or an image is added or removed. The link to a pull request and the date of a release are written again.
       NEVER_UNDONE = %w[
         created edited note_added note_corrected blocked unblocked tasks_added task_done task_reopened task_corrected task_removed
-        label_added label_removed image_added image_removed
+        label_added label_removed image_added image_removed pull_request_linked dated
       ].freeze
 
       module_function
