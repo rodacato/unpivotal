@@ -9,7 +9,7 @@ module Agents
 
     # All that a token that does not work stories has, besides AddNote for notes and CreateStory for bugs. A new tool
     # stays out of them until somebody writes it here.
-    READING_TOOLS = [ Context, Search, ListStories, ReadStory, ReadImage, ListEpics ].freeze
+    READING_TOOLS = [ Context, Search, ListStories, ReadStory, ReadImage, ListEpics, MyWork ].freeze
 
     # Claude Code cuts them at 4,096 characters. Not every agent reads them, so the context repeats them.
     INSTRUCTIONS = <<~TEXT.freeze
@@ -62,7 +62,7 @@ module Agents
     end
 
     def answer(request, token:)
-      server = MCP::Server.new(name: "unpivotal", instructions: instructions_of(token), tools: tools_of(token), server_context: { token: })
+      server = MCP::Server.new(name: "unpivotal", instructions: instructions_of(token), tools: tools_of(token), server_context: { token:, address: request.base_url })
       # Rails already refused any address that is not the one of the app.
       MCP::Server::Transports::StreamableHTTPTransport.new(
         server, stateless: true, enable_json_response: true, serve_subscriptions_listen: false, allowed_hosts: [ request.host ]

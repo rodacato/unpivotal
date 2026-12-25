@@ -11,7 +11,13 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
   let!(:image) { run(:AddImage, outside.id, filename: "accesos-Empleo.png", data: TestImages::PNG) }
 
   def everything = [ Space, Project, ProjectRepository, Story, Note, Task, Image, Label, StoryLabel, Epic, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
-  def tools = ask_mcp("tools/list", token: token_of(create_agent(handle: "lista", name: "Lista")))["result"]["tools"].map { |tool| tool["name"] }
+  # What a token that only reads has can differ from what one that works has, so both are asked.
+  def tools
+    lister = create_agent(handle: "lista", name: "Lista")
+    [ token_of(lister), token_of(lister, computer: "Lector", can: []) ].flat_map do |token|
+      ask_mcp("tools/list", token:)["result"]["tools"].map { |tool| tool["name"] }
+    end.uniq
+  end
 
   # A way to reach the project outside with each tool. A new tool without one makes the first example fail.
   def attempts
@@ -47,7 +53,8 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
   end
 
   it "has a way to reach outside for every tool" do
-    expect(attempts.keys).to match_array(tools)
+    # my_work takes no project, so it has an example of its own.
+    expect([ *attempts.keys, "my_work" ]).to match_array(tools)
   end
 
   [ [ "one project", -> { { project: cafe } } ], [ "one space", -> { { space: cafe.space } } ] ].each do |reach, scope|
@@ -61,6 +68,18 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
         expect(said.to_s).not_to include("Mis pendientes", "Documentar", "Empleo"), "#{tool} told what is outside: #{said}"
       end
       expect(everything).to eq(before)
+    end
+  end
+
+  it "leaves out of my_work every story outside the token" do
+    # What is outside is blocked, so a token of the whole board does get it.
+    expect(use("my_work", token: token_of(claude, can: []))[:stories].map { |story| story[:title] }).to include(outside.title)
+    inside = take(add_story(cafe, "Pagar con tarjeta"), "start")
+
+    { "Proyecto" => { project: cafe }, "Espacio" => { space: cafe.space } }.each do |computer, scope|
+      said = use("my_work", token: token_of(claude, computer:, can: [], **scope))
+      expect(said[:stories].map { |story| story[:title] }).to eq([ inside.title ])
+      expect(said.to_s).not_to include("Mis pendientes", "Documentar", "Empleo")
     end
   end
 

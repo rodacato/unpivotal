@@ -31,7 +31,7 @@ module Agents
       end
 
       def call(server_context:, **arguments)
-        say new(server_context[:token]).answer(**arguments)
+        say new(server_context[:token], address: server_context[:address]).answer(**arguments)
       rescue Problem => problem
         say problem.answer, error: true
       end
@@ -52,14 +52,16 @@ module Agents
       end
     end
 
-    def initialize(token)
+    # address is where the app was reached, as in https://unpivotal.example.com.
+    def initialize(token, address: nil)
       @token = token
+      @address = address
       @agent = token.agent
     end
 
     private
 
-    attr_reader :token, :agent
+    attr_reader :token, :agent, :address
 
     # A number is read only in the project named (ADR 0006), so it never opens a story of another project.
     def find_story(number, **where)
