@@ -75,9 +75,9 @@ module StoriesHelper
     controller_name == "side_by_sides" ? side_by_side_path(space) : root_path(space)
   end
 
-  # Whether Finish of this story is asking about its open tasks. Every screen with a Finish can ask, the search too.
-  def finishing?(story)
-    params[:finishing].to_i == story.id && story.state == "started"
+  # The story whose Finish is asking about its open tasks. Every screen with a Finish can ask, the search too.
+  def story_finishing
+    Story.kept.find_by(id: params[:finishing].to_i, state: "started") if params[:finishing]
   end
 
   # The same screen with the question of Finish answered.
