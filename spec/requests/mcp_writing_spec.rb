@@ -15,7 +15,7 @@ RSpec.describe "What an agent writes", type: :request do
     write("start", story: number)
     write("add_note", story: number, text: "Se probó con una tarjeta vencida.")
     write("finish", story: number)
-    expect(write("deliver", story: number)).to include(state: "delivered", list: "current", points: 3)
+    expect(write("deliver", stories: [ number ])[:delivered]).to match([ include(state: "delivered", list: "current", points: 3) ])
 
     events = cafe.stories.find_by!(number:).events
     expect(events.map(&:kind)).to eq(%w[created estimated started note_added finished delivered])
@@ -60,7 +60,8 @@ RSpec.describe "What an agent writes", type: :request do
     expect(write("start", story: story.number)).to match(refused: "needs_estimate", why: /necesita puntos/, now: include(state: "unstarted", list: "icebox"))
     expect(said_an_error?).to be(true)
     expect(write("create_story", project: cafe.name, title: "Otra", type: "feature", list: "backlog")).to include(refused: "needs_estimate")
-    expect(write("deliver", story: story.number)).to include(refused: "wrong_state")
+    expect(write("deliver", stories: [ story.number ])[:not_delivered]).to match([ include(refused: "wrong_state") ])
+    expect(said_an_error?).to be(true)
     expect(everything).to eq(before)
   end
 
@@ -96,7 +97,7 @@ RSpec.describe "What an agent writes", type: :request do
     version = Agents::Card.text_version(other)
     before = everything
 
-    { "read_story" => {}, "read_image" => { image: 1 }, "start" => {}, "finish" => {}, "deliver" => {}, **%w[accept archive restore].to_h { |tool| [ tool, { order: "x" } ] },
+    { "read_story" => {}, "read_image" => { image: 1 }, "start" => {}, "finish" => {}, **%w[accept archive restore].to_h { |tool| [ tool, { order: "x" } ] },
       "undo" => { change: other.events.last.id, order: "x" },
       "reject" => { reason: "x", order: "x" }, "move" => { list: "icebox", order: "x" }, "estimate" => { points: 3 }, "block" => { reason: "x" }, "unblock" => { blocker: },
       "add_note" => { text: "x", lesson: true }, "edit_story" => { text_version: version, title: "x" } }.each do |tool, rest|
@@ -106,6 +107,7 @@ RSpec.describe "What an agent writes", type: :request do
       expect(use(tool, token:, story: other.number, **rest)[:problem]).to include("Say which project")
     end
     expect(write("unblock", story: mine.number, blocker:)[:problem]).to include("has no blocker")
+    expect(write("deliver", stories: [ other.number ])).to eq(problem: "There is no story #3 in Cafetería Nube.")
     expect(everything).to eq(before)
   end
 
@@ -128,6 +130,30 @@ RSpec.describe "What an agent writes", type: :request do
     expect(write("finish", story: story.number)).to match(refused: "tasks_open", why: /Solo el owner hace Finish así/, now: include(state: "started"))
     write("check_task", story: story.number, task: story.tasks.first.id, done: true)
     expect(write("finish", story: story.number)).to include(state: "finished")
+  end
+
+  describe "delivering what a deploy shipped" do
+    let(:card) { take(add_story(cafe, "Pagar con tarjeta"), "start", "finish") }
+    let(:receipt) { take(add_story(cafe, "Enviar el recibo"), "start", "finish") }
+
+    it "delivers several stories in one call, each with its own event, and one named twice only once" do
+      said = write("deliver", stories: [ card.number, receipt.number, card.number ])
+      expect(said).to match(delivered: [ include(story: card.number, state: "delivered"), include(story: receipt.number, state: "delivered") ])
+      expect(Event.where(kind: "delivered").order(:id).pluck(:story_id, :actor)).to eq([ [ card.id, "agent:claude" ], [ receipt.id, "agent:claude" ] ])
+    end
+
+    it "delivers the others when one cannot be, and says which one and why" do
+      planned = add_story(cafe, "Repetir el último pedido")
+      said = write("deliver", stories: [ planned.number, card.number ])
+      expect(said_an_error?).to be(false)
+      expect(said[:delivered].pluck(:story)).to eq([ card.number ])
+      expect(said[:not_delivered]).to match([ include(refused: "wrong_state", now: include(story: planned.number, state: "unstarted")) ])
+    end
+
+    it "delivers none when the project does not have one of the numbers" do
+      expect(write("deliver", stories: [ card.number, 99 ])).to eq(problem: "There is no story #99 in Cafetería Nube.")
+      expect(card.reload.state).to eq("finished")
+    end
   end
 
   it "does not invent a model that the agent cannot tell" do

@@ -46,6 +46,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Changed
 
+- `deliver` takes a list, `stories`, in place of `story`, so an agent delivers everything that a deploy shipped in one
+  call. It says which ones could not be delivered and why. An agent session that was open during the update reconnects
+  to see the change.
 - A lesson that an agent writes has up to 400 characters and goes in a note of its own, because `context` gives every
   lesson of the project to each session. You can still mark any note as a lesson.
 - The project menu opens the space in view and folds each other one into a line with how many stories it has in

@@ -1,5 +1,5 @@
 module Agents
-  # One step of a story towards Delivered. Accept and Reject are of the owner.
+  # One step of one story that an agent takes on its own. Deliver takes several, and Accept and Reject are of the owner.
   class Step < WritingTool
     class << self
       attr_reader :use_case
