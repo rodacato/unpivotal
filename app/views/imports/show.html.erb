@@ -24,7 +24,7 @@
         <%= render "items", items: @plan.icebox %>
       </div></div>
       <div class="fact"><span class="label"><%= t(".left_out") %></span><div>
-        <%= t(".done", done: @plan.done) %><% if @board.pull_requests.positive? %><%= t(".and_pull_requests", count: @board.pull_requests) %><% end %>
+        <%= t(".done", count: @plan.done) %><% if @board.pull_requests.positive? %><%= t(".and_pull_requests", count: @board.pull_requests) %><% end %>
       </div></div>
       <% if @board.unknown.any? %>
         <div class="fact"><span class="label"><%= t(".states") %></span><div><%= t(".unknown_states", states: @board.unknown.to_sentence) %></div></div>

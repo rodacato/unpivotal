@@ -114,7 +114,7 @@ RSpec.describe "Changing several stories at once", type: :request do
     submit(undo_form, hidden(undo_form).merge("ids" => undo_form.css("input[name='ids[]']").map { |input| input["value"] }))
 
     expect(one.reload.archived_at).to be_nil
-    expect(notice).to start_with("Volvieron 1 de 2. Las demás cambiaron después y se quedan así.")
+    expect(notice).to start_with("Volvió 1 de 2. Las demás cambiaron después y se quedan así.")
   end
 
   it "says how many chosen stories stayed as they were because they changed after the page showed them" do

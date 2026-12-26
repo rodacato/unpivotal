@@ -271,7 +271,9 @@ en:
       undone:
         one: 1 story went back to how it was.
         other: "%{count} stories went back to how they were."
-      some_undone: "%{count} of %{of} went back. The rest changed afterwards and stay as they are."
+      some_undone:
+        one: "%{count} of %{of} went back. The rest changed afterwards and stay as they are."
+        other: "%{count} of %{of} went back. The rest changed afterwards and stay as they are."
   spaces:
     created: 'Done: the space %{name} now exists. Add its first project.'
     renamed: 'Done: it''s now called %{name}.'
@@ -477,7 +479,9 @@ en:
         one: "%{count} was ready or in progress and waits for its points at the top."
         other: "%{count} were ready or in progress and wait for their points at the top."
       left_out: Doesn't come in
-      done: "%{done} already done"
+      done:
+        one: "%{count} already done"
+        other: "%{count} already done"
       and_pull_requests:
         one: " and %{count} pull request"
         other: " and %{count} pull requests"
