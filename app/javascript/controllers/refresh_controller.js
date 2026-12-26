@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { busy, holding, writtenFields } from "busy"
-import { stopForWriting } from "drafts"
+import { goBackTo } from "drafts"
 import { unsentText } from "failed_saves"
 import { saveEverything } from "saving"
 import { textFor } from "texts"
@@ -20,7 +20,7 @@ export default class extends Controller {
   static values = { every: Number }
 
   connect() {
-    this.changes = 0
+    this.changes = this.typed = 0
     this.drawn()
     this.clock = setInterval(() => this.tick(), TICK)
     this.listening = new AbortController()
@@ -28,8 +28,9 @@ export default class extends Controller {
     on(document, ["visibilitychange"], () => this.back())
     on(window, ["focus"], (event) => { if (event.target === window) this.back() })
     on(document, ["turbo:load", "turbo:morph"], () => this.drawn())
-    on(document, ["autosave:saved"], () => { this.seen = null })
-    on(document, ["input", "turbo:visit", "turbo:submit-start"], () => { this.changes += 1 })
+    on(document, ["autosave:saved"], () => this.savedAlone())
+    on(document, ["turbo:visit", "turbo:submit-start"], () => { this.changes += 1 })
+    on(document, ["input"], () => { this.typed += 1 })
     on(window, ["pointerdown"], (event) => { this.pressing = event.button === 0 })
     on(window, ["pointerup", "pointercancel", "blur"], (event) => { if (event.type !== "blur" || event.target === window) this.pressing = false })
   }
@@ -53,6 +54,12 @@ export default class extends Controller {
     this.show()
   }
 
+  // After a text of the owner saved on its own, the page differs because of it, and that is no news.
+  savedAlone() {
+    this.changes += 1
+    if (!this.waiting) this.seen = null
+  }
+
   back() {
     if (document.hidden) return
 
@@ -68,37 +75,44 @@ export default class extends Controller {
 
   // Asked for with the button, it draws also over a text or a selection, which a refresh keeps, but never takes a text away.
   async now() {
-    if (this.asking || holding() || unsentText()) return
+    if (holding() || unsentText()) return
     if ((await saveEverything()) === false) return
 
-    this.refresh({ asked: true })
+    if (this.asking) this.askAgain = true
+    else this.refresh({ asked: true })
   }
 
   async refresh({ asked = false } = {}) {
     const free = asked || !this.busy
-    const changes = this.changes
+    const { changes, typed } = this
     this.asking = true
     this.last = Date.now()
     this.next = this.last + this.everyValue * 1000
     try {
       const html = await this.ask()
-      if (!this.element.isConnected) return
+      // An answer from before something that the owner did is already old.
+      if (changes !== this.changes) return this.soon()
       if (withoutTokens(html) === this.html) return this.upToDate()
 
       const page = new DOMParser().parseFromString(html, "text/html")
-      if (free && changes === this.changes && (asked ? !holding() : !this.busy)) return this.draw(page, html)
+      if (free && typed === this.typed && (asked ? !holding() : !this.busy)) return this.draw(page, html)
 
-      // After a text of the owner saved on its own, the page differs because of it. What else changed is drawn later.
       this.seen ??= summary(page)
-      this.waiting ||= summary(page) !== this.seen
+      this.waiting = summary(page) !== this.seen
     } catch {
       this.waiting = false
       this.problem ??= "stale"
       this.next = Date.now() + Math.min(RETRY, this.everyValue * 1000)
     } finally {
       this.asking = false
-      this.show()
+      if (this.element.isConnected) this.show()
+      if (this.askAgain && this.element.isConnected) this.refresh({ asked: true })
+      this.askAgain = false
     }
+  }
+
+  soon() {
+    this.next = Math.min(this.next, Date.now() + REST)
   }
 
   upToDate() {
@@ -122,17 +136,18 @@ export default class extends Controller {
     const lost = written.find((field) => !page.getElementById(field.id))
     if (lost) {
       this.waiting = true
-      return stopForWriting(lost.closest(".story, .add, .panel"))
+      return goBackTo(lost)
     }
-    // After a deploy the page needs its new scripts and styles. What is written waits for the next chance.
-    if (written.length === 0 && assets(page) !== assets(document)) return location.reload()
+    // After a deploy the page needs its new scripts and styles, once nothing is written.
+    const outdated = assets(page) !== assets(document)
+    if (outdated && written.length === 0) return location.reload()
 
     // The notice of the last action stays until the owner closes it, with its Deshacer.
     page.getElementById("notice").replaceWith(document.importNode(document.getElementById("notice"), true))
     document.title = page.title
     keepShifted(page)
     keeping(written, () => window.Turbo.morphBodyElements(document.body, page.body))
-    this.html = withoutTokens(html)
+    this.html = outdated ? null : withoutTokens(html)
   }
 
   get busy() {
