@@ -7,6 +7,9 @@ module Stories
 
       UNDOABLE = %w[started finished delivered accepted rejected estimated type_changed moved changed_project epic_changed archived restored].freeze
 
+      # The changes that take a story along its path. An open story offers to undo the last one.
+      STEPS = %w[started finished delivered accepted rejected].freeze
+
       # What only the owner says, so only the owner takes it back. An agent says it for them when it brings their words.
       DECISIONS = %w[accepted rejected].freeze
 
@@ -235,15 +238,18 @@ module Stories
       def undo(story, event:, last:, lists:, actor:, today:)
         return Refusal.new(:nothing_to_undo) unless last && last.id == event.id && UNDOABLE.include?(event.kind)
         return Refusal.new(:only_the_owner_undoes) if DECISIONS.include?(event.kind) && !actor.decides?
-        if event.kind == "accepted" && Iteration.monday_of(story.accepted_on) != Iteration.monday_of(today)
-          return Refusal.new(:iteration_closed)
-        end
+        return Refusal.new(:iteration_closed) if event.kind == "accepted" && accept_closed?(story, today:)
 
         before = story.with(**facts_before(event))
         before = before.with(release_on: nil) unless before.release?
         # A change told before Current was ordered by state has no place, and the story still has to rejoin its group.
         regroup = (:end if before.list == "current" && before.state != story.state)
         Change.new(story: before, event: "undone", place: place_before(event, before, lists) || regroup)
+      end
+
+      # An Accept stays once its iteration ends, because its points already count in the velocity.
+      def accept_closed?(story, today:)
+        story.accepted? && Iteration.monday_of(story.accepted_on) != Iteration.monday_of(today)
       end
 
       def facts_before(event)

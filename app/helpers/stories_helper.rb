@@ -62,6 +62,21 @@ module StoriesHelper
     actor.agent? ? agent_name(actor) : t("stories.last_change.import")
   end
 
+  # The step that an open story offers to undo. The Accept of a closed week stays, so it is not offered.
+  def step_to_undo(story, record)
+    return if Stories::Domain::Rules.accept_closed?(story, today: Date.current)
+
+    event = record.change_to_undo
+    event if event && Stories::Domain::Rules::STEPS.include?(event.kind)
+  end
+
+  # Named as the button that did it. Finish is what accepts a chore.
+  def step_name(event, story)
+    return "Finish" if event.kind == "accepted" && story.type == "chore"
+
+    { "started" => "Start", "finished" => "Finish", "delivered" => "Deliver", "accepted" => "Accept", "rejected" => "Reject" }.fetch(event.kind)
+  end
+
   def board_path(state, **changes)
     here_path(state.with(**changes))
   end

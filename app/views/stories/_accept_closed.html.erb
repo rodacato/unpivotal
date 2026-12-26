@@ -1,0 +1,3 @@
+<% if Stories::Domain::Rules.accept_closed?(story, today: Date.current) %>
+  <p class="label accept-closed"><%= t(".text") %></p>
+<% end %>

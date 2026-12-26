@@ -401,6 +401,7 @@ details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
 :where(.board .panel-body > *) { background: #fff; }
 .panel-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px 18px; }
 p.panel-empty { display: block; }
+.done-this-week { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
 /* Until a panel has its drawing, three quiet bars hold its place, so the sentence never moves when one arrives. */
 .empty-drawing { display: flex; flex-direction: column; flex-shrink: 0; justify-content: center; gap: 8px; width: 120px; height: 72px; opacity: 0.1; }
 .empty-drawing span { height: 8px; background: var(--frame); }
@@ -742,6 +743,8 @@ details.add-bar[open] > summary { margin-bottom: 0; }
 .story-box-line { border-bottom: 1px solid var(--line); }
 .story-box-key { color: var(--text-secondary); font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .story-box-value { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.story-status-start { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.accept-closed { flex-basis: 100%; margin: 0; }
 .story-rejected { margin: 0; text-align: right; }
 .story-status .step { height: 28px; padding: 0 14px; line-height: 26px; }
 .story-box-line form { display: flex; align-items: center; gap: 3px; }

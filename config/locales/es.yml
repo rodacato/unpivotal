@@ -896,6 +896,10 @@ es:
       accepted_stories:
         one: "%{count} historia aceptada"
         other: "%{count} historias aceptadas"
+      this_week:
+        one: "Lo aceptado esta semana (%{count} historia) sigue en Current y pasa aquí el lunes."
+        other: "Lo aceptado esta semana (%{count} historias) sigue en Current y pasa aquí el lunes."
+      show_in_current: "Ver en Current"
       earlier_in: "Lo anterior está en el"
       weekly_summary: "resumen de cada semana"
       empty: "Aquí queda lo aceptado en iteraciones anteriores, de la más reciente hacia atrás."
@@ -1188,6 +1192,11 @@ es:
         one: "%{count} semana tarde"
         other: "%{count} semanas tarde"
       on_time: "A tiempo"
+    undo_step:
+      undo: "Deshacer %{step}"
+      undo_number: "Deshacer %{step} #%{number}"
+    accept_closed:
+      text: "Su semana ya cerró, así que el Accept se queda."
     next_step:
       reject: "Reject"
       reject_number: "Reject #%{number}"

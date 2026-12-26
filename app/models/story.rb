@@ -29,6 +29,12 @@ class Story < ApplicationRecord
     project_id == self.project_id ? "##{number}" : "#{project.name} ##{number}"
   end
 
+  # What an undo would take back. There is nothing after another undo.
+  def change_to_undo
+    event = events.where(kind: [ *Stories::Domain::Rules::UNDOABLE, "undone" ]).last
+    event unless event&.kind == "undone"
+  end
+
   def facts
     Stories::Domain::Facts.new(
       id:, type: story_type, state:, list:, estimate:, rejection_reason:, accepted_on:, archived: archived_at.present?, blocked: blockers.any?, release_on:,

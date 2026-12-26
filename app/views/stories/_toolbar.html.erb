@@ -51,7 +51,9 @@
     <% end %>
   </div>
   <span class="toolbar-gap"></span>
-  <% unless page %>
+  <% if page %>
+    <%= render "stories/undo_step", story:, record: %>
+  <% else %>
     <%= render "stories/saved", record: %>
     <%= link_to t(".close"), board_path(@state.toggle(story)), class: "button story-close", draggable: false,
           "aria-label": t(".close_number", number: record.number), data: { turbo_action: "replace", closes_story: story.id } %>

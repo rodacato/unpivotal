@@ -50,10 +50,8 @@ module Agents
       end
     end
 
-    # What an undo would take back. There is nothing after another undo.
     def last_change(story)
-      event = story.events.where(kind: [ *Stories::Domain::Rules::UNDOABLE, "undone" ]).last
-      return if event.nil? || event.kind == "undone"
+      event = story.change_to_undo or return
 
       { change: event.id, what: event.kind, by: name(Actor.of(event)), at: event.created_at.iso8601 }
     end
