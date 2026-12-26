@@ -87,6 +87,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - A week off in which only a release arrives says **Semana libre**, instead of looking like a week to work.
 - **Bloquea** leaves out the stories of archived projects.
 - `context` gives every lesson of a project. It gave the 30 newest and did not say that there were more.
+- Importing a GitHub board takes a priority that is a number, instead of refusing the whole board, and keeps the number
+  fields, the milestone and the iteration of each item under its description.
 - An image that was just removed can be chosen again.
 - Esc closes the menus of the bar that appears when stories are selected.
 - A week off that crosses New Year shows the year in which it ends.
