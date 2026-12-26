@@ -186,4 +186,15 @@ RSpec.describe "Cycle y Review", type: :request do
       expect(waiting("finished")).to eq([ [ "#1Pagar con tarjeta guardada Cafetería Nube", "3 d desde el 7 dic" ] ])
     end
   end
+
+  it "leaves a paused project out of what waits, as My work does, unless the owner chose that project" do
+    take(add_story(garden, "Regar por sectores"), "start", "finish", "deliver")
+    garden.pauses.create!(paused_on: Date.current)
+
+    waiting = -> { page.at_css("section[aria-labelledby='cycle-delivered']").text }
+    get cycle_path
+    expect(waiting.call).not_to include("Regar por sectores")
+    get cycle_path(project_id: garden.id)
+    expect(waiting.call).to include("Regar por sectores")
+  end
 end

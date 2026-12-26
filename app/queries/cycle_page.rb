@@ -49,8 +49,9 @@ class CyclePage
 
   def empty? = stages.empty?
 
+  # A paused project leaves My work (rule 13), so what waits in it is told only when the owner chose that project.
   def queue
-    @queue ||= ReviewQueue.new(stories)
+    @queue ||= ReviewQueue.new(project ? stories : stories.where.not(project_id: ProjectPause.where(resumed_on: nil).select(:project_id)))
   end
 
   # What each agent and model delivered in these weeks, by name and never by how it went.
