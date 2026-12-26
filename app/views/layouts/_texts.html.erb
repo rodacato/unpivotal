@@ -1,2 +1,4 @@
 <%# In the body, which every visit draws again, so the scripts always speak the language of the page they are on. %>
+<%# It is data, not code, and json_escape keeps it inside the tag.
+    nosemgrep: ruby.rails.security.audit.xss.templates.var-in-script-tag.var-in-script-tag %>
 <script type="application/json" id="texts"><%= json_escape(browser_texts.to_json).html_safe %></script>

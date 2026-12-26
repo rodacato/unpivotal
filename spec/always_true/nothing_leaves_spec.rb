@@ -5,7 +5,7 @@ RSpec.describe "N1: nothing leaves the app on its own", type: :request do
   OUTSIDE_ADDRESS = %r{(?:https?:)?//(?!www\.w3\.org/)[a-z0-9.-]+\.[a-z]{2,}}i
 
   it "refuses the network to everything the suite runs" do
-    expect { Net::HTTP.get(URI("http://example.com")) }.to raise_error(RefuseNetwork::Refused)
+    expect { Net::HTTP.get(URI("https://example.com")) }.to raise_error(RefuseNetwork::Refused)
     expect { TCPSocket.new("example.com", 80) }.to raise_error(RefuseNetwork::Refused)
     expect { Socket.tcp("example.com", 443) }.to raise_error(RefuseNetwork::Refused)
     expect { UDPSocket.new.connect("example.com", 53) }.to raise_error(RefuseNetwork::Refused)
