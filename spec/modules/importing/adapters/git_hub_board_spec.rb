@@ -51,4 +51,14 @@ RSpec.describe Importing::Adapters::GitHubBoard do
     [ "[]", "3", "{}", '{"items":3}' ].each { |text| expect(read(text)).to refused(:not_a_board) }
     expect(read(github_board)).to refused(:empty_board)
   end
+
+  it "takes a priority that the board keeps as a number" do
+    expect([ item("Uno", priority: 2).rank, item("Uno", priority: 1.0).rank ]).to eq([ 2, 1 ])
+  end
+
+  it "keeps the numbers, the milestone and the iteration that the board knew" do
+    read = item("Uno", status: "Ready", estimate: 5, milestone: { title: "Lanzamiento", dueOn: "2027-01-01T00:00:00Z" }, sprint: { title: "Sprint 9", duration: 14 })
+
+    expect(read.description).to end_with("Ready · Estimate: 5 · Milestone: Lanzamiento · Sprint: Sprint 9")
+  end
 end

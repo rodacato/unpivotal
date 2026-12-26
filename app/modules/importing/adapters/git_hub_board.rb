@@ -62,11 +62,19 @@ module Importing
       # The body, and under it what the board knew and unpivotal has no place for.
       def description_of(item)
         facts = item.except(*NOT_FACTS).filter_map do |name, value|
-          said = Array(value).grep(String).join(", ")
+          said = [ value ].flatten.filter_map { |one| words_of(one) }.join(", ")
           "#{name.capitalize}: #{said}" unless said.empty?
         end
         origin = [ "De GitHub", item.dig("content", "url"), item["status"], *facts ].compact_blank.join(" · ")
         [ item.dig("content", "body"), origin ].compact_blank.join("\n\n")
+      end
+
+      # A milestone and an iteration come with their dates, and are known by their title.
+      def words_of(value)
+        case value
+        when String, Numeric then value.to_s
+        when Hash then value["title"].presence
+        end
       end
 
       def unknown_in(items)

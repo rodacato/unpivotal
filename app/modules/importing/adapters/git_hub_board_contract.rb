@@ -9,7 +9,6 @@ module Importing
             optional(:status).maybe(:string)
             optional(:kind).maybe(:string)
             optional(:type).maybe(:string)
-            optional(:priority).maybe(:string)
             required(:content).hash do
               optional(:type).maybe(:string)
               optional(:body).maybe(:string)
