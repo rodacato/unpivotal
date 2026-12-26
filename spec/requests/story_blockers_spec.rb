@@ -187,4 +187,15 @@ RSpec.describe "A story that waits for another", type: :request do
 
     expect(blocked_text).to eq("Sin Start · ##{blocking.number} del cliente")
   end
+
+  it "is not told as held by the story when its project is archived" do
+    garden = create_project(name: "Huerto")
+    run(:BlockBy, add_story(garden, "Regar").id, blocking_id: blocking.id).value!
+    get page_of(blocking)
+    expect(page.at_css(".story-holds").text).to include("Huerto #1")
+
+    garden.archive
+    get page_of(blocking)
+    expect(page.at_css(".story-holds")).to be_nil
+  end
 end

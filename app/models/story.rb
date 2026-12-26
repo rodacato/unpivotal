@@ -19,9 +19,9 @@ class Story < ApplicationRecord
   scope :in_order, -> { order(:position, :id) }
   scope :accepted, -> { where(state: "accepted") }
 
-  # The stories that wait for this one now and can still move.
+  # The stories that wait for this one now and can still move. An archived project leaves every list (rule 13).
   def waiting_stories
-    Story.kept.where.not(state: "accepted").where(id: holding_blockers.select(:story_id)).includes(:project).order(:project_id, :number).to_a
+    Story.kept.where(project: Project.active).where.not(state: "accepted").where(id: holding_blockers.select(:story_id)).includes(:project).order(:project_id, :number).to_a
   end
 
   # "#14" seen from its own project, "Tienda #14" from another one.
