@@ -92,6 +92,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - A repository whose address has an escaped space, as those of Azure DevOps can, is taken as an address.
 - Taking away the date of a release or the link to a pull request says so, instead of saying that there is a new one.
 - What an import leaves out and what an undo of several stories gives back are told in the singular when they are one.
+- Cycle y Review leaves the paused projects out of what waits for a decision or a deploy, as the rest of My work does.
+  Choosing a paused project there still shows what waits in it.
 - An image that was just removed can be chosen again.
 - Esc closes the menus of the bar that appears when stories are selected.
 - A week off that crosses New Year shows the year in which it ends.
