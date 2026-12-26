@@ -104,4 +104,20 @@ RSpec.describe "An open story laid out as story-open", type: :request do
     bars = open_story.css("details.add-bar").map { [ it.at_css("> summary").text, it.at_css("> form")["id"] ] }
     expect(bars).to eq([ [ "Agregar bloqueo", "block-#{story.id}" ], [ "Agregar tarea", "tasks-of-#{story.id}" ] ])
   end
+
+  # What is being written there is only on the page, so a link that forgets the form loses it.
+  it "keeps the reason of a reject and an open correction in the links that open and close other stories" do
+    returned = take(add_story(project, "Pagar con tarjeta"), "start", "finish", "deliver")
+    other = add_story(project, "Enviar el recibo")
+    correcting = "7-1765382400000000"
+
+    get project_path(project, open: "#{returned.id},#{other.id}", rejecting: returned.id, correcting:)
+    ways = page.css("a[data-closes-story='#{other.id}'], #story-#{other.id} a.row-title, a[href*='accepted_shown']").map { |link| Rack::Utils.parse_query(URI(link["href"]).query) }
+    expect(ways).not_to be_empty
+    expect(ways).to all(include("rejecting" => returned.id.to_s, "correcting" => correcting))
+
+    closing = page.css("a[data-closes-story='#{returned.id}']").map { |link| link["href"] }
+    expect(closing).not_to be_empty
+    expect(closing.grep(/rejecting/)).to be_empty
+  end
 end

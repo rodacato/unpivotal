@@ -77,6 +77,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Fixed
 
+- The reason of a reject that is being written, and a correction that waits because the text changed in another window,
+  are no longer lost when another story is opened or closed or the accepted ones are shown or hidden.
 - An image that was just removed can be chosen again.
 - Esc closes the menus of the bar that appears when stories are selected.
 - A week off that crosses New Year shows the year in which it ends.

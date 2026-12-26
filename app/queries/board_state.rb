@@ -61,11 +61,12 @@ BoardState = Data.define(:open, :adding, :accepted_shown, :rejecting, :choosing_
   def toggle(story)
     return with(open: open + [ story.id ]) unless open?(story)
 
-    with(open: open - [ story.id ], rejecting: 0, choosing_points: 0)
+    with(open: open - [ story.id ], rejecting: (rejecting unless rejecting == story.id).to_i, choosing_points: 0)
   end
 
+  # A form that is being written stays in the address too: a link without it would draw the page without that text.
   def to_params
-    { open: open.join(",").presence, adding:, accepted_shown: ("1" if accepted_shown), searching: ("1" if searching), focus:, epic:, opened: }.compact
+    { open: open.join(",").presence, adding:, accepted_shown: ("1" if accepted_shown), rejecting: (rejecting if rejecting.positive?), correcting:, searching: ("1" if searching), focus:, epic:, opened: }.compact
   end
 
   private
