@@ -961,6 +961,8 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 .history time { display: grid; grid-template-columns: 60px 1fr; align-items: center; }
 .history-agent { display: block; color: var(--text-secondary); font-size: 12px; }
 .history .number { color: var(--text-secondary); font-weight: 500; }
+.replaced-text { margin-top: 2px; }
+.replaced-text-body { max-height: 240px; margin: 6px 0; padding: 8px 10px; overflow-y: auto; border: 1px solid var(--line); background: var(--page); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 1000px) { .story-page { grid-template-columns: minmax(0, 1fr); } }
 
 /* Forms and notices */

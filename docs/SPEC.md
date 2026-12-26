@@ -129,6 +129,9 @@ also sets the language of what the app answers to agents. Status and panel names
     that field changed in another window, it says so and overwrites nothing. The same holds for tasks, a new story and every
     other form with text, without a connection or when the server fails. The text is kept nowhere but the page, and
     leaving it with text not sent asks first, except with the browser's Back and Forward.
+    When an agent replaces a title or a description, the one that was there is kept, and the history shows it whole with a
+    button that brings it back. Only the owner restores, on the screen, and what a restore replaces is kept too. Edits that
+    the history tells as one keep the text from before the first. What the owner writes over is not kept.
 
 ### Panels
 26. A project is a set of panels side by side: Current, Backlog, Icebox, Done, Bloqueadas, Epics and Etiquetas. The
@@ -219,12 +222,13 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer, its scope, what it can do besides reading, and its last use | 2 |
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
+| `replaced_texts` | The title or the description that an edit replaced, with the event of that edit | 5 |
 | `images` | The bytes of each image of a story ([ADR 0007](adr/0007-images-in-the-database.md)) | 5 |
 
 - `accepted on` is the owner's local date, so changing the time zone later moves nothing.
-- A text event names the field that changed, not its contents. Saves of one field by the same author within 30 minutes
-  are one event. Other events keep the old and new value (state, estimate, list), so V2's charts can
-  start from the first day.
+- A text event names the field that changed, not its contents. The text that rule 25 keeps is in `replaced_texts`.
+  Saves of one field by the same author within 30 minutes are one event. Other events keep the old and new value
+  (state, estimate, list), so V2's charts can start from the first day.
 - Moving a story sends "after #142", not an index, read in that story's own project and never through an old number. An
   action locks its project, or both projects in the order of their ids when it moves a story between them, or every
   project of the space in that order when one story blocks another, and checks the state again before writing.

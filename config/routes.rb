@@ -77,6 +77,7 @@ Rails.application.routes.draw do
 
   resources :events, only: [] do
     patch :undo, on: :member
+    patch :restore_text, on: :member
     patch :undo_all, on: :collection
   end
 

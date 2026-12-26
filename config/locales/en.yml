@@ -532,6 +532,9 @@ en:
     edited:
       title: Title edited
       description: Description edited
+    text_restored:
+      title: Earlier title restored
+      description: Earlier description restored
     note_added: New note
     note_corrected: Note corrected
     tasks_added:
@@ -609,6 +612,7 @@ en:
     task_removed: has one task less.
     image_added: has a new image.
     image_removed: has one image less.
+    edited: has its earlier text back.
     label_added: has a new label.
     label_removed: has one label less.
     blocked: is blocked.
@@ -1246,6 +1250,10 @@ en:
       all: See the whole history (%{count})
       declared_model: " · declared model: %{model}"
       by_your_order: 'At your request, according to the agent: “%{order}”'
+    replaced_text:
+      see: See the earlier text
+      restore: Restore
+      in_place: It is the one in place now.
     holds:
       holds: Blocks
     labels:

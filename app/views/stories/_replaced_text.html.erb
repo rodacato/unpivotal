@@ -1,0 +1,11 @@
+<%# As it was written, marks included, because that is what comes back. Its id keeps open the same text, and not the one in
+    its place, when a new line enters above it. %>
+<details class="replaced-text" id="replaced-text-<%= event.id %>">
+  <summary><%= t(".see") %></summary>
+  <div class="replaced-text-body"><%= text.body %></div>
+  <% if text.body == record[event.data["field"]] %>
+    <span class="secondary"><%= t(".in_place") %></span>
+  <% else %>
+    <%= story_button t(".restore"), restore_text_event_path(event), story: record.id, class: "link" %>
+  <% end %>
+</details>

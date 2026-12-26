@@ -462,6 +462,9 @@ es:
     edited:
       title: "Título editado"
       description: "Descripción editada"
+    text_restored:
+      title: "Título anterior restaurado"
+      description: "Descripción anterior restaurada"
     note_added: "Nota nueva"
     note_corrected: "Nota corregida"
     tasks_added:
@@ -539,6 +542,7 @@ es:
     task_removed: "tiene una tarea menos."
     image_added: "tiene una imagen nueva."
     image_removed: "tiene una imagen menos."
+    edited: "recuperó su texto anterior."
     label_added: "tiene una etiqueta nueva."
     label_removed: "tiene una etiqueta menos."
     blocked: "quedó bloqueada."
@@ -1174,6 +1178,10 @@ es:
       all: "Ver todo el historial (%{count})"
       declared_model: " · modelo declarado: %{model}"
       by_your_order: "Por tu orden, según el agente: «%{order}»"
+    replaced_text:
+      see: "Ver el texto anterior"
+      restore: "Restaurar"
+      in_place: "Es el que tiene ahora."
     holds:
       holds: "Bloquea"
     labels:

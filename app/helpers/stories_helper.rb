@@ -174,7 +174,7 @@ module StoriesHelper
     when "rejected" then t("history.rejected", reason: after["rejection_reason"])
     when "dated" then after["release_on"] ? t("history.dated", day: l(Date.iso8601(after["release_on"]), format: "%-d %b %Y")) : t("history.undated")
     when "pull_request_linked" then after["pull_request"] ? t("history.pull_request_linked", link: pull_request_name(after["pull_request"])) : t("history.pull_request_removed")
-    when "edited" then t("history.edited.#{event.data["field"]}")
+    when "edited" then t("history.#{event.data["restored"] ? "text_restored" : "edited"}.#{event.data["field"]}")
     when "tasks_added" then t("history.tasks_added", count: event.data["task_ids"].size)
     when "task_done", "task_reopened", "task_corrected", "task_removed" then t("history.#{event.kind}", task: task_words(event))
     when "label_added", "label_removed" then t("history.#{event.kind}", label: event.data["name"])
