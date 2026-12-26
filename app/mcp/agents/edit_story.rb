@@ -21,7 +21,7 @@ module Agents
       raise Problem.new(refused(changed_elsewhere)) unless text_version == Card.text_version(story)
 
       save_all(story, texts, saved)
-      Card.brief(story, token:).merge(text_version: Card.text_version(story))
+      with_address(story).merge(text_version: Card.text_version(story))
     end
 
     # Both texts or none. A refusal of the second one takes back the first.
@@ -30,7 +30,7 @@ module Agents
         texts.each { |field, text| outcome(UseCases::EditText.new.call(story.id, field: field.to_s, text:, was: saved[field], actor:), story:) }
       end
     rescue Problem => problem
-      raise Problem.new(problem.answer.merge(now: Card.brief(story.reload, token:)))
+      raise Problem.new(problem.answer.merge(now: with_address(story.reload)))
     end
 
     def changed_elsewhere = Stories::Domain::Refusal.new(:changed_elsewhere)

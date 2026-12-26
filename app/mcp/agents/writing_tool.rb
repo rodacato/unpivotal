@@ -45,8 +45,8 @@ module Agents
     # words fill the sentence of a refusal.
     def outcome(result, story:, words: {})
       case result
-      in Success then Card.brief(story.reload, token:)
-      in Failure(refusal) then raise Problem.new(refused(refusal, words).merge(now: Card.brief(story.reload, token:)))
+      in Success then with_address(story.reload)
+      in Failure(refusal) then raise Problem.new(refused(refusal, words).merge(now: with_address(story.reload)))
       end
     end
 

@@ -17,7 +17,7 @@ module Agents
 
       1. At the start of a task, call context with the URL of the git remote of the repository, without any user or token in it. If no project has it, its answer says what to offer. Never guess the project by the name.
       2. Read the lessons and follow the preferences of the project before you change anything.
-      3. Work on one story at a time, the one that the owner asked for. Search before you create one, so there are no duplicates.
+      3. Work on one story at a time, the one that the owner asked for. Search before you create one, so there are no duplicates. When you tell the owner about a story, give them its url.
       4. Use start when you begin. If it is a feature without points, estimate it first.
       5. Use add_note for decisions, findings and changes of course, not for every step.
       6. When the work is done, add a note with what changed and how you checked it. If you did not check it, say so. Then use finish. When the work has a pull request, save its link with link_pull_request. Use deliver only when the owner asks: Delivered means it shipped in a deploy, and the owner deploys.

@@ -24,6 +24,22 @@ RSpec.describe "What an agent writes", type: :request do
       .to eq([ { "name" => "Claude", "tool" => "Claude Code", "role" => "implementation", "model" => "modelo-inventado" } ])
   end
 
+  it "receives the address of the story it creates, reads or changes, which opens its page" do
+    created = write("create_story", title: "Pagar con tarjeta", type: "bug", list: "icebox")
+    number = created[:story]
+    version = use("read_story", token:, project: cafe.name, story: number)[:text_version]
+    answers = [
+      created, use("read_story", token:, project: cafe.name, story: number), write("start", story: number),
+      write("edit_story", story: number, text_version: version, title: "Pagar con dos tarjetas"), write("start", story: number)[:now]
+    ]
+    expect(answers.pluck(:url).uniq).to eq([ "http://www.example.com/projects/#{cafe.id}/stories/#{number}" ])
+
+    create_owner
+    log_in
+    get created[:url]
+    expect(response.body).to include("Pagar con dos tarjetas")
+  end
+
   it "is in the summary of that day" do
     story = add_story(cafe, "Repetir el último pedido")
     travel_to(BoardHelper::THURSDAY) do

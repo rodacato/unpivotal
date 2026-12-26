@@ -21,7 +21,7 @@ module Agents
 
       project = find_project(**where)
       case UseCases::Create.new.call(project.id, title:, type:, panel: list, points:, description:, actor:)
-      in Success(event) then Card.brief(event.story, token:)
+      in Success(event) then with_address(event.story)
       in Failure(refusal) then raise Problem.new(refused(refusal))
       end
     end

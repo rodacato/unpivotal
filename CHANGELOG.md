@@ -41,6 +41,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   what an agent or another window changed appears without reloading. It waits while something is being written, carried
   or selected, and says so; if it cannot refresh, it says since when. **Actualización automática**, in the settings of
   the account, changes it to 15 seconds, one minute or off. The deploy runs a migration that adds it to the account.
+- An agent receives the address of a story when it reads, creates or changes it, as `url`, and gives it to you when it
+  talks about it. The lists of stories do not carry it.
 
 ### Changed
 
