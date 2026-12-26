@@ -36,7 +36,32 @@ jobs:
 
       - name: Scan
         continue-on-error: ${{ env.SECURITY_BLOCKING != 'true' }}
-        run: semgrep scan --config p/default --config p/security-audit --error --sarif --output semgrep.sarif
+        # Four rules are left out because they flag how this app is written, and never a defect. Brakeman, which follows
+        # the data and blocks in bin/ci, still looks for unsafe redirects and cross-site scripting.
+        #   check-unscoped-find: every page belongs to the one owner. What an agent finds goes through the scope of its
+        #     token, which spec/always_true/a_token_reaches_only_its_scope_spec.rb watches.
+        #   avoid-redirect: it flags every redirect to a record.
+        #   avoid-content-tag: it is about Rails 2.
+        #   unquoted-attribute: it takes a whole attribute, as in <%= "open" if … %>, for a value without quotes.
+        #     spec/views/quoted_attributes_spec.rb looks for the real ones.
+        run: >-
+          semgrep scan --config p/default --config p/security-audit
+          --exclude-rule ruby.rails.security.brakeman.check-unscoped-find.check-unscoped-find
+          --exclude-rule ruby.rails.security.audit.xss.avoid-redirect.avoid-redirect
+          --exclude-rule ruby.rails.security.audit.xss.templates.avoid-content-tag.avoid-content-tag
+          --exclude-rule ruby.rails.security.audit.xss.templates.unquoted-attribute.unquoted-attribute
+          --error --sarif --output semgrep.sarif
+
+      # Semgrep still lists what a nosemgrep comment accepts, and code scanning would open an alert for it.
+      - name: Leave out what the code accepts in its own line
+        if: ${{ always() && hashFiles('semgrep.sarif') != '' }}
+        shell: python3 {0}
+        run: |
+          import json
+          report = json.load(open("semgrep.sarif"))
+          for run in report["runs"]:
+              run["results"] = [result for result in run["results"] if not result.get("suppressions")]
+          json.dump(report, open("semgrep.sarif", "w"))
 
       - name: Upload to code scanning
         if: ${{ always() && hashFiles('semgrep.sarif') != '' }}

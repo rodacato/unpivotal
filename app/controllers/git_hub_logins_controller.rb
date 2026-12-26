@@ -2,7 +2,7 @@
 class GitHubLoginsController < ApplicationController
   skip_before_action :require_session
   # It only says the login is off, and the page that asks can be older than its session.
-  skip_forgery_protection only: :off
+  skip_forgery_protection only: :off # nosemgrep: ruby.rails.security.audit.rails-skip-forgery-protection.rails-skip-forgery-protection
 
   def create
     account = request.env["omniauth.auth"]
