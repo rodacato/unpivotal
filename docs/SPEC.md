@@ -176,6 +176,7 @@ also sets the language of what the app answers to agents. Status and panel names
     one space or one project, and then nothing outside it exists for that token.
     Only a token that does nothing but read can ask for the stories in progress or blocked of all the projects it reaches at once, each with the address of
     its page, so that a panel outside the app can show them. A paused project is not in them, as in My work.
+    An agent that reads, creates or changes a story also receives the address of its page, to give it to the owner. The lists of stories do not carry it.
     Each project has preferences that an agent receives with its context and follows. The first is the language in which it writes titles,
     descriptions, notes and tasks; code, commands and technical names stay as they are. A new project starts in Spanish, and changing the language
     translates nothing that is already written. The second says that the project is confidential, off until the owner marks it: its agents are

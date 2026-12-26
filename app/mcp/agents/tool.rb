@@ -63,6 +63,13 @@ module Agents
 
     attr_reader :token, :agent, :address
 
+    # A story that the owner may want to open. The lists leave the address out, because they would repeat it on every line.
+    def with_address(story) = Card.brief(story, token:).merge(url: address_of(story))
+
+    def address_of(story)
+      Rails.application.routes.url_helpers.project_story_page_url(story.project_id, story.number, host: address)
+    end
+
     # A number is read only in the project named (ADR 0006), so it never opens a story of another project.
     def find_story(number, **where)
       story_numbered(number, project: find_project(**where))

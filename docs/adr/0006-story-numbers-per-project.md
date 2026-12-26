@@ -32,7 +32,8 @@ other projects are moving, even if it never sees what. The owner also prefers nu
 - **Search (rule 30).** A number finds every match within the scope searched, each with its project. Scope is applied before
   anything is listed, so outside a token's scope an alias or a number answers exactly as one that does not exist.
 - **The project's id** may leave through `/mcp`, inside the address of a story that `my_work` gives. The owner accepted it on
-  2026-12-24. The id of the story still does not.
+  2026-12-24. The id of the story still does not. On 2026-12-25 the owner asked for the same address in the answer of every
+  tool that reads or changes one story. It is only of a project that the token reaches.
 - **Existing stories** keep their id as their number. The owner chose this on 2026-12-15 over numbering them again by
   creation date: every `#N` already written in a note still points to its story. Every project that existed then counts
   on from the last id ever given, not from its own largest story, because a purged story left no trace of its project and

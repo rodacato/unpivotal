@@ -18,11 +18,7 @@ module Agents
 
     def card(story)
       project = story.project
-      Card.brief(story, token:).merge(project: project.name, space: project.space.name, url: address_of(story))
-    end
-
-    def address_of(story)
-      Rails.application.routes.url_helpers.project_story_page_url(story.project_id, story.number, host: address)
+      with_address(story).merge(project: project.name, space: project.space.name)
     end
 
     def in_plan_order
