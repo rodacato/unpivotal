@@ -11,6 +11,7 @@ class Story < ApplicationRecord
   has_many :standing_blockers, -> { not_ended.order(:id) }, class_name: "Blocker"
   has_many :holding_blockers, -> { blocking_now.order(:id) }, class_name: "Blocker", foreign_key: :blocking_story_id, inverse_of: :blocking_story
   has_many :events, -> { order(:id) }, dependent: :restrict_with_error
+  has_many :replaced_texts, dependent: :restrict_with_error
 
   LABELS_IN_A_ROW = 3
 

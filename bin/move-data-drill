@@ -52,6 +52,7 @@ bin/move-data in "$new" <"$dir/all"
 stories="$(psql -d "$old" -Atc "select count(*) from stories")"
 [ "$stories" -gt 0 ] || fail "The drill had no stories to move"
 [ "$(psql -d "$old" -Atc "select count(*) from images")" -gt 0 ] || fail "The drill had no images to move"
+[ "$(psql -d "$old" -Atc "select count(*) from replaced_texts")" -gt 0 ] || fail "The drill had no replaced texts to move"
 must_refuse "$dir/all" "It accepted data on top of data" "$stories"
 
 # The next story must take a number that nobody has.

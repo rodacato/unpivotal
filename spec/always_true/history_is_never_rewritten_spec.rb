@@ -10,7 +10,7 @@ RSpec.describe "N3: history is never rewritten" do
   {
     "change" => "UPDATE events SET actor = 'agent'",
     "delete" => "DELETE FROM events",
-    "truncate" => "TRUNCATE events",
+    "truncate" => "TRUNCATE events CASCADE",
     "truncate with the rest" => "TRUNCATE spaces CASCADE"
   }.each do |what, sql|
     it "refuses to #{what} events in the database itself" do
@@ -27,7 +27,7 @@ RSpec.describe "N3: history is never rewritten" do
 
       expect { run_sql("#{purging} DELETE FROM events WHERE story_id = #{other.story_id}") }.to raise_error(ActiveRecord::StatementInvalid, /events are history/)
       expect { run_sql("#{purging} UPDATE events SET actor = 'agent'") }.to raise_error(ActiveRecord::StatementInvalid, /UPDATE is refused/)
-      expect { run_sql("#{purging} TRUNCATE events") }.to raise_error(ActiveRecord::StatementInvalid, /TRUNCATE is refused/)
+      expect { run_sql("#{purging} TRUNCATE events CASCADE") }.to raise_error(ActiveRecord::StatementInvalid, /TRUNCATE is refused/)
       expect { run_sql("#{purging} DELETE FROM events WHERE story_id = #{event.story_id}") }.to change(Event, :count).by(-2)
     end
   end

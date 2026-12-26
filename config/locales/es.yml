@@ -118,6 +118,7 @@ es:
     notes: { one: "1 nota", other: "%{count} notas" }
     tasks: { one: "1 tarea", other: "%{count} tareas" }
     images: { one: "1 imagen", other: "%{count} imágenes" }
+    replaced_texts: { one: "1 texto anterior", other: "%{count} textos anteriores" }
     story_labels: { one: "1 etiqueta puesta", other: "%{count} etiquetas puestas" }
     story_aliases: { one: "1 número viejo", other: "%{count} números viejos" }
     epics: { one: "1 epic", other: "%{count} epics" }

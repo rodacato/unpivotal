@@ -17,7 +17,12 @@ module Stories
       def change_project(id, project_id:, actor:, now:, back_to: nil, &rule) = raise(NotImplementedError)
 
       # Gives the block the text and the event that last told an edit of it, or nil, and saves the Texts::Edit. Returns it.
+      # What the edit kept is saved with its event.
       def edit_text(id, field:, actor:, now:, &rule) = raise(NotImplementedError)
+
+      # Gives the block the text that the story has now and the one that was kept with that event, and saves the Texts::Edit.
+      # Returns its event.
+      def restore_text(event_id, actor:, now:, &rule) = raise(NotImplementedError)
 
       # Saves a new Texts::Entry. Returns its event.
       def add_note(story_id, note, actor:, now:) = raise(NotImplementedError)

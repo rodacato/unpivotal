@@ -26,6 +26,33 @@ RSpec.describe Stories::Domain::Texts do
     end
   end
 
+  describe "the text that an edit replaces" do
+    let(:claude) { Actor.agent("claude", name: "Claude", model: "uno") }
+
+    it "is kept when an agent replaces it, and not when the owner does" do
+      expect(edit("dos", actor: claude).kept).to eq("uno")
+      expect(edit("dos").kept).to be_nil
+    end
+
+    it "is kept once for the edits that the history tells once, so it is the one before the first" do
+      expect(edit("tres", saved: "dos", last_told: told_by(claude), actor: claude)).to have_attributes(told: false, kept: nil)
+    end
+
+    it "is kept when the owner wrote it between two edits of an agent" do
+      expect(edit("tres", saved: "del owner", last_told: told_by(Actor::OWNER), actor: claude).kept).to eq("del owner")
+    end
+
+    it "is not kept when there was none" do
+      expect(edit("dos", saved: "", actor: claude).kept).to be_nil
+    end
+
+    it "comes back, and leaves in its place the one that it replaces" do
+      expect(described_class.restore("dos", kept: "uno")).to have_attributes(text: "uno", told: true, kept: "dos")
+      expect(described_class.restore("", kept: "uno")).to have_attributes(text: "uno", told: true, kept: nil)
+      expect(described_class.restore("uno", kept: "uno")).to refused(:already_so)
+    end
+  end
+
   it "has nothing to tell when the text is the same, even if the writer began from another" do
     expect(edit("uno", was: "cero")).to have_attributes(text: "uno", told: false)
   end

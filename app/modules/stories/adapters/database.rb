@@ -60,9 +60,19 @@ module Stories
           edit = yield story.reload[field], told.order(:id).last
           next edit if edit.is_a?(Domain::Refusal)
 
-          story.update!(field => edit.text)
-          tell(story, "edited", { field: }, actor:, now:) if edit.told
+          save_text(story, edit, { field: }, actor:, now:)
           edit
+        end
+      end
+
+      def restore_text(event_id, actor:, now:)
+        kept = ReplacedText.find_by!(event_id:)
+        story, field = kept.story, kept.event.data.fetch("field")
+        in_project_of(story) do
+          edit = yield story.reload[field], kept.body
+          next edit if edit.is_a?(Domain::Refusal)
+
+          save_text(story, edit, { field:, restored: true }, actor:, now:)
         end
       end
 
@@ -232,6 +242,15 @@ module Stories
       end
 
       private
+
+      def save_text(story, edit, data, actor:, now:)
+        story.update!(data.fetch(:field) => edit.text)
+        return unless edit.told
+
+        tell(story, "edited", data, actor:, now:).tap do |event|
+          ReplacedText.create!(story:, event:, body: edit.kept, created_at: now) if edit.kept
+        end
+      end
 
       # A story may change project while it waits for the lock, so then it waits again for the project it went to.
       def in_project_of(story)
