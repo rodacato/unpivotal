@@ -119,6 +119,22 @@ document.addEventListener("click", (event) => {
   if (leaving.some((each) => stopForWriting(each, link.closest(".add")))) event.preventDefault()
 }, true)
 
+// One epic is open or edited at a time, and one story asks for the reason of its reject. A link that opens another one takes the
+// form of this one away. Its own Cancelar discards only that form.
+const ONE_AT_A_TIME = { epic: ".epic-form, .epic-add", rejecting: ".reject" }
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("a[data-turbo-action=replace]")
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+  const here = new URL(location.href), next = new URL(link.href)
+  if (next.pathname !== here.pathname) return
+
+  const leaving = Object.entries(ONE_AT_A_TIME)
+    .filter(([name]) => next.searchParams.get(name) !== here.searchParams.get(name))
+    .flatMap(([, forms]) => [...document.querySelectorAll(forms)])
+  if (leaving.some((form) => stopForWriting(form, link.closest(".epic-form, .reject")))) event.preventDefault()
+}, true)
+
 // The button that sent a form, so a failed one can offer to send it again from the same button. While a form is
 // being sent, the page it answers with is the one asked for, so it is never stopped as leaving.
 let sending = 0

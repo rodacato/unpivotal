@@ -81,6 +81,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   are no longer lost when another story is opened or closed or the accepted ones are shown or hidden.
 - Searching from the board no longer loses a note, a task, a blocker or a new story that was being written.
 - What is typed right after sending a new story, a task, a label or a note, before the answer arrives, is no longer erased.
+- Opening another epic, or rejecting another story, no longer loses the epic, its new story or the reason that was being
+  written: it says so, stops, and goes back to that text. **Cancelar** and Esc still discard it.
 - An image that was just removed can be chosen again.
 - Esc closes the menus of the bar that appears when stories are selected.
 - A week off that crosses New Year shows the year in which it ends.
