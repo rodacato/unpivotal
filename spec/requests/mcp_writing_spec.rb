@@ -378,6 +378,14 @@ RSpec.describe "What an agent writes", type: :request do
     expect(Project.exists?(name: "Otro")).to be(false)
   end
 
+  it "finds a project by a repository whose address has an escaped space" do
+    remote = "https://dev.azure.com/nube/Mi%20Tienda/_git/web"
+    write("link_repository", repository: remote, order: "liga ese repo")
+
+    expect(use("context", token:, repository: remote).dig(:project, :name)).to eq(cafe.name)
+    expect(use("context", token:, repository: "https://dev.azure.com/nube/Mi%Tienda/web")[:problem]).to include("not the address")
+  end
+
   it "does not take what is not an address, to read or to link, and offers no project with it" do
     create_project(name: "Proyecto secreto", space: "Empleo")
 
