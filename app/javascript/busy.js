@@ -9,8 +9,8 @@ export function holding() {
 }
 
 // What is written and not saved, also in a form that is folded or in a panel out of view.
-export function writtenFields() {
-  return [...document.querySelectorAll(":is(.board, .search) :is(input, textarea)")].filter((field) => field.matches(FIELDS) && field.value !== field.defaultValue)
+export function writtenFields(within = ".board, .search") {
+  return [...document.querySelectorAll(`:is(${within}) :is(input, textarea)`)].filter((field) => field.matches(FIELDS) && field.value !== field.defaultValue)
 }
 
 // A pause while writing is still writing: a text that was just saved can come back drawn another way, without its field.
