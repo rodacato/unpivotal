@@ -3,7 +3,8 @@
   <p class="done-this-week">
     <%= t(".this_week", count: this_week) %>
     <% if @state.panels(@project.open_panels).include?("current") %>
-      <%= link_to t(".show_in_current"), board_path(@state, accepted_shown: true, focus: "current", opened: "current"), class: "link", data: { turbo_action: "replace" } %>
+      <%= link_to t(".show_in_current"), board_path(@state, accepted_shown: true, focus: "current", opened: "current"), class: "link",
+            data: { turbo_action: "replace", controller: "show-accepted", action: "show-accepted#show" } %>
     <% end %>
   </p>
 <% end %>
