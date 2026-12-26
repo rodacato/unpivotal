@@ -73,4 +73,13 @@ RSpec.describe "Weeks off", type: :request do
 
     expect(page.at_css("[aria-labelledby='weeks-off'] .space-name").text).to eq("28 dic–3 ene 2027")
   end
+
+  it "are shown when all that arrives in them is a release" do
+    project = create_project(name: "Recetario", space: "Personal")
+    add_story(project, "Abrir a clientes", type: "release", points: nil)
+    travel_to BoardHelper::THURSDAY
+    WeekOff.create!(starts_on: Date.new(2026, 12, 14))
+
+    expect(backlog_of(project)).to match(/14–20 dic.*Semana libre.*Abrir a clientes/)
+  end
 end

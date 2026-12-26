@@ -36,12 +36,12 @@ Plan = Data.define(:weeks, :arrivals) do
     Plan::Week.new(offset: 0, accepted:, stories: chosen, bars: accepted_bars(accepted) + bars, off: false, gap: nil)
   end
 
-  # A week off is shown when a later week is: it explains the gap. After the last one it says nothing. A release sits in
+  # A week off is shown when something arrives in it or later: it explains the gap. After the last one it says nothing. A release sits in
   # the week where it arrives, in its place in the order; one that arrives this week, or is ready, in the first later one.
   def self.later_weeks_from(backlog, laid, weeks_off, arrivals)
     ending = backlog.group_by { |story| story.release? ? [ arrivals.fetch(story.id).week.to_i, 1 ].max : laid.fetch(story.id).week }
     last = ending.keys.max.to_i
-    off = weeks_off.select { |offset| offset.positive? && offset < last }.to_h { |offset| [ offset, [] ] }
+    off = weeks_off.select { |offset| offset.positive? && offset <= last }.to_h { |offset| [ offset, [] ] }
     after = 0
     off.merge(ending).sort.map do |offset, stories|
       unless off.key?(offset)
