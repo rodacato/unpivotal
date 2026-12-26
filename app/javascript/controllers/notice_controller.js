@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { startAgain } from "drafts"
 
 export default class extends Controller {
   static values = { event: Number, emptied: String, landed: String }
@@ -20,10 +21,11 @@ export default class extends Controller {
   // A refresh keeps what is written in every form. Only the one that was just saved starts again.
   empty() {
     const form = document.getElementById(this.emptiedValue)
-    form?.reset()
-    form?.closest("details")?.removeAttribute("open")
-    form?.querySelectorAll("details[open]").forEach((fold) => fold.removeAttribute("open"))
-    form?.querySelector("[data-controller~=focus]")?.focus()
+    if (!form || startAgain(form)) return
+
+    form.closest("details")?.removeAttribute("open")
+    form.querySelectorAll("details[open]").forEach((fold) => fold.removeAttribute("open"))
+    form.querySelector("[data-controller~=focus]")?.focus()
   }
 
   // A story that changed place is marked for a moment where it is now.
