@@ -90,6 +90,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - Importing a GitHub board takes a priority that is a number, instead of refusing the whole board, and keeps the number
   fields, the milestone and the iteration of each item under its description.
 - A repository whose address has an escaped space, as those of Azure DevOps can, is taken as an address.
+- Taking away the date of a release or the link to a pull request says so, instead of saying that there is a new one.
 - An image that was just removed can be chosen again.
 - Esc closes the menus of the bar that appears when stories are selected.
 - A week off that crosses New Year shows the year in which it ends.
