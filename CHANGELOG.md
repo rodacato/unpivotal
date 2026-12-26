@@ -82,7 +82,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - Searching from the board no longer loses a note, a task, a blocker or a new story that was being written.
 - What is typed right after sending a new story, a task, a label or a note, before the answer arrives, is no longer erased.
 - Opening another epic, or rejecting another story, no longer loses the epic, its new story or the reason that was being
-  written: it says so, stops, and goes back to that text. **Cancelar** and Esc still discard it.
+  written: it says so, stops, and goes back to that text. **Cancelar** still discards it.
 - A rejected story is again of the agent that worked on it, on the board and in `context`, and not of whoever delivered it.
 - A week off in which only a release arrives says **Semana libre**, instead of looking like a week to work.
 - **Bloquea** leaves out the stories of archived projects.
