@@ -84,6 +84,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - Opening another epic, or rejecting another story, no longer loses the epic, its new story or the reason that was being
   written: it says so, stops, and goes back to that text. **Cancelar** and Esc still discard it.
 - A rejected story is again of the agent that worked on it, on the board and in `context`, and not of whoever delivered it.
+- A week off in which only a release arrives says **Semana libre**, instead of looking like a week to work.
 - An image that was just removed can be chosen again.
 - Esc closes the menus of the bar that appears when stories are selected.
 - A week off that crosses New Year shows the year in which it ends.
