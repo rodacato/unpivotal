@@ -165,4 +165,12 @@ RSpec.describe "Searching", type: :request do
     search(Search.for_epic("Diseño etiqueta:ui"))
     expect(found).to eq([ card.title ])
   end
+
+  # An advance replaces the page, and with it what is being written on the board.
+  it "from the board draws over the same page, and from another one opens its own" do
+    get project_path(cafe)
+    expect(page.at_css("form.search")["data-turbo-action"]).to eq("replace")
+    get edit_project_path(cafe)
+    expect(page.at_css("form.search")["data-turbo-action"]).to be_nil
+  end
 end

@@ -1,6 +1,8 @@
 <% searching = @search.present? %>
 <% where = @project&.persisted? ? t(".in_project") : t(".in_space", space: @space&.name || t(".everything")) %>
-<%= form_with url: search_path, class: "search", role: "search" do |form| %>
+<%# On the board the results are one more panel. Drawing over the same page keeps what is being written in the others. %>
+<% on_board = @project&.persisted? && request.path == project_path(@project) %>
+<%= form_with url: search_path, class: "search", role: "search", data: { turbo_action: ("replace" if on_board) } do |form| %>
   <%= hidden_field_tag(:project_id, @project.id, id: nil) if @project&.persisted? %>
   <%= hidden_field_tag(:space_id, @space.id, id: nil) if @space && !@project %>
   <%= icon "search", size: 14 %>
