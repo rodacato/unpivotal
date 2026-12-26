@@ -16,13 +16,6 @@ RSpec.describe "Login with GitHub", :git_hub_login, type: :request do
     OmniAuth.config.test_mode = false
   end
 
-  def with_forgery_protection
-    ActionController::Base.allow_forgery_protection = true
-    yield
-  ensure
-    ActionController::Base.allow_forgery_protection = false
-  end
-
   it "opens the app for the account of the owner" do
     come_back_as("1234567")
 
