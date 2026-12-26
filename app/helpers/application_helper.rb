@@ -68,7 +68,9 @@ module ApplicationHelper
       too_large: t("browser.too_large"), image_too_big: t("browser.image_too_big"), copied: t("browser.copied"),
       copy_from_here: t("browser.copy_from_here"), unsaved_text: t("browser.unsaved_text"),
       unsaved_note: t("browser.unsaved_note"), unsaved_block: t("browser.unsaved_block"),
-      unsaved_tasks: t("browser.unsaved_tasks"), taken: t("browser.taken"), how_many_points: t("browser.how_many_points")
+      unsaved_tasks: t("browser.unsaved_tasks"), taken: t("browser.taken"), how_many_points: t("browser.how_many_points"),
+      changes_waiting: t("browser.changes_waiting"), see_now: t("browser.see_now"),
+      stale: t("browser.stale"), stale_session: t("browser.stale_session")
     }
   end
 

@@ -173,6 +173,10 @@ es:
     unsaved_tasks: "Tienes tareas sin guardar en #%{number}. Guárdalas o bórralas, y sigue."
     taken: "Tomaste #%{number}. Muévela con las flechas y suéltala con Espacio."
     how_many_points: "¿Cuántos puntos para #%{number}?"
+    changes_waiting: "Hay cambios. Se muestran cuando termines."
+    see_now: "Ver ahora"
+    stale: "Sin actualizar desde las %{time}."
+    stale_session: "Tu sesión terminó: recarga la página para entrar. Sin actualizar desde las %{time}."
   epics:
     facts:
       accepted:
@@ -685,6 +689,9 @@ es:
   locales:
     changed: "Listo: la interfaz está en español."
     unknown: "Ese idioma no existe aquí. Elige Español o English."
+  refreshes:
+    changed: "Listo: se usa en cada tablero que abras."
+    unknown: "Elige una de las opciones de la lista."
   finders:
     create:
       stories: "Historias"
@@ -1057,6 +1064,16 @@ es:
       language: "Idioma"
       language_fact: "el de la interfaz, para ti y para los agentes"
       choose: "Idioma de la interfaz"
+      save: "Guardar"
+    refresh:
+      refresh: "Actualización automática"
+      refresh_fact: "del tablero de un proyecto"
+      choose: "Cada cuánto"
+      every_15: "15 segundos"
+      every_30: "30 segundos"
+      every_60: "Un minuto"
+      every_0: "Apagada"
+      help: "También se actualiza al volver a la ventana. Espera mientras escribes, mueves o seleccionas historias."
       save: "Guardar"
     weeks_off:
       weeks_off: "Semanas libres"

@@ -1,7 +1,8 @@
 # ADR 0002: Modules, ports and results
 
 Status: accepted on 2026-12-13. It replaces the part of [ADR 0001](0001-stack.md) that left dry-rb, repositories and an
-event bus out of V1. Rails, Hotwire and PostgreSQL stay.
+event bus out of V1. Rails, Hotwire and PostgreSQL stay. Amended on 2026-12-25: a window asks for what changed, and
+Action Cable waits (point 6).
 
 ## Context
 
@@ -57,9 +58,14 @@ keeps returning `Change` or `Refusal`.
 `Data.define` covers what dry-struct and dry-types would.
 
 **6. Events are published after the commit** to listeners written in one file, in the same process. The table of events is the
-truth: a listener may fail without undoing or hiding the change, and what it keeps can be rebuilt. The first one tells the
-open windows of a project to ask for their page again, with Turbo over Action Cable and PostgreSQL. No story text travels
-in the message.
+truth: a listener may fail without undoing or hiding the change, and what it keeps can be rebuilt. None is built yet.
+
+*Amended on 2026-12-25.* The first listener was going to tell the open windows of a project to ask for their page again,
+over Action Cable and PostgreSQL. Instead, each window asks on its own every few seconds while it is in view (rule 40 of
+the [spec](../SPEC.md)). For one owner that needs no socket that the proxy of each installation has to let through, no
+process that publishes, and no recovery of lost messages. What is hard, not interrupting the owner, is the same
+in both, so a message could later call the same refresh. It is worth it if waiting those seconds often
+delays an Accept or a Reject, or if asking costs too much.
 
 ## Left out
 
@@ -79,10 +85,10 @@ One pull request each, always with the application working:
 | 2 | The rest of the stories in the same shape, and their rules into `stories/domain` | The same, by reading and asking |
 | 3 | The import, which opens phase 2 | A real edge, dry-validation |
 | 4 | Where I left off and My work | A module that reads another one |
-| 5 | Listeners, and the board live in two windows | Events, dry-container, Action Cable, Turbo Streams |
+| 5 | Listeners, when one is needed. The board in two windows is done without them | Events, dry-container |
 | 6 | Autosave in smaller pieces | Stimulus: values, targets, outlets |
 
-Planning moves when its code is next touched. By 2026-12-25 step 5 is not built: there are no listeners and no live board.
+Planning moves when its code is next touched. By 2026-12-25 there are no listeners, and the board refreshes by asking.
 
 ## Consequences
 
@@ -92,6 +98,6 @@ Planning moves when its code is next touched. By 2026-12-25 step 5 is not built:
   week closed. That is the one dependency between them, and it is settled when Planning becomes a module.
 - `bin/check-domain` also covers ports and use cases. It grows to refuse a module that reaches into another one's domain
   or adapters when the second module arrives.
-- The live board needs its own proofs: a failing listener does not hide a saved change, a lost message is recovered on
-  reconnecting, and a redraw keeps what the owner was writing.
+- A board that refreshes needs its own proofs: a failed request leaves it as it was and says so, and a redraw keeps
+  what the owner was writing, carrying or selecting.
 - The shape of the code in the [spec](../SPEC.md) and in `AGENTS.md` changes with step 1.

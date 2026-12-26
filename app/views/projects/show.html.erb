@@ -14,6 +14,9 @@
   <% elsif @board.velocity.still_settling %>
     <span class="secondary"><%= t(".settling_velocity", count: @board.velocity.weeks) %></span>
   <% end %>
+  <% if (every = Current.session.owner.refresh_every).positive? %>
+    <%= render "projects/refresh", every: %>
+  <% end %>
   <%# Selecting is no mode: the bar is always on the page, and it takes the strip once a row's box is ticked. %>
   <%= render "projects/selection" %>
 <% end %>

@@ -2,6 +2,20 @@
 
 Calls the owner made after consulting the [panel](EXPERTS.md), too small for an ADR. Newest first.
 
+## 2026-12-25 — The board of a project asks for its changes, before the trial
+
+- **Decided:** the board asks every 30 seconds while its window is in view and on coming back to it, and waits while
+  the owner is in the middle of something. The time is a setting of the account (15, 30, 60 seconds or off), and the
+  board says something only when a change waits or it could not ask. It is built before the two-week trial, because the
+  owner was already tired of reloading; if it is not ready by December 29, the trial starts without it.
+- **Rejected:** Action Cable with PostgreSQL, which ADR 0002 had planned and now amends. Refreshing only on coming back,
+  because a board in view beside the editor would not move. Five and ten minutes, because coming back already refreshes.
+- **Dissent:** the panel preferred 3 of 5 to start the trial first. leo: "No escribiría polling para luego tirarlo."
+  ines: "Un polling que falla en silencio me deja un tablero viejo que parece al día."
+- **Revisit if:** waiting those seconds often delays an Accept or a Reject (Action Cable), or a text is lost or a row
+  moves under the hand (turn it off).
+- Council: leo (claude), elena (codex), ruth (agy), ines (claude), dhh (codex), debate.
+
 ## 2026-12-25 — The project menu folds the spaces that are not in view
 
 - **Decided:** the menu opens the space of the project in view, or the one chosen in My work, and each other space is one

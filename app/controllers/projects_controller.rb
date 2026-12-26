@@ -1,5 +1,6 @@
 class ProjectsController < ApplicationController
   before_action :set_project, only: %i[show edit update]
+  before_action :leave_the_session_alone, only: :show, if: -> { request.headers["X-Auto-Refresh"] }
 
   def show
     session[:project_id] = @project.id
@@ -38,6 +39,12 @@ class ProjectsController < ApplicationController
   end
 
   private
+
+  # A window that refreshes on its own is not where the owner is, and it must not take the notice of an action that is
+  # being answered at the same time.
+  def leave_the_session_alone
+    request.session_options[:skip] = true
+  end
 
   def set_project
     @project = Project.find(params[:id])

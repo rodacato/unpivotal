@@ -37,6 +37,10 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - A token with no box marked, which only reads, can ask for `my_work`: the stories in progress or blocked of every
   project that it reaches, in one request, each with its project and the address of its page. It is for a panel outside
   the app; [docs/agents.md](docs/agents.md#a-panel-of-your-own) has an example.
+- The board of a project refreshes by itself every 30 seconds while its window is in view, and on coming back to it, so
+  what an agent or another window changed appears without reloading. It waits while something is being written, carried
+  or selected, and says so; if it cannot refresh, it says since when. **Actualización automática**, in the settings of
+  the account, changes it to 15 seconds, one minute or off. The deploy runs a migration that adds it to the account.
 
 ### Changed
 

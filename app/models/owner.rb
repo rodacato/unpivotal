@@ -6,8 +6,13 @@ class Owner < ApplicationRecord
   # Each name is written in its own language, so whoever cannot read the current one still finds theirs.
   LOCALES = { "es" => "Español", "en" => "English" }.freeze
 
+  # Seconds between two refreshes of a board. Zero is off.
+  REFRESH_EVERY = [ 15, 30, 60, 0 ].freeze
+
   validates :password, length: { minimum: 12 }, allow_nil: true
   validates :locale, inclusion: { in: LOCALES.keys }
+  # The number is checked as it was written: a word would be read as zero, which turns it off.
+  validates :refresh_every, numericality: { only_integer: true }, inclusion: { in: REFRESH_EVERY }
 
   # For whoever only uses GitHub, and never needs to know a password.
   def self.create_without_password!

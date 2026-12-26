@@ -391,8 +391,10 @@ CREATE TABLE public.owners (
     updated_at timestamp(6) without time zone NOT NULL,
     sidebar_folded boolean DEFAULT false NOT NULL,
     locale character varying DEFAULT 'es'::character varying NOT NULL,
+    refresh_every integer DEFAULT 30 NOT NULL,
     CONSTRAINT owners_locale_is_known CHECK (((locale)::text = ANY (ARRAY[('es'::character varying)::text, ('en'::character varying)::text]))),
-    CONSTRAINT owners_only_one CHECK (only_one)
+    CONSTRAINT owners_only_one CHECK (only_one),
+    CONSTRAINT owners_refresh_every_is_known CHECK ((refresh_every = ANY (ARRAY[0, 15, 30, 60])))
 );
 
 
@@ -1547,6 +1549,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261225000000'),
 ('20261224000000'),
 ('20261223100000'),
 ('20261223000000'),

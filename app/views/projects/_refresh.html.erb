@@ -1,0 +1,5 @@
+<%# Empty and hidden while all is well: refresh_controller.js says here what waits, or since when the board is old. %>
+<span class="refresh" id="refresh" data-controller="refresh" data-refresh-every-value="<%= every %>" hidden>
+  <span role="status" data-refresh-target="text"></span>
+  <button type="button" class="link" data-refresh-target="button" data-action="refresh#now"></button>
+</span>
