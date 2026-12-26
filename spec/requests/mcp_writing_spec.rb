@@ -362,6 +362,17 @@ RSpec.describe "What an agent writes", type: :request do
     expect(Project.find_by(name: "Proyecto secreto").repositories).to be_empty
   end
 
+  it "is refused a lesson that carries the report of the work, and writes the same text as a plain note" do
+    story = add_story(cafe).number
+    longest = "a" * 400
+    expect(write("add_note", story:, text: "#{longest}b", lesson: true)[:problem]).to include("up to 400 characters", "401")
+    expect(Note.count).to eq(0)
+
+    write("add_note", story:, text: "#{longest}b")
+    write("add_note", story:, text: longest, lesson: true)
+    expect(Note.order(:id).pluck(:lesson)).to eq([ false, true ])
+  end
+
   it "leaves a lesson for whoever comes next" do
     write("add_note", story: add_story(cafe).number, text: "La pasarela cobra dos veces si se reintenta.", lesson: true)
 

@@ -46,6 +46,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Changed
 
+- A lesson that an agent writes has up to 400 characters and goes in a note of its own, because `context` gives every
+  lesson of the project to each session. You can still mark any note as a lesson.
 - The project menu opens the space in view and folds each other one into a line with how many stories it has in
   progress, which opens with a click or Enter. **Nuevo proyecto** says in which space it goes. What is written in the
   menu still finds everything, and with **Todos** chosen in My work every space is open.

@@ -87,7 +87,7 @@ agent that writes code or reviews has to name each project.
 |---|---|---|
 | Finds the story or creates it, estimates it, and takes it to Finished with a note | Deliver what a deploy ships, accept, reject, undo | Delete for good, export, import |
 | Finishes a chore, labels, and puts a story in an epic that exists | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
-| Writes down what it learned, as a lesson of the project | Create an epic or a project, or add a repository to one | Take off the mark of a lesson |
+| Writes down what it learned, as a short lesson of the project | Create an epic or a project, or add a repository to one | Take off the mark of a lesson |
 
 To ask is to say it: "acepta la 142", "manda eso al Icebox". The agent copies your words, and the history of the story shows them.
 They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `deliver`, `accept`,
