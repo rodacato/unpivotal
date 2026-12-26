@@ -26,8 +26,9 @@ export default class extends Controller {
     this.listening = new AbortController()
     const on = (target, names, act) => names.forEach((name) => target.addEventListener(name, act, { capture: true, signal: this.listening.signal }))
     on(document, ["visibilitychange"], () => this.back())
-    on(window, ["focus"], () => this.back())
+    on(window, ["focus"], (event) => { if (event.target === window) this.back() })
     on(document, ["turbo:load", "turbo:morph"], () => this.drawn())
+    on(document, ["autosave:saved"], () => { this.seen = null })
     on(document, ["input", "turbo:visit", "turbo:submit-start"], () => { this.changes += 1 })
     on(window, ["pointerdown"], (event) => { this.pressing = event.button === 0 })
     on(window, ["pointerup", "pointercancel", "blur"], (event) => { if (event.type !== "blur" || event.target === window) this.pressing = false })
@@ -86,9 +87,10 @@ export default class extends Controller {
 
       const page = new DOMParser().parseFromString(html, "text/html")
       if (free && changes === this.changes && (asked ? !holding() : !this.busy)) return this.draw(page, html)
-      if (summary(page) === this.seen) return this.upToDate()
 
-      this.waiting = true
+      // After a text of the owner saved on its own, the page differs because of it. What else changed is drawn later.
+      this.seen ??= summary(page)
+      this.waiting ||= summary(page) !== this.seen
     } catch {
       this.waiting = false
       this.problem ??= "stale"
@@ -106,7 +108,7 @@ export default class extends Controller {
 
   async ask() {
     const response = await fetch(location.href, {
-      headers: { Accept: "text/html", "X-Auto-Refresh": "true" }, cache: "no-store", signal: AbortSignal.timeout(LONGEST)
+      headers: { Accept: "text/html", "X-Auto-Refresh": "true", "X-Search": encodeURIComponent(searched()) }, cache: "no-store", signal: AbortSignal.timeout(LONGEST)
     })
     this.problem = null
     if (response.redirected && new URL(response.url).pathname === document.body.dataset.loginPath) this.problem = "stale_session"
@@ -128,7 +130,8 @@ export default class extends Controller {
     // The notice of the last action stays until the owner closes it, with its Deshacer.
     page.getElementById("notice").replaceWith(document.importNode(document.getElementById("notice"), true))
     document.title = page.title
-    window.Turbo.morphBodyElements(document.body, page.body)
+    keepShifted(page)
+    keeping(written, () => window.Turbo.morphBodyElements(document.body, page.body))
     this.html = withoutTokens(html)
   }
 
@@ -152,9 +155,34 @@ function withoutTokens(html) {
   return html.replace(TOKENS, "")
 }
 
-// What the owner would see change: the rows in their order, and the notes and tasks of a story that is open.
+// What the owner would see change on the board. What only this window says does not count.
 function summary(page) {
-  return [...page.querySelectorAll(".board :is(.row, .note-body, .task-body)")].map((each) => `${each.id} ${each.textContent.replace(/\s+/g, " ")}`).join("\n")
+  const board = page.querySelector(".board").cloneNode(true)
+  board.querySelectorAll(".saved, .save-failed, .row-shifted, .landing").forEach((each) => each.remove())
+  return board.textContent.replace(/\s+/g, " ")
+}
+
+// Every tab searches in the same session, so the page is asked for the search that this one shows.
+function searched() {
+  return document.getElementById("panel-search")?.dataset.revealOfValue ?? ""
+}
+
+// The stories that the last action took to another week stay marked for as long as its notice stays.
+function keepShifted(page) {
+  if (!document.querySelector("#notice .notice")) return
+
+  document.querySelectorAll(".row-shifted").forEach((mark) => {
+    const facts = page.getElementById(mark.closest(".row").id)?.querySelector(".row-facts")
+    facts?.insertBefore(page.importNode(mark, true), facts.children[[...mark.parentElement.children].indexOf(mark)] ?? null)
+  })
+}
+
+// Most fields say on their own that they keep a draft. The others keep it here too.
+function keeping(fields, draw) {
+  const keep = (event) => { if (fields.includes(event.target)) event.preventDefault() }
+  document.addEventListener("turbo:before-morph-element", keep)
+  draw()
+  document.removeEventListener("turbo:before-morph-element", keep)
 }
 
 function assets(page) {

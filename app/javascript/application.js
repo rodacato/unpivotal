@@ -7,12 +7,15 @@ import { stopForDraft, stopForWriting } from "drafts"
 import { failSave, retrying, unsentText, leaveAnyway } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
 
+// A cursor left in a window that the owner is not using writes nothing.
+const beingWritten = (field) => field === document.activeElement && document.hasFocus()
+
 // A refresh changes the page in place. It never replaces a text that someone may be writing.
 document.addEventListener("turbo:before-morph-element", (event) => {
   const { target, detail } = event
   if (!detail.newElement || !target.matches("[data-keeps-draft]")) return
 
-  const untouched = target.matches("[data-controller~=autosave]") && target !== document.activeElement && target.value === target.defaultValue
+  const untouched = target.matches("[data-controller~=autosave]") && !beingWritten(target) && target.value === target.defaultValue
   if (!untouched) event.preventDefault()
 })
 
