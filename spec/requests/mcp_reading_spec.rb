@@ -64,6 +64,13 @@ RSpec.describe "What an agent reads", type: :request do
     expect(context(project: "cafetería nube")[:lessons].map { |lesson| lesson[:text] }).to eq([ "La pasarela cobra dos veces si se reintenta." ])
   end
 
+  it "brings every lesson, however many there are" do
+    story = add_story(cafe)
+    31.times { |number| run(:WriteNote, story.id, body: "Aprendizaje #{number}", lesson: true) }
+
+    expect(context(project: cafe.name)[:lessons].size).to eq(31)
+  end
+
   it "holds nothing of another project" do
     cafe
     run(:WriteNote, take(add_story(tasks, "Documentar las altas"), "start").id, body: "Falta el permiso")
