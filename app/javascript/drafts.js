@@ -10,12 +10,17 @@ export function stopForWriting(leaving, discarded = null) {
     .find((each) => !discarded?.contains(each) && !each.matches("[data-controller~=autosave]") && each.value.trim() && each.value !== each.defaultValue)
   if (!field) return false
 
+  goBackTo(field)
+  return true
+}
+
+// Says that a field has something unsaved, and leaves the cursor in it, whatever hides it.
+export function goBackTo(field) {
   const number = field.closest(".story")?.querySelector(".number-text, .number")?.textContent
   sayProblem(textFor("unsaved_text", { place: number ?? field.closest(".panel")?.ariaLabel ?? "" }))
   for (let folded = field.closest("details"); folded; folded = folded.parentElement.closest("details")) folded.open = true
   showPanelOf(field)
   field.focus()
-  return true
 }
 
 // A narrow window shows one panel, and a text in a hidden one cannot take the cursor. Its panel is shown here and not with a

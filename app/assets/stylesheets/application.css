@@ -318,7 +318,13 @@ details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
 .today { flex-shrink: 0; margin-left: auto; }
 .refresh { display: flex; flex-shrink: 0; align-items: center; gap: 8px; font-weight: 700; }
 .refresh[hidden], .refresh [hidden] { display: none; }
-.refresh .link { min-height: 0; }
+.refresh .link { flex-shrink: 0; min-height: 0; }
+/* It takes the place of what explains the velocity. While stories are selected it goes after the bar, whose buttons stay. */
+.strip:has(> .refresh:not([hidden])) > .secondary:not(.today) { display: none; }
+:root:has(.row-check:checked) .strip:has(> .refresh:not([hidden])) > .today { display: none; }
+:root:has(.row-check:checked) .strip > .refresh { flex-shrink: 1; order: 1; min-width: 0; }
+:root:has(.row-check:checked) .strip:has(> .refresh:not([hidden])) > .selection { flex-shrink: 0; }
+.refresh > [role=status] { overflow: hidden; text-overflow: ellipsis; }
 .left-off { color: var(--text); text-decoration: none; }
 .left-off:hover { text-decoration: underline; }
 .left-off .icon { margin-right: 4px; vertical-align: -2px; }
