@@ -14,7 +14,7 @@ module Importing
                 "decision" => "chore", "research" => "chore" }.freeze
       # What is already somewhere else in the story, or says nothing about it.
       NOT_FACTS = %w[id title status kind type content repository assignees reviewers].freeze
-      LAST = 99
+      LAST = Float::INFINITY
 
       def read(text)
         text = text.dup.force_encoding(Encoding::UTF_8)
@@ -50,8 +50,13 @@ module Importing
       def item_from(item)
         Domain::Item.new(
           title: storable(item["title"]), description: storable(description_of(item)), type: TYPES.fetch((item["kind"] || item["type"]).to_s.downcase, "feature"),
-          stage: STAGES.fetch(item["status"].to_s.downcase, "idea"), rank: item["priority"].to_s[/\d+/]&.to_i || LAST
+          stage: STAGES.fetch(item["status"].to_s.downcase, "idea"), rank: rank_of(item["priority"])
         )
+      end
+
+      # P1 goes before P2, and what has no priority after all the others.
+      def rank_of(priority)
+        priority.is_a?(Numeric) ? priority : priority.to_s[/\d+/]&.to_i || LAST
       end
 
       # PostgreSQL keeps no null characters.
