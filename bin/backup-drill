@@ -45,8 +45,10 @@ fi
 psql -d "$copy_db" -qc "update owners set updated_at = updated_at + interval '1 second'"
 [ "$original" != "$(fingerprint "$copy_db")" ] || { echo "The comparison misses a changed row" >&2; exit 1; }
 
-for rewrite in "update events set actor = 'agent'" "delete from events" "truncate events"; do
-  if psql -d "$copy_db" -qc "$rewrite" 2>/dev/null; then echo "The restored copy let its history be rewritten" >&2; exit 1; fi
+for rewrite in "update events set actor = 'agent'" "delete from events" "truncate events cascade"; do
+  # Its own words, because a foreign key can refuse the same thing without protecting anything.
+  refusal="$(psql -d "$copy_db" -qc "$rewrite" 2>&1 || true)"
+  [[ "$refusal" == *"events are history"* ]] || { echo "The restored copy let its history be rewritten" >&2; exit 1; }
 done
 [ "$(grep '^events|' <<<"$original")" = "$(fingerprint "$copy_db" | grep '^events|')" ] || { echo "The history changed" >&2; exit 1; }
 
