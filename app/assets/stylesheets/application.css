@@ -254,6 +254,7 @@ details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
 .switcher-item:hover { background: var(--strip); }
 .switcher-item[aria-current] { background: var(--page); font-weight: 700; }
 .switcher-tick { display: flex; width: 14px; }
+.panel-menu :not([aria-current]) > .switcher-tick .icon { visibility: hidden; }
 .switcher-item-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .switcher-status { flex-shrink: 0; color: var(--text-secondary); font-size: 12px; font-weight: 500; }
 .switcher-foot {

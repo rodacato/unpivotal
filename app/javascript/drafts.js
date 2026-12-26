@@ -1,6 +1,5 @@
 import { sayProblem } from "notice"
 import { textFor } from "texts"
-import { focusAfterVisit } from "keyboard"
 
 const DRAFTS = { "note-text": "unsaved_note", "block-reason": "unsaved_block", "task-text": "unsaved_tasks" }
 
@@ -12,29 +11,31 @@ export function stopForWriting(leaving, discarded = null) {
   if (!field) return false
 
   const number = field.closest(".story")?.querySelector(".number-text, .number")?.textContent
-  const say = () => sayProblem(textFor("unsaved_text", { place: number ?? field.closest(".panel")?.ariaLabel ?? "" }))
-  say()
+  sayProblem(textFor("unsaved_text", { place: number ?? field.closest(".panel")?.ariaLabel ?? "" }))
   for (let folded = field.closest("details"); folded; folded = folded.parentElement.closest("details")) folded.open = true
-  if (!showPanelOf(field, say)) field.focus()
+  showPanelOf(field)
+  field.focus()
   return true
 }
 
-// A narrow window shows one panel, and a text in another cannot take the cursor. The rail brings its panel, with a page
-// that has no notice, so it is said again there.
-function showPanelOf(field, say) {
-  const way = !isDrawn(field) && document.querySelector(`.sidebar-one [data-panel="${field.closest(".panel")?.id.replace("panel-", "")}"]`)
-  if (!way || !isDrawn(way)) return false
+// A narrow window shows one panel, and a text in a hidden one cannot take the cursor. Its panel is shown here and not with a
+// visit, which without a connection would lose the text. The address changes too, so a refresh keeps that panel.
+function showPanelOf(field) {
+  if (field.getClientRects().length > 0) return
 
-  focusAfterVisit(() => {
-    say()
-    return document.getElementById(field.id)
-  })
-  way.click()
-  return true
+  const panel = field.closest(".board > .panel")
+  const way = panel && document.querySelector(`.sidebar-one [data-panel="${panel.id.replace("panel-", "")}"]`)
+  if (!way || way.getClientRects().length === 0) return
+
+  document.querySelector(".board > .panel[data-focused]")?.removeAttribute("data-focused")
+  panel.dataset.focused = ""
+  document.querySelectorAll(".sidebar-one a, #panel-menu a").forEach((link) => mark(link, link.href === way.href))
+  history.replaceState(history.state, "", way.href)
 }
 
-function isDrawn(element) {
-  return element.getClientRects().length > 0
+function mark(link, current) {
+  if (current) link.setAttribute("aria-current", "true")
+  else link.removeAttribute("aria-current")
 }
 
 // A change of state or place can take a story off the page, and what was being written in it. Says so and answers true.
