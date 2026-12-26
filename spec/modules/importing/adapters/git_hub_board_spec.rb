@@ -53,7 +53,9 @@ RSpec.describe Importing::Adapters::GitHubBoard do
   end
 
   it "takes a priority that the board keeps as a number" do
-    expect([ item("Uno", priority: 2).rank, item("Uno", priority: 1.0).rank ]).to eq([ 2, 1 ])
+    ranks = [ -1, 1.2, 1.8, 200, nil ].map { |priority| item("Uno", priority:).rank }
+    expect(ranks).to eq(ranks.sort)
+    expect(ranks.uniq.size).to eq(5)
   end
 
   it "keeps the numbers, the milestone and the iteration that the board knew" do
