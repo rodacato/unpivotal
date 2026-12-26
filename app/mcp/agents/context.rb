@@ -3,7 +3,6 @@ module Agents
   class Context < Tool
     NOTES = 3
     NEXT = 5
-    LESSONS = 30
 
     description "Start here. What is being done in one project: its current stories in order, the notes of those in progress, " \
                 "what is blocked, what comes next, its lessons and its preferences. Give the repository where you work, or the name of the project."
@@ -58,7 +57,7 @@ module Agents
     end
 
     def lessons_of(project)
-      Note.lessons.joins(:story).includes(:story).where(stories: { project_id: project.id }).limit(LESSONS).map { |note| { story: note.story.number, text: note.body } }
+      Note.lessons.joins(:story).includes(:story).where(stories: { project_id: project.id }).map { |note| { story: note.story.number, text: note.body } }
     end
   end
 end
