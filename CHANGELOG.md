@@ -103,6 +103,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - Closing a panel, adding in another one or choosing another in a narrow window no longer loses the new story or epic that
   was being written: it says so, stops, and goes back to that text. **Cancelar** and Esc still discard it.
 - A long name of a project is no longer cut in **Proyectos**, on My work.
+- A very long word in **Dónde me quedé** no longer makes an open story wider than its panel.
 - In the settings of the account, the labels of the language and of the weeks off no longer touch the edge of the panel.
 - Closing a panel or hiding the accepted stories no longer loses what was being written in an open story: it says so and
   stops, as Cerrar does.
