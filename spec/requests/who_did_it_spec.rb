@@ -82,4 +82,13 @@ RSpec.describe "Who did it", type: :request do
 
     expect(history.first).to end_with("Claude · Implementación · modelo declarado: modelo -inventado")
   end
+
+  it "is still of the agent that worked on it after the owner delivers and rejects it" do
+    run(:Finish, story.id, actor: claude)
+    run(:Deliver, story.id)
+    run(:Reject, story.id, reason: "Falta el recibo")
+
+    get project_path(project)
+    expect(row(story).at_css(".row-agent").text).to eq("Claude · Implementación")
+  end
 end
