@@ -48,22 +48,24 @@ function mark(link, current) {
   else link.removeAttribute("aria-current")
 }
 
-// What a form had when it was sent, so what is written while it is on its way is not taken for what was saved.
+// What a form had when it was sent, so what is written or chosen while it is on its way is not taken for what was saved.
 const sent = new WeakMap()
-const textsOf = (form) => new Map([...form.querySelectorAll("input[type=text], textarea")].map((field) => [field, field.value]))
+const CHOSEN = "[type=checkbox], [type=radio]"
+const heldBy = (field) => field.matches(CHOSEN) ? field.checked : field.value
+const fieldsOf = (form) => new Map([...form.querySelectorAll(`input:is([type=text], ${CHOSEN}), select, textarea`)].map((field) => [field, heldBy(field)]))
 
 export function rememberSent(form) {
-  sent.set(form, textsOf(form))
+  sent.set(form, fieldsOf(form))
 }
 
-// Empties a form that was saved, but not what was written in it since. Answers whether something was. A notice can ask twice
+// Empties a form that was saved, but not what was written or chosen in it since. Answers whether something was. A notice can ask twice
 // for the same form, so what an empty one holds counts from then on as what was sent.
 export function startAgain(form) {
   const before = sent.get(form)
-  const since = [...textsOf(form)].filter(([field, text]) => before?.has(field) && before.get(field) !== text)
+  const since = [...fieldsOf(form)].filter(([field, held]) => before?.has(field) && before.get(field) !== held)
   form.reset()
   rememberSent(form)
-  since.forEach(([field, text]) => { field.value = text })
+  since.forEach(([field, held]) => { field[field.matches(CHOSEN) ? "checked" : "value"] = held })
   return since.length > 0
 }
 
