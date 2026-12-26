@@ -3,7 +3,7 @@ import "controllers"
 import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { textFor } from "texts"
-import { stopForDraft, stopForWriting } from "drafts"
+import { stopForDraft, stopForWriting, rememberSent } from "drafts"
 import { failSave, retrying, unsentText, leaveAnyway } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
 
@@ -129,6 +129,7 @@ const counts = (event) => event.detail.formSubmission.formElement.id !== "finder
 document.addEventListener("turbo:submit-start", (event) => {
   event.target.lastSubmitter = event.detail.formSubmission.submitter
   retrying(event.target)
+  rememberSent(event.target)
   if (counts(event)) sending += 1
 })
 
