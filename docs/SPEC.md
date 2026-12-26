@@ -123,7 +123,8 @@ also sets the language of what the app answers to agents. Status and panel names
 
 ### Writing
 24. Notes are dated entries, newest first. They can be corrected but do not replace each other. One can be marked as a
-    lesson, and the settings of its project list them all.
+    lesson, and the settings of its project list them all. An agent writes a lesson of up to 400 characters, in a note of
+    its own, because every session of the project reads them all; the owner marks any note.
 25. A description saves on its own and says so; a note is saved with its button. A failed save keeps the text on the page and offers a retry. If
     that field changed in another window, it says so and overwrites nothing. The same holds for tasks, a new story and every
     other form with text, without a connection or when the server fails. The text is kept nowhere but the page, and

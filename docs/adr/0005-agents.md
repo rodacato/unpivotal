@@ -62,6 +62,9 @@ owner chooses. The agent looks, and the owner chooses. The answer lists no other
 
 **7. A lesson is a note with a mark.** It is read from its project.
 
+Amended on 2026-12-25: a lesson that an agent writes has up to 400 characters. Agents marked the whole report of the work, and
+every later session read it again in `context`. The owner still marks any note, because the screen shows them the text that they mark.
+
 **8. A token can only read and leave notes.** Added on 2026-12-19. An agent that reviews does not need to move what it reviews, and a
 role gives no permission. The owner chooses it when creating the token, as with the scope. The server then offers a closed list of tools,
 so a new one stays out until somebody adds it. Refusing the words of the owner was not enough: an agent accepts a chore by finishing it.
