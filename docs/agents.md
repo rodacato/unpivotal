@@ -94,7 +94,8 @@ They are what the agent says that you said, so read them if something looks odd.
 `reject`, `undo`, `move`, `archive`, `restore`, `create_epic`, `create_project` and `link_repository` out of those that your agent may use without permission.
 
 An agent that edits a title or a description replaces it whole. The text that was there stays in the history of the story, where
-**Restaurar** brings it back.
+**Restaurar** brings it back. So a password or a private text that an agent takes out of a story is still there, in the export and in
+the copies: change the password, and purge the story if the text has to go.
 
 An agent sees the images of a story too: `read_story` lists them, and `read_image` shows one when it asks. Like every text it
 reads, an image reaches whoever runs its model, with what a photo carries inside, such as where it was taken. Keep out of
