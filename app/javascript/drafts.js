@@ -1,5 +1,6 @@
 import { sayProblem } from "notice"
 import { textFor } from "texts"
+import { focusAfterVisit } from "keyboard"
 
 const DRAFTS = { "note-text": "unsaved_note", "block-reason": "unsaved_block", "task-text": "unsaved_tasks" }
 
@@ -11,10 +12,29 @@ export function stopForWriting(leaving, discarded = null) {
   if (!field) return false
 
   const number = field.closest(".story")?.querySelector(".number-text, .number")?.textContent
-  sayProblem(textFor("unsaved_text", { place: number ?? field.closest(".panel")?.ariaLabel ?? "" }))
+  const say = () => sayProblem(textFor("unsaved_text", { place: number ?? field.closest(".panel")?.ariaLabel ?? "" }))
+  say()
   for (let folded = field.closest("details"); folded; folded = folded.parentElement.closest("details")) folded.open = true
-  field.focus()
+  if (!showPanelOf(field, say)) field.focus()
   return true
+}
+
+// A narrow window shows one panel, and a text in another cannot take the cursor. The rail brings its panel, with a page
+// that has no notice, so it is said again there.
+function showPanelOf(field, say) {
+  const way = !isDrawn(field) && document.querySelector(`.sidebar-one [data-panel="${field.closest(".panel")?.id.replace("panel-", "")}"]`)
+  if (!way || !isDrawn(way)) return false
+
+  focusAfterVisit(() => {
+    say()
+    return document.getElementById(field.id)
+  })
+  way.click()
+  return true
+}
+
+function isDrawn(element) {
+  return element.getClientRects().length > 0
 }
 
 // A change of state or place can take a story off the page, and what was being written in it. Says so and answers true.

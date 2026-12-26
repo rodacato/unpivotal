@@ -493,6 +493,7 @@ p.panel-empty { display: block; }
 
 .project-band { border-bottom: 1px solid var(--page); }
 .project-band a { color: #fff; }
+.project-band .band-title { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 
 .band { padding: 8px 12px 9px; background: var(--band); color: #fff; font-size: 12px; }
 .band-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; white-space: nowrap; }
