@@ -62,6 +62,7 @@ Rails.application.routes.draw do
 
   resource :settings, only: :show
   resource :locale, only: :update
+  resource :refresh, only: :update
   resources :spaces, only: %i[create update]
   post "weeks_off", to: "weeks_off#create", as: :weeks_off
   delete "weeks_off/:id", to: "weeks_off#destroy", as: :week_off

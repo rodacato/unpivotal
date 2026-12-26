@@ -194,6 +194,11 @@ also sets the language of what the app answers to agents. Status and panel names
     closes. A new project goes to the space in view, which its link names. What is written there also finds the pages,
     the actions that only lead to a place, and the first stories of every project, those of the project in view before
     the others. Nothing chosen in it changes a story, because Enter opens the first match.
+40. The board of a project brings what changed by itself, every 15, 30 or 60 seconds while its window is in view and on
+    coming back to it, or never, as the owner chose for the account. It draws nothing while the owner writes, has the
+    cursor in a field, carries or selects stories, or has a menu or a question open: it says that there are changes, and
+    shows them when that ends or when asked. Asked or not, it never takes away a text that is not saved. When it cannot
+    ask, the board stays as it was and says since when. A window that refreshes is not where the owner is.
 
 ## Data
 

@@ -98,7 +98,7 @@ What is built differs from the images on purpose in this:
   either of them. The images have a link with that name beside the brand: two doors to one page, which the owner took out.
 - A blocked row says what it waits for under its title, also in My work, because a sentence needs the width. In a panel it
   takes one line and is cut, so the list keeps its rhythm; the open story and My work have it whole.
-- **Ajustes de la cuenta** has what is of the whole account: spaces, agents, weeks off, export and import. The settings of a project lead there too, because a file holds whole spaces. The page of an agent says how to connect it, open until one of its tokens is used and each time that one is created. **+ Nuevo espacio** closes the list of
+- **Ajustes de la cuenta** has what is of the whole account: spaces, agents, weeks off, language, automatic refresh, export and import. The settings of a project lead there too, because a file holds whole spaces. The page of an agent says how to connect it, open until one of its tokens is used and each time that one is created. **+ Nuevo espacio** closes the list of
   spaces, which is shown also when there is only one.
 - A row of the summary opens nothing in place, because the summary is read only: its title leads to the page of the story. A week also lists what
   moved and was not accepted. The days of an earlier week appear when it is open.
@@ -170,6 +170,9 @@ What is built differs from the images on purpose in this:
 - A form that could not be sent looks as `story-save-error` does: its field in red, its button says **Reintentar**, and
   "No se pudo guardar. Tu texto sigue aquí." goes at the end of the form, which for a note is under **Aprendizaje**. A
   button with no text, such as Start, only says in the notice that it could not be done.
+- The strip says when the board waits to refresh, "Hay cambios. Se muestran cuando termines." with **Ver ahora**, or since
+  when it is old, with **Reintentar**. It stays beside the selection bar. While all is well it shows nothing, not even an
+  icon. The images have none of this.
 - **Seleccionar** in the strip turns on the boxes, and the bar takes the strip until **Quitar selección**. The image
   shows no way in. Its buttons wait for a box. An accepted story has none. Sent to the Backlog, a feature without points
   stays in the Icebox and the notice names it, where the image asks for its points in place. **Etiquetar** opens a field

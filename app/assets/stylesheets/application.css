@@ -316,6 +316,9 @@ details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
 }
 .strip > :first-child { overflow: hidden; text-overflow: ellipsis; }
 .today { flex-shrink: 0; margin-left: auto; }
+.refresh { display: flex; flex-shrink: 0; align-items: center; gap: 8px; font-weight: 700; }
+.refresh[hidden], .refresh [hidden] { display: none; }
+.refresh .link { min-height: 0; }
 .left-off { color: var(--text); text-decoration: none; }
 .left-off:hover { text-decoration: underline; }
 .left-off .icon { margin-right: 4px; vertical-align: -2px; }
@@ -325,7 +328,7 @@ details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
 .selection { display: flex; flex: 1; align-items: center; gap: 10px; }
 .strip > .selection { display: none; }
 :root:has(.row-check:checked) .strip > .selection { display: flex; }
-:root:has(.row-check:checked) .strip > :not(.selection, .today) { display: none; }
+:root:has(.row-check:checked) .strip > :not(.selection, .today, .refresh) { display: none; }
 .selection strong { min-width: 110px; }
 .button-small { height: 26px; padding: 0 10px; font-size: 12px; }
 .button:disabled { opacity: .45; cursor: default; }
@@ -968,6 +971,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--field-edge); background: #fff; c
 
 .choices { margin: 0; border: 0; padding: 0; }
 .choices legend { padding: 0; }
+.choices-row { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .stacked-form .choice { display: flex; align-items: center; gap: 8px; min-height: 34px; margin: 0; font-weight: 500; cursor: pointer; }
 .choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--frame); }
 

@@ -1,6 +1,7 @@
 # Pin npm packages by running ./bin/importmap
 
 pin "application"
+pin "busy"
 pin "drafts"
 pin "failed_saves"
 pin "keyboard"

@@ -1,0 +1,13 @@
+<section class="panel" aria-labelledby="refresh-settings">
+  <div class="panel-head"><h2 class="panel-title" id="refresh-settings"><%= t(".refresh") %></h2><span class="panel-fact"><%= t(".refresh_fact") %></span></div>
+  <%= form_with url: refresh_path, method: :patch, class: "stacked-form" do |form| %>
+    <fieldset class="choices choices-row">
+      <legend class="step-name"><%= t(".choose") %></legend>
+      <% Owner::REFRESH_EVERY.each do |seconds| %>
+        <label class="choice"><%= form.radio_button :every, seconds, id: "refresh-every-#{seconds}", checked: Current.session.owner.refresh_every == seconds, autocomplete: "off" %> <%= t(".every_#{seconds}") %></label>
+      <% end %>
+    </fieldset>
+    <p class="help"><%= t(".help") %></p>
+    <div class="form-buttons"><%= form.submit t(".save"), class: "button" %></div>
+  <% end %>
+</section>

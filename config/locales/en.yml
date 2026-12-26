@@ -241,6 +241,10 @@ en:
     unsaved_tasks: 'You have unsaved tasks in #%{number}. Save them or delete them, then go on.'
     taken: 'You picked up #%{number}. Move it with the arrow keys and drop it with Space.'
     how_many_points: 'How many points for #%{number}?'
+    changes_waiting: There are changes. They show when you finish.
+    see_now: See now
+    stale: Not updated since %{time}.
+    stale_session: 'Your session ended: reload the page to log in. Not updated since %{time}.'
   epics:
     facts:
       accepted:
@@ -753,6 +757,9 @@ en:
   locales:
     changed: 'Done: the interface is in English.'
     unknown: That language doesn't exist here. Choose Español or English.
+  refreshes:
+    changed: 'Done: every board you open uses it.'
+    unknown: Choose one of the options in the list.
   finders:
     create:
       stories: Stories
@@ -1127,6 +1134,16 @@ en:
       language: Language
       language_fact: of the interface, for you and for the agents
       choose: Interface language
+      save: Save
+    refresh:
+      refresh: Automatic refresh
+      refresh_fact: of the board of a project
+      choose: How often
+      every_15: 15 seconds
+      every_30: 30 seconds
+      every_60: One minute
+      every_0: 'Off'
+      help: It also refreshes when you come back to the window. It waits while you write, move or select stories.
       save: Save
     weeks_off:
       weeks_off: Weeks off

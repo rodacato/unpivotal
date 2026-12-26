@@ -1,0 +1,166 @@
+import { Controller } from "@hotwired/stimulus"
+import { busy, holding, writtenFields } from "busy"
+import { stopForWriting } from "drafts"
+import { unsentText } from "failed_saves"
+import { saveEverything } from "saving"
+import { textFor } from "texts"
+
+const TICK = 1000
+const REST = 5000 // the least between two requests when the owner comes and goes
+const RETRY = 10000
+const LONGEST = 15000
+
+const TOKENS = /<input type="hidden" name="authenticity_token"[^>]*>|<meta name="cs(rf-token|p-nonce)"[^>]*>| nonce="[^"]*"/g
+
+// Asks for the board again while its window is in view, and draws it only when nothing would be interrupted. It asks and
+// draws on its own, not with a visit of Turbo: a visit saves texts, may ask a question, draws a login or an error in place
+// of the board, and leaves a moment between looking whether the owner is free and drawing.
+export default class extends Controller {
+  static targets = ["text", "button"]
+  static values = { every: Number }
+
+  connect() {
+    this.changes = 0
+    this.drawn()
+    this.clock = setInterval(() => this.tick(), TICK)
+    this.listening = new AbortController()
+    const on = (target, names, act) => names.forEach((name) => target.addEventListener(name, act, { capture: true, signal: this.listening.signal }))
+    on(document, ["visibilitychange"], () => this.back())
+    on(window, ["focus"], () => this.back())
+    on(document, ["turbo:load", "turbo:morph"], () => this.drawn())
+    on(document, ["input", "turbo:visit", "turbo:submit-start"], () => { this.changes += 1 })
+    on(window, ["pointerdown"], (event) => { this.pressing = event.button === 0 })
+    on(window, ["pointerup", "pointercancel", "blur"], (event) => { if (event.type !== "blur" || event.target === window) this.pressing = false })
+  }
+
+  disconnect() {
+    this.changes += 1
+    clearInterval(this.clock)
+    this.listening.abort()
+  }
+
+  // The page is the server's again, whoever asked for it.
+  drawn() {
+    this.changes += 1
+    this.since = new Date()
+    this.last = Date.now()
+    this.next = this.last + this.everyValue * 1000
+    this.seen = summary(document)
+    this.html = null
+    this.waiting = false
+    this.problem = null
+    this.show()
+  }
+
+  back() {
+    if (document.hidden) return
+
+    this.next = Math.min(this.next, this.last + REST)
+    this.tick()
+  }
+
+  tick() {
+    this.show()
+    if (document.hidden || this.asking) return
+    if (Date.now() >= this.next || (this.waiting && !this.busy)) this.refresh()
+  }
+
+  // Asked for with the button, it draws also over a text or a selection, which a refresh keeps, but never takes a text away.
+  async now() {
+    if (this.asking || holding() || unsentText()) return
+    if ((await saveEverything()) === false) return
+
+    this.refresh({ asked: true })
+  }
+
+  async refresh({ asked = false } = {}) {
+    const free = asked || !this.busy
+    const changes = this.changes
+    this.asking = true
+    this.last = Date.now()
+    this.next = this.last + this.everyValue * 1000
+    try {
+      const html = await this.ask()
+      if (!this.element.isConnected) return
+      if (withoutTokens(html) === this.html) return this.upToDate()
+
+      const page = new DOMParser().parseFromString(html, "text/html")
+      if (free && changes === this.changes && (asked ? !holding() : !this.busy)) return this.draw(page, html)
+      if (summary(page) === this.seen) return this.upToDate()
+
+      this.waiting = true
+    } catch {
+      this.waiting = false
+      this.problem ??= "stale"
+      this.next = Date.now() + Math.min(RETRY, this.everyValue * 1000)
+    } finally {
+      this.asking = false
+      this.show()
+    }
+  }
+
+  upToDate() {
+    this.waiting = false
+    this.since = new Date()
+  }
+
+  async ask() {
+    const response = await fetch(location.href, {
+      headers: { Accept: "text/html", "X-Auto-Refresh": "true" }, cache: "no-store", signal: AbortSignal.timeout(LONGEST)
+    })
+    this.problem = null
+    if (response.redirected && new URL(response.url).pathname === document.body.dataset.loginPath) this.problem = "stale_session"
+    if (!response.ok || response.redirected) throw new Error("not the board")
+
+    return response.text()
+  }
+
+  draw(page, html) {
+    const written = writtenFields()
+    const lost = written.find((field) => !page.getElementById(field.id))
+    if (lost) {
+      this.waiting = true
+      return stopForWriting(lost.closest(".story, .add, .panel"))
+    }
+    // After a deploy the page needs its new scripts and styles. What is written waits for the next chance.
+    if (written.length === 0 && assets(page) !== assets(document)) return location.reload()
+
+    // The notice of the last action stays until the owner closes it, with its Deshacer.
+    page.getElementById("notice").replaceWith(document.importNode(document.getElementById("notice"), true))
+    document.title = page.title
+    window.Turbo.morphBodyElements(document.body, page.body)
+    this.html = withoutTokens(html)
+  }
+
+  get busy() {
+    return this.pressing || busy()
+  }
+
+  // Says nothing while all is well. A change that is about to be drawn is not announced either.
+  show() {
+    const waiting = this.waiting && this.busy
+    const text = this.problem ? textFor(this.problem, { time: clockTime(this.since) }) : waiting ? textFor("changes_waiting") : ""
+    if (this.textTarget.textContent !== text) this.textTarget.textContent = text
+    this.element.hidden = text === ""
+    this.buttonTarget.textContent = textFor(this.problem ? "retry" : "see_now")
+    this.buttonTarget.hidden = this.problem === "stale_session" || holding() || unsentText()
+  }
+}
+
+// Every answer brings new tokens, although nothing else changed.
+function withoutTokens(html) {
+  return html.replace(TOKENS, "")
+}
+
+// What the owner would see change: the rows in their order, and the notes and tasks of a story that is open.
+function summary(page) {
+  return [...page.querySelectorAll(".board :is(.row, .note-body, .task-body)")].map((each) => `${each.id} ${each.textContent.replace(/\s+/g, " ")}`).join("\n")
+}
+
+function assets(page) {
+  return [...page.querySelectorAll("head [data-turbo-track=reload]")].map((each) => each.getAttribute("href") ?? each.textContent).join("\n")
+}
+
+function clockTime(time) {
+  return [time.getHours(), time.getMinutes()].map((each) => String(each).padStart(2, "0")).join(":")
+}
