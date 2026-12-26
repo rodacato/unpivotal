@@ -525,6 +525,38 @@ ALTER SEQUENCE public.projects_id_seq OWNED BY public.projects.id;
 
 
 --
+-- Name: replaced_texts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.replaced_texts (
+    id bigint NOT NULL,
+    story_id bigint NOT NULL,
+    event_id bigint NOT NULL,
+    body text NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: replaced_texts_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.replaced_texts_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: replaced_texts_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.replaced_texts_id_seq OWNED BY public.replaced_texts.id;
+
+
+--
 -- Name: schema_migrations; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -874,6 +906,13 @@ ALTER TABLE ONLY public.projects ALTER COLUMN id SET DEFAULT nextval('public.pro
 
 
 --
+-- Name: replaced_texts id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.replaced_texts ALTER COLUMN id SET DEFAULT nextval('public.replaced_texts_id_seq'::regclass);
+
+
+--
 -- Name: sessions id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1032,6 +1071,14 @@ ALTER TABLE ONLY public.project_repositories
 
 ALTER TABLE ONLY public.projects
     ADD CONSTRAINT projects_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: replaced_texts replaced_texts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.replaced_texts
+    ADD CONSTRAINT replaced_texts_pkey PRIMARY KEY (id);
 
 
 --
@@ -1253,6 +1300,20 @@ CREATE UNIQUE INDEX index_projects_on_space_id_lower_name ON public.projects USI
 
 
 --
+-- Name: index_replaced_texts_on_event_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_replaced_texts_on_event_id ON public.replaced_texts USING btree (event_id);
+
+
+--
+-- Name: index_replaced_texts_on_story_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_replaced_texts_on_story_id ON public.replaced_texts USING btree (story_id);
+
+
+--
 -- Name: index_sessions_on_owner_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1356,6 +1417,14 @@ CREATE TRIGGER events_are_never_truncated BEFORE TRUNCATE ON public.events FOR E
 
 ALTER TABLE ONLY public.events
     ADD CONSTRAINT fk_rails_0434b48643 FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
+-- Name: replaced_texts fk_rails_0d72657fdc; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.replaced_texts
+    ADD CONSTRAINT fk_rails_0d72657fdc FOREIGN KEY (story_id) REFERENCES public.stories(id);
 
 
 --
@@ -1463,6 +1532,14 @@ ALTER TABLE ONLY public.projects
 
 
 --
+-- Name: replaced_texts fk_rails_ac7945e424; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.replaced_texts
+    ADD CONSTRAINT fk_rails_ac7945e424 FOREIGN KEY (event_id) REFERENCES public.events(id);
+
+
+--
 -- Name: stories fk_rails_b31bdfb64b; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1549,6 +1626,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261226000000'),
 ('20261225000000'),
 ('20261224000000'),
 ('20261223100000'),

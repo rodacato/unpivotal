@@ -38,7 +38,8 @@ RSpec.describe "Exporting", type: :request do
   end
 
   it "holds every row of every table, also what was archived or has ended" do
-    story = take(add_story(cafe), "start")
+    story = take(add_story(cafe, description: "El texto del owner"), "start")
+    run(:EditText, story.id, field: "description", text: "Resumen", was: "El texto del owner", actor: Actor.agent("claude"))
     run(:WriteNote, story.id, body: "Falta el caso de un producto agotado.")
     run(:AddTasks, story.id, text: "[x] Copiar el pedido\nAvisar si se agotó")
     run(:RemoveTask, story.tasks.first.id)

@@ -4,7 +4,7 @@ RSpec.shared_examples "a story store" do
   let(:by) { { actor: Actor::OWNER, now: } }
   let(:refusal) { Stories::Domain::Refusal.new(:wrong_state) }
 
-  def edit_of(text, told: true) = Stories::Domain::Texts::Edit.new(text:, told:)
+  def edit_of(text, told: true, kept: nil) = Stories::Domain::Texts::Edit.new(text:, told:, kept:)
 
   def note_of(text, lesson: false, told: true) = Stories::Domain::Texts::Entry.new(text:, lesson:, told:)
 
@@ -61,6 +61,20 @@ RSpec.shared_examples "a story store" do
     seen = nil
     store.edit_text(id, field: "description", **by) { |*saved| (seen = saved) && refusal }
     expect(seen).to match([ "dos", have_attributes(kind: "edited", actor: "owner", created_at: now) ])
+  end
+
+  it "keeps the text that an edit replaced, and gives it back to the rule that restores it" do
+    store.edit_text(id, field: "description", **by) { edit_of("dos", kept: "uno") }
+    replaced = store.last_event(id, kinds: %w[edited])
+
+    seen = nil
+    expect(store.restore_text(replaced.id, **by) { |*texts| (seen = texts) && refusal }).to eq(refusal)
+    expect(seen).to eq(%w[dos uno])
+
+    restored = store.restore_text(replaced.id, **by) { edit_of("uno", kept: "dos") }
+    expect(restored).to have_attributes(story_id: id, kind: "edited", data: include("field" => "description", "restored" => true))
+    store.restore_text(restored.id, **by) { |*texts| (seen = texts) && refusal }
+    expect(seen).to eq(%w[uno dos])
   end
 
   it "blocks a story until its last blocker ends" do

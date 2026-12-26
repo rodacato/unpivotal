@@ -168,6 +168,9 @@ en:
     images:
       one: 1 image
       other: "%{count} images"
+    replaced_texts:
+      one: 1 earlier text
+      other: "%{count} earlier texts"
     story_labels:
       one: 1 applied label
       other: "%{count} applied labels"

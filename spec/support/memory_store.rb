@@ -20,6 +20,7 @@ class MemoryStore
     @blockers = {}
     @waits = {}
     @events = []
+    @kept = {}
     ids = ->(list) { stories.select { |story| story.list == list && !story.archived }.map(&:id) }
     states = stories.select { |story| story.list == "current" }.to_h { |story| [ story.id, story.state ] }
     @lists = Stories::Domain::Lists.new(**%w[icebox current backlog].to_h { |list| [ list.to_sym, ids.(list) ] }, states:)
@@ -52,9 +53,16 @@ class MemoryStore
     edit = yield @texts[id][field], told.last
     return edit if edit.is_a?(Stories::Domain::Refusal)
 
-    @texts[id][field] = edit.text
-    tell(id, "edited", { field: }, actor:, now:) if edit.told
+    save_text(id, edit, { field: }, actor:, now:)
     edit
+  end
+
+  def restore_text(event_id, actor:, now:)
+    told = event(event_id)
+    edit = yield @texts[told.story_id][told.data["field"]], @kept.fetch(event_id)
+    return edit if edit.is_a?(Stories::Domain::Refusal)
+
+    save_text(told.story_id, edit, { field: told.data["field"], restored: true }, actor:, now:)
   end
 
   def add_note(story_id, note, actor:, now:)
@@ -174,6 +182,11 @@ class MemoryStore
   def last_event(story_id, kinds:) = @events.reverse.find { |event| event.story_id == story_id && kinds.include?(event.kind) }
 
   private
+
+  def save_text(id, edit, data, actor:, now:)
+    @texts[id][data[:field]] = edit.text
+    tell(id, "edited", data, actor:, now:).tap { |event| @kept[event.id] = edit.kept if edit.kept } if edit.told
+  end
 
   # The data goes through JSON, as it does in the database.
   def tell(story_id, kind, data, actor:, now:)

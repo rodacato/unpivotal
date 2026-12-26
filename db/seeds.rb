@@ -62,7 +62,11 @@ chunk = ->(kind, data) { [ data.bytesize ].pack("N") + kind + data + [ Zlib.crc3
 rows = Array.new(190) { |y| "\0" + Array.new(150) { |x| (30..120).cover?(x) && (12..178).cover?(y) ? "\xFF".b : "\xE0".b }.join }.join
 sketch = "\x89PNG\r\n\x1A\n".b + chunk.("IHDR", [ 150, 190, 8, 0, 0, 0, 0 ].pack("NNCCCCC")) + chunk.("IDAT", Zlib::Deflate.deflate(rows)) + chunk.("IEND", "")
 Stories::UseCases::AddImage.new.call(repeat, filename: "boceto-inicio.png", data: sketch, actor: Actor::OWNER)
-label.call(add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5), "pedidos")
+ready = "Quien pidió recibe un aviso cuando su pedido está listo.\n\n- El aviso dice en qué barra recogerlo.\n- Se puede apagar en su cuenta."
+notify = add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5, description: ready)
+label.call(notify, "pedidos")
+# An agent replaced a text, so its story shows the one before and the drills carry it.
+Stories::UseCases::EditText.new.call(notify, field: "description", text: "Aviso de pedido listo.", was: ready, actor: Actor.agent("claude", name: "Claude", tool: "Claude Code"))
 label.call(add.call(cafe, "Cancelar un pedido antes de prepararlo", "backlog", points: 3), "pedidos")
 label.call(add.call(cafe, "Historial de pedidos", "backlog", points: 3), "pedidos")
 label.call(add.call(cafe, "Actualizar la pasarela de pagos", "backlog", type: "chore"), "pagos")

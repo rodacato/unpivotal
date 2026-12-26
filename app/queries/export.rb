@@ -35,7 +35,7 @@ class Export
   end
 
   def story_row(story)
-    story.attributes.merge(%i[tasks notes blockers events story_labels story_aliases].index_with { |name| rows(name, story.id) },
+    story.attributes.merge(%i[tasks notes blockers events replaced_texts story_labels story_aliases].index_with { |name| rows(name, story.id) },
                            images: rows(:images, story.id) { |image| image.attributes.merge("file" => image.path) })
   end
 
@@ -61,7 +61,8 @@ class Export
         images: Image.without_data.where(story: stories).order(:id).group_by(&:story_id),
         notes: Note.where(story: stories).order(:id).group_by(&:story_id),
         blockers: Blocker.where(story: stories).order(:id).group_by(&:story_id),
-        events: Event.where(story: stories).order(:id).group_by(&:story_id)
+        events: Event.where(story: stories).order(:id).group_by(&:story_id),
+        replaced_texts: ReplacedText.where(story: stories).order(:id).group_by(&:story_id)
       }
     end
   end

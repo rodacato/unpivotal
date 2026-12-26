@@ -21,6 +21,11 @@ RSpec.describe "N4: state and history agree" do
   let!(:epic) { project.epics.create!(name: "Pagos", position: 1) }
   let!(:image) { run(:AddImage, other.id, filename: "boceto.png", data: TestImages::PNG, now:).value!.then { |event| Image.find(event.data["image_id"]) } }
 
+  let!(:replaced) do
+    run(:EditText, finished.id, field: "title", text: "De un agente", was: "Terminada", actor: Actor.agent("claude"), now:)
+    finished.events.last
+  end
+
   def use_cases
     {
       Create: -> { run(:Create, project.id, title: "Nueva", panel: "icebox", now:) },
@@ -38,6 +43,7 @@ RSpec.describe "N4: state and history agree" do
       Restore: -> { run(:Restore, archived.id, now:) },
       Undo: -> { run(:Undo, started.events.last.id, now:) },
       EditText: -> { run(:EditText, story.id, field: "title", text: "Otro", was: "Primera", now:) },
+      RestoreText: -> { run(:RestoreText, replaced.id, now:) },
       WriteNote: -> { run(:WriteNote, story.id, body: "Otra nota", now:) },
       Block: -> { run(:Block, started.id, reason: "Espera respuesta", now:) },
       BlockBy: -> { run(:BlockBy, started.id, blocking_id: story.id, now:) },
@@ -56,7 +62,7 @@ RSpec.describe "N4: state and history agree" do
     }
   end
 
-  def everything = [ Epic, Story, StoryAlias, Note, Task, Image, Label, StoryLabel, Blocker, Event ].map { |table| table.order(:id).map(&:attributes) }
+  def everything = [ Epic, Story, StoryAlias, Note, Task, Image, Label, StoryLabel, Blocker, Event, ReplacedText ].map { |table| table.order(:id).map(&:attributes) }
 
   def break_the_history
     ActiveRecord::Base.connection.execute(<<~SQL)

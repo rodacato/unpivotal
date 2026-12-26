@@ -7,8 +7,13 @@ module Stories
       # A mistaken agent, or a leaked token, would otherwise fill a story. A text saved before stays as it was.
       LONGEST = { "title" => 250, "description" => 20_000, "note" => 20_000 }.freeze
 
-      # The text as it should be now, and whether the history has to tell it.
-      Edit = Data.define(:text, :told)
+      # The text as it should be now, and whether the history has to tell it. kept is the text that it replaced, when it has
+      # to be possible to bring it back.
+      Edit = Data.define(:text, :told, :kept) do
+        def initialize(text:, told:, kept: nil)
+          super
+        end
+      end
       # A note as it should be now. review is what a reviewer concluded, when the note is a review.
       Entry = Data.define(:text, :lesson, :told, :review) do
         def initialize(text:, lesson:, told:, review: nil)
@@ -44,7 +49,15 @@ module Stories
         return Refusal.new(:"#{field}_too_long") if too_long?(text, field)
         return Refusal.new(:changed_elsewhere) if plain(saved) != plain(was)
 
-        Edit.new(text:, told: !same_edit?(last_told, actor:, now:))
+        told = !same_edit?(last_told, actor:, now:)
+        Edit.new(text:, told:, kept: (saved if told && actor.agent? && !blank?(saved)))
+      end
+
+      # Brings back a text that was kept. What it replaces is kept too, whoever wrote it, so this can also be taken back.
+      def restore(saved, kept:)
+        return Refusal.new(:already_so) if saved == kept
+
+        Edit.new(text: kept, told: true, kept: (saved unless blank?(saved)))
       end
 
       # The saves of one author in a short time are one edit. An agent that changes its model is another author.

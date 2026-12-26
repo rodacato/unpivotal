@@ -3,7 +3,7 @@ module Stories
     # Deletes a story or a whole space for good, with its history. It is not a use case: it leaves no event, cannot be
     # undone, and only a command on the server runs it.
     class Purge
-      OF_A_STORY = [ Event, Blocker, Note, Task, Image, StoryLabel, StoryAlias ].freeze
+      OF_A_STORY = [ ReplacedText, Event, Blocker, Note, Task, Image, StoryLabel, StoryAlias ].freeze
 
       def initialize(story_or_space)
         @target = story_or_space
