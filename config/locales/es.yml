@@ -203,7 +203,9 @@ es:
       undone:
         one: "Volvió 1 historia a como estaba."
         other: "Volvieron %{count} historias a como estaban."
-      some_undone: "Volvieron %{count} de %{of}. Las demás cambiaron después y se quedan así."
+      some_undone:
+        one: "Volvió %{count} de %{of}. Las demás cambiaron después y se quedan así."
+        other: "Volvieron %{count} de %{of}. Las demás cambiaron después y se quedan así."
   spaces:
     created: "Listo: ya existe el espacio %{name}. Agrégale su primer proyecto."
     renamed: "Listo: ahora se llama %{name}."
@@ -409,7 +411,9 @@ es:
         one: "%{count} estaba lista o en curso y espera sus puntos hasta arriba."
         other: "%{count} estaban listas o en curso y esperan sus puntos hasta arriba."
       left_out: "No entra"
-      done: "%{done} ya hechas"
+      done:
+        one: "%{count} ya hecha"
+        other: "%{count} ya hechas"
       and_pull_requests:
         one: " y %{count} pull request"
         other: " y %{count} pull requests"
