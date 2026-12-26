@@ -4,13 +4,17 @@
   <%= render "stories/toolbar", story:, record:, board: %>
   <%= render "stories/left_off_line", record: %>
   <div class="story-box story-status">
-    <span class="story-box-key"><%= t(".status") %></span>
+    <span class="story-status-start">
+      <span class="story-box-key"><%= t(".status") %></span>
+      <%= render "stories/undo_step", story:, record: %>
+    </span>
     <span class="story-box-value">
       <% unless @state.rejecting?(story) %>
         <%= render "stories/next_step", story:, record:, reject_path: here_path(@state, also: { rejecting: story.id }) %>
       <% end %>
       <span class="story-state"><%= story.archived ? t(".archived") : story.state.capitalize %></span>
     </span>
+    <%= render "stories/accept_closed", story: %>
     <% if story.rejection_reason %>
       <p class="row-rejected story-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></p>
     <% end %>

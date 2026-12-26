@@ -40,6 +40,23 @@ RSpec.describe "The Done panel", type: :request do
     expect(panel_text("Done")).to include("Aquí queda lo aceptado en iteraciones anteriores")
   end
 
+  it "says that what was accepted this week is in Current, and leads to it unfolded" do
+    story = accept("Esta semana", on: Date.new(2026, 12, 8))
+    open_done
+    expect(panel_text("Done")).to include("Lo aceptado esta semana (1 historia) sigue en Current")
+
+    get panel("Done").at_css(".done-this-week a")["href"]
+    expect(panel("Current").at_css("#story-#{story.id}")).to be_present
+  end
+
+  it "offers no link to a Current that is closed" do
+    accept("Esta semana", on: Date.new(2026, 12, 8))
+    open_done
+    press("Cerrar Current")
+
+    expect(panel("Done").at_css(".done-this-week a")).to be_nil
+  end
+
   it "stops at twelve iterations, and sends what came before to the summary of its week" do
     accept("En la duodécima", on: Date.new(2026, 9, 14))
     accept("Antes de ellas", on: Date.new(2026, 9, 10))

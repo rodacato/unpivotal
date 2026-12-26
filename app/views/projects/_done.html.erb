@@ -1,4 +1,12 @@
 <%# Earlier iterations, the latest first, with the same numbers and dates as the Backlog. Rows carry no id: Done only reads. %>
+<% if (this_week = @board.current.accepted.size).positive? %>
+  <p class="done-this-week">
+    <%= t(".this_week", count: this_week) %>
+    <% if @state.panels(@project.open_panels).include?("current") %>
+      <%= link_to t(".show_in_current"), board_path(@state, accepted_shown: true, focus: "current", opened: "current"), class: "link", data: { turbo_action: "replace" } %>
+    <% end %>
+  </p>
+<% end %>
 <% @board.done.each do |offset, stories| %>
   <% iteration = @board.iteration(offset) %>
   <% points = stories.sum { |story| story.estimate.to_i } %>

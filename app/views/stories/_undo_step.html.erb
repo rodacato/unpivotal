@@ -1,0 +1,5 @@
+<%# Away from the next step, so a second click where Deliver was never undoes it, nor the other way round. %>
+<% if !@state.rejecting?(story) && (event = step_to_undo(story, record)) %>
+  <% step = step_name(event, story) %>
+  <%= story_button t(".undo", step:), undo_event_path(event), story: story.id, class: "link", "aria-label": t(".undo_number", step:, number: record.number) %>
+<% end %>

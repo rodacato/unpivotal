@@ -21,6 +21,7 @@
     <div class="story-page-body">
       <%= render "stories/toolbar", story:, record: @story, board: @board, page: true %>
       <%= render "stories/reject", record: @story, cancel_path: story_page_path(@story) if @state.rejecting?(story) %>
+      <%= render "stories/accept_closed", story: %>
       <% if story.rejection_reason %>
         <p class="row-rejected"><strong><%= t(".rejected") %></strong> <%= story.rejection_reason %></p>
       <% end %>

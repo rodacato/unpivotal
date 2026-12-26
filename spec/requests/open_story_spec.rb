@@ -50,7 +50,7 @@ RSpec.describe "An open story laid out as story-open", type: :request do
     take(story, "start")
     get project_path(project, open: story.id)
 
-    expect(open_story.at_css(".story-status").text.squish).to eq("Estado Finish Started")
+    expect(open_story.at_css(".story-status").text.squish).to eq("Estado Deshacer Start Finish Started")
     expect(row(story).css(".step")).to be_empty
   end
 

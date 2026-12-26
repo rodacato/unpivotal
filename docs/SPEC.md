@@ -34,7 +34,7 @@ also sets the language of what the app answers to agents. Status and panel names
 | **Backlog** | What comes after this week, in order. Position is the only priority. |
 | **Iteration** | A week from Monday to Sunday in the owner's time zone. Calculated, never stored. |
 | **Current** | What the owner chose to do this week. With the Backlog after it, it is the plan. |
-| **Done** | Accepted in an earlier iteration. |
+| **Done** | Accepted in an earlier iteration. Its panel says how many of this week are still in Current. |
 | **Velocity** | Points a project gets accepted per iteration. |
 | **Release** | A marker in the Backlog with a name and an optional date. The interface says "Entrega". |
 | **Blocker** | Why a story cannot move: another story, or a sentence. |
@@ -53,7 +53,8 @@ also sets the language of what the app answers to agents. Status and panel names
 4. Only the owner decides to accept a story, to reject it, or to undo either one. An agent can do it for them only with the words
    with which they asked, which stay in the history. An agent can finish a chore, which has no review.
 5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
-   only during its own iteration.
+   only during its own iteration. The open story offers it for as long as the step is the last change, not only the
+   notice that follows it.
 6. A feature needs an estimate (1, 2, 3, 5, 8) to enter the Backlog or to start. There is
    no 0: work so small is a 1, or a task of another story. A story that got a 0 before keeps it. Bugs and chores carry
    no points. Starting a story from another list puts it at the top of the started stories in Current.

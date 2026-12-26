@@ -971,6 +971,10 @@ en:
       accepted_stories:
         one: "%{count} story accepted"
         other: "%{count} stories accepted"
+      this_week:
+        one: What was accepted this week (%{count} story) is still in Current and comes here on Monday.
+        other: What was accepted this week (%{count} stories) is still in Current and comes here on Monday.
+      show_in_current: See it in Current
       earlier_in: Earlier work is in the
       weekly_summary: summary of each week
       empty: What was accepted in earlier iterations stays here, newest first.
@@ -1269,6 +1273,11 @@ en:
         one: "%{count} week late"
         other: "%{count} weeks late"
       on_time: On time
+    undo_step:
+      undo: Undo %{step}
+      undo_number: 'Undo %{step} #%{number}'
+    accept_closed:
+      text: Its week is already closed, so the Accept stays.
     next_step:
       reject: Reject
       reject_number: 'Reject #%{number}'
