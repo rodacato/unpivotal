@@ -507,7 +507,9 @@ es:
       other: "quedó en %{count} puntos."
     type_changed: "ahora es %{type}."
     dated: "tiene otra fecha de entrega."
+    undated: "ya no tiene fecha de entrega."
     pull_request_linked: "cambió su link al PR."
+    pull_request_removed: "ya no tiene link al PR."
     moved:
       backlog: "pasó al Backlog."
       current: "pasó a Current."

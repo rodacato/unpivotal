@@ -136,4 +136,14 @@ RSpec.describe "A release", type: :request do
 
     expect(page.css("form.add select option").map(&:text)).to include("Entrega")
   end
+
+  it "says that it has no date when the owner takes it away, and that it has another when they change it" do
+    date(Date.new(2026, 12, 20))
+    form = -> { get(page_of(release)) && page.at_css("#release-on-#{release.id}").ancestors("form").first }
+
+    submit(form.call, { _method: "patch", release_on: "2026-12-27" })
+    expect(notice).to include("tiene otra fecha de entrega")
+    submit(form.call, { _method: "patch", release_on: "" })
+    expect(notice).to include("ya no tiene fecha de entrega")
+  end
 end

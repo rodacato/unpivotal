@@ -245,6 +245,8 @@ module StoriesHelper
     after = event.data.fetch("after", {})
     key = event.kind == "moved" ? [ "moved", ("stopped" if after["state"]), after["list"] || "place" ].compact.join(".") : event.kind
     key = "created.#{after["list"]}" if event.kind == "created"
+    key = "undated" if event.kind == "dated" && after["release_on"].nil?
+    key = "pull_request_removed" if event.kind == "pull_request_linked" && after["pull_request"].nil?
     words = event.kind == "changed_project" ? project_change(event) : {}
     text = event.kind == "epic_changed" ? epic_text("done", after) : t("done.#{key}", count: after["estimate"].to_i, type: type_name(after["type"]), **words)
     safe_join([ story_number(event.story.number), " ", text ])

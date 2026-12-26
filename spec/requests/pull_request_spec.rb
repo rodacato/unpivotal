@@ -26,6 +26,7 @@ RSpec.describe "The link to the pull request of a story", type: :request do
       expect(link_field["value"]).to eq(url)
 
       paste("")
+      expect(notice).to include("ya no tiene link al PR")
       expect(page.at_css(".pull-request-link")).to be_nil
       expect(story.reload.pull_request).to be_nil
       expect(page.at_css(".history").text.squish).to include("Sin link al PR", "Link al PR: PR #49")

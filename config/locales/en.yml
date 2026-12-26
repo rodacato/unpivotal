@@ -575,7 +575,9 @@ en:
       other: is now %{count} points.
     type_changed: is now a %{type}.
     dated: has a new due date.
+    undated: no longer has a due date.
     pull_request_linked: has a new PR link.
+    pull_request_removed: no longer has a PR link.
     moved:
       backlog: moved to the Backlog.
       current: moved to Current.
