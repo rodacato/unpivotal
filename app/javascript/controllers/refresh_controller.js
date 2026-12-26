@@ -146,7 +146,7 @@ export default class extends Controller {
     page.getElementById("notice").replaceWith(document.importNode(document.getElementById("notice"), true))
     document.title = page.title
     keepShifted(page)
-    keeping(written, () => window.Turbo.morphBodyElements(document.body, page.body))
+    keeping(writtenFields("body"), () => window.Turbo.morphBodyElements(document.body, page.body))
     this.html = outdated ? null : withoutTokens(html)
   }
 
