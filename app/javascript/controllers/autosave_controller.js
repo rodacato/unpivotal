@@ -68,6 +68,7 @@ export default class extends Controller {
       // The server may tidy the text. The field shows it as it was saved, but never in the middle of writing.
       if (tidy && this.element.value === text) this.element.value = answer.text
       this.element.defaultValue = answer.text
+      this.dispatch("saved")
       this.showSaved(answer.html)
       this.say(textFor("saved"))
     } catch {

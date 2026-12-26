@@ -60,6 +60,15 @@ RSpec.describe "The automatic refresh of a board", type: :request do
     expect(page.at_css(".notice").text).to include("se usa en cada tablero")
   end
 
+  it "brings the search that its window shows, and leaves the last one for the others" do
+    post search_path, params: { project_id: huerto.id, text: "factura" }
+    get project_path(huerto, searching: 1), headers: { "X-Auto-Refresh" => "true", "X-Search" => "ri%C3%B1on" }
+    expect(page.at_css("#search-text")["value"]).to eq("riñon")
+
+    get project_path(huerto, searching: 1)
+    expect(page.at_css("#search-text")["value"]).to eq("factura")
+  end
+
   it "sends to the login when the session ended" do
     delete session_path
     get project_path(huerto), headers: { "X-Auto-Refresh" => "true" }

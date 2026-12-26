@@ -41,9 +41,10 @@ class ProjectsController < ApplicationController
   private
 
   # A window that refreshes on its own is not where the owner is, and it must not take the notice of an action that is
-  # being answered at the same time.
+  # being answered at the same time. It says which search it shows, because another window may have searched since.
   def leave_the_session_alone
     request.session_options[:skip] = true
+    session[:search] = Search.clean(CGI.unescapeURIComponent(request.headers["X-Search"].to_s))
   end
 
   def set_project
