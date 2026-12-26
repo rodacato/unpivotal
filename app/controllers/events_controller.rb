@@ -3,6 +3,11 @@ class EventsController < ApplicationController
     answer Stories::UseCases::Undo.new.call(params[:id].to_i, actor: Current.actor)
   end
 
+  # Brings back the text that the edit of this event replaced.
+  def restore_text
+    answer Stories::UseCases::RestoreText.new.call(params[:id].to_i, actor: Current.actor)
+  end
+
   # Takes back what one selection changed, the last change first, so each story finds its old neighbours in place.
   def undo_all
     events = Event.where(id: Array(params[:ids])).order(id: :desc).pluck(:id)

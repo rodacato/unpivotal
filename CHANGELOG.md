@@ -43,6 +43,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   the account, changes it to 15 seconds, one minute or off. The deploy runs a migration that adds it to the account.
 - An agent receives the address of a story when it reads, creates or changes it, as `url`, and gives it to you when it
   talks about it. The lists of stories do not carry it.
+- When an agent replaces the title or the description of a story, its history shows the text that was there, with
+  **Restaurar** to bring it back. It covers what agents write from this version on. The export holds these texts and a
+  purge deletes them. The deploy runs a migration that adds their table.
 
 ### Changed
 

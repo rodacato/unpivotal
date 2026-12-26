@@ -93,6 +93,9 @@ To ask is to say it: "acepta la 142", "manda eso al Icebox". The agent copies yo
 They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `deliver`, `accept`,
 `reject`, `undo`, `move`, `archive`, `restore`, `create_epic`, `create_project` and `link_repository` out of those that your agent may use without permission.
 
+An agent that edits a title or a description replaces it whole. The text that was there stays in the history of the story, where
+**Restaurar** brings it back.
+
 An agent sees the images of a story too: `read_story` lists them, and `read_image` shows one when it asks. Like every text it
 reads, an image reaches whoever runs its model, with what a photo carries inside, such as where it was taken. Keep out of
 the board a picture that should not leave your computer. An image over 3.75 MB is too large for a model, and the agent is

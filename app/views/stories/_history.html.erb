@@ -2,13 +2,14 @@
 <% newest = record.events.reorder(id: :desc) %>
 <% shown = local_assigns[:latest] ? newest.limit(latest).to_a : newest.to_a %>
 <% total = local_assigns[:latest] ? record.events.count : shown.size %>
+<% replaced = record.replaced_texts.where(event: shown).index_by(&:event_id) %>
 <ol class="history">
   <% shown.each do |event| %>
     <% time = event.created_at.in_time_zone %>
     <li>
       <time datetime="<%= time.iso8601 %>"><span class="secondary"><%= l time, format: (time.to_date > 7.days.ago.to_date ? "%a %-d" : "%-d %b") %></span><span class="number"><%= time.strftime("%H:%M") %></span></time>
       <% actor = Actor.of(event) %>
-      <span><%= event_text(event) %><% if actor.agent? %><span class="history-agent"><%= agent_name(actor) %><%= t(".declared_model", model: actor.model) if actor.model %><% if actor.order %><br><%= t(".by_your_order", order: actor.order) %><% end %></span><% end %></span>
+      <span><%= event_text(event) %><% if actor.agent? %><span class="history-agent"><%= agent_name(actor) %><%= t(".declared_model", model: actor.model) if actor.model %><% if actor.order %><br><%= t(".by_your_order", order: actor.order) %><% end %></span><% end %><% if (text = replaced[event.id]) %><%= render "stories/replaced_text", record:, event:, text: %><% end %></span>
     </li>
   <% end %>
 </ol>
