@@ -1,7 +1,7 @@
 # The address of a repository, written one way only, so the same one by SSH and by HTTPS is the same.
 module Repository
-  # A host, and at least who owns it and its name.
-  FORMAT = %r{\A[a-z0-9.-]+(/[a-z0-9._-]+){2,}\z}
+  # A host, and at least who owns it and its name. A space comes escaped, as in my%20project.
+  FORMAT = %r{\A[a-z0-9.-]+(/(?:[a-z0-9._-]|%\h{2})+){2,}\z}
 
   # What follows the colon is a port in ssh://host:22/owner, and already the owner in git@host:owner.
   PORT = [ %r{\A([^/:]+):\d+}, '\1' ].freeze
