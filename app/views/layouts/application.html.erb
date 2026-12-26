@@ -35,6 +35,8 @@
           <%= yield %>
         </div>
       </div>
+      <%# Asked once, and outside the panels: a story can be in several, and a narrow window hides all but one. %>
+      <% if (finishing = story_finishing) %><%= render "stories/finish_pending", record: finishing %><% end %>
       <%= render "layouts/notice" %>
       <%= render "layouts/shortcuts" %>
     <% else %>

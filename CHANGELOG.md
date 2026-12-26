@@ -94,6 +94,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - What an import leaves out and what an undo of several stories gives back are told in the singular when they are one.
 - Cycle y Review leaves the paused projects out of what waits for a decision or a deploy, as the rest of My work does.
   Choosing a paused project there still shows what waits in it.
+- Finishing a story with open tasks asks once, also when the story is in its list and in the search at the same time.
 - An image that was just removed can be chosen again.
 - Esc closes the menus of the bar that appears when stories are selected.
 - A week off that crosses New Year shows the year in which it ends.

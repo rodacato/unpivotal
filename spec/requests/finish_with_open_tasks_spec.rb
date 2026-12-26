@@ -29,6 +29,16 @@ RSpec.describe "Finish with open tasks", type: :request do
     expect(story.reload.state).to eq("started")
   end
 
+  it "asks once when the story is also in the search, and outside the panels, which a narrow window hides" do
+    run(:AddTasks, story.id, text: "Uno")
+    post search_path, params: { text: "pedido", project_id: project.id }, headers: { "Referer" => project_url(project) }
+    get project_path(project, searching: 1, finishing: story.id)
+
+    expect(page.css(".row").map(&:text).grep(/Repetir el último pedido/).size).to eq(2)
+    expect(page.css("[role=alertdialog]").size).to eq(1)
+    expect(dialog.ancestors(".board")).to be_empty
+  end
+
   it "finishes without those tasks when the owner says so, and stops asking" do
     run(:AddTasks, story.id, text: "Uno\nDos")
     finish(from: page_of(story))
