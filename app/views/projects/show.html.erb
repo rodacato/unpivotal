@@ -62,7 +62,7 @@
   <nav id="panel-menu" class="switcher panel-menu" popover aria-label="<%= t(".change_panel") %>">
     <% Project::PANELS.each do |panel| %>
       <%= link_to board_path(@state, focus: panel, searching: false), class: "switcher-item", data: { turbo_action: "replace" }, "aria-current": ("true" if panel == focused) do %>
-        <span class="switcher-tick"><%= icon "check", size: 12 if panel == focused %></span>
+        <span class="switcher-tick"><%= icon "check", size: 12 %></span>
         <%= icon panel %><span class="switcher-item-name"><%= Project.panel_name(panel) %></span>
       <% end %>
     <% end %>
