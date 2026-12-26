@@ -19,7 +19,8 @@ export function stopForWriting(leaving, discarded = null) {
 }
 
 // A narrow window shows one panel, and a text in a hidden one cannot take the cursor. Its panel is shown here and not with a
-// visit, which without a connection would lose the text. The address changes too, so a refresh keeps that panel.
+// visit, which without a connection would lose the text. The address and the links follow, so neither a refresh nor the next
+// click hides it again, and Turbo is told, so Back finds the text.
 function showPanelOf(field) {
   if (field.getClientRects().length > 0) return
 
@@ -29,8 +30,12 @@ function showPanelOf(field) {
 
   document.querySelector(".board > .panel[data-focused]")?.removeAttribute("data-focused")
   panel.dataset.focused = ""
-  document.querySelectorAll(".sidebar-one a, #panel-menu a").forEach((link) => mark(link, link.href === way.href))
+  document.querySelectorAll("a[href*='focus=']").forEach((link) => {
+    if (link.closest(".sidebar-one, #panel-menu")) mark(link, link.href === way.href)
+    else link.href = link.href.replace(/([?&]focus=)\w+/, `$1${way.dataset.panel}`)
+  })
   history.replaceState(history.state, "", way.href)
+  window.Turbo.session.view.lastRenderedLocation = new URL(way.href)
 }
 
 function mark(link, current) {
