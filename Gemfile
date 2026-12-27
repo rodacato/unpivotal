@@ -63,4 +63,4 @@ gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "oauth2", ">= 2.0.22", require: false
 
 # Speaks the Model Context Protocol, which is how agents use the app. It changes version several times a year [docs/adr/0005]
-gem "mcp", "~> 1.13"
+gem "mcp", "~> 1.14"
