@@ -76,6 +76,11 @@ opens panels, and stories added and edited inside their panel. The look and the 
 - **Notes are dated and never overwritten.** The latest one says where the owner left off.
 - **An estimate is one click on the list.**
 - **A new idea shows where it will be stored** before it is saved.
+- **A click is answered at once, and almost nothing moves.** The row of the story that will change darkens until the board is
+  drawn again, with everything in its place. Only two things are animated: what an open story shows appears in 120 ms, by
+  its opacity alone, and the outline of a story that changed place fades. Nothing else is, neither closing, dragging,
+  the keyboard, Accept nor a refresh, and nothing at all for whoever asked their system for less motion (the panel's vote
+  of 26 Dec). If it still feels slow, the wait is what to shorten.
 - **The summary is read, not written.** It lives in My work, comes from the history, and can be copied.
 
 ## Intended differences in the app
