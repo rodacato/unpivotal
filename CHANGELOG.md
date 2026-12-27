@@ -82,6 +82,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 - A step given by mistake, such as a Deliver or an Accept, can be undone from the open story and from its page, and not
   only from the notice that follows it. An Accept of a closed week says that it stays.
+- Opening, closing, moving or giving a step to a story darkens its row at once, instead of showing nothing until the server
+  answers. What an open story shows appears softly. Whoever asked their system for less motion sees no animation.
 - **Done** says how many stories accepted this week are still in Current, and leads to them.
 - The reason of a reject that is being written, and a correction that waits because the text changed in another window,
   are no longer lost when another story is opened or closed or the accepted ones are shown or hidden.

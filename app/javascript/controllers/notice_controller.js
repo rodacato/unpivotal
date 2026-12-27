@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { startAgain } from "drafts"
+import { animate } from "motion"
 
 export default class extends Controller {
   static values = { event: Number, emptied: String, landed: String }
@@ -32,6 +33,6 @@ export default class extends Controller {
   showLanding() {
     const row = document.getElementById(this.landedValue)
     row?.scrollIntoView({ block: "nearest" })
-    row?.animate([{ outlineColor: "#24292e" }, { outlineColor: "transparent" }], { duration: 1600, easing: "ease-in" })
+    animate(row, [{ outlineColor: "#24292e" }, { outlineColor: "transparent" }], { duration: 1600, easing: "ease-in" })
   }
 }
