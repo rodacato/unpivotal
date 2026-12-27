@@ -16,7 +16,8 @@ document.addEventListener("turbo:submit-start", (event) => {
   mark(stories.map((story) => rowOf(event.target, story)))
 })
 
-document.addEventListener("turbo:submit-end", (event) => { if (!event.detail.success) unmark() })
+// A form that another visit cut off ends without saying whether it worked, and the mark is already the one of that visit.
+document.addEventListener("turbo:submit-end", (event) => { if (event.detail.success === false) unmark() })
 for (const name of ["turbo:render", "turbo:before-cache", "turbo:fetch-request-error"]) document.addEventListener(name, unmark)
 
 // It does not bubble, so it is heard on its way down.
@@ -25,8 +26,10 @@ document.addEventListener("unpivotal:stopped", unmark, true)
 // The window hears it after the document, once whoever refuses an answer has refused it.
 window.addEventListener("turbo:before-fetch-response", (event) => { if (event.defaultPrevented) unmark() })
 
+// The row that was clicked, or the one over the open story. What is in neither, as a drag or a selection, names its story.
 function rowOf(element, story) {
-  return story ? document.getElementById(`story-${story}`) : element.closest(".row")
+  const id = story ?? element.closest(".story")?.id.replace("open-", "")
+  return element.closest(".row") ?? document.getElementById(`story-${id}`)
 }
 
 function mark(rows) {
