@@ -1,5 +1,6 @@
 import "@hotwired/turbo-rails"
 import "controllers"
+import "pending"
 import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { textFor } from "texts"
