@@ -8,6 +8,7 @@ import { textFor } from "texts"
 import { stopForDraft, stopForWriting, rememberSent } from "drafts"
 import { failSave, retrying, unsentText, leaveAnyway } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
+import { visiting, endVisit } from "visits"
 
 // A cursor left in a window that the owner is not using writes nothing.
 const beingWritten = (field) => field === document.activeElement && document.hasFocus()
@@ -168,6 +169,23 @@ document.addEventListener("turbo:before-fetch-response", (event) => {
   event.preventDefault()
   failSave(form)
 })
+
+// A link that got no answer, or a failure of the server, leaves the page as it was, with what is being written in it.
+document.addEventListener("turbo:fetch-request-error", stayHere)
+document.addEventListener("turbo:before-fetch-response", (event) => {
+  if (event.detail.fetchResponse.response.status >= 500) stayHere(event)
+})
+
+// A visit stopped by a text that could not be saved would never end, and the board waits for it to refresh. The text says why.
+document.addEventListener("unpivotal:stopped", (event) => { if (visiting(event)) endVisit() }, true)
+
+function stayHere(event) {
+  if (!visiting(event)) return
+
+  event.preventDefault()
+  endVisit()
+  sayProblem(textFor("not_done"))
+}
 
 // A text that was not sent is never left behind without asking, whether the browser closes or a link goes elsewhere.
 // Back and Forward are the exception: Turbo restores those pages without an event that can stop them.

@@ -87,6 +87,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - **Done** says how many stories accepted this week are still in Current, and leads to them.
 - The reason of a reject that is being written, and a correction that waits because the text changed in another window,
   are no longer lost when another story is opened or closed or the accepted ones are shown or hidden.
+- Following a link without a connection, or when the server fails, no longer replaces the page with an error and loses what
+  was being written: the page stays as it was and says so. When what stops the link is a title or a description that could
+  not be saved, the board goes on refreshing on its own.
 - Searching from the board no longer loses a note, a task, a blocker or a new story that was being written.
 - What is typed right after sending a new story, a task, a label or a note, before the answer arrives, is no longer erased.
 - Opening another epic, or rejecting another story, no longer loses the epic, its new story or the reason that was being
