@@ -8,7 +8,7 @@ import { textFor } from "texts"
 import { stopForDraft, stopForWriting, rememberSent } from "drafts"
 import { failSave, retrying, unsentText, leaveAnyway } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
-import { visiting, endVisit } from "visits"
+import { visitOf, endVisit } from "visits"
 
 // A cursor left in a window that the owner is not using writes nothing.
 const beingWritten = (field) => field === document.activeElement && document.hasFocus()
@@ -55,6 +55,7 @@ const focusPanelSwitch = () => {
 }
 document.addEventListener("turbo:load", focusPanelSwitch)
 document.addEventListener("turbo:morph", focusPanelSwitch)
+document.addEventListener("unpivotal:visit-ended", () => { backToPanelSwitch = false })
 
 // The button of a step becomes the next step in the same place, so the second click of a double click is ignored.
 document.addEventListener("click", (event) => {
@@ -76,14 +77,19 @@ function selectingIn(row) {
   return !selection.isCollapsed && selection.containsNode(row, true)
 }
 
-// A text saves before the page asks for anything else. If it cannot be saved, the page stays, and who asked is told.
+// A text saves before the page asks for anything else. If it cannot be saved, the page stays, and who asked is told. A visit
+// left open would keep the board from refreshing. One that another click replaced meanwhile has nobody left to tell.
 document.addEventListener("turbo:before-fetch-request", async (event) => {
   const saving = saveEverything()
   if (!saving) return
 
   event.preventDefault()
-  if (await saving) event.detail.resume()
-  else event.target.dispatchEvent(new CustomEvent("unpivotal:stopped"))
+  const visit = visitOf(event)
+  if (await saving) return event.detail.resume()
+  if (visit && visit !== visitOf(event)) return
+
+  if (visit) endVisit()
+  event.target.dispatchEvent(new CustomEvent("unpivotal:stopped"))
 })
 
 // A selection changes several stories, so it names them all, separated by commas.
@@ -176,11 +182,8 @@ document.addEventListener("turbo:before-fetch-response", (event) => {
   if (event.detail.fetchResponse.response.status >= 500) stayHere(event)
 })
 
-// A visit stopped by a text that could not be saved would never end, and the board waits for it to refresh. The text says why.
-document.addEventListener("unpivotal:stopped", (event) => { if (visiting(event)) endVisit() }, true)
-
 function stayHere(event) {
-  if (!visiting(event)) return
+  if (!visitOf(event)) return
 
   event.preventDefault()
   endVisit()

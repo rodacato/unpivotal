@@ -24,6 +24,7 @@ document.addEventListener("turbo:load", () => {
   focusNext = null
   if (next && Date.now() <= next.until) next.find()?.focus()
 })
+document.addEventListener("unpivotal:visit-ended", () => focusAfterVisit(null))
 
 document.addEventListener("keydown", (event) => {
   if (event.defaultPrevented || event.isComposing) return

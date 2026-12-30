@@ -13,3 +13,4 @@ document.addEventListener("turbo:morph", () => {
   if (opening) animate(document.getElementById(opening), [{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "ease-out" })
   opening = null
 })
+document.addEventListener("unpivotal:visit-ended", () => { opening = null })
