@@ -134,6 +134,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Security
 
+- nokogiri is updated to 1.19.8, because markdown written to exhaust the memory of the server could do it
+  (GHSA-gqcm-cgjr-rj43).
 - Kamal is updated to 2.13.0, because the proxy that it installed could be exhausted by slow connections
   (GHSA-4php-9m4f-pxp7). A server with a proxy older than v0.10.5 needs the action `proxy`, as **Changed** says.
 
