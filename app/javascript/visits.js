@@ -3,15 +3,19 @@
 
 // The page that a visit asks for. Back and Forward changed the address already, so those go on as Turbo does them. A page
 // without a place for a notice has nothing written that could be kept.
-export function visiting(event) {
+export function visitOf(event) {
+  if (event.target !== document.documentElement || !document.getElementById("notice")) return null
+
   const visit = window.Turbo.session.navigator.currentVisit
-  return event.target === document.documentElement && visit && visit.action !== "restore" && document.getElementById("notice") !== null
+  return visit?.action === "restore" ? null : visit
 }
 
-// Turbo ends a visit only by announcing a page that was loaded, and the board would take that for being up to date.
+// Turbo ends a visit only by announcing a page that was loaded, and the board would take that for being up to date. What
+// was waiting for the page of this visit is told, so it does not act on a later one.
 export function endVisit() {
   const { navigator, adapter } = window.Turbo.session
   adapter.visitFailed(navigator.currentVisit)
   navigator.stop()
   document.documentElement.removeAttribute("aria-busy")
+  document.dispatchEvent(new CustomEvent("unpivotal:visit-ended"))
 }
