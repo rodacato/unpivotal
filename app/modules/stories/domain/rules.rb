@@ -77,7 +77,7 @@ module Stories
         return Refusal.new(:archived) if story.archived
         ready = story.release? ? story.unstarted? && !story.icebox? : story.state == "delivered"
         return Refusal.new(:wrong_state) unless ready
-        return Refusal.new(:only_the_owner_accepts) unless actor.decides?
+        return Refusal.new(:only_the_owner_accepts) unless actor.owner?
 
         accepted(story, today:)
       end

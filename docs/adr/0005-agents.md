@@ -44,12 +44,18 @@ it was the agent who declared them. Nothing in the history points to the table o
 | | |
 |---|---|
 | On its own | Read and search. Create stories, edit their texts, write notes and lessons, block and unblock, estimate what has no points, label, put a story in an epic that exists, Start, Finish, Deliver |
-| When the owner asks | Accept, Reject, undo, change points, order, archive, create an epic or a project, or add a repository to one |
-| Never | Purge, export, import, the login, the tokens, the spaces. It may export a GitHub board to a file for the owner to import |
+| When the owner asks | Reject, undo, change points, order, archive, create an epic or a project, or add a repository to one |
+| Never | Accept, purge, export, import, the login, the tokens, the spaces. It may export a GitHub board to a file for the owner to import |
 
 A chore has no review, so an agent that finishes one accepts it. Everything under "when the owner asks" needs the words with which
-the owner asked, and the history keeps them, except to create an epic or a project or add a repository to one, because the history is of stories. For Accept, Reject,
-their undo and the points that a story already has, it is the domain that refuses without them.
+the owner asked, and the history keeps them, except to create an epic or a project or add a repository to one, because the history is of stories. For Reject,
+the undo of an Accept or a Reject, and the points that a story already has, it is the domain that refuses without them.
+
+Amended on 2026-12-31: no agent accepts, not even with the words of the owner. Until then it could, and those words are a trace and
+not a proof: any text was enough. The app says that accepting stays with the owner, so the rule and the tool now say the same.
+A box to allow it, off until the owner marks it, was discarded because it kept the exception. So was an Accept that waits for the
+owner to confirm it, because confirming costs the same as accepting. The owner loses accepting from a conversation with an agent.
+Accepts that agents gave before stay in the history as they were.
 
 Amended on 2026-12-21: an agent takes a story on its own only as far as Finished, and delivers when the owner asks. Delivered
 means that the story shipped in a deploy, and the owner deploys. It needs no words in the history.

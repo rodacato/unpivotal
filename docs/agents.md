@@ -100,12 +100,12 @@ What else a panel needs to know:
 
 | It does on its own | Only when you ask | Never |
 |---|---|---|
-| Finds the story or creates it, estimates it, and takes it to Finished with a note | Deliver what a deploy ships, accept, reject, undo | Delete for good, export, import |
+| Finds the story or creates it, estimates it, and takes it to Finished with a note | Deliver what a deploy ships, reject, undo | Accept a story, delete for good, export, import |
 | Finishes a chore, labels, and puts a story in an epic that exists | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
 | Writes down what it learned, as a short lesson of the project | Create an epic or a project, or add a repository to one | Take off the mark of a lesson |
 
-To ask is to say it: "acepta la 142", "manda eso al Icebox". The agent copies your words, and the history of the story shows them.
-They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `deliver`, `accept`,
+To ask is to say it: "rechaza la 142, falta el recibo", "manda eso al Icebox". The agent copies your words, and the history of the story shows them.
+They are what the agent says that you said, so read them if something looks odd. To be asked before each one, leave the tools `deliver`,
 `reject`, `undo`, `move`, `archive`, `restore`, `create_epic`, `create_project` and `link_repository` out of those that your agent may use without permission.
 
 An agent that edits a title or a description replaces it whole. The text that was there stays in the history of the story, where

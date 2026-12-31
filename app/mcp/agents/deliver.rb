@@ -1,5 +1,5 @@
 module Agents
-  # Several at once, because a deploy ships several. Accept and Reject stay one by one: each one is a decision.
+  # Several at once, because a deploy ships several. Reject stays one by one: each one is a decision.
   class Deliver < WritingTool
     MOST = 50
 
