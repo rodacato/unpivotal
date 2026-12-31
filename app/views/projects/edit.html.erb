@@ -19,7 +19,7 @@
             <%= form.file_field :logo, accept: ProjectLogo::ENDINGS.keys.join(","), "aria-describedby": "logo-help" %>
             <p class="help" id="logo-help"><%= t(".logo_help") %></p>
             <% if @project.logo_version %>
-              <label class="choice"><%= check_box_tag "project[remove_logo]", "1", false, id: "project_remove_logo", autocomplete: "off" %> <%= t(".remove_logo") %></label>
+              <label class="choice"><%= check_box_tag "project[remove_logo]", "1", params.dig(:project, :remove_logo) == "1", id: "project_remove_logo", autocomplete: "off" %> <%= t(".remove_logo") %></label>
             <% end %>
           </div>
         </div>
