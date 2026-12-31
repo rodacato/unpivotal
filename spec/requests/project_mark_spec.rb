@@ -132,6 +132,14 @@ RSpec.describe "The mark of a project", type: :request do
     expect(ProjectLogo.count).to eq(0)
   end
 
+  it "keeps the choice to remove the logo when something else was refused" do
+    save(logo: upload("nube.png", logo))
+    save(name: "", remove_logo: "1")
+
+    expect(page.at_css("#project_remove_logo")["checked"]).to be_present
+    expect(ProjectLogo.count).to eq(1)
+  end
+
   it "keeps the logo when the settings are saved without choosing another" do
     save(logo: upload("nube.png", logo))
     save(starting_velocity: 7)
