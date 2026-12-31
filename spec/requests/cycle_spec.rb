@@ -124,6 +124,15 @@ RSpec.describe "Cycle y Review", type: :request do
       expect(tallies).to eq([ [ "Claude", "modelo-a", "2", "1", "1" ], [ "Codex", "modelo-b", "2", "0", "0" ] ])
     end
 
+    it "counts a chore, which the Finish of an agent delivers" do
+      chore = add_story(cafe, "Rotar las llaves", type: "chore", points: nil)
+      %i[Start Finish].each { |step| run(step, chore.id, actor: claude, now: monday).value! }
+      take(chore, "accept", now: monday + 1.hour)
+      get cycle_path
+
+      expect(tallies).to eq([ [ "Claude", "modelo-a", "1", "0", "1" ] ])
+    end
+
     def undo(story) = run(:Undo, Event.where(story_id: story.id).order(:id).last.id, now: monday + 3.hours).value!
   end
 
@@ -178,7 +187,16 @@ RSpec.describe "Cycle y Review", type: :request do
       expect(waiting("delivered").map(&:first)).to eq([ "#2Pagar con tarjeta guardada Cafetería Nube", "#1Repetir el último pedido Cafetería Nube" ])
     end
 
-    it "lists what is Finished and waits for a deploy, and leaves out a chore, which is accepted when finished" do
+    it "lists a chore that an agent finished, with its review" do
+      chore = take(add_story(cafe, "Rotar las llaves", type: "chore", points: nil), "start", now: monday)
+      run(:Finish, chore.id, actor: Actor.agent("claude", name: "Claude"), now: monday).value!
+      review(chore, "fails", now: monday + 1.hour)
+      get cycle_path
+
+      expect(waiting("delivered")).to eq([ [ "#1Rotar las llaves Cafetería Nube", "3 d desde el 7 dic", "❌ No cumple" ] ])
+    end
+
+    it "lists what is Finished and waits for a deploy, and leaves out a chore, which the owner's Finish accepts" do
       take(add_story(cafe, "Pagar con tarjeta guardada"), "start", "finish", now: monday)
       take(add_story(cafe, "Rotar las llaves", type: "chore", points: nil), "start", "finish", now: monday)
       get cycle_path

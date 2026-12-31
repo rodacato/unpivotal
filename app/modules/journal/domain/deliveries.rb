@@ -1,7 +1,8 @@
 module Journal
   module Domain
     # What each agent and model delivered, what was rejected of it and how much passed at the first try. A delivery
-    # belongs to whoever finished the work before it, because the owner delivers what a deploy ships.
+    # belongs to whoever finished the work before it, because the owner delivers what a deploy ships. The Finish of an agent
+    # on a chore is its delivery too.
     module Deliveries
       # One agent with one declared model.
       Tally = Data.define(:handle, :name, :model, :delivered, :rejected, :first_time) do
@@ -34,6 +35,7 @@ module Journal
           case step.kind
           when "finished" then finisher = step.actor
           when "delivered"
+            finisher = step.actor if step.finishes
             delivered_by = (finisher if finisher&.agent? && step.on >= since)
             yield delivered_by, :delivered if delivered_by
           when "rejected"
