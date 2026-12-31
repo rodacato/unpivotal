@@ -50,7 +50,7 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
     expect(everything).to eq(before)
   end
 
-  it "does not finish a chore, which would accept it" do
+  it "does not finish a chore" do
     chore = take(add_story(cafe, "Renovar el dominio", points: nil, type: "chore"), "start")
 
     expect(ask_mcp("tools/call", token:, name: "finish", arguments: { project: cafe.name, story: chore.number, model: "x" })).to have_key("error")

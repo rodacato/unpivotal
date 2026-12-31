@@ -1,6 +1,6 @@
 module Stories
   module UseCases
-    # A chore has nothing to deliver, so this also accepts it.
+    # A chore has nothing to deploy, so this also accepts it for the owner, and delivers it for an agent.
     class Finish < UseCase
       def call(id, actor:, despite_open_tasks: false)
         now = clock.now

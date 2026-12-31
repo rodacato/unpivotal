@@ -47,7 +47,7 @@ it was the agent who declared them. Nothing in the history points to the table o
 | When the owner asks | Reject, undo, change points, order, archive, create an epic or a project, or add a repository to one |
 | Never | Accept, purge, export, import, the login, the tokens, the spaces. It may export a GitHub board to a file for the owner to import |
 
-A chore has no review, so an agent that finishes one accepts it. Everything under "when the owner asks" needs the words with which
+A chore has nothing to deploy, so an agent that finishes one leaves it Delivered. Everything under "when the owner asks" needs the words with which
 the owner asked, and the history keeps them, except to create an epic or a project or add a repository to one, because the history is of stories. For Reject,
 the undo of an Accept or a Reject, and the points that a story already has, it is the domain that refuses without them.
 
@@ -55,8 +55,12 @@ Amended on 2026-12-31: no agent accepts, not even with the words of the owner. U
 not a proof: any text was enough. The app says that accepting stays with the owner, so the rule and the tool now say the same.
 A box to allow it, off until the owner marks it, was discarded because it kept the exception. So was an Accept that waits for the
 owner to confirm it, because confirming costs the same as accepting. The owner loses accepting from a conversation with an agent.
-Accepts that agents gave before stay in the history as they were. An agent does not undo a change of type either, because a feature
-that became a chore again could be finished with no Accept. It can still create a chore and finish it, and the history says so.
+Accepts that agents gave before stay in the history as they were. An agent does not undo a change of type either, because only
+the owner chooses the type.
+
+The same day the exception of the chores ended too. An agent accepted a chore by finishing it, so it could close alone any work
+that it had created as a chore. Now it waits in Delivered. The owner gives one more click for each chore of an agent, and in
+exchange the rule has no exception. A tool `accept` that always refuses was discarded: it would offer what no agent can do.
 
 Amended on 2026-12-21: an agent takes a story on its own only as far as Finished, and delivers when the owner asks. Delivered
 means that the story shipped in a deploy, and the owner deploys. It needs no words in the history.
@@ -77,7 +81,7 @@ every later session read it again in `context`. The owner still marks any note, 
 
 **8. A token can only read and leave notes.** Added on 2026-12-19. An agent that reviews does not need to move what it reviews, and a
 role gives no permission. The owner chooses it when creating the token, as with the scope. The server then offers a closed list of tools,
-so a new one stays out until somebody adds it. Refusing the words of the owner was not enough: an agent accepts a chore by finishing it.
+so a new one stays out until somebody adds it. Refusing the words of the owner was not enough: an agent accepted a chore by finishing it then.
 The app does not know what a reviewer or a product owner is. What such an agent looks at is in its own instructions, outside the app.
 
 Amended on 2026-12-22: the choice became boxes, still chosen once. Every token reads; it can also leave notes, report bugs (a story of

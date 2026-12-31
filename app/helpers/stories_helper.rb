@@ -71,9 +71,9 @@ module StoriesHelper
     event if event && Stories::Domain::Rules::STEPS.include?(event.kind)
   end
 
-  # Named as the button that did it. Finish is what accepts a chore.
+  # Named as the button that did it. The Finish of the owner accepts a chore, and one from an agent waits for the Accept.
   def step_name(event, story)
-    return "Finish" if event.kind == "accepted" && story.type == "chore"
+    return "Finish" if story.type == "chore" && event.data.dig("before", "state") == "started"
 
     { "started" => "Start", "finished" => "Finish", "delivered" => "Deliver", "accepted" => "Accept", "rejected" => "Reject" }.fetch(event.kind)
   end

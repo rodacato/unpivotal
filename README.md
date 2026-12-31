@@ -43,8 +43,8 @@ Claude Code, Codex and agy connect over MCP, each with its own name and token. T
 | Creates stories, reports bugs and says what is blocked | Read the note and try the work |
 | Leaves lessons, so the next session does not repeat a mistake | **Accept it.** No agent can, not even if you ask |
 
-An agent can reject, undo or reorder for you when you ask, and the history keeps the words it says you used. A chore has no
-review: an agent can create one and close it by itself, and the history shows that it did.
+An agent can reject, undo or reorder for you when you ask, and the history keeps the words it says you used. A chore has
+nothing to deploy, so yours closes when you finish it, and one that an agent finishes still waits for you.
 
 [docs/agents.md](docs/agents.md) has how to connect them and what each one may do.
 

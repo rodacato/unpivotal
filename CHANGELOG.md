@@ -60,7 +60,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 ### Changed
 
 - An agent no longer accepts a story, not even when the owner asks: the `accept` tool is gone, and the Accept is given on the screen.
-  It can still reject and undo with the owner's words, except a change of type, and finish a chore.
+  It can still reject and undo with the owner's words, except a change of type.
+- A chore that an agent finishes waits in Delivered for the owner's Accept. Until now it was accepted at once. One that the owner
+  finishes is still accepted at once. Chores that agents closed before stay as they were.
 - `deliver` takes a list, `stories`, in place of `story`, so an agent delivers everything that a deploy shipped in one
   call. It says which ones could not be delivered and why. An agent session that was open during the update reconnects
   to see the change.
