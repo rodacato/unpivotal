@@ -80,6 +80,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Fixed
 
+- A description or a note with markdown nested hundreds of times is shown as it was written, instead of failing every page
+  that shows it. A note with hundreds of quotes or blocks of code in a row no longer fails the summary.
 - A step given by mistake, such as a Deliver or an Accept, can be undone from the open story and from its page, and not
   only from the notice that follows it. An Accept of a closed week says that it stays.
 - Opening, closing, moving or giving a step to a story darkens its row at once, instead of showing nothing until the server

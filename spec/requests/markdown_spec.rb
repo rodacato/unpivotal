@@ -53,4 +53,27 @@ RSpec.describe "Markdown in a story", type: :request do
     get summary_path
     expect(page.at_css(".row-note").text).to end_with("Falta el caso agotado")
   end
+
+  it "answers a saved description that is nested too deep with its text as written, and still opens the story" do
+    nested = "#{">" * 500} a"
+    patch story_path(story), params: { field: "description", text: nested, was: story.description }.to_json,
+                             headers: { "Content-Type" => "application/json", "Accept" => "application/json" }
+
+    expect(response).to have_http_status(:ok)
+    expect(Nokogiri::HTML5.fragment(response.parsed_body["html"]).text).to eq(nested)
+
+    get page_of(story)
+    expect(page.at_css("#description-text-#{story.id}").text).to eq(nested)
+  end
+
+  it "shows a note that is nested too deep as written, on the story and in the summary" do
+    nested = "#{">" * 500} a"
+    run(:WriteNote, story.id, body: nested, now: BoardHelper::THURSDAY - 1.day)
+    get page_of(story)
+
+    expect(page.at_css(".note-body").text).to eq(nested)
+
+    get summary_path
+    expect(page.at_css(".row-note").text).to end_with(nested)
+  end
 end
