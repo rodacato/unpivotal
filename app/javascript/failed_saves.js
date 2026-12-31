@@ -6,6 +6,9 @@ import { textFor } from "texts"
 
 const TEXT = "textarea, input[type=text]"
 
+// Turbo marks the form that it is sending.
+export const SAVING = "form[data-asks-first][aria-busy=true]"
+
 // A button alone has no text to keep, so it only says what happened.
 export function failSave(form) {
   if (!form.querySelector(TEXT)) return sayProblem(textFor("not_done"))
@@ -38,13 +41,13 @@ export function retrying(form) {
 
 // Only what was written and not sent counts: a field that still holds what the page brought is not lost.
 export function unsentText() {
-  return [...document.querySelectorAll("form[data-failed]")]
+  return [...document.querySelectorAll("form[data-failed]:not([data-asks-first])")]
     .some((form) => [...form.querySelectorAll(TEXT)].some((field) => field.value.trim() && field.value !== field.defaultValue))
 }
 
 // A form of settings is saved whole and with its button, so any field that was changed is lost if the page goes, not only a
 // text. data-refused says that what it shows came back without being saved.
-export function changedSettings() {
+function changedSettings() {
   return [...document.querySelectorAll("form[data-asks-first]")]
     .some((form) => "refused" in form.dataset || [...form.elements].some(changed))
 }
@@ -65,8 +68,9 @@ export function settle() { settled = held() }
 
 export function unsettle() { settled = null }
 
+// Leaving while they are being saved cancels the save, so nothing is settled until it ends.
 export function unsavedSettings() {
-  return changedSettings() && held() !== settled
+  return changedSettings() && (document.querySelector(SAVING) !== null || held() !== settled)
 }
 
 function held() {

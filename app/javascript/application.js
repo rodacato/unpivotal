@@ -6,7 +6,7 @@ import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { textFor } from "texts"
 import { stopForDraft, stopForWriting, rememberSent } from "drafts"
-import { failSave, retrying, unsentText, changedSettings, unsavedSettings, settle, unsettle, leaveAnyway } from "failed_saves"
+import { failSave, retrying, unsentText, unsavedSettings, settle, unsettle, leaveAnyway, SAVING } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
 import { visitOf, endVisit } from "visits"
 
@@ -161,13 +161,10 @@ document.addEventListener("turbo:submit-start", (event) => {
   rememberSent(event.target)
   if (counts(event)) sending += 1
   if (!looks(event)) settle()
-  // An answer that refuses it draws the form as it was sent, so nothing can be written in it meanwhile.
-  if (event.target.matches("[data-asks-first]")) event.target.inert = true
 })
 
 document.addEventListener("turbo:submit-end", (event) => {
   if (counts(event)) sending = Math.max(0, sending - 1)
-  if (event.target.matches("[data-asks-first]")) event.target.inert = false
   // A form that a later one cut off says nothing about what that one settled.
   if (!looks(event) && sending === 0 && event.detail.success !== true) unsettle()
 })
@@ -176,7 +173,15 @@ document.addEventListener("turbo:submit-end", (event) => {
 // when it never comes, what is on the page asks as before.
 document.addEventListener("turbo:render", unsettle)
 document.addEventListener("unpivotal:visit-ended", unsettle)
-window.addEventListener("turbo:before-fetch-response", (event) => { if (event.defaultPrevented) unsettle() })
+window.addEventListener("turbo:before-fetch-response", (event) => {
+  if (event.defaultPrevented && !onlyLooks(event.target, event.target.lastSubmitter)) unsettle()
+})
+
+// An answer that refuses the settings draws them as they were sent, so nothing is written in them meanwhile. The focus stays,
+// because without it the next letters would be shortcuts of the page.
+for (const name of ["beforeinput", "click"]) {
+  document.addEventListener(name, (event) => { if (event.target.closest?.(SAVING)) event.preventDefault() }, true)
+}
 
 // Without a connection a form is not sent; when the server fails, its page would replace the text. Both keep it.
 document.addEventListener("turbo:fetch-request-error", (event) => {
@@ -209,7 +214,7 @@ function stayHere(event) {
 // A text that was not sent is never left behind without asking, whether the browser closes or a link goes elsewhere.
 // Back and Forward are the exception: Turbo restores those pages without an event that can stop them.
 window.addEventListener("beforeunload", (event) => {
-  if (unsentText() || unsavedSettings() || (sending > 0 && changedSettings())) event.preventDefault()
+  if (unsentText() || unsavedSettings()) event.preventDefault()
 })
 
 document.addEventListener("turbo:before-visit", (event) => {
@@ -217,14 +222,14 @@ document.addEventListener("turbo:before-visit", (event) => {
   if (leaveAnyway()) return settle()
 
   event.preventDefault()
-  unsettle()
+  if (sending === 0) unsettle()
 })
 
 // Any other form on the page of some settings draws that page again, or leaves it, as restoring a story or pausing the project
-// do.
+// do. One that closes a dialog leaves nothing.
 document.addEventListener("submit", (event) => {
   const { target, submitter } = event
-  if (target.matches("[data-asks-first]") || onlyLooks(target, submitter)) return
+  if (target.matches("[data-asks-first]") || target.method === "dialog" || onlyLooks(target, submitter)) return
 
   if (unsavedSettings() && !leaveAnyway()) event.preventDefault()
 }, true)
