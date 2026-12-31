@@ -1456,6 +1456,7 @@ en:
       release: Release
       type_of: 'Type of #%{number}'
   summaries:
+    another_story: A story of another space
     period:
       today: Today
       yesterday: Yesterday

@@ -1380,6 +1380,7 @@ es:
       release: "Entrega"
       type_of: "Tipo de #%{number}"
   summaries:
+    another_story: "Una historia de otro espacio"
     period:
       today: "Hoy"
       yesterday: "Ayer"

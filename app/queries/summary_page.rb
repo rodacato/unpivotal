@@ -59,7 +59,7 @@ class SummaryPage
       Blocker.where(story_id: summary.blocked.keys, created_at: ...ends).where("ended_at IS NULL OR ended_at >= ?", ends)
              .includes(blocking_story: :project).order(:id).group_by(&:story_id)
     end
-    @reasons.fetch(story.id, []).reject { |blocker| ended_by_its_story?(blocker) }.map { |blocker| blocker.words(story.project_id) }.join(" · ")
+    @reasons.fetch(story.id, []).reject { |blocker| ended_by_its_story?(blocker) }.map { |blocker| words_of(blocker, story) }.join(" · ")
   end
 
   def empty?
@@ -88,6 +88,14 @@ class SummaryPage
   end
 
   private
+
+  # A copy of one space names nothing of another, where a project may have gone since (rule 23).
+  def words_of(blocker, story)
+    blocking = blocker.blocking_story
+    return I18n.t("summaries.another_story") if space && blocking && blocking.project.space_id != space.id
+
+    blocker.words(story.project_id)
+  end
 
   # The same reading as the summary's: the story it waits for, as it is today, was accepted or archived, alone or with its
   # project, by the period's end.
