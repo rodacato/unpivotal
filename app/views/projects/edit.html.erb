@@ -5,32 +5,34 @@
 <main class="page">
   <section class="panel form-panel form-wide" aria-labelledby="settings">
     <div class="panel-head"><h1 class="panel-title" id="settings"><%= t(".title") %></h1></div>
+    <%# The forms of the mark, below, draw this page again, and what is not saved here has to stay. %>
     <%= form_with model: @project, class: "stacked-form" do |form| %>
       <%= render "projects/errors", project: @project %>
       <div class="form-row">
         <%= form.label :name, t(".name") %>
-        <%= form.text_field :name, required: true, autocomplete: "off", maxlength: 80, class: "field" %>
+        <%= form.text_field :name, required: true, autocomplete: "off", maxlength: 80, class: "field", data: { keeps_draft: true } %>
       </div>
       <div class="form-row">
         <%= form.label :starting_velocity, t(".starting_velocity") %>
-        <%= form.number_field :starting_velocity, min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help" %>
+        <%= form.number_field :starting_velocity, min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help", data: { keeps_draft: true } %>
         <p class="help" id="velocity-help"><%= t(".velocity_help") %></p>
       </div>
       <div class="form-row">
         <%= form.label :repository_lines, t(".repositories") %>
         <%# 1Password takes it for a field of its own and steals the focus while it is written. %>
         <%= form.text_area :repository_lines, rows: 3, autocomplete: "off", spellcheck: false, class: "text", placeholder: t(".repositories_placeholder"),
-              "aria-describedby": "repositories-help", data: { "1p-ignore": true } %>
-        <%= form.hidden_field :repositories_shown %>
+              "aria-describedby": "repositories-help", data: { "1p-ignore": true, keeps_draft: true } %>
+        <%# What the page showed goes with what is written: a repository that an agent added since would be taken for one removed. %>
+        <%= form.hidden_field :repositories_shown, data: { keeps_draft: true } %>
         <p class="help" id="repositories-help"><%= t(".repositories_help") %></p>
       </div>
       <div class="form-row">
         <%= form.label :language, t(".language") %>
-        <%= form.select :language, Language.codes.map { |code| [ t(".languages.#{code}"), code ] }, {}, class: "field field-short", "aria-describedby": "language-help" %>
+        <%= form.select :language, Language.codes.map { |code| [ t(".languages.#{code}"), code ] }, {}, class: "field field-short", "aria-describedby": "language-help", data: { keeps_draft: true } %>
         <p class="help" id="language-help"><%= t(".language_help") %></p>
       </div>
       <div class="form-row">
-        <label class="choice"><%= form.check_box :confidential, autocomplete: "off", "aria-describedby": "confidential-help" %> <%= t(".confidential") %></label>
+        <label class="choice"><%= form.check_box :confidential, autocomplete: "off", "aria-describedby": "confidential-help", data: { keeps_draft: true } %> <%= t(".confidential") %></label>
         <p class="help" id="confidential-help"><%= t(".confidential_help") %></p>
       </div>
       <div class="form-buttons">
