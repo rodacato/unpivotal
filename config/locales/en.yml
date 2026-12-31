@@ -121,6 +121,7 @@ en:
     only_the_owner_accepts: Only the owner accepts, on the screen. An agent cannot, not even with their words.
     only_the_owner_rejects: Only the owner rejects. An agent needs the words it was asked with.
     only_the_owner_changes_points: It already has points, and only the owner changes them. An agent needs the words it was asked with.
+    only_the_owner_undoes_a_type: Only the owner undoes a change of type, on the screen.
     only_the_owner_undoes: Only the owner undoes what they accepted or rejected. An agent needs the words it was asked with.
     accepted_is_frozen: 'It''s already accepted: its type and points don''t change.'
     only_features_have_points: Only a feature has points.

@@ -81,6 +81,7 @@ es:
     only_the_owner_accepts: "Solo el dueño acepta, en la pantalla. Un agente no puede, ni con sus palabras."
     only_the_owner_rejects: "Solo el dueño rechaza. Un agente necesita las palabras con que se lo pidió."
     only_the_owner_changes_points: "Ya tiene puntos, y solo el dueño los cambia. Un agente necesita las palabras con que se lo pidió."
+    only_the_owner_undoes_a_type: "Solo el dueño deshace un cambio de tipo, en la pantalla."
     only_the_owner_undoes: "Solo el dueño deshace lo que aceptó o rechazó. Un agente necesita las palabras con que se lo pidió."
     accepted_is_frozen: "Ya está aceptada: su tipo y sus puntos no cambian."
     only_features_have_points: "Solo una feature lleva puntos."

@@ -235,10 +235,12 @@ module Stories
       end
 
       # Undoes the last change of a story, and only the last. Texts and notes are corrected, not undone.
+      # A story that becomes a chore again loses its review, so an agent could finish it without an Accept.
       # from and to are the homes when it takes the story back to a project, which may have changed space since.
       def undo(story, event:, last:, lists:, actor:, today:, from: nil, to: nil)
         return Refusal.new(:nothing_to_undo) unless last && last.id == event.id && UNDOABLE.include?(event.kind)
         return Refusal.new(:only_the_owner_undoes) if DECISIONS.include?(event.kind) && !actor.decides?
+        return Refusal.new(:only_the_owner_undoes_a_type) if event.kind == "type_changed" && !actor.owner?
         return Refusal.new(:iteration_closed) if event.kind == "accepted" && accept_closed?(story, today:)
         return Refusal.new(:other_space) unless from&.space_id == to&.space_id
 
