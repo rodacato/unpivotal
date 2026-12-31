@@ -33,6 +33,11 @@ RSpec.describe Journal::Domain::Deliveries do
     expect(counts(steps)).to eq([ [ "claude", "modelo-a", 1, 0, 0 ], [ "codex", "modelo-b", 1, 1, 0 ] ])
   end
 
+  it "gives nobody the accept of a chore that went back to unstarted and the owner finished" do
+    steps = [ step("delivered", 0, actor: claude, finishes: true), step("moved", 1, unstarted: true), step("started", 1), step("accepted", 2) ]
+    expect(counts(steps)).to eq([ [ "claude", "modelo-a", 1, 0, 0 ] ])
+  end
+
   it "does not count an accept that was undone" do
     steps = [ step("finished", 0, actor: claude), step("delivered", 0), step("accepted", 1), step("undone", 1) ]
     expect(counts(steps)).to eq([ [ "claude", "modelo-a", 1, 0, 0 ] ])
