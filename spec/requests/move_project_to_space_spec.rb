@@ -63,6 +63,29 @@ RSpec.describe "Moving a project to another space", type: :request do
     expect(mine.events.last.kind).to eq("unblocked")
   end
 
+  it "changes nothing when it is already there, as an old page may ask" do
+    mine, theirs = add_story(rod), take(add_story(garden), "start", "finish", "deliver")
+    run(:BlockBy, mine.id, blocking_id: theirs.id).value!
+    run(:Accept, theirs.id).value!
+
+    expect { patch project_space_path(rod), params: { space_id: personal.id } }.not_to(change { [ Event.count, Blocker.not_ended.count ] })
+    expect(rod.reload.space).to eq(personal)
+  end
+
+  it "is not named by the past summaries of the other space, on the page or in the copy" do
+    monday, tuesday = BoardHelper::THURSDAY - 3.days, BoardHelper::THURSDAY - 2.days
+    waiting = take(add_story(garden, "Regar", now: monday), "start", now: monday)
+    blocker = run(:BlockBy, waiting.id, blocking_id: add_story(rod, now: monday).id, now: monday).value!
+    run(:Unblock, blocker.data["blocker_id"], now: tuesday).value!
+    move
+
+    get summary_path(space_id: personal.id, day: monday.to_date.iso8601)
+    expect(page.at_css("section.panel").text).to include("Regar", "Una historia de otro espacio")
+    expect(page.at_css("section.panel").text + page.at_css("textarea").text).not_to include("Taller")
+    get summary_path(day: monday.to_date.iso8601)
+    expect(page.at_css("textarea").text).to include("Taller #1")
+  end
+
   it "keeps the blockers between its own stories and those that are a sentence" do
     first, second = add_story(rod), add_story(rod)
     run(:BlockBy, first.id, blocking_id: second.id).value!

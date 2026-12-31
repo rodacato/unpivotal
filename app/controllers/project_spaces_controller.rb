@@ -17,11 +17,13 @@ class ProjectSpacesController < ApplicationController
   private
 
   # Returns why it stays, or nil. The projects of its space are locked as blocking by a story does, so no blocker appears
-  # in between.
+  # in between. It is locked by its id too, because another move may take it out of that space during the wait.
   def move_to(space)
     Project.transaction do
-      Project.where(space_id: @project.space_id).order(:id).lock.load
-      settled, standing = @project.reload.blockers_with_other_projects.partition(&:settled?)
+      Project.where(space_id: @project.space_id).or(Project.where(id: @project.id)).order(:id).lock.load
+      next if @project.reload.space_id == space.id
+
+      settled, standing = @project.blockers_with_other_projects.partition(&:settled?)
       next in_the_way(standing) if standing.any?
       next t("project_spaces.name_taken", name: @project.name, space: space.name) unless @project.update(space:)
 
