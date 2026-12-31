@@ -17,8 +17,7 @@ Rails.application.routes.draw do
     resource :week, only: :update
     resource :pause, only: %i[create destroy]
     resource :archive, only: %i[create destroy], controller: "project_archives"
-    resource :mark, only: %i[show update], controller: "project_marks"
-    resource :logo, only: %i[update destroy], controller: "project_logos"
+    resource :mark, only: :show, controller: "project_marks"
     resources :stories, only: :create
     # A story's page is found by the number it shows in its project (ADR 0006); its changes keep the id.
     get "stories/:number", to: "stories#show", as: :story_page

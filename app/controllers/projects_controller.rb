@@ -26,12 +26,13 @@ class ProjectsController < ApplicationController
   end
 
   def update
-    written = params.expect(project: %i[name starting_velocity language confidential repository_lines repositories_shown])
+    written = params.expect(project: %i[name starting_velocity language confidential repository_lines repositories_shown mark_letters mark_color logo remove_logo])
     if written.key?(:repository_lines)
       @project.write_repositories(written[:repository_lines], shown: written[:repositories_shown].to_s)
     end
 
-    if @project.update(written.slice(:name, :starting_velocity, :language, :confidential))
+    @project.assign_attributes(written.slice(:name, :starting_velocity, :language, :confidential, :mark_letters, :mark_color))
+    if @project.save_with_logo(bytes_of(written[:logo]), remove: written[:remove_logo] == "1")
       redirect_to @project, status: :see_other
     else
       render :edit, status: :unprocessable_content
@@ -49,6 +50,11 @@ class ProjectsController < ApplicationController
 
   def set_project
     @project = Project.find(params[:id])
+  end
+
+  # One byte more than a logo may have is enough to refuse it, so a large file never enters memory.
+  def bytes_of(file)
+    file.read(ProjectLogo::LARGEST + 1).to_s.b if file.respond_to?(:read)
   end
 
   def project_params

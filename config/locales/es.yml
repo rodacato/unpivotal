@@ -62,11 +62,6 @@ es:
     task_gone: "Esa tarea ya no está. Así quedó la historia."
     image_gone: "Esa imagen ya no está. Así quedó la historia."
     image_missing: "Elige una imagen."
-    logo_missing: "Elige una imagen para el logo."
-    logo_too_big: "Un logo llega hasta 1 MB."
-    logo_kind: "Un logo es una imagen PNG o WebP."
-    logo_not_square: "Un logo es cuadrado: el mismo ancho que alto. Recórtalo y súbelo otra vez."
-    logo_side: "Un logo mide de 128 a 1024 px por lado."
     image_too_big: "Una imagen llega hasta 10 MB."
     image_kind: "Solo se aceptan imágenes PNG, JPEG, WebP o GIF."
     label_missing: "Escribe la etiqueta."
@@ -564,6 +559,7 @@ es:
         starting_velocity: "La velocidad inicial"
         mark_letters: "Las letras"
         mark_color: "El color"
+        logo: "El logo"
       project/repositories:
         address: "El repositorio"
       project_repository:
@@ -586,6 +582,13 @@ es:
       models:
         project:
           attributes:
+            logo:
+              empty: "está vacío. Elige otra imagen"
+              too_big: "llega hasta 1 MB"
+              unknown_kind: "es una imagen PNG o WebP"
+              not_square: "es cuadrado: el mismo ancho que alto. Recórtalo y elígelo otra vez"
+              wrong_side: "mide de 128 a 1024 px por lado"
+              choose_again: "no se guardó. Corrige lo demás y elígelo otra vez"
             mark_letters:
               too_short: "van de 2 a 4"
               too_long: "van de 2 a 4"
@@ -865,10 +868,6 @@ es:
   project_archives:
     archived: "%{name} quedó archivado. Lo restauras en Ajustes de la cuenta."
     restored: "%{name} está de vuelta."
-  project_marks:
-    saved: "Listo: letras y color guardados."
-    logo_saved: "Listo: logo guardado."
-    logo_removed: "Logo quitado. Quedan sus letras y su color."
   projects:
     selection:
       none: "Ninguna seleccionada"
@@ -954,16 +953,13 @@ es:
     labels:
       stories_with: "Historias con la etiqueta %{label}"
       empty: "Sin etiquetas todavía. Agrégalas en los detalles de una historia."
-    mark:
-      heading: "Marca"
+    edit:
+      title: "Ajustes del proyecto"
       logo: "Logo"
-      logo_help: "PNG o WebP cuadrado, de 128 a 1024 px por lado y hasta 1 MB. También lo puedes arrastrar al botón."
-      upload_logo: "Subir logo"
-      change_logo: "Cambiar logo"
-      remove_logo: "Quitar logo"
-      letters_and_color: "Letras y color"
-      letters_help: "Se usan mientras no hay logo."
-      letters: "Letras, de 2 a 4"
+      logo_help: "PNG o WebP cuadrado, de 128 a 1024 px por lado y hasta 1 MB."
+      remove_logo: "Quitar el logo"
+      letters: "Letras y color"
+      letters_help: "De 2 a 4 letras. Se usan mientras no hay logo."
       color: "Color"
       colors:
         blue: "Azul"
@@ -974,9 +970,6 @@ es:
         olive: "Olivo"
         slate: "Pizarra"
         black: "Negro"
-      save: "Guardar letras y color"
-    edit:
-      title: "Ajustes del proyecto"
       name: "Nombre"
       starting_velocity: "Velocidad inicial"
       velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar la primera iteración que cuente."

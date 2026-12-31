@@ -19,16 +19,13 @@ RSpec.describe "The mark of a project", type: :request do
     Rack::Test::UploadedFile.new(path, type, true, original_filename: name)
   end
 
-  def send_logo(file)
+  # Everything of the settings is one form, saved with one button.
+  def save(**fields)
     get edit_project_path(cafe)
-    form = page.at_css("form[action='#{project_logo_path(cafe)}']:has(input[type=file])")
-    submit(form, form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }.merge({ "logo" => file }.compact))
+    submit(page.at_css("form.stacked-form"), { _method: "patch", project: { name: "Cafetería Nube", **fields } })
   end
 
-  def save_mark(**fields)
-    get edit_project_path(cafe)
-    submit(page.at_css("form[action='#{project_mark_path(cafe)}']"), { _method: "patch", project: fields })
-  end
+  def problem = page.at_css("[role=alert]")&.text.to_s
 
   let(:logo) { TestImages.png(128) }
 
@@ -44,23 +41,23 @@ RSpec.describe "The mark of a project", type: :request do
   end
 
   it "takes the letters and the color that the owner writes" do
-    save_mark(mark_letters: "nub", mark_color: "magenta")
+    save(mark_letters: "nub", mark_color: "magenta")
 
-    expect(notice).to include("letras y color guardados")
     expect(switcher_mark.text).to eq("NUB")
     expect(switcher_mark.at_css("rect")["fill"]).to eq(ProjectMark::COLORS["magenta"])
+    get edit_project_path(cafe)
     expect(page.at_css("input[name='project[mark_color]'][checked]")["value"]).to eq("magenta")
   end
 
   it "goes back to the letters of the name when the field is left empty" do
-    save_mark(mark_letters: "nub", mark_color: "magenta")
-    save_mark(mark_letters: "", mark_color: "magenta")
+    save(mark_letters: "nub", mark_color: "magenta")
+    save(mark_letters: "", mark_color: "magenta")
 
     expect(switcher_mark.text).to eq("CN")
   end
 
   it "refuses one letter or a color that is not in the list, and says why" do
-    save_mark(mark_letters: "n", mark_color: "red")
+    save(mark_letters: "n", mark_color: "red")
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(page.at_css("[role=alert]").text).to include("Las letras van de 2 a 4.", "El color no existe.")
@@ -68,9 +65,8 @@ RSpec.describe "The mark of a project", type: :request do
   end
 
   it "is its logo once the owner uploads one, everywhere its letters were and in the tab of the browser" do
-    send_logo(upload("nube.png", logo))
+    save(logo: upload("nube.png", logo))
 
-    expect(notice).to include("logo guardado")
     expect(switcher_mark["src"]).to eq(favicon)
     get favicon
     expect(response.body.b).to eq(logo)
@@ -79,10 +75,10 @@ RSpec.describe "The mark of a project", type: :request do
   end
 
   it "changes its address with the logo, so no browser shows the one before" do
-    send_logo(upload("nube.png", logo))
+    save(logo: upload("nube.png", logo))
     before = favicon
     webp = "RIFF\0\0\0\0WEBPVP8X\0\0\0\0\0\0\0\0\xFF\0\0\xFF\0\0".b
-    send_logo(upload("nube.webp", webp, "image/webp"))
+    save(logo: upload("nube.webp", webp, "image/webp"))
 
     expect(favicon).not_to eq(before)
     expect(ProjectLogo.sole).to have_attributes(content_type: "image/webp", data: webp)
@@ -94,7 +90,7 @@ RSpec.describe "The mark of a project", type: :request do
     get of_letters
     expect(response.headers["Cache-Control"]).to include("max-age=604800", "private")
 
-    send_logo(upload("nube.png", logo))
+    save(logo: upload("nube.png", logo))
     of_logo = favicon
     get of_letters
     expect(response.headers["Cache-Control"]).to include("no-store")
@@ -102,47 +98,61 @@ RSpec.describe "The mark of a project", type: :request do
     expect(response.headers["Cache-Control"]).to include("max-age=604800", "private")
   end
 
-  it "leaves what is written in the rest of the settings when its own forms draw the page again" do
-    get edit_project_path(cafe)
-
-    fields = page.css("form.stacked-form, form.mark-part").css("input:not([type=submit]), select, textarea").reject { |field| %w[_method authenticity_token].include?(field["name"]) }
-    unmarked = fields.reject { |field| field.key?("data-keeps-draft") }.reject { |field| field["name"] == "project[confidential]" && field["type"] == "hidden" }
-    expect(fields.map { |field| field["name"] }).to include("project[name]", "project[repository_lines]", "project[repositories_shown]", "project[mark_letters]")
-    expect(unmarked.map { |field| field["name"] }).to be_empty
-  end
-
   it "goes back to its letters when the logo is removed, and keeps nothing of it" do
-    send_logo(upload("nube.png", logo))
-    press("Quitar logo")
+    save(logo: upload("nube.png", logo))
+    save(remove_logo: "1")
 
     expect(switcher_mark.text).to eq("CN")
     expect(ProjectLogo.count).to eq(0)
   end
 
-  it "refuses what is not a PNG or a WebP by its bytes, what is over 1 MB and an empty form, and keeps the logo that was there" do
-    send_logo(upload("nube.png", logo))
+  it "refuses what is not a PNG or a WebP by its bytes, what is over 1 MB and an empty file, and keeps the logo that was there" do
+    save(logo: upload("nube.png", logo))
     { upload("dibujo.png", TestImages::SVG) => "PNG o WebP", upload("foto.png", TestImages::JPEG) => "PNG o WebP",
-      upload("grande.png", logo + ("\0" * ProjectLogo::LARGEST)) => "hasta 1 MB", nil => "Elige una imagen" }.each do |file, reason|
-      send_logo(file)
-      expect(notice).to include(reason)
+      upload("grande.png", logo + ("\0" * ProjectLogo::LARGEST)) => "hasta 1 MB", upload("vacio.png", "") => "está vacío" }.each do |file, reason|
+      save(logo: file)
+      expect(problem).to include(reason)
     end
 
     expect(ProjectLogo.sole.data).to eq(logo)
   end
 
+  it "saves nothing of the settings when its logo is refused, and keeps what was written on the page" do
+    save(name: "Nube", mark_letters: "nub", logo: upload("ancho.png", TestImages.png(256, 128)))
+
+    expect(page.at_css("#project_name")["value"]).to eq("Nube")
+    expect(page.at_css("#project_mark_letters")["value"]).to eq("nub")
+    expect(cafe.reload).to have_attributes(name: "Cafetería Nube", mark_letters: nil, logo_version: nil)
+  end
+
+  it "says that a good logo has to be chosen again when something else was refused" do
+    save(name: "", logo: upload("nube.png", logo))
+
+    expect(problem).to include("El logo no se guardó")
+    expect(ProjectLogo.count).to eq(0)
+  end
+
+  it "keeps the logo when the settings are saved without choosing another" do
+    save(logo: upload("nube.png", logo))
+    save(starting_velocity: 7)
+
+    expect(cafe.reload.starting_velocity).to eq(7)
+    expect(ProjectLogo.sole.data).to eq(logo)
+  end
+
   it "refuses a logo that is not square, or whose side is not from 128 to 1024 px, and takes both ends" do
     { [ 256, 128 ] => "es cuadrado", [ 127 ] => "de 128 a 1024 px", [ 1025 ] => "de 128 a 1024 px" }.each do |sides, reason|
-      send_logo(upload("nube.png", TestImages.png(*sides)))
-      expect(notice).to include(reason)
+      save(logo: upload("nube.png", TestImages.png(*sides)))
+      expect(problem).to include(reason)
     end
     expect(ProjectLogo.count).to eq(0)
 
-    [ 128, 1024 ].each { |side| send_logo(upload("nube.png", TestImages.png(side))) }
+    [ 128, 1024 ].each { |side| save(logo: upload("nube.png", TestImages.png(side))) }
     expect(ProjectLogo.sole.data).to eq(TestImages.png(1024))
   end
 
   it "has a drawing of its letters for the tab of the browser, with two of them at most" do
-    save_mark(mark_letters: "nube", mark_color: "blue")
+    save(mark_letters: "nube", mark_color: "blue")
     get favicon
 
     expect(response.media_type).to eq("image/svg+xml")

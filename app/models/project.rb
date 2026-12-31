@@ -39,11 +39,23 @@ class Project < ApplicationRecord
   def letters = mark_letters || ProjectMark.letters_from(name_was || name).presence || "?"
   def color = ProjectMark::COLORS.key?(mark_color) ? mark_color : ProjectMark.color_for(id)
 
+  # Saves the settings with the logo that came with them, or none of it. data is nil when no file was chosen.
+  def save_with_logo(data, remove: false)
+    if data
+      validate
+      # A file is not sent back to the page, so one that was good has to be chosen again.
+      problem = ProjectLogo.problem_with(data) || (:choose_again if errors.any?)
+      return errors.add(:logo, problem) && false if problem
+    end
+
+    transaction { save && (data ? put_logo(data) : !remove || remove_logo) }
+  end
+
   def put_logo(data)
     with_lock do
       ProjectLogo.where(project_id: id).delete_all
       ProjectLogo.create!(project: self, content_type: ProjectLogo.kind_of(data), byte_size: data.bytesize, data:)
-      update!(logo_version: Digest::SHA256.hexdigest(data).first(12))
+      update!(logo_version: ProjectLogo.version_of(data))
     end
   end
 

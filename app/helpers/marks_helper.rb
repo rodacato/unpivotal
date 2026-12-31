@@ -35,8 +35,8 @@ module MarksHelper
     link_to marked_name(project), project, class: "row-project", title: project.name
   end
 
-  def project_mark_address(project) = project_mark_path(project, v: mark_version(project))
+  def project_mark_address(project) = project_mark_path(project, v: project.logo_version || letters_version(project))
 
-  # It changes with anything that the mark draws.
-  def mark_version(project) = project.logo_version || "#{project.letters}-#{project.color}"
+  # It changes with anything that the letters draw.
+  def letters_version(project) = "#{project.letters}-#{project.color}"
 end
