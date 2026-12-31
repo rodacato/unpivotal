@@ -1283,6 +1283,7 @@ en:
       text: 'Updated: %{at} · by %{by}'
       owner: you
       import: the import
+      project_move: the change of space
     finish_pending:
       title:
         one: One task is still unfinished

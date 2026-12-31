@@ -41,7 +41,7 @@ also sets the language of what the app answers to agents. Status and panel names
 | **Event** | A fact about a story that already happened. |
 | **Agent** | A program that works for the owner and keeps the board: Claude, Codex, agy. Each one has its name, its tool and, if the owner wants, a role. |
 | **Lesson** | A note that keeps a mistake from happening again in its project. The interface says "Aprendizaje". |
-| **Progress** | A state change, a finished task, a saved note, or a blocker added or removed. The owner's and the agents' count alike. Creating, estimating, ordering, labelling and importing are not progress. |
+| **Progress** | A state change, a finished task, a saved note, or a blocker added or removed. The owner's and the agents' count alike. Creating, estimating, ordering, labelling and importing are not progress, nor is a blocker that ends because its project changed space. |
 
 ## Rules
 
@@ -75,7 +75,8 @@ also sets the language of what the app answers to agents. Status and panel names
     history. Everything told by space, past summaries included, then counts it in the new one. It is refused, naming why, while an open
     story of it waits for one of another project or the other way around, or when the new space has a project with its name. A
     story blocker between them that is paused because one of the two is accepted or archived ends. Tokens of the space it leaves stop
-    seeing it and those of the new one start, which its settings say before. Only the owner moves one, on the screen.
+    seeing it and those of the new one start, which its settings say before. An old number leads to its story from the project it left and
+    from a search of all spaces, but not from a search of the space it left. Only the owner moves one, on the screen.
 
 ### Plan
 11. Velocity is the mean of the closed iterations that count, the last three at most, rounded down, at least 1. Until

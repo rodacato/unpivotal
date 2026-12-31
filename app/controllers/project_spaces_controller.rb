@@ -27,7 +27,7 @@ class ProjectSpacesController < ApplicationController
       next in_the_way(standing) if standing.any?
       next t("project_spaces.name_taken", name: @project.name, space: space.name) unless @project.update(space:)
 
-      settled.each { |blocker| Stories::UseCases::Unblock.new.call(blocker.id, actor: Current.actor) }
+      settled.each { |blocker| Stories::UseCases::Unblock.new.call(blocker.id, actor: Actor::PROJECT_MOVE) }
       nil
     end
   end

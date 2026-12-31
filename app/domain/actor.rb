@@ -1,4 +1,4 @@
-# Who does something, as the history names them. The owner and the import have only an id. An agent also says what it was
+# Who does something, as the history names them. The owner, the import and a project that changes space have only an id. An agent also says what it was
 # that day: its name, its tool, its role and the model that it declares. order is the words with which the owner asked it for
 # what it does, when only the owner decides that.
 Actor = Data.define(:id, :name, :tool, :role, :model, :order) do
@@ -33,4 +33,5 @@ end
 Actor::AGENT = "agent:"
 Actor::OWNER = Actor.new(id: "owner")
 Actor::IMPORT = Actor.new(id: "import")
-Actor::UNCOUNTED = [ Actor::IMPORT.id ].freeze
+Actor::PROJECT_MOVE = Actor.new(id: "project_move")
+Actor::UNCOUNTED = [ Actor::IMPORT.id, Actor::PROJECT_MOVE.id ].freeze
