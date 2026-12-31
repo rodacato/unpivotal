@@ -6,7 +6,7 @@ import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { textFor } from "texts"
 import { stopForDraft, stopForWriting, rememberSent } from "drafts"
-import { failSave, retrying, unsentText, unsavedSettings, leaveAnyway } from "failed_saves"
+import { failSave, retrying, unsentText, changedSettings, unsavedSettings, settle, unsettle, leaveAnyway } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
 import { visitOf, endVisit } from "visits"
 
@@ -151,24 +151,32 @@ let sending = 0
 // The search of the project menu sends nothing that was written, so leaving while it runs still asks.
 const counts = (event) => event.detail.formSubmission.formElement.id !== "finder"
 
+// Its button goes to the page with all that was found, and that one does leave.
+const onlyLooks = (form, submitter) => form.id === "finder" && submitter?.dataset.turboFrame !== "_top"
+const looks = ({ detail: { formSubmission } }) => onlyLooks(formSubmission.formElement, formSubmission.submitter)
+
 document.addEventListener("turbo:submit-start", (event) => {
   event.target.lastSubmitter = event.detail.formSubmission.submitter
   retrying(event.target)
   rememberSent(event.target)
   if (counts(event)) sending += 1
-  if (counts(event)) answered = true
+  if (!looks(event)) settle()
+  // An answer that refuses it draws the form as it was sent, so nothing can be written in it meanwhile.
+  if (event.target.matches("[data-asks-first]")) event.target.inert = true
 })
 
 document.addEventListener("turbo:submit-end", (event) => {
   if (counts(event)) sending = Math.max(0, sending - 1)
-  if (event.detail.success === false) answered = false
+  if (event.target.matches("[data-asks-first]")) event.target.inert = false
+  // A form that a later one cut off says nothing about what that one settled.
+  if (!looks(event) && sending === 0 && event.detail.success !== true) unsettle()
 })
 
-// A form was sent, so its changes are saved or the owner chose to lose them. Turbo ends the sending before it visits the page of
-// the answer, and that visit must not ask again. Without that page, what is written is still there and asks as before.
-let answered = false
-document.addEventListener("turbo:render", () => { answered = false })
-window.addEventListener("turbo:before-fetch-response", (event) => { if (event.defaultPrevented) answered = false })
+// Turbo ends the sending before it visits the page of the answer, and that visit must not ask again. Once it is drawn, or
+// when it never comes, what is on the page asks as before.
+document.addEventListener("turbo:render", unsettle)
+document.addEventListener("unpivotal:visit-ended", unsettle)
+window.addEventListener("turbo:before-fetch-response", (event) => { if (event.defaultPrevented) unsettle() })
 
 // Without a connection a form is not sent; when the server fails, its page would replace the text. Both keep it.
 document.addEventListener("turbo:fetch-request-error", (event) => {
@@ -201,29 +209,28 @@ function stayHere(event) {
 // A text that was not sent is never left behind without asking, whether the browser closes or a link goes elsewhere.
 // Back and Forward are the exception: Turbo restores those pages without an event that can stop them.
 window.addEventListener("beforeunload", (event) => {
-  if (unsentText() || unsavedSettings()) event.preventDefault()
+  if (unsentText() || unsavedSettings() || (sending > 0 && changedSettings())) event.preventDefault()
 })
 
 document.addEventListener("turbo:before-visit", (event) => {
-  if (sending === 0 && (unsentText() || (!answered && unsavedSettings())) && !leaveAnyway()) event.preventDefault()
+  if (!(sending === 0 && unsentText()) && !unsavedSettings()) return
+  if (leaveAnyway()) return settle()
+
+  event.preventDefault()
+  unsettle()
 })
 
 // Any other form on the page of some settings draws that page again, or leaves it, as restoring a story or pausing the project
-// do. The project menu only looks for what is written in it, unless its button goes to the page with all that was found.
+// do.
 document.addEventListener("submit", (event) => {
   const { target, submitter } = event
-  if (target.matches("[data-asks-first]") || (target.id === "finder" && submitter?.dataset.turboFrame !== "_top")) return
+  if (target.matches("[data-asks-first]") || onlyLooks(target, submitter)) return
 
   if (unsavedSettings() && !leaveAnyway()) event.preventDefault()
 }, true)
 
-// Cancelar is already the answer. In another tab it leaves nothing.
-document.addEventListener("click", (event) => {
-  const link = event.target.closest?.("a[data-discards]")
-  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-
-  delete link.closest("form").dataset.asksFirst
-}, true)
+// Cancelar is already the answer. Turbo says this only for a link that it follows here, and not in another tab.
+document.addEventListener("turbo:click", ({ target }) => { if (target.matches("[data-discards]")) settle() })
 
 // What is too large never reaches a page that could explain it. What was written stays.
 document.addEventListener("turbo:before-fetch-response", (event) => {
