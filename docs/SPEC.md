@@ -129,7 +129,8 @@ also sets the language of what the app answers to agents. Status and panel names
 25. A description saves on its own and says so; a note is saved with its button. A failed save keeps the text on the page and offers a retry. If
     that field changed in another window, it says so and overwrites nothing. The same holds for tasks, a new story and every
     other form with text, without a connection or when the server fails. The text is kept nowhere but the page, and
-    leaving it with text not sent asks first, except with the browser's Back and Forward.
+    leaving it with text not sent asks first, except with the browser's Back and Forward. The settings of a project ask as soon as
+    any of their fields is changed and not saved, also before an action of the same page, such as restoring a story.
     When an agent replaces a title or a description, the one that was there is kept, and the history shows it whole with a
     button that brings it back. Only the owner restores, on the screen, and what a restore replaces is kept too. Edits that
     the history tells as one keep the text from before the first. What the owner writes over is not kept.

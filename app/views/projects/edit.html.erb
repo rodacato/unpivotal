@@ -5,7 +5,7 @@
 <main class="page">
   <section class="panel form-panel form-wide" aria-labelledby="settings">
     <div class="panel-head"><h1 class="panel-title" id="settings"><%= t(".title") %></h1></div>
-    <%= form_with model: @project, class: "stacked-form" do |form| %>
+    <%= form_with model: @project, class: "stacked-form", data: { asks_first: true, refused: (true if @project.errors.any?) } do |form| %>
       <%= render "projects/errors", project: @project %>
       <div class="form-row">
         <%= form.label :name, t(".name") %>
@@ -66,7 +66,7 @@
         <p class="help" id="confidential-help"><%= t(".confidential_help") %></p>
       </div>
       <div class="form-buttons">
-        <%= link_to t(".cancel"), @project, class: "button button-outline" %>
+        <%= link_to t(".cancel"), @project, class: "button button-outline", data: { discards: true } %>
         <%= form.submit t(".save"), class: "button" %>
       </div>
     <% end %>

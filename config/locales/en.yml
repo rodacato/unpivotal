@@ -230,7 +230,7 @@ en:
   browser:
     failed_save: Couldn't save. Your text is still here.
     not_done: 'Couldn''t do it: no connection, or the server failed. Try again.'
-    leaving: You have unsaved text. Leave anyway and lose it?
+    leaving: You have unsaved changes. Go on anyway and lose them?
     retry: Retry
     close_notice: Close notice
     saving: Saving…

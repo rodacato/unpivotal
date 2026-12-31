@@ -42,6 +42,22 @@ export function unsentText() {
     .some((form) => [...form.querySelectorAll(TEXT)].some((field) => field.value.trim() && field.value !== field.defaultValue))
 }
 
+// A form of settings is saved whole and with its button, so any field that was changed is lost if the page goes, not only a
+// text. data-refused says that what it shows came back without being saved.
+export function unsavedSettings() {
+  return [...document.querySelectorAll("form[data-asks-first]")]
+    .some((form) => "refused" in form.dataset || [...form.elements].some(changed))
+}
+
+function changed(field) {
+  if (field.type === "hidden") return false
+  if (field.type === "file") return field.files.length > 0
+  if (field.matches("[type=checkbox], [type=radio]")) return field.checked !== field.defaultChecked
+  if (field.matches("select")) return [...field.options].some((option) => option.selected !== option.defaultSelected)
+
+  return field.matches("input, textarea") && field.value !== field.defaultValue
+}
+
 export function leaveAnyway() {
   return window.confirm(textFor("leaving"))
 }
