@@ -59,8 +59,8 @@ gem "dry-validation", "~> 1.11"
 gem "omniauth-github", "~> 2.0"
 # OmniAuth does not read the token that Rails puts in its forms
 gem "omniauth-rails_csrf_protection", "~> 2.0"
-# Below this version it can send its token to another server (CVE-2026-54603), and Bundler chose one
-gem "oauth2", ">= 2.0.22", require: false
+# Below this version it can send its token to another server (CVE-2026-54603, GHSA-h4fh-g8xf-8255), and Bundler chose one
+gem "oauth2", ">= 2.1.0", require: false
 
 # Speaks the Model Context Protocol, which is how agents use the app. It changes version several times a year [docs/adr/0005]
 gem "mcp", "~> 1.14"
