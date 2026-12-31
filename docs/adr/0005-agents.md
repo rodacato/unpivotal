@@ -28,6 +28,9 @@ Only a token of the whole board writes a repository, because a repository is uni
 tell that a project outside has it. The scope belongs to the token and not to the agent, so `claude` can have the whole board on the
 owner's computer and one project in a devcontainer. To widen it, the owner revokes the token and creates another.
 
+Amended on 2026-12-31: a project can change space, and only the owner moves it. The scope of a token of a space does not change, but
+what is in that space does: the tokens of the space it leaves stop reaching it, and those of the new one start.
+
 **3. An agent is a member of the team.** It has a handle that never changes and is never used again, a name, a tool and, if the owner wants,
 a role: implementation or review. Claude that writes and Claude that reviews are two members. It is turned off and never
 deleted. A role is a label that gives no permission.

@@ -15,6 +15,11 @@ class Blocker < ApplicationRecord
     not_ended.where.not(blocking_story_id: nil).joins(story: :project).where(projects: { space_id: }).pluck(:story_id, :blocking_story_id)
   end
 
+  # The story that waits or the one it waits for is done or put away, so nothing waits today.
+  def settled?
+    [ story, blocking_story ].compact.any? { |story| story.state == "accepted" || story.archived_at }
+  end
+
   def paused?
     !blocking_story.nil? && (blocking_story.state == "accepted" || !blocking_story.archived_at.nil? || blocking_story.project.archived?)
   end

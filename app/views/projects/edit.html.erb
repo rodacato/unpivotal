@@ -82,6 +82,29 @@
         <% end %>
       </section>
     <% end %>
+    <section class="form-section" aria-labelledby="space">
+      <h2 class="form-heading" id="space"><%= t(".space") %></h2>
+      <p><%= t(".in_space_html", space: @project.space.name) %></p>
+      <% others = Space.where.not(id: @project.space_id).order(:name).to_a %>
+      <% if others.empty? %>
+        <p class="help"><%= t(".no_other_space") %></p>
+      <% else %>
+        <p class="help" id="space-help"><%= t(".move_help") %></p>
+        <% if (losing = tokens_of_space(@project.space)) %>
+          <p><%= t(".stop_seeing", tokens: losing) %></p>
+        <% end %>
+        <% others.each do |space| %>
+          <% if (gaining = tokens_of_space(space)) %>
+            <p><%= t(".start_seeing", space: space.name, tokens: gaining) %></p>
+          <% end %>
+        <% end %>
+        <%= form_with url: project_space_path(@project), method: :patch, class: "space-form" do |form| %>
+          <%= form.select :space_id, others.map { |space| [ space.name, space.id ] }, { include_blank: t("projects.new.choose_one") },
+                required: true, class: "field", "aria-label": t(".new_space"), "aria-describedby": "space-help" %>
+          <%= form.submit t(".move_project"), class: "button button-outline" %>
+        <% end %>
+      <% end %>
+    </section>
     <section class="form-section" aria-labelledby="export">
       <h2 class="form-heading" id="export"><%= t(".export") %></h2>
       <p><%= t(".exported_with") %> <strong><%= @project.space.name %></strong>.</p>

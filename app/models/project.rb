@@ -92,6 +92,14 @@ class Project < ApplicationRecord
 
   def archived? = !archived_at.nil?
 
+  # Those that have not ended and tie one of its stories to one of another project, whichever of the two waits.
+  def blockers_with_other_projects
+    own = Story.where(project_id: id).select(:id)
+    Blocker.where(story_id: own).where.not(blocking_story_id: own)
+           .or(Blocker.where(blocking_story_id: own).where.not(story_id: own))
+           .not_ended.includes(story: :project, blocking_story: :project).order(:id)
+  end
+
   # It is paused while it is archived, so those weeks do not lower its velocity once it is back.
   def archive
     with_lock do

@@ -59,7 +59,7 @@ module Journal
 
       def progress
         events = Event.where(kind: Domain::Progress::KINDS).where.not(actor: Actor::UNCOUNTED)
-        @space ? events.where(space_id: @space.id) : events
+        @space ? events.where(story_id: stories.select(:id)) : events
       end
 
       def stories

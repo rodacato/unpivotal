@@ -215,6 +215,7 @@ module StoriesHelper
   # The project it went to, and the number it had in the one it left, by the names they have now.
   def project_change(event)
     names = Project.where(id: event.data["project"].values).pluck(:id, :name).to_h
+    names.default = t("history.purged_project")
     { project: names[event.data.dig("project", "after")], was: "#{names[event.data.dig("project", "before")]} ##{event.data.dig("number", "before")}" }
   end
 

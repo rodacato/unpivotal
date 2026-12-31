@@ -497,7 +497,7 @@ en:
       choose_another: Choose another file
       name: Project name
       space: Space
-      space_help: One that already exists, or the name of a new one. A project never changes space.
+      space_help: One that already exists, or the name of a new one. You can change it later in Project settings.
       starting_velocity: Starting velocity
       velocity_help: How many points you think you'll get accepted per week. The velocity uses it until the first iteration that counts closes.
       cancel: Cancel
@@ -505,6 +505,7 @@ en:
         one: Import %{count} story
         other: Import %{count} stories
   history:
+    purged_project: a purged project
     created:
       icebox: Created in the Icebox
       current: Created in Current
@@ -937,6 +938,14 @@ en:
       go_home: unpivotal, go to My work
       my_work: My work
       new_story: New story
+  project_spaces:
+    moved: "%{name} is now in %{space}, with all its history."
+    name_taken: "%{space} already has a project called %{name}. Rename one of them and move it again."
+    blocked: "It wasn't moved: it has blockers with other projects, and a blocker doesn't cross spaces. Remove them first: %{list}."
+    waits: "%{story} waits for %{blocking}"
+    more:
+      one: 1 more
+      other: "%{count} more"
   project_archives:
     archived: "%{name} was archived. You can restore it in Account settings."
     restored: "%{name} is back."
@@ -1066,6 +1075,14 @@ en:
       pause_help: While paused it shows no dates, and those weeks don't lower the velocity.
       pause: Pause project
       export: Export
+      space: Space
+      in_space_html: "It's in <strong>%{space}</strong>."
+      no_other_space: To move it, first create another space in Account settings.
+      move_help: 'It goes whole: stories, numbers, epics, repositories and history. Past summaries count it in the new space.'
+      stop_seeing: "They stop seeing it, because their token is for this space: %{tokens}."
+      start_seeing: "In %{space} they start seeing it: %{tokens}."
+      new_space: New space
+      move_project: Move project
       exported_with: This project goes out in its space's file,
       go_export: Go to export
       lessons: Lessons
@@ -1093,7 +1110,7 @@ en:
       choose_one: Choose one
       or_new_space: Or create a space
       space_placeholder: Personal
-      space_help: It separates kinds of work. A project never changes space.
+      space_help: It separates kinds of work. You can change it later in Project settings.
       starting_velocity: Starting velocity
       velocity_help: How many points you expect to get accepted per week. Velocity uses it until the first iteration that counts closes.
       cancel: Cancel
