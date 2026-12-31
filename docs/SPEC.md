@@ -67,10 +67,15 @@ also sets the language of what the app answers to agents. Status and panel names
    returns its state. Type and estimate are frozen once accepted.
 8. Finish with open tasks asks once, and can go on.
 9. Stories are archived and can be restored. Purging is separate (see Privacy).
-10. A story can move to another project of the same space. Nothing ever changes space. It takes the next number of its new
+10. A story can move to another project of the same space, and never goes to another space on its own. It takes the next number of its new
     project, and its old number still leads to it. It arrives Unstarted at the top of that Icebox, with its labels by
     name and without its epic, which belongs to the project it left. An accepted or archived story stays. Only the owner
     moves one, on the screen.
+    A project can go to another space that exists, whole: its address, numbers, epics, labels, repositories, mark, velocity and
+    history. Everything told by space, past summaries included, then counts it in the new one. It is refused, naming why, while an open
+    story of it waits for one of another project or the other way around, or when the new space has a project with its name. A
+    story blocker between them that is paused because one of the two is accepted or archived ends. Tokens of the space it leaves stop
+    seeing it and those of the new one start, which its settings say before. Only the owner moves one, on the screen.
 
 ### Plan
 11. Velocity is the mean of the closed iterations that count, the last three at most, rounded down, at least 1. Until
@@ -224,7 +229,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | `owners`, `identities`, `sessions` | The only owner, with the language of the interface; the GitHub account that enters; what is open | 0 |
 | `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses, when a project was archived, the language of its agents, whether it is confidential, the letters and the color of its mark | 1 |
 | `stories`, `notes` | Project, type, number in its project, title, description, estimate, state, list, position, release date, accepted on, link to its pull request; whether a note is a lesson, and the result of a review | 1 |
-| `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
+| `events` | The space and the project where it happened, story, kind, data, actor, time. Insert only | 1 |
 | `story_aliases` | A number that a story had in a project, which still leads to it. Arrives with moving between projects (rule 10) | 2 |
 | `project_repositories` | The address of each repository of a project | 5 |
 | `agents`, `agent_tokens` | Handle, name, tool, role; the digest of each token, its computer, its scope, what it can do besides reading, and its last use | 2 |

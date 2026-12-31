@@ -425,7 +425,7 @@ es:
       choose_another: "Elegir otro archivo"
       name: "Nombre del proyecto"
       space: "Espacio"
-      space_help: "Uno que ya existe, o el nombre de uno nuevo. Un proyecto nunca cambia de espacio."
+      space_help: "Uno que ya existe, o el nombre de uno nuevo. Lo cambias después en Ajustes del proyecto."
       starting_velocity: "Velocidad inicial"
       velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar la primera iteración que cuente."
       cancel: "Cancelar"
@@ -433,6 +433,7 @@ es:
         one: "Importar %{count} historia"
         other: "Importar %{count} historias"
   history:
+    purged_project: "un proyecto purgado"
     created:
       icebox: "Creada en el Icebox"
       current: "Creada en Current"
@@ -865,6 +866,12 @@ es:
       go_home: "unpivotal, ir a Mi trabajo"
       my_work: "Mi trabajo"
       new_story: "Nueva historia"
+  project_spaces:
+    moved: "%{name} ahora está en %{space}, con toda su historia."
+    name_taken: "%{space} ya tiene un proyecto que se llama %{name}. Cambia el nombre de uno de los dos y muévelo otra vez."
+    blocked: "No se movió: hay bloqueos con otros proyectos, y un bloqueo no cruza espacios. Quítalos primero: %{list}."
+    waits: "%{story} espera a %{blocking}"
+    more: { one: "1 más", other: "%{count} más" }
   project_archives:
     archived: "%{name} quedó archivado. Lo restauras en Ajustes de la cuenta."
     restored: "%{name} está de vuelta."
@@ -992,6 +999,14 @@ es:
       pause_help: "En pausa no muestra fechas, y esas semanas no bajan la velocidad."
       pause: "Pausar proyecto"
       export: "Exportar"
+      space: "Espacio"
+      in_space_html: "Está en <strong>%{space}</strong>."
+      no_other_space: "Para moverlo, crea antes otro espacio en Ajustes de la cuenta."
+      move_help: "Se va completo: historias, números, epics, repositorios e historial. Los resúmenes pasados lo cuentan en el espacio nuevo."
+      stop_seeing: "Dejan de verlo, porque su token es de este espacio: %{tokens}."
+      start_seeing: "En %{space} empiezan a verlo: %{tokens}."
+      new_space: "Espacio nuevo"
+      move_project: "Mover proyecto"
       exported_with: "Este proyecto sale en el archivo de su espacio,"
       go_export: "Ir a exportar"
       lessons: "Aprendizajes"
@@ -1019,7 +1034,7 @@ es:
       choose_one: "Elige uno"
       or_new_space: "O crea un espacio"
       space_placeholder: "Personal"
-      space_help: "Separa tipos de trabajo. Un proyecto nunca cambia de espacio."
+      space_help: "Separa tipos de trabajo. Lo cambias después en Ajustes del proyecto."
       starting_velocity: "Velocidad inicial"
       velocity_help: "Cuántos puntos crees aceptar por semana. La velocidad la usa hasta cerrar la primera iteración que cuente."
       cancel: "Cancelar"

@@ -42,6 +42,12 @@ module AgentsHelper
     )
   end
 
+  # The live tokens of one space, as "Claude (MacBook)", which see a project only while it is there. Nil when there are none.
+  def tokens_of_space(space)
+    tokens = AgentToken.live.where(space:).includes(:agent).order(:id)
+    tokens.map { |token| "#{token.agent.name} (#{token.computer})" }.to_sentence.presence
+  end
+
   # What a new token can do, marked: work stories, as an agent does. A refused one keeps what was chosen.
   def can_marked?(token, can) = token ? token.can.include?(can) : can == "work"
 

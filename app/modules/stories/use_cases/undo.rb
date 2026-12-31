@@ -4,9 +4,9 @@ module Stories
       def call(event_id, actor:)
         now = clock.now
         event = store.event(event_id)
-        rule = lambda do |story, lists, *|
+        rule = lambda do |story, lists, from = nil, to = nil|
           last = store.last_event(event.story_id, kinds: [ *Domain::Rules::UNDOABLE, "undone" ])
-          Domain::Rules.undo(story, event:, last:, lists:, actor:, today: now.to_date)
+          Domain::Rules.undo(story, event:, last:, lists:, actor:, today: now.to_date, from:, to:)
         end
         answer(changing(event, actor:, now:, &rule))
       end

@@ -34,7 +34,8 @@ CREATE FUNCTION public.refuse_to_rewrite_history() RETURNS trigger
 BEGIN
   IF TG_OP = 'DELETE' THEN
     IF OLD.story_id::text = current_setting('unpivotal.purged_story', true)
-      OR OLD.space_id::text = current_setting('unpivotal.purged_space', true) THEN
+      OR EXISTS (SELECT FROM public.stories JOIN public.projects ON projects.id = stories.project_id
+        WHERE stories.id = OLD.story_id AND projects.space_id::text = current_setting('unpivotal.purged_space', true)) THEN
       RETURN OLD;
     END IF;
   END IF;
@@ -1470,14 +1471,6 @@ CREATE TRIGGER events_are_never_truncated BEFORE TRUNCATE ON public.events FOR E
 
 
 --
--- Name: events fk_rails_0434b48643; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.events
-    ADD CONSTRAINT fk_rails_0434b48643 FOREIGN KEY (project_id) REFERENCES public.projects(id);
-
-
---
 -- Name: replaced_texts fk_rails_0d72657fdc; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1499,14 +1492,6 @@ ALTER TABLE ONLY public.images
 
 ALTER TABLE ONLY public.epics
     ADD CONSTRAINT fk_rails_59316ce116 FOREIGN KEY (project_id) REFERENCES public.projects(id);
-
-
---
--- Name: events fk_rails_5c31824779; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.events
-    ADD CONSTRAINT fk_rails_5c31824779 FOREIGN KEY (space_id) REFERENCES public.spaces(id);
 
 
 --
@@ -1692,6 +1677,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261231120000'),
 ('20261231000000'),
 ('20261226000000'),
 ('20261225000000'),

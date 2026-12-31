@@ -53,6 +53,10 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   **Restaurar** to bring it back. It covers what agents write from this version on. The export holds these texts and a
   purge deletes them. The deploy runs a migration that adds their table.
 
+- A project can go to another space, from **Espacio** in its settings, with all its history. Past summaries count it in the
+  new space. It is refused while a blocker ties it to another project or when the new space has one with its name, and
+  the settings say which agents stop or start seeing it. The deploy runs a migration that lets the history keep the space where each thing happened.
+
 ### Changed
 
 - `deliver` takes a list, `stories`, in place of `story`, so an agent delivers everything that a deploy shipped in one
