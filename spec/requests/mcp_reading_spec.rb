@@ -146,6 +146,16 @@ RSpec.describe "What an agent reads", type: :request do
     expect(said_an_error?).to be(true)
   end
 
+  it "finds a label only by its whole name, whatever its capitals, also with a token that only reads" do
+    labelled = add_story(cafe, "Pagar con tarjeta")
+    run(:AddLabel, labelled.id, text: "Necesita Diseño").value!
+    reader = token_of(create_agent(handle: "panel", name: "Panel"), can: [])
+    found = ->(text) { titles_in(use("search", token: reader, text:, project: cafe.name)[:stories]) }
+
+    expect(found.call('label:"NECESITA diseño"')).to eq([ labelled.title ])
+    expect(found.call("label:necesita")).to be_empty
+  end
+
   it "reads the epic of a story, and finds the stories of one with epic:" do
     story = add_story(cafe, "Pagar con tarjeta")
     run(:ChangeEpic, story.id, epic_id: cafe.epics.create!(name: "Pagos", position: 1).id)
