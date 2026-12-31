@@ -123,7 +123,7 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
   it "only reads with a token without boxes, and is told so" do
     reader = token_of(reviewer, computer: "Lector", can: [])
 
-    expect(tools_with(reader)).to match_array(%w[context search list_stories read_story read_image list_epics my_work])
+    expect(tools_with(reader)).to match_array(%w[context search list_stories read_story read_image list_epics my_work project_numbers])
     said = use("context", token: reader, project: cafe.name)
     expect(said[:you]).to include(can: "only read")
     expect(said[:instructions]).to include("Your token reads it, and nothing else")

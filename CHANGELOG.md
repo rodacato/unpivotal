@@ -13,6 +13,9 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - Each project has a mark beside its name and in the tab of the browser: a logo that the owner uploads in its settings, a square PNG or
   WebP of 128 to 1024 px and up to 1 MB, or 2 to 4 letters on a color, which come from its name until they are chosen. The export has the logos.
   The deploy runs a migration that adds them.
+- A token with no box marked can ask for `project_numbers`: the velocity, the points of the week, since when each delivered
+  story waits for the owner, the address and the mark of one project, with its logo. It is for a panel outside the app;
+  [docs/agents.md](docs/agents.md#a-panel-of-your-own) says how.
 - The interface can be in English: the owner chooses Español or English under Language, in the settings of the
   account. It is Spanish until then. The choice also covers the login page and what the app answers to agents, but not
   the language in which agents write, which each project keeps in its own settings.

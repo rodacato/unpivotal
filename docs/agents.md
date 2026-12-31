@@ -81,6 +81,12 @@ curl -s https://APP_HOST/mcp -H "Authorization: Bearer $UNPIVOTAL_TOKEN_PANEL" \
 The stories come as JSON inside `result.content[0].text`. A token with any box marked does not have this tool, so an
 agent that writes code or reviews has to name each project.
 
+For one project, the same token has `project_numbers`, with `{"repository":"https://github.com/you/your-repo"}` or
+`{"project":"Name"}` as its arguments. It gives the velocity, the points accepted and open this week and how many more fit, since when
+each delivered story waits for you, the address of the project, and its mark: the letters, the color and, with a logo, its
+`logo_version`. Add `"logo":true` to receive the image too, as the first part of `content`; ask for it again only when that
+version changes.
+
 ## What to expect
 
 | It does on its own | Only when you ask | Never |
