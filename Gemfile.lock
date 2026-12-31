@@ -494,7 +494,7 @@ DEPENDENCIES
   importmap-rails
   kamal
   mcp (~> 1.14)
-  oauth2 (>= 2.0.22)
+  oauth2 (>= 2.1.0)
   omniauth-github (~> 2.0)
   omniauth-rails_csrf_protection (~> 2.0)
   pg (~> 1.1)
