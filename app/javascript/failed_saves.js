@@ -14,6 +14,7 @@ export function failSave(form) {
   if (!form.querySelector(TEXT)) return sayProblem(textFor("not_done"))
 
   form.dataset.failed = ""
+  form.inert = false // what is said inside it would not be announced
   const button = form.lastSubmitter ?? form.querySelector("[type=submit]")
   if (button && !button.dataset.label) {
     button.dataset.label = labelOf(button)
@@ -73,11 +74,18 @@ export function unsavedSettings() {
   return changedSettings() && (document.querySelector(SAVING) !== null || held() !== settled)
 }
 
-// An answer that refuses the settings draws them as they were sent, so nothing is changed in them meanwhile. The part with the
-// focus keeps it, because without it the next letters would be shortcuts of the page.
-export function lockSettings(form, locked) {
-  form.querySelectorAll("input, textarea").forEach((field) => { field.readOnly = locked })
-  for (const part of form.children) part.inert = locked && !part.contains(document.activeElement)
+// An answer that refuses the settings draws them as they were sent, so nothing is changed in them meanwhile. That takes the focus
+// away, so the shortcuts of the page wait too, and it comes back unless the owner went elsewhere.
+let focused = null
+
+export function lockSettings(form) {
+  focused = form.contains(document.activeElement) ? document.activeElement : null
+  form.inert = true
+}
+
+export function unlockSettings(form) {
+  form.inert = false
+  if (document.activeElement === document.body) focused?.focus({ preventScroll: true })
 }
 
 function held() {

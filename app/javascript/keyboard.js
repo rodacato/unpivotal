@@ -1,3 +1,5 @@
+import { SAVING } from "failed_saves"
+
 // The keys of the shortcuts screen (rule 38). A key never acts while something is being written, nor with Ctrl, Cmd or Alt,
 // so the browser's own shortcuts and every field keep working. The one exception is Cmd+K, or Ctrl+K outside a Mac, which
 // opens the project menu from anywhere. On a Mac, Ctrl+K stays with the field, where it deletes to the end of the line.
@@ -32,7 +34,7 @@ document.addEventListener("keydown", (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return
   if (event.key === "Tab") return tab(event)
   if (event.key === "Escape" && dismiss(event)) return
-  if (event.target.closest?.(WRITING) || document.querySelector("dialog[open], [aria-modal=true]")) return
+  if (event.target.closest?.(WRITING) || document.querySelector(`dialog[open], [aria-modal=true], ${SAVING}`)) return
 
   const row = event.target.closest?.(".row")
   if (event.key === "Enter" && row === event.target) return act(event, () => openOrClose(row))

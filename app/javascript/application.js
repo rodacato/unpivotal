@@ -6,7 +6,7 @@ import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { textFor } from "texts"
 import { stopForDraft, stopForWriting, rememberSent } from "drafts"
-import { failSave, retrying, unsentText, unsavedSettings, settle, unsettle, lockSettings, leaveAnyway, SAVING } from "failed_saves"
+import { failSave, retrying, unsentText, unsavedSettings, settle, unsettle, lockSettings, unlockSettings, leaveAnyway } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
 import { visitOf, endVisit } from "visits"
 
@@ -161,12 +161,12 @@ document.addEventListener("turbo:submit-start", (event) => {
   rememberSent(event.target)
   if (counts(event)) sending += 1
   if (!looks(event)) settle()
-  if (event.target.matches("[data-asks-first]")) lockSettings(event.target, true)
+  if (event.target.matches("[data-asks-first]")) lockSettings(event.target)
 })
 
 document.addEventListener("turbo:submit-end", (event) => {
   if (counts(event)) sending = Math.max(0, sending - 1)
-  if (event.target.matches("[data-asks-first]")) lockSettings(event.target, false)
+  if (event.target.matches("[data-asks-first]")) unlockSettings(event.target)
   // A form that a visit or another form cut off has no success at all, and what was settled is already about that one.
   if (!looks(event) && event.detail.success === false) unsettle()
 })
@@ -178,9 +178,6 @@ document.addEventListener("unpivotal:visit-ended", unsettle)
 window.addEventListener("turbo:before-fetch-response", (event) => {
   if (event.defaultPrevented && !onlyLooks(event.target, event.target.lastSubmitter)) unsettle()
 })
-
-// The part of the settings that keeps the focus while they are saved can still be clicked, and read only stops no checkbox.
-document.addEventListener("click", (event) => { if (event.target.closest?.(SAVING)) event.preventDefault() }, true)
 
 // Without a connection a form is not sent; when the server fails, its page would replace the text. Both keep it.
 document.addEventListener("turbo:fetch-request-error", (event) => {
