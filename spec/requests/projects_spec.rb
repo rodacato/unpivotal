@@ -65,6 +65,19 @@ RSpec.describe "Spaces and projects", type: :request do
     expect(switcher.at_css("a[href='#{project_path(huerto)}']").text.squish).to eq("Huerto sin historias")
   end
 
+  # The question itself is asked by application.js, which no spec runs.
+  it "marks its settings so that leaving them with changes asks first, but for Cancelar, and also after they are refused" do
+    project = create_project
+    get edit_project_path(project)
+    form = page.at_css("form.stacked-form")
+    expect(form.key?("data-asks-first")).to be(true)
+    expect(form.key?("data-refused")).to be(false)
+    expect(form.css("a[data-discards]").map(&:text)).to eq([ "Cancelar" ])
+
+    submit(form, { _method: "patch", project: { name: "" } })
+    expect(page.at_css("form.stacked-form").key?("data-refused")).to be(true)
+  end
+
   it "remembers the panels that each project has open" do
     nube = create_project
     huerto = create_project(name: "Huerto")

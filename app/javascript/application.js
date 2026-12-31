@@ -6,7 +6,7 @@ import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { textFor } from "texts"
 import { stopForDraft, stopForWriting, rememberSent } from "drafts"
-import { failSave, retrying, unsentText, leaveAnyway } from "failed_saves"
+import { failSave, retrying, unsentText, unsavedSettings, leaveAnyway } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
 import { visitOf, endVisit } from "visits"
 
@@ -156,11 +156,19 @@ document.addEventListener("turbo:submit-start", (event) => {
   retrying(event.target)
   rememberSent(event.target)
   if (counts(event)) sending += 1
+  if (counts(event)) answered = true
 })
 
 document.addEventListener("turbo:submit-end", (event) => {
   if (counts(event)) sending = Math.max(0, sending - 1)
+  if (event.detail.success === false) answered = false
 })
+
+// A form was sent, so its changes are saved or the owner chose to lose them. Turbo ends the sending before it visits the page of
+// the answer, and that visit must not ask again. Without that page, what is written is still there and asks as before.
+let answered = false
+document.addEventListener("turbo:render", () => { answered = false })
+window.addEventListener("turbo:before-fetch-response", (event) => { if (event.defaultPrevented) answered = false })
 
 // Without a connection a form is not sent; when the server fails, its page would replace the text. Both keep it.
 document.addEventListener("turbo:fetch-request-error", (event) => {
@@ -193,12 +201,29 @@ function stayHere(event) {
 // A text that was not sent is never left behind without asking, whether the browser closes or a link goes elsewhere.
 // Back and Forward are the exception: Turbo restores those pages without an event that can stop them.
 window.addEventListener("beforeunload", (event) => {
-  if (unsentText()) event.preventDefault()
+  if (unsentText() || unsavedSettings()) event.preventDefault()
 })
 
 document.addEventListener("turbo:before-visit", (event) => {
-  if (sending === 0 && unsentText() && !leaveAnyway()) event.preventDefault()
+  if (sending === 0 && (unsentText() || (!answered && unsavedSettings())) && !leaveAnyway()) event.preventDefault()
 })
+
+// Any other form on the page of some settings draws that page again, or leaves it, as restoring a story or pausing the project
+// do. The project menu only looks for what is written in it, unless its button goes to the page with all that was found.
+document.addEventListener("submit", (event) => {
+  const { target, submitter } = event
+  if (target.matches("[data-asks-first]") || (target.id === "finder" && submitter?.dataset.turboFrame !== "_top")) return
+
+  if (unsavedSettings() && !leaveAnyway()) event.preventDefault()
+}, true)
+
+// Cancelar is already the answer. In another tab it leaves nothing.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("a[data-discards]")
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+  delete link.closest("form").dataset.asksFirst
+}, true)
 
 // What is too large never reaches a page that could explain it. What was written stays.
 document.addEventListener("turbo:before-fetch-response", (event) => {

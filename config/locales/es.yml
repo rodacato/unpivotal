@@ -158,7 +158,7 @@ es:
   browser:
     failed_save: "No se pudo guardar. Tu texto sigue aquí."
     not_done: "No se pudo hacer: no hay conexión o el servidor falló. Inténtalo de nuevo."
-    leaving: "Tienes texto sin guardar. ¿Salir de todos modos y perderlo?"
+    leaving: "Tienes cambios sin guardar. ¿Seguir de todos modos y perderlos?"
     retry: "Reintentar"
     close_notice: "Cerrar aviso"
     saving: "Guardando…"
