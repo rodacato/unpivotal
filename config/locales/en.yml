@@ -102,11 +102,6 @@ en:
     task_gone: That task is no longer there. This is how the story is now.
     image_gone: That image is no longer there. This is how the story is now.
     image_missing: Choose an image.
-    logo_missing: Choose an image for the logo.
-    logo_too_big: A logo can be up to 1 MB.
-    logo_kind: A logo is a PNG or WebP image.
-    logo_not_square: 'A logo is square: as wide as it is tall. Crop it and upload it again.'
-    logo_side: A logo is 128 to 1024 px on each side.
     image_too_big: An image can be up to 10 MB.
     image_kind: Only PNG, JPEG, WebP or GIF images are accepted.
     label_missing: Write the label.
@@ -636,6 +631,7 @@ en:
         starting_velocity: The starting velocity
         mark_letters: The letters
         mark_color: The color
+        logo: The logo
       project/repositories:
         address: The repository
       project_repository:
@@ -658,6 +654,13 @@ en:
       models:
         project:
           attributes:
+            logo:
+              empty: is empty. Choose another image
+              too_big: can be up to 1 MB
+              unknown_kind: is a PNG or WebP image
+              not_square: 'is square: as wide as it is tall. Crop it and choose it again'
+              wrong_side: is 128 to 1024 px on each side
+              choose_again: was not saved. Fix the rest and choose it again
             mark_letters:
               too_short: go from 2 to 4
               too_long: go from 2 to 4
@@ -937,10 +940,6 @@ en:
   project_archives:
     archived: "%{name} was archived. You can restore it in Account settings."
     restored: "%{name} is back."
-  project_marks:
-    saved: 'Done: letters and color saved.'
-    logo_saved: 'Done: logo saved.'
-    logo_removed: Logo removed. Its letters and color stay.
   projects:
     selection:
       none: None selected
@@ -1026,16 +1025,13 @@ en:
     labels:
       stories_with: Stories with the label %{label}
       empty: No labels yet. Add them in a story's details.
-    mark:
-      heading: Mark
+    edit:
+      title: Project settings
       logo: Logo
-      logo_help: Square PNG or WebP, 128 to 1024 px on each side and up to 1 MB. You can also drop it on the button.
-      upload_logo: Upload logo
-      change_logo: Change logo
-      remove_logo: Remove logo
-      letters_and_color: Letters and color
-      letters_help: Used while there is no logo.
-      letters: Letters, 2 to 4
+      logo_help: Square PNG or WebP, 128 to 1024 px on each side and up to 1 MB.
+      remove_logo: Remove the logo
+      letters: Letters and color
+      letters_help: 2 to 4 letters. Used while there is no logo.
       color: Color
       colors:
         blue: Blue
@@ -1046,9 +1042,6 @@ en:
         olive: Olive
         slate: Slate
         black: Black
-      save: Save letters and color
-    edit:
-      title: Project settings
       name: Name
       starting_velocity: Starting velocity
       velocity_help: How many points you expect to get accepted per week. Velocity uses it until the first iteration that counts closes.

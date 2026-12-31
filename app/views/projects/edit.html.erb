@@ -5,34 +5,64 @@
 <main class="page">
   <section class="panel form-panel form-wide" aria-labelledby="settings">
     <div class="panel-head"><h1 class="panel-title" id="settings"><%= t(".title") %></h1></div>
-    <%# The forms of the mark, below, draw this page again, and what is not saved here has to stay. %>
     <%= form_with model: @project, class: "stacked-form" do |form| %>
       <%= render "projects/errors", project: @project %>
       <div class="form-row">
         <%= form.label :name, t(".name") %>
-        <%= form.text_field :name, required: true, autocomplete: "off", maxlength: 80, class: "field", data: { keeps_draft: true } %>
+        <%= form.text_field :name, required: true, autocomplete: "off", maxlength: 80, class: "field" %>
+      </div>
+      <div class="form-row">
+        <%= form.label :logo, t(".logo") %>
+        <div class="mark-part">
+          <% if @project.logo_version %><%= project_mark @project, size: :large %><% else %><span class="mark-none" aria-hidden="true"></span><% end %>
+          <div>
+            <%= form.file_field :logo, accept: ProjectLogo::ENDINGS.keys.join(","), "aria-describedby": "logo-help" %>
+            <p class="help" id="logo-help"><%= t(".logo_help") %></p>
+            <% if @project.logo_version %>
+              <label class="choice"><%= check_box_tag "project[remove_logo]", "1", false, id: "project_remove_logo", autocomplete: "off" %> <%= t(".remove_logo") %></label>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <%= form.label :mark_letters, t(".letters") %>
+        <div class="mark-part">
+          <%= letters_mark @project, size: :large %>
+          <div>
+            <%= form.text_field :mark_letters, minlength: ProjectMark::LETTERS.min, maxlength: ProjectMark::LETTERS.max, autocomplete: "off", spellcheck: false,
+                  placeholder: ProjectMark.letters_from(@project.name), class: "field mark-letters", "aria-describedby": "letters-help" %>
+            <p class="help" id="letters-help"><%= t(".letters_help") %></p>
+            <fieldset class="mark-colors" aria-label="<%= t(".color") %>">
+              <% ProjectMark::COLORS.each do |name, code| %>
+                <label class="mark-color" title="<%= t(".colors.#{name}") %>">
+                  <%= form.radio_button :mark_color, name, checked: name == @project.color, class: "only-read", "aria-label": t(".colors.#{name}") %>
+                  <svg width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="<%= code %>"></rect></svg>
+                </label>
+              <% end %>
+            </fieldset>
+          </div>
+        </div>
       </div>
       <div class="form-row">
         <%= form.label :starting_velocity, t(".starting_velocity") %>
-        <%= form.number_field :starting_velocity, min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help", data: { keeps_draft: true } %>
+        <%= form.number_field :starting_velocity, min: 1, max: 100, required: true, class: "field field-short", "aria-describedby": "velocity-help" %>
         <p class="help" id="velocity-help"><%= t(".velocity_help") %></p>
       </div>
       <div class="form-row">
         <%= form.label :repository_lines, t(".repositories") %>
         <%# 1Password takes it for a field of its own and steals the focus while it is written. %>
         <%= form.text_area :repository_lines, rows: 3, autocomplete: "off", spellcheck: false, class: "text", placeholder: t(".repositories_placeholder"),
-              "aria-describedby": "repositories-help", data: { "1p-ignore": true, keeps_draft: true } %>
-        <%# What the page showed goes with what is written: a repository that an agent added since would be taken for one removed. %>
-        <%= form.hidden_field :repositories_shown, data: { keeps_draft: true } %>
+              "aria-describedby": "repositories-help", data: { "1p-ignore": true } %>
+        <%= form.hidden_field :repositories_shown %>
         <p class="help" id="repositories-help"><%= t(".repositories_help") %></p>
       </div>
       <div class="form-row">
         <%= form.label :language, t(".language") %>
-        <%= form.select :language, Language.codes.map { |code| [ t(".languages.#{code}"), code ] }, {}, class: "field field-short", "aria-describedby": "language-help", data: { keeps_draft: true } %>
+        <%= form.select :language, Language.codes.map { |code| [ t(".languages.#{code}"), code ] }, {}, class: "field field-short", "aria-describedby": "language-help" %>
         <p class="help" id="language-help"><%= t(".language_help") %></p>
       </div>
       <div class="form-row">
-        <label class="choice"><%= form.check_box :confidential, autocomplete: "off", "aria-describedby": "confidential-help", data: { keeps_draft: true } %> <%= t(".confidential") %></label>
+        <label class="choice"><%= form.check_box :confidential, autocomplete: "off", "aria-describedby": "confidential-help" %> <%= t(".confidential") %></label>
         <p class="help" id="confidential-help"><%= t(".confidential_help") %></p>
       </div>
       <div class="form-buttons">
@@ -40,7 +70,6 @@
         <%= form.submit t(".save"), class: "button" %>
       </div>
     <% end %>
-    <%= render "projects/mark" %>
     <% unless @project.archived? %>
       <section class="form-section" aria-labelledby="pause">
         <h2 class="form-heading" id="pause"><%= t(".pause_heading") %></h2>

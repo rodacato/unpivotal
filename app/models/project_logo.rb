@@ -12,18 +12,22 @@ class ProjectLogo < ApplicationRecord
 
   self.filter_attributes += [ :data ]
 
+  # It changes with its bytes.
+  def self.version_of(data) = Digest::SHA256.hexdigest(data).first(12)
+  def version = self.class.version_of(data)
+
   # What is wrong with these bytes as a logo, or nil. The kind comes from them, never from what the browser says.
   def self.problem_with(data)
-    return :logo_missing if data.blank?
-    return :logo_too_big if data.bytesize > LARGEST
+    return :empty if data.empty?
+    return :too_big if data.bytesize > LARGEST
 
-    return :logo_kind unless ENDINGS.key?(kind_of(data))
+    return :unknown_kind unless ENDINGS.key?(kind_of(data))
 
     width, height = ImageSize.of(data.byteslice(0, ImageSize::HEAD).b)
-    return :logo_kind unless width && height
-    return :logo_not_square unless width == height
+    return :unknown_kind unless width && height
+    return :not_square unless width == height
 
-    :logo_side unless SIDES.cover?(width)
+    :wrong_side unless SIDES.cover?(width)
   end
 
   def self.kind_of(data) = Stories::Domain::Images.kind(data.byteslice(0, 12).b)

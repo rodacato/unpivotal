@@ -7,7 +7,7 @@
     <% @board = board %>
     <section class="panel" aria-label="<%= board.project.name %>">
       <div class="panel-head">
-        <h2 class="panel-title"><%= link_to marked_name(board.project), board.project %></h2>
+        <h2 class="panel-title"><%= link_to marked_name(board.project), board.project, title: board.project.name %></h2>
         <span class="panel-fact"><%= board.project.space.name %></span>
         <% if board.forecast? %>
           <%= render "projects/velocity", velocity: board.velocity %>
