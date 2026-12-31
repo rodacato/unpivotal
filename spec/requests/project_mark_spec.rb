@@ -88,6 +88,29 @@ RSpec.describe "The mark of a project", type: :request do
     expect(ProjectLogo.sole).to have_attributes(content_type: "image/webp", data: webp)
   end
 
+  it "is kept by the browser only under the address of what it shows now, so a page from before a change keeps nothing wrong" do
+    get edit_project_path(cafe)
+    of_letters = favicon
+    get of_letters
+    expect(response.headers["Cache-Control"]).to include("max-age=604800", "private")
+
+    send_logo(upload("nube.png", logo))
+    of_logo = favicon
+    get of_letters
+    expect(response.headers["Cache-Control"]).to include("no-store")
+    get of_logo
+    expect(response.headers["Cache-Control"]).to include("max-age=604800", "private")
+  end
+
+  it "leaves what is written in the rest of the settings when its own forms draw the page again" do
+    get edit_project_path(cafe)
+
+    fields = page.css("form.stacked-form, form.mark-part").css("input:not([type=submit]), select, textarea").reject { |field| %w[_method authenticity_token].include?(field["name"]) }
+    unmarked = fields.reject { |field| field.key?("data-keeps-draft") }.reject { |field| field["name"] == "project[confidential]" && field["type"] == "hidden" }
+    expect(fields.map { |field| field["name"] }).to include("project[name]", "project[repository_lines]", "project[repositories_shown]", "project[mark_letters]")
+    expect(unmarked.map { |field| field["name"] }).to be_empty
+  end
+
   it "goes back to its letters when the logo is removed, and keeps nothing of it" do
     send_logo(upload("nube.png", logo))
     press("Quitar logo")

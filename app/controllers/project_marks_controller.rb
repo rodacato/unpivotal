@@ -8,9 +8,10 @@ class ProjectMarksController < ApplicationController
     policy.sandbox
   end
 
-  # The address carries the version of what it shows, so the browser keeps it and a change is another address.
+  # The address carries the version of what it shows, so the browser keeps it and a change is another address. A page from
+  # before a change asks for a version that is gone, and what it receives must not be kept under that name.
   def show
-    response.headers["Cache-Control"] = params[:v].present? ? "private, max-age=#{1.week.to_i}" : "private, no-store"
+    response.headers["Cache-Control"] = params[:v] == helpers.mark_version(@project) ? "private, max-age=#{1.week.to_i}" : "private, no-store"
     if (logo = @project.logo)
       send_data logo.data, type: logo.content_type, disposition: "inline", filename: File.basename(logo.path)
     else
