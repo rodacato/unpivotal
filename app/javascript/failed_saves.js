@@ -73,6 +73,13 @@ export function unsavedSettings() {
   return changedSettings() && (document.querySelector(SAVING) !== null || held() !== settled)
 }
 
+// An answer that refuses the settings draws them as they were sent, so nothing is changed in them meanwhile. The part with the
+// focus keeps it, because without it the next letters would be shortcuts of the page.
+export function lockSettings(form, locked) {
+  form.querySelectorAll("input, textarea").forEach((field) => { field.readOnly = locked })
+  for (const part of form.children) part.inert = locked && !part.contains(document.activeElement)
+}
+
 function held() {
   const fields = [...document.querySelectorAll("form[data-asks-first]")].flatMap((form) => [...new FormData(form)])
   return JSON.stringify(fields.map(([name, value]) => [name, value.name ?? value, value.size]))

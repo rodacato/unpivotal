@@ -6,7 +6,7 @@ import { saveEverything } from "saving"
 import { sayProblem } from "notice"
 import { textFor } from "texts"
 import { stopForDraft, stopForWriting, rememberSent } from "drafts"
-import { failSave, retrying, unsentText, unsavedSettings, settle, unsettle, leaveAnyway, SAVING } from "failed_saves"
+import { failSave, retrying, unsentText, unsavedSettings, settle, unsettle, lockSettings, leaveAnyway, SAVING } from "failed_saves"
 import { focusAfterVisit } from "keyboard"
 import { visitOf, endVisit } from "visits"
 
@@ -161,12 +161,14 @@ document.addEventListener("turbo:submit-start", (event) => {
   rememberSent(event.target)
   if (counts(event)) sending += 1
   if (!looks(event)) settle()
+  if (event.target.matches("[data-asks-first]")) lockSettings(event.target, true)
 })
 
 document.addEventListener("turbo:submit-end", (event) => {
   if (counts(event)) sending = Math.max(0, sending - 1)
-  // A form that a later one cut off says nothing about what that one settled.
-  if (!looks(event) && sending === 0 && event.detail.success !== true) unsettle()
+  if (event.target.matches("[data-asks-first]")) lockSettings(event.target, false)
+  // A form that a visit or another form cut off has no success at all, and what was settled is already about that one.
+  if (!looks(event) && event.detail.success === false) unsettle()
 })
 
 // Turbo ends the sending before it visits the page of the answer, and that visit must not ask again. Once it is drawn, or
@@ -177,11 +179,8 @@ window.addEventListener("turbo:before-fetch-response", (event) => {
   if (event.defaultPrevented && !onlyLooks(event.target, event.target.lastSubmitter)) unsettle()
 })
 
-// An answer that refuses the settings draws them as they were sent, so nothing is written in them meanwhile. The focus stays,
-// because without it the next letters would be shortcuts of the page.
-for (const name of ["beforeinput", "click"]) {
-  document.addEventListener(name, (event) => { if (event.target.closest?.(SAVING)) event.preventDefault() }, true)
-}
+// The part of the settings that keeps the focus while they are saved can still be clicked, and read only stops no checkbox.
+document.addEventListener("click", (event) => { if (event.target.closest?.(SAVING)) event.preventDefault() }, true)
 
 // Without a connection a form is not sent; when the server fails, its page would replace the text. Both keep it.
 document.addEventListener("turbo:fetch-request-error", (event) => {
