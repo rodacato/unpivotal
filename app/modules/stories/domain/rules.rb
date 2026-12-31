@@ -235,7 +235,7 @@ module Stories
       end
 
       # Undoes the last change of a story, and only the last. Texts and notes are corrected, not undone.
-      # A story that becomes a chore again loses its review, so an agent could finish it without an Accept.
+      # An agent has no way to change a type, so it does not undo the one that the owner chose.
       # from and to are the homes when it takes the story back to a project, which may have changed space since.
       def undo(story, event:, last:, lists:, actor:, today:, from: nil, to: nil)
         return Refusal.new(:nothing_to_undo) unless last && last.id == event.id && UNDOABLE.include?(event.kind)
@@ -269,11 +269,12 @@ module Stories
         (event.data.dig("place", "before") & (lists.in(story.list) - [ story.id ])).first || :top
       end
 
-      # A chore has no review, so an agent that finishes one also accepts it.
+      # A chore has nothing to deploy, so its Finish ends it for the owner. From an agent it still waits for their Accept.
       def finished_chore(story, actor:, today:)
-        return Refusal.new(:only_the_owner_accepts) unless actor.owner? || actor.agent?
+        return accepted(story, today:) if actor.owner?
+        return Refusal.new(:only_the_owner_accepts) unless actor.agent?
 
-        accepted(story, today:)
+        Change.new(story: story.with(state: "delivered", rejection_reason: nil), event: "delivered", place: :end)
       end
 
       def accepted(story, today:)

@@ -117,10 +117,10 @@ RSpec.describe "What an agent writes", type: :request do
     expect(write("estimate", story: story.number, points: 8)).to include(refused: "only_the_owner_changes_points", now: include(points: 3))
   end
 
-  it "finishes a chore, which has no review" do
+  it "leaves a chore that it finishes in Delivered, for the owner to accept" do
     chore = take(add_story(cafe, "Actualizar la pasarela", type: "chore", points: nil), "start")
 
-    expect(write("finish", story: chore.number)).to include(state: "accepted")
+    expect(write("finish", story: chore.number)).to include(state: "delivered")
   end
 
   it "is told why it cannot finish a story with open tasks, and finishes it once they are done" do

@@ -5,7 +5,8 @@ Instructions for any agent or contributor working in this repo.
 ## What this is
 
 unpivotal is a private tracker for one person, in the manner of Pivotal Tracker: an ordered Backlog that
-velocity splits into weeks, and an Accept or Reject that only the owner gives. Read these first:
+velocity splits into weeks, and an Accept that only the owner gives, never an agent, whatever the type of the story or
+who asks. Read these first:
 
 - [docs/SPEC.md](docs/SPEC.md): what V1 does, its words, its rules, and the phase in progress. Code,
   screens and conversation use its words and no synonyms.

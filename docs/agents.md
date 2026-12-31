@@ -100,8 +100,8 @@ What else a panel needs to know:
 
 | It does on its own | Only when you ask | Never |
 |---|---|---|
-| Finds the story or creates it, estimates it, and takes it to Finished with a note | Deliver what a deploy ships, reject, undo | Accept a story, delete for good, export, import |
-| Finishes a chore, labels, and puts a story in an epic that exists | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
+| Finds the story or creates it, estimates it, and takes it to Finished with a note | Deliver what a deploy ships, reject, undo (not a change of type) | Accept a story, delete for good, export, import |
+| Finishes a chore, which waits in Delivered for you, labels, and puts a story in an epic that exists | Order, archive, restore, change the points that a story has | Spaces, tokens, the login |
 | Writes down what it learned, as a short lesson of the project | Create an epic or a project, or add a repository to one | Take off the mark of a lesson |
 
 To ask is to say it: "rechaza la 142, falta el recibo", "manda eso al Icebox". The agent copies your words, and the history of the story shows them.

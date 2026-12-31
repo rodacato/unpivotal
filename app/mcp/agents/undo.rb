@@ -1,6 +1,6 @@
 module Agents
   class Undo < WritingTool
-    description "Takes back the last change of a story, only when the owner asked for it. Read the story first, to be sure that it is the change they mean. Texts and notes are corrected, not undone."
+    description "Takes back the last change of a story, only when the owner asked for it. Read the story first, to be sure that it is the change they mean. Texts and notes are corrected, not undone, and only the owner undoes a change of type, on the screen."
     takes_order(required: %i[story change], **STORY, change: { type: "integer", description: "Number of the change, which comes in last_change of read_story." })
     decides
 

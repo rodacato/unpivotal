@@ -44,6 +44,17 @@ RSpec.describe "Undoing a step from the open story", type: :request do
     expect(undo_buttons).to eq([ "Deshacer Finish ##{chore.number}" ])
   end
 
+  it "calls Finish what an agent did to a chore, and Accept what the owner did after it" do
+    chore = take(add_story(project, "Actualizar la pasarela", type: "chore", points: nil), "start")
+    run(:Finish, chore.id, actor: Actor.agent("claude", name: "Claude")).value!
+    get page_of(chore)
+    expect(undo_buttons).to eq([ "Deshacer Finish ##{chore.number}" ])
+
+    run(:Accept, chore.id).value!
+    get page_of(chore)
+    expect(undo_buttons).to eq([ "Deshacer Accept ##{chore.number}" ])
+  end
+
   it "offers no step to undo when something else changed after it" do
     take(story, "start")
     run(:Estimate, story.id, points: 5)

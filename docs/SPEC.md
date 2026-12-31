@@ -47,13 +47,13 @@ also sets the language of what the app answers to agents. Status and panel names
 
 ### Stories and states
 1. The path is Unstarted → Started → Finished → Delivered → Accepted.
-2. A chore has no Deliver or Accept: Finish accepts it. A release goes straight to Accepted.
+2. A chore has nothing to deploy. The owner's Finish accepts it, and an agent's Finish leaves it Delivered, for the owner to accept. A release goes straight to Accepted.
 3. Reject needs a reason and returns the story to Started. There is no Rejected state, but its row says
    "Rechazada" with the reason until the next Finish.
 4. Only the owner accepts a story, and only on the screen: no agent can do it for them. Only the owner decides to reject one, or
    to undo either decision; an agent can do that for them with the words with which they asked, which stay in the history.
-   An agent can finish a chore, which has no review, so only the owner undoes a change of type: a feature that became a chore
-   again would lose its review.
+   This is what unpivotal is for, so it has no exception by type, by token or by request. Only the owner changes the type of a
+   story or undoes that change.
 5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
    only during its own iteration. The open story offers it for as long as the step is the last change, not only the
    notice that follows it.
@@ -180,7 +180,7 @@ also sets the language of what the app answers to agents. Status and panel names
     It delivers only when the owner asks, because Delivered means the story shipped in a deploy, and the owner deploys. It can deliver in one
     request every story of that deploy; one that cannot be delivered stays as it was and stops no other.
     An accepted or rejected story changes its epic only when the owner asks, because that change would keep them from undoing their decision (rule 5).
-    When the owner asks, it also rejects, undoes, changes points, moves, archives, restores, creates an epic, creates a project and adds a repository to one.
+    When the owner asks, it also rejects, undoes (except a change of type), changes points, moves, archives, restores, creates an epic, creates a project and adds a repository to one.
     A token can be limited to reading, and to leaving notes and reporting bugs on top of it, for an agent that reviews. A bug it reports is a story of
     type bug in the Icebox, and nothing else. It then does nothing else, not even with the owner's words, and marks no lesson.
 36. What an agent does carries its name, its role and the model that it declares. It is kept as it was that day, so changing an agent
@@ -319,7 +319,7 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 | | Property | Check | From |
 |---|---|---|---|
 | N1 | Nothing leaves the app on its own | Tests run with the network refused, and every page passes the security policy with no outside address but the form that goes to GitHub | 0 |
-| N2 | Only the owner accepts | Every Accept, every Reject and the undo of either by another actor is refused and writes nothing, except a Reject or an undo by an agent with the owner's words, which its event keeps. No agent accepts, not even with those words. Finishing a chore needs no words, and only an agent can | 1 |
+| N2 | Only the owner accepts | Every Accept, every Reject and the undo of either by another actor is refused and writes nothing, except a Reject or an undo by an agent with the owner's words, which its event keeps. No agent leaves a story of any type in Accepted, not even with those words, and none undoes a change of type | 1 |
 | N3 | History is never rewritten | The database refuses to change, delete or truncate events outside a purge; also tested on a restored copy | 1 |
 | N4 | State and history agree | For every use case, a failure writing the event leaves the state untouched | 1 |
 | N5 | A copy can be restored | `bin/backup-drill` compares every table of a restored copy; each installation restores one of its own | 0, again in 2 and 5 |

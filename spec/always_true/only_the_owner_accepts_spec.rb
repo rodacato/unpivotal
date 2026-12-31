@@ -8,7 +8,7 @@ RSpec.describe "N2: only the owner accepts" do
 
   let(:agent) { Actor.agent("claude", name: "Claude") }
 
-  # Every way to reach Accepted. Finish accepts a chore.
+  # Every way to reach Accepted. The Finish of the owner accepts a chore.
   def ways(actor:)
     {
       delivered => -> { run(:Accept, delivered.id, actor:) },
@@ -31,15 +31,24 @@ RSpec.describe "N2: only the owner accepts" do
     end
   end
 
-  it "refuses an agent everything but finishing a chore, which has no review" do
-    attempts = ways(actor: agent)
-    finish_the_chore = attempts.delete(chore)
-    before = everything
+  it "leaves no story of any type in Accepted when an agent takes it as far as it can" do
+    [ agent, agent.with(order: "acéptala") ].each do |actor|
+      Stories::Domain::Facts::TYPES.each do |type|
+        story = add_story(project, "De un agente", type:)
+        %i[Start Finish Deliver Accept].each { |step| run(step, story.id, actor:) }
 
-    attempts.each_value { |attempt| expect(attempt.call).to refused(:only_the_owner_accepts) }
-    expect(everything).to eq(before)
-    expect(finish_the_chore.call.value!).to have_attributes(kind: "accepted", actor: "agent:claude")
-    expect(run(:Undo, chore.events.last.id, actor: agent)).to refused(:only_the_owner_undoes)
+        expect(story.reload.state).to eq(type == "release" ? "unstarted" : "delivered")
+      end
+    end
+  end
+
+  it "leaves a chore that an agent finishes waiting for the owner, who accepts or rejects it" do
+    expect(run(:Finish, chore.id, actor: agent).value!).to have_attributes(kind: "delivered", actor: "agent:claude")
+    expect(run(:Accept, chore.id, actor: agent)).to refused(:only_the_owner_accepts)
+
+    run(:Reject, chore.id, reason: "Falta").value!
+    run(:Finish, chore.id, actor: agent).value!
+    expect(run(:Accept, chore.id).value!).to have_attributes(kind: "accepted", actor: "owner")
   end
 
   it "refuses a Reject, and the undo of a decision, from anybody else" do
@@ -74,7 +83,7 @@ RSpec.describe "N2: only the owner accepts" do
     expect(undone.data.dig("author", "order")).to eq("recházala")
   end
 
-  it "does not let an agent turn a feature back into a chore, which it could finish without a review" do
+  it "does not let an agent undo the type that the owner chose" do
     changed = run(:ChangeType, chore.id, type: "feature", points: 3).value!
     before = everything
 
