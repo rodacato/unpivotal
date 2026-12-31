@@ -44,7 +44,7 @@ export function unsentText() {
 
 // A form of settings is saved whole and with its button, so any field that was changed is lost if the page goes, not only a
 // text. data-refused says that what it shows came back without being saved.
-export function unsavedSettings() {
+export function changedSettings() {
   return [...document.querySelectorAll("form[data-asks-first]")]
     .some((form) => "refused" in form.dataset || [...form.elements].some(changed))
 }
@@ -56,6 +56,22 @@ function changed(field) {
   if (field.matches("select")) return [...field.options].some((option) => option.selected !== option.defaultSelected)
 
   return field.matches("input, textarea") && field.value !== field.defaultValue
+}
+
+// What the settings held when they were sent, or when the owner chose to lose them. What is changed after that asks again.
+let settled = null
+
+export function settle() { settled = held() }
+
+export function unsettle() { settled = null }
+
+export function unsavedSettings() {
+  return changedSettings() && held() !== settled
+}
+
+function held() {
+  const fields = [...document.querySelectorAll("form[data-asks-first]")].flatMap((form) => [...new FormData(form)])
+  return JSON.stringify(fields.map(([name, value]) => [name, value.name ?? value, value.size]))
 }
 
 export function leaveAnyway() {
