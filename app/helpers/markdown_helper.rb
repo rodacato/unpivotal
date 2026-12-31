@@ -8,20 +8,31 @@ module MarkdownHelper
   }.freeze
   TAGS = %w[p br strong em del code pre blockquote ul ol li a h1 h2 h3 h4 h5 h6 hr table thead tbody tr th td].freeze
 
+  # Commonmarker and Nokogiri each refuse a text nested past their own limit, and Nokogiri says it with an ArgumentError.
+  TOO_NESTED = [ Commonmarker::NestingDepthExceededError, ArgumentError ].freeze
+
   def markdown(text)
+    formatted(text)
+  rescue *TOO_NESTED
+    as_written(text)
+  end
+
+  # The words of a text written in markdown, without its marks, for a line that has no room for them. Plain text, so the
+  # view escapes it once. The closing tags stay, because without them each quote would nest in the one before.
+  def markdown_words(text)
+    CGI.unescapeHTML(strip_tags(markdown(text).gsub(%r{<br\s*/?>|</(?:p|li|h\d|tr|pre|blockquote)>}, '\0 '))).squish
+  end
+
+  private
+
+  def formatted(text)
     fragment = Nokogiri::HTML5.fragment(Commonmarker.to_html(text.to_s, options: OPTIONS, plugins: { syntax_highlighter: nil }))
     fragment.css("img").each { |image| image.replace(image_as_link(image)) }
     fragment.css("a").each { |link| keep_link(link) }
     sanitize(fragment.to_html, tags: TAGS, attributes: %w[href rel])
   end
 
-  # The words of a text written in markdown, without its marks, for a line that has no room for them. Plain text, so the
-  # view escapes it once.
-  def markdown_words(text)
-    CGI.unescapeHTML(strip_tags(markdown(text).gsub(%r{<br\s*/?>|</(?:p|li|h\d|tr|pre|blockquote)>}, " "))).squish
-  end
-
-  private
+  def as_written(text) = simple_format(html_escape(text), {}, sanitize: false)
 
   def keep_link(link)
     return link.replace(link.children) unless web_address?(link["href"])

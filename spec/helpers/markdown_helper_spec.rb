@@ -52,4 +52,21 @@ RSpec.describe MarkdownHelper, type: :helper do
     expect(words).to eq("Pagos & cobros a 5")
     expect(words).not_to be_html_safe
   end
+
+  # Nokogiri refuses the first and Commonmarker the second.
+  [ 500, 5_000 ].each do |depth|
+    it "shows a text nested #{depth} times whole, escaped and as written" do
+      text = "#{">" * depth} <b>uno</b> & dos\ntres"
+      out = helper.markdown(text)
+
+      expect(html(text).text).to eq(text)
+      expect(out).to be_html_safe
+      expect(out).not_to include("<b>")
+      expect(helper.markdown_words(text)).to eq(text.squish)
+    end
+  end
+
+  it "gives the words of many quotes in a row, which are not nested" do
+    expect(helper.markdown_words(([ "> uno" ] * 500).join("\n\n---\n\n"))).to eq(([ "uno" ] * 500).join(" "))
+  end
 end
