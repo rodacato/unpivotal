@@ -147,6 +147,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Security
 
+- puma is updated to 8.2.1, because a client that sent its request in very small parts could keep a worker of the server busy
+  (GHSA-g9rf-rjhq-wqqj).
 - nokogiri is updated to 1.19.8, because markdown written to exhaust the memory of the server could do it
   (GHSA-gqcm-cgjr-rj43).
 - Kamal is updated to 2.13.0, because the proxy that it installed could be exhausted by slow connections
