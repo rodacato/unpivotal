@@ -53,8 +53,8 @@ RSpec.describe "N7: a token reaches only its scope", type: :request do
   end
 
   it "has a way to reach outside for every tool" do
-    # my_work takes no project, so it has an example of its own.
-    expect([ *attempts.keys, "my_work" ]).to match_array(tools)
+    # my_work takes no project, and only a token that reads has project_numbers, so each has an example of its own.
+    expect([ *attempts.keys, "my_work", "project_numbers" ]).to match_array(tools)
   end
 
   [ [ "one project", -> { { project: cafe } } ], [ "one space", -> { { space: cafe.space } } ] ].each do |reach, scope|

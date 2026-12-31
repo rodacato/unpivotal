@@ -79,6 +79,9 @@ Amended on 2026-12-24: `my_work` reads the stories in progress or blocked of eve
 terminal. It is the one tool that names no project, and only a token with no box has it. A session that writes code or reviews reads
 text of others, so it still has to name each project.
 
+Amended on 2026-12-31: `project_numbers` reads the numbers and the mark of one project, for the same panel, and only a token with no box
+has it. They are not in `context`, because every session of every agent reads that one, and none needs them to work.
+
 ## Consequences
 
 - What an agent reads reaches the company that runs its model, also from Empleo. The owner decided it for every space and

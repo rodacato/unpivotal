@@ -181,7 +181,9 @@ also sets the language of what the app answers to agents. Status and panel names
     story that has it in this one. A project can have several repositories, and a repository belongs to one project at most. A token can be limited to
     one space or one project, and then nothing outside it exists for that token.
     Only a token that does nothing but read can ask for the stories in progress or blocked of all the projects it reaches at once, each with the address of
-    its page, so that a panel outside the app can show them. A paused project is not in them, as in My work.
+    its page, so that a panel outside the app can show them. A paused project is not in them, as in My work. The same token can
+    ask for the numbers of one project, those that the board shows: velocity, points of the week and how many more fit, since when each
+    delivered story waits for the owner, and the mark of the project with its logo.
     An agent that reads, creates or changes a story also receives the address of its page, to give it to the owner. The lists of stories do not carry it.
     Each project has preferences that an agent receives with its context and follows. The first is the language in which it writes titles,
     descriptions, notes and tasks; code, commands and technical names stay as they are. A new project starts in Spanish, and changing the language
@@ -285,7 +287,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   ([ADR 0006](adr/0006-story-numbers-per-project.md)), never its text. What is searched for is in neither.
 - Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,
   WebP or GIF up to 10 MB, served only to a logged-in session, or to an agent whose token reaches its story, one at a
-  time when it asks with `read_image`. A logo is PNG or WebP up to 1 MB, served only to a logged-in session.
+  time when it asks with `read_image`. A logo is PNG or WebP up to 1 MB, served only to a logged-in session, or to
+  a token that only reads and reaches its project.
 - Every night the server makes an encrypted copy of the database and keeps it somewhere else. Each installation chooses
   with what and for how long, and [the guide](deploy.md) says what that copy must fulfil.
 - One story or a whole space can be purged with a command on the server that asks for its name. It
