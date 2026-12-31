@@ -39,12 +39,12 @@ Claude Code, Codex and agy connect over MCP, each with its own name and token. T
 
 | An agent | You |
 |---|---|
-| Takes a story, does the work and leaves a note of what changed and how it checked it | Decide what goes in the plan, and in which order |
+| Takes a story, does the work and leaves a note of what changed and how it checked it | Decide the order of the plan, and what stays in it |
 | Creates stories, reports bugs and says what is blocked | Read the note and try the work |
 | Leaves lessons, so the next session does not repeat a mistake | **Accept it.** No agent can, not even if you ask |
 
 An agent can reject, undo or reorder for you when you ask, and the history keeps the words it says you used. A chore has no
-review, so an agent that finishes one closes it.
+review: an agent can create one and close it by itself, and the history shows that it did.
 
 [docs/agents.md](docs/agents.md) has how to connect them and what each one may do.
 
