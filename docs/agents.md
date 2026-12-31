@@ -87,6 +87,15 @@ each delivered story waits for you, the address of the project, and its mark: th
 `logo_version`. Add `"logo":true` to receive the image too, as the first part of `content`; ask for it again only when that
 version changes.
 
+What else a panel needs to know:
+
+- **The page of any story** is the `url` of its project followed by `/stories/` and its number, whatever its state or list.
+  Opening it takes the owner's session in that browser.
+- **`review`**, in each story of `waiting_for_the_owner`, is the latest result given after its last delivery: `passes`, `fails` or
+  `incomplete`. Without one, the key is not there. It comes from any agent whose role is to review.
+- **A whole list** comes from `list_stories`, 100 at a time. `context` gives only the next five of the Backlog, and how many more there are.
+- **`label:` in `search`** takes the whole name of a label: `label:pay` does not find `payments`.
+
 ## What to expect
 
 | It does on its own | Only when you ask | Never |

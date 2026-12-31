@@ -36,6 +36,24 @@ RSpec.describe "The numbers of one project, for a panel outside the app", type: 
     expect(numbers[:waiting_for_the_owner]).to eq([ { story: story.number, since: again.iso8601 } ])
   end
 
+  it "gives the latest result of a review after the last delivery, and none once it is delivered again" do
+    qa = Actor.agent("claude-qa", name: "Claude QA", role: "review")
+    morning = BoardHelper::THURSDAY
+    story = take(add_story(cafe), "start", "finish", now: morning)
+    review = ->(result, minute) { run(:WriteNote, story.id, body: "Revisé main.", review: result, actor: qa, now: morning + minute.minutes).value! }
+    review.call("fails", 1)
+    take(story, "deliver", now: morning + 2.minutes)
+    expect(numbers[:waiting_for_the_owner].first).not_to have_key(:review)
+
+    %w[incomplete fails passes].each.with_index(3) do |result, minute|
+      review.call(result, minute)
+      expect(numbers[:waiting_for_the_owner].first).to include(review: result)
+    end
+
+    take(story, "reject", "finish", "deliver", now: morning + 6.minutes)
+    expect(numbers[:waiting_for_the_owner].first).not_to have_key(:review)
+  end
+
   it "gives no velocity of a paused project, and says that it is paused" do
     cafe.pauses.create!(paused_on: Date.new(2026, 12, 8))
 
@@ -51,6 +69,20 @@ RSpec.describe "The numbers of one project, for a panel outside the app", type: 
     log_in
     get url
     expect(page.at_css("h1").text).to eq("Cafetería Nube")
+  end
+
+  it "gives the address from which its number opens any story, also one that nobody started" do
+    stories = [ add_story(cafe, "Pagar con tarjeta"), add_story(cafe, "Pagar en abonos", panel: "icebox"),
+                take(add_story(cafe, "Cobrar la propina"), "start", "finish", "deliver", "accept") ]
+    url = numbers[:project][:url]
+    create_owner
+    log_in
+
+    stories.each do |story|
+      get "#{url}/stories/#{story.number}"
+      expect(response).to have_http_status(:ok)
+      expect(page.at_css("title").text).to start_with("Cafetería Nube ##{story.number} ")
+    end
   end
 
   it "gives the image of the logo only when it is asked for" do
