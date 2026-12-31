@@ -78,7 +78,7 @@ class CyclePage
       Event.where(story_id: ended).where.not(kind: Journal::Domain::Progress::NEVER_UNDONE).where.not(actor: Actor::UNCOUNTED).order(:id).map do |event|
         Cycle::Step.new(story_id: event.story_id, kind: event.kind, at: event.created_at, on: event.created_at.to_date,
                         unstarted: event.data.dig("after", "state") == "unstarted",
-                        finishes: event.kind == "delivered" && event.data.dig("before", "state") == "started", actor: Actor.of(event))
+                        finishes: Journal::Domain::Fact.finishes?(event), actor: Actor.of(event))
       end
     end
   end

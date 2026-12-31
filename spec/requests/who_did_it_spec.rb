@@ -91,4 +91,13 @@ RSpec.describe "Who did it", type: :request do
     get project_path(project)
     expect(row(story).at_css(".row-agent").text).to eq("Claude · Implementación")
   end
+
+  it "is of the agent that finished a chore after the owner rejects it, and not of who started it" do
+    chore = take(add_story(project, "Rotar las llaves", panel: "current", type: "chore", points: nil), "start")
+    run(:Finish, chore.id, actor: claude).value!
+    run(:Reject, chore.id, reason: "Falta una").value!
+
+    get project_path(project)
+    expect(row(chore).at_css(".row-agent").text).to eq("Claude · Implementación")
+  end
 end

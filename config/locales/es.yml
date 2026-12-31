@@ -675,7 +675,7 @@ es:
       delivered_count: "Entregadas"
       rejected_count: "Rechazos"
       first_time: "A la primera"
-      agents_help: "Cada entrega cuenta para quien la llevó a Finished. El modelo es el que el agente dijo, nadie lo comprueba. Sirve para ver dónde intervenir, no para comparar."
+      agents_help: "Cada entrega cuenta para quien terminó el trabajo. El modelo es el que el agente dijo, nadie lo comprueba. Sirve para ver dónde intervenir, no para comparar."
       slowest: "Las más lentas"
       story: "Historia"
       rejections: "Rechazos"

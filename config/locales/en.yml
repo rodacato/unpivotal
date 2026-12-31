@@ -747,7 +747,7 @@ en:
       delivered_count: Delivered
       rejected_count: Rejections
       first_time: First time
-      agents_help: Each delivery counts for whoever took it to Finished. The model is the one the agent said; nobody checks it. It helps you see where to step in, not to compare.
+      agents_help: Each delivery counts for whoever finished the work. The model is the one the agent said; nobody checks it. It helps you see where to step in, not to compare.
       slowest: The slowest
       story: Story
       rejections: Rejections
