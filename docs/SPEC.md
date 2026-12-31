@@ -206,6 +206,10 @@ also sets the language of what the app answers to agents. Status and panel names
     cursor in a field, carries or selects stories, or has a menu or a question open: it says that there are changes, and
     shows them when that ends or when asked. Asked or not, it never takes away a text that is not saved. When it cannot
     ask, the board stays as it was and says since when. A window that refreshes is not where the owner is.
+41. Each project has a mark beside its name, so that it is told apart at a glance: in the bar, the project menu, My work,
+    a search, the summary, Lado a lado, Cycle y Review and the tab of the browser. It is the logo that the owner uploads, square and
+    from 128 to 1024 px on each side, or 2 to 4 letters on a color while there is none. It is drawn at 16, 24 and 64 px and at no other size. Until the owner chooses them, the letters come from its name and the color
+    from its order of creation. A space has no mark.
 
 ## Data
 
@@ -215,7 +219,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | Table | Holds | Phase |
 |---|---|---|
 | `owners`, `identities`, `sessions` | The only owner, with the language of the interface; the GitHub account that enters; what is open | 0 |
-| `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses, when a project was archived, the language of its agents, whether it is confidential | 1 |
+| `spaces`, `projects`, `project_pauses` | Names, starting velocity, the next story number, pauses, when a project was archived, the language of its agents, whether it is confidential, the letters and the color of its mark | 1 |
 | `stories`, `notes` | Project, type, number in its project, title, description, estimate, state, list, position, release date, accepted on, link to its pull request; whether a note is a lesson, and the result of a review | 1 |
 | `events` | Space, project, story, kind, data, actor, time. Insert only | 1 |
 | `story_aliases` | A number that a story had in a project, which still leads to it. Arrives with moving between projects (rule 10) | 2 |
@@ -224,6 +228,7 @@ Events are the history, not the source of the state: nothing is rebuilt from the
 | `blockers`, `weeks_off` | Blocking story or sentence; skipped weeks | 2, 3 |
 | `tasks`, `labels`, `epics` | What hangs from a story | 4, 5 |
 | `replaced_texts` | The title or the description that an edit replaced, with the event of that edit | 5 |
+| `project_logos` | The bytes of the logo of a project | 5 |
 | `images` | The bytes of each image of a story ([ADR 0007](adr/0007-images-in-the-database.md)) | 5 |
 
 - `accepted on` is the owner's local date, so changing the time zone later moves nothing.
@@ -280,18 +285,19 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
   ([ADR 0006](adr/0006-story-numbers-per-project.md)), never its text. What is searched for is in neither.
 - Markdown allows no raw HTML or remote images, and links are only `http(s)`. Images are PNG, JPEG,
   WebP or GIF up to 10 MB, served only to a logged-in session, or to an agent whose token reaches its story, one at a
-  time when it asks with `read_image`.
+  time when it asks with `read_image`. A logo is PNG or WebP up to 1 MB, served only to a logged-in session.
 - Every night the server makes an encrypted copy of the database and keeps it somewhere else. Each installation chooses
   with what and for how long, and [the guide](deploy.md) says what that copy must fulfil.
 - One story or a whole space can be purged with a command on the server that asks for its name. It
   removes everything that belongs to it, history included, and leaves no trace. Inside that command the database lets go
   only of the history of what was named. Backups keep it until they expire.
-- Export gives one `.tar`: `export.json`, and each image beside it under the name that the JSON gives it. It holds only
+- Export gives one `.tar`: `export.json`, and each image and logo beside it under the name that the JSON gives it. It holds only
   the spaces that the owner names each time, so Empleo is never included by default, and the weeks off, which belong to
   no space. The file is not encrypted, and the page says so.
 - An image's kind is read from its first bytes, never from its name or what the browser says, so an SVG or a page is
   refused. It lives in the database with everything else ([ADR 0007](adr/0007-images-in-the-database.md)), is served
-  with a policy that lets nothing in it run and that no cache keeps, and the logs never name it.
+  with a policy that lets nothing in it run and that no cache keeps, and the logs never name it. A logo is the same, except
+  that the browser of the owner keeps it for a week, because every page shows many.
 - Empleo holds the owner's notes and links, never copied tickets, code or internal data. The app
   cannot check this; it is the owner's rule.
 - A public demo is another installation with its own database and invented data. It is not part of V1.

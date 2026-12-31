@@ -62,6 +62,11 @@ es:
     task_gone: "Esa tarea ya no está. Así quedó la historia."
     image_gone: "Esa imagen ya no está. Así quedó la historia."
     image_missing: "Elige una imagen."
+    logo_missing: "Elige una imagen para el logo."
+    logo_too_big: "Un logo llega hasta 1 MB."
+    logo_kind: "Un logo es una imagen PNG o WebP."
+    logo_not_square: "Un logo es cuadrado: el mismo ancho que alto. Recórtalo y súbelo otra vez."
+    logo_side: "Un logo mide de 128 a 1024 px por lado."
     image_too_big: "Una imagen llega hasta 10 MB."
     image_kind: "Solo se aceptan imágenes PNG, JPEG, WebP o GIF."
     label_missing: "Escribe la etiqueta."
@@ -124,6 +129,7 @@ es:
     epics: { one: "1 epic", other: "%{count} epics" }
     stories: { one: "1 historia", other: "%{count} historias" }
     labels: { one: "1 etiqueta que ya nadie usa", other: "%{count} etiquetas que ya nadie usa" }
+    project_logos: { one: "1 logo", other: "%{count} logos" }
     project_repositories: { one: "1 repositorio", other: "%{count} repositorios" }
     project_pauses: { one: "1 pausa", other: "%{count} pausas" }
     projects: { one: "1 proyecto", other: "%{count} proyectos" }
@@ -556,6 +562,8 @@ es:
         name: "El nombre"
         space: "El espacio"
         starting_velocity: "La velocidad inicial"
+        mark_letters: "Las letras"
+        mark_color: "El color"
       project/repositories:
         address: "El repositorio"
       project_repository:
@@ -576,6 +584,11 @@ es:
         password: "La contraseña"
     errors:
       models:
+        project:
+          attributes:
+            mark_letters:
+              too_short: "van de 2 a 4"
+              too_long: "van de 2 a 4"
         agent:
           attributes:
             handle:
@@ -852,6 +865,10 @@ es:
   project_archives:
     archived: "%{name} quedó archivado. Lo restauras en Ajustes de la cuenta."
     restored: "%{name} está de vuelta."
+  project_marks:
+    saved: "Listo: letras y color guardados."
+    logo_saved: "Listo: logo guardado."
+    logo_removed: "Logo quitado. Quedan sus letras y su color."
   projects:
     selection:
       none: "Ninguna seleccionada"
@@ -937,6 +954,27 @@ es:
     labels:
       stories_with: "Historias con la etiqueta %{label}"
       empty: "Sin etiquetas todavía. Agrégalas en los detalles de una historia."
+    mark:
+      heading: "Marca"
+      logo: "Logo"
+      logo_help: "PNG o WebP cuadrado, de 128 a 1024 px por lado y hasta 1 MB. También lo puedes arrastrar al botón."
+      upload_logo: "Subir logo"
+      change_logo: "Cambiar logo"
+      remove_logo: "Quitar logo"
+      letters_and_color: "Letras y color"
+      letters_help: "Se usan mientras no hay logo."
+      letters: "Letras, de 2 a 4"
+      color: "Color"
+      colors:
+        blue: "Azul"
+        petrol: "Petróleo"
+        magenta: "Magenta"
+        brick: "Teja"
+        brown: "Café"
+        olive: "Olivo"
+        slate: "Pizarra"
+        black: "Negro"
+      save: "Guardar letras y color"
     edit:
       title: "Ajustes del proyecto"
       name: "Nombre"

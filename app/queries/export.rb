@@ -13,14 +13,19 @@ class Export
     { format: FORMAT, exported_at: @now, spaces: @spaces.map { |space| space_row(space) }, weeks_off: WeekOff.order(:id).map(&:attributes) }.as_json
   end
 
-  # Locks the images of these spaces until the transaction ends, before any of them is listed.
+  # Locks the images and the logos of these spaces until the transaction ends, before any of them is listed.
   def hold_images
     Image.where(story: Story.where(project: Project.where(space_id: @spaces.map(&:id)))).lock("FOR SHARE").ids
+    ProjectLogo.where(project: Project.where(space_id: @spaces.map(&:id))).lock("FOR SHARE").ids
   end
 
   # The ids of the images that the file names, whose bytes go beside it.
   def image_ids
     tables.fetch(:images).values.flatten.map(&:id)
+  end
+
+  def logo_ids
+    tables.fetch(:logos).values.flatten.map(&:id)
   end
 
   private
@@ -31,6 +36,7 @@ class Export
 
   def project_row(project)
     project.attributes.merge(pauses: rows(:pauses, project.id), repositories: rows(:repositories, project.id), labels: rows(:labels, project.id), epics: rows(:epics, project.id),
+                             logos: rows(:logos, project.id) { |logo| logo.attributes.merge("file" => logo.path) },
                              stories: rows(:stories, project.id) { |story| story_row(story) })
   end
 
@@ -52,6 +58,7 @@ class Export
         projects: projects.order(:id).group_by(&:space_id),
         pauses: ProjectPause.where(project: projects).order(:id).group_by(&:project_id),
         repositories: ProjectRepository.where(project: projects).order(:id).group_by(&:project_id),
+        logos: ProjectLogo.without_data.where(project: projects).order(:id).group_by(&:project_id),
         stories: stories.order(:id).group_by(&:project_id),
         labels: Label.where(project: projects).order(:id).group_by(&:project_id),
         epics: Epic.where(project: projects).order(:id).group_by(&:project_id),

@@ -6,7 +6,7 @@
   <section class="panel form-panel form-wide" aria-labelledby="settings">
     <div class="panel-head"><h1 class="panel-title" id="settings"><%= t(".title") %></h1></div>
     <%= form_with model: @project, class: "stacked-form" do |form| %>
-      <%= render "errors", project: @project %>
+      <%= render "projects/errors", project: @project %>
       <div class="form-row">
         <%= form.label :name, t(".name") %>
         <%= form.text_field :name, required: true, autocomplete: "off", maxlength: 80, class: "field" %>
@@ -38,6 +38,7 @@
         <%= form.submit t(".save"), class: "button" %>
       </div>
     <% end %>
+    <%= render "projects/mark" %>
     <% unless @project.archived? %>
       <section class="form-section" aria-labelledby="pause">
         <h2 class="form-heading" id="pause"><%= t(".pause_heading") %></h2>

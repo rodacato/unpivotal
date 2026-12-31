@@ -254,6 +254,7 @@ details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
 .switcher-item:hover { background: var(--strip); }
 .switcher-item[aria-current] { background: var(--page); font-weight: 700; }
 .switcher-tick { display: flex; width: 14px; }
+.switcher-project { display: flex; align-items: center; gap: 6px; max-width: 45%; }
 .panel-menu :not([aria-current]) > .switcher-tick .icon { visibility: hidden; }
 .switcher-item-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .switcher-status { flex-shrink: 0; color: var(--text-secondary); font-size: 12px; font-weight: 500; }
@@ -433,6 +434,31 @@ p.panel-empty { display: block; }
   .form-wide .form-row > :first-child { padding-top: 0; }
 }
 
+/* The mark of a project. Its color stays inside its square: on the board a color means a state. */
+.project-mark { flex-shrink: 0; border-radius: 19%; box-shadow: 0 0 0 1px rgb(150 150 150 / 55%); }
+.project-mark text { font-family: var(--sans); }
+/* On white, so a logo drawn for paper is also read on the dark bar. */
+.project-logo { background: #fff; object-fit: contain; }
+.marked-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.band-title, .panel-title a):has(> .project-mark), .band-title a { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* The hidden fields are placed from here; without it they would make the whole page scroll. */
+.mark-part { position: relative; display: flex; align-items: flex-start; gap: 18px; }
+.mark-part + .mark-part { margin-top: 10px; }
+.mark-none { flex-shrink: 0; width: 64px; height: 64px; border: 1px dashed var(--field-edge); border-radius: 19%; }
+.mark-title { margin: 0 0 2px; font-size: 13px; }
+.mark-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mark-label { display: block; margin: 12px 0 5px; padding: 0; font-weight: 600; }
+.mark-colors .mark-label { margin-top: 0; }
+.mark-letters { width: 110px; text-transform: uppercase; }
+.mark-letters::placeholder { text-transform: none; }
+.mark-colors { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; padding: 0; border: 0; }
+.mark-color { display: flex; padding: 4px; border-radius: 10px; cursor: pointer; }
+.mark-color:has(:checked) { box-shadow: inset 0 0 0 2px var(--frame); }
+.mark-color:has(:focus-visible) { outline: 2px solid var(--frame); outline-offset: 2px; }
+.image-drop-button { cursor: pointer; }
+.image-add[data-over] .image-drop-button { background: var(--page); }
+.image-add:focus-within .image-drop-button { outline: 2px solid var(--frame); outline-offset: 2px; }
+
 /* My work */
 
 .work { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: 12px; min-height: 0; padding: 16px; overflow: auto; }
@@ -442,7 +468,7 @@ p.panel-empty { display: block; }
 .side-by-side .row[data-story] { cursor: auto; }
 .side-by-side { display: grid; flex: 1; grid-auto-flow: column; grid-auto-columns: minmax(320px, calc((100% - 24px) / 3)); gap: 12px; min-height: 0; padding: 16px; overflow: auto; }
 .group-empty { padding: 9px 14px; border-bottom: 1px solid var(--line); color: var(--text-secondary); font-size: 13px; }
-.row-project { flex-shrink: 0; width: 128px; overflow: hidden; color: var(--text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.row-project { display: flex; flex-shrink: 0; align-items: center; gap: 7px; width: 152px; color: var(--text); font-size: 12px; }
 .row-end { display: flex; flex-shrink: 0; align-items: center; justify-content: flex-end; gap: 7px; width: 200px; }
 /* A search */
 
@@ -486,7 +512,7 @@ p.panel-empty { display: block; }
 .cycle-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .cycle-table thead th { color: var(--text-secondary); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .cycle-table tbody th { font-weight: 500; overflow-wrap: anywhere; }
-.cycle-table tbody th .secondary { display: block; font-size: 12px; }
+.cycle-table tbody th .secondary { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; }
 .cycle-table .number { margin-right: 6px; color: var(--text-secondary); font-size: 11.5px; }
 .cycle-table td { width: 18%; }
 .cycle-table td:last-child:not(:has(.cycle-bar)) { width: 8%; }

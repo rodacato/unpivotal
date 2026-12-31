@@ -19,7 +19,7 @@
       <%= render "stories/blocked", story: facts, record: story %>
     </div>
   </div>
-  <% if elsewhere %><%= link_to story.project.name, story.project, class: "row-project" %><% end %>
+  <% if elsewhere %><%= row_project story.project %><% end %>
   <div class="<%= "row-end" if elsewhere %> found-steps row-actions">
     <%= render "stories/points", story: facts, record: story, in_row: true if facts.unestimated? && !facts.archived %>
     <%= render "stories/next_step", story: facts, record: story, reject_path: story_page_path(story, rejecting: story.id) %>

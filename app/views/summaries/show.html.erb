@@ -22,7 +22,7 @@
         <%= render partial: "summaries/accepted", collection: @page.accepted, as: :story, locals: { project_shown: true } %>
       <% elsif !period.day? %>
         <% @page.accepted_by_project.each do |project, stories| %>
-          <%= render "summaries/band", title: project.name, fact: accepted_count(stories) %>
+          <%= render "summaries/band", title: marked_name(project), fact: accepted_count(stories) %>
           <%= render partial: "summaries/accepted", collection: stories, as: :story, locals: { project_shown: false } %>
         <% end %>
       <% end %>

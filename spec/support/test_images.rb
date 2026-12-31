@@ -6,5 +6,12 @@ module TestImages
   JPEG = "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xFF\xD9".b.freeze
   WEBP = "RIFF\x1A\x00\x00\x00WEBPVP8L\x0D\x00\x00\x00\x2F\x00\x00\x00\x10\x07\x10\x11\x11\x88\x88\xFE\x07\x00".b.freeze
   SVG = %(<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>).b.freeze
+  # A gray PNG of the size that is asked, for what depends on its measures.
+  def self.png(width, height = width)
+    chunk = ->(kind, data) { [ data.bytesize ].pack("N") + kind + data + [ Zlib.crc32(kind + data) ].pack("N") }
+    "\x89PNG\r\n\x1A\n".b + chunk.("IHDR", [ width, height, 8, 0, 0, 0, 0 ].pack("NNCCCCC")) +
+      chunk.("IDAT", Zlib::Deflate.deflate(("\0" + "\x80".b * width) * height)) + chunk.("IEND", "")
+  end
+
   PAGE = "<!DOCTYPE html><title>No soy una imagen</title>".b.freeze
 end

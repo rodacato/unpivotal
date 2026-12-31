@@ -26,6 +26,11 @@ holds them.
   a time and up to 3.75 MB, the most a model takes. Those bytes reach whoever runs the agent's model, EXIF included, as
   [the guide for agents](../agents.md) warns. The image's address and the page's session rules are unchanged.
 
+- **Amended on 2026-12-31, story #149:** the logo of a project is kept the same way, in a table of its own, `project_logos`. A
+  story image belongs to a story and is told in its history, and a logo does neither. `projects.logo_version` says that there
+  is one without reading the table, and is in its address, so the browser may keep it for a week. It is square, from 128 to
+  1024 px on each side and up to 1 MB, because the app does not crop or resize it; its size is read from its first bytes.
+
 ## Rejected
 
 - **Active Storage with files on a volume.** It loads a framework this app turned off, needs a second copy beside the

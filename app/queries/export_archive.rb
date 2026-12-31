@@ -1,6 +1,6 @@
 require "rubygems/package"
 
-# The export as one .tar: export.json, and each image under the name that the JSON gives it. It is written to a file that
+# The export as one .tar: export.json, and each image and logo under the name that the JSON gives it. It is written to a file that
 # nobody else can open, one image in memory at a time, and read back in parts.
 class ExportArchive
   CHUNK = 64 * 1024
@@ -39,6 +39,7 @@ class ExportArchive
       Gem::Package::TarWriter.new(file) do |tar|
         add(tar, "export.json", JSON.pretty_generate(@export.as_json))
         @export.image_ids.each { |id| Image.find(id).then { |image| add(tar, image.path, image.data) } }
+        @export.logo_ids.each { |id| ProjectLogo.find(id).then { |logo| add(tar, logo.path, logo.data) } }
       end
     end
   end

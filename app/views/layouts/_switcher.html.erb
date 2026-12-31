@@ -3,12 +3,14 @@
 <div class="switcher-tab" <%= "data-here" if here %>>
   <% if named && named != here %>
     <%= link_to named, class: "switcher-back", "aria-label": t(".back_to", name: named.name) do %>
+      <%= project_mark named %>
       <span class="switcher-name"><%= named.name %></span>
       <span class="switcher-space"><%= named.space.name %></span>
     <% end %>
     <button type="button" class="switcher-button" popovertarget="switcher" aria-label="<%= t(".choose_another") %>" title="<%= t(".choose_another") %>"><%= icon "down", size: 12 %></button>
   <% else %>
     <button type="button" class="switcher-button" popovertarget="switcher" aria-label="<%= t(".change_project", name: here&.name || t(".projects")) %>">
+      <%= project_mark here if here %>
       <span class="switcher-name"><%= here&.name || t(".projects") %></span>
       <% if here %><span class="switcher-space"><%= here.space.name %></span><% end %>
       <%= icon "down", size: 12 %>
