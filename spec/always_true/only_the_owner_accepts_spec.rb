@@ -74,6 +74,15 @@ RSpec.describe "N2: only the owner accepts" do
     expect(undone.data.dig("author", "order")).to eq("recházala")
   end
 
+  it "does not let an agent turn a feature back into a chore, which it could finish without a review" do
+    changed = run(:ChangeType, chore.id, type: "feature", points: 3).value!
+    before = everything
+
+    expect(run(:Undo, changed.id, actor: agent.with(order: "regrésala a chore"))).to refused(:only_the_owner_undoes_a_type)
+    expect(everything).to eq(before)
+    expect(run(:Undo, changed.id)).to be_success
+  end
+
   it "does not let the import decide, whatever it brings" do
     expect(run(:Accept, delivered.id, actor: Actor::IMPORT.with(order: "acepta"))).to refused(:only_the_owner_accepts)
   end

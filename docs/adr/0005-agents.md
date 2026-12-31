@@ -55,7 +55,8 @@ Amended on 2026-12-31: no agent accepts, not even with the words of the owner. U
 not a proof: any text was enough. The app says that accepting stays with the owner, so the rule and the tool now say the same.
 A box to allow it, off until the owner marks it, was discarded because it kept the exception. So was an Accept that waits for the
 owner to confirm it, because confirming costs the same as accepting. The owner loses accepting from a conversation with an agent.
-Accepts that agents gave before stay in the history as they were.
+Accepts that agents gave before stay in the history as they were. An agent does not undo a change of type either, because a feature
+that became a chore again could be finished with no Accept. It can still create a chore and finish it, and the history says so.
 
 Amended on 2026-12-21: an agent takes a story on its own only as far as Finished, and delivers when the owner asks. Delivered
 means that the story shipped in a deploy, and the owner deploys. It needs no words in the history.

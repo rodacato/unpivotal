@@ -52,7 +52,8 @@ also sets the language of what the app answers to agents. Status and panel names
    "Rechazada" with the reason until the next Finish.
 4. Only the owner accepts a story, and only on the screen: no agent can do it for them. Only the owner decides to reject one, or
    to undo either decision; an agent can do that for them with the words with which they asked, which stay in the history.
-   An agent can finish a chore, which has no review.
+   An agent can finish a chore, which has no review, so only the owner undoes a change of type: a feature that became a chore
+   again would lose its review.
 5. The last state change or move can be undone, which puts back what was there before. An Accept can be undone
    only during its own iteration. The open story offers it for as long as the step is the last change, not only the
    notice that follows it.
