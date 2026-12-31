@@ -97,7 +97,7 @@ RSpec.describe "What an agent writes", type: :request do
     version = Agents::Card.text_version(other)
     before = everything
 
-    { "read_story" => {}, "read_image" => { image: 1 }, "start" => {}, "finish" => {}, **%w[accept archive restore].to_h { |tool| [ tool, { order: "x" } ] },
+    { "read_story" => {}, "read_image" => { image: 1 }, "start" => {}, "finish" => {}, **%w[archive restore].to_h { |tool| [ tool, { order: "x" } ] },
       "undo" => { change: other.events.last.id, order: "x" },
       "reject" => { reason: "x", order: "x" }, "move" => { list: "icebox", order: "x" }, "estimate" => { points: 3 }, "block" => { reason: "x" }, "unblock" => { blocker: },
       "add_note" => { text: "x", lesson: true }, "edit_story" => { text_version: version, title: "x" } }.each do |tool, rest|
@@ -292,7 +292,7 @@ RSpec.describe "What an agent writes", type: :request do
       delivered
       before = everything
 
-      { "accept" => {}, "reject" => { reason: "Falta" }, "undo" => { change: delivered.events.last.id }, "archive" => {}, "restore" => {}, "move" => { list: "icebox" } }.each do |tool, rest|
+      { "reject" => { reason: "Falta" }, "undo" => { change: delivered.events.last.id }, "archive" => {}, "restore" => {}, "move" => { list: "icebox" } }.each do |tool, rest|
         [ {}, { order: "" }, { order: " \n" } ].each do |order|
           write(tool, story: delivered.number, **rest, **order)
           expect(said_an_error?).to be(true), "#{tool} was done with #{order}"
@@ -301,8 +301,17 @@ RSpec.describe "What an agent writes", type: :request do
       expect(everything).to eq(before)
     end
 
+    it "has no tool to accept, not even with their words" do
+      delivered
+      before = everything
+
+      answer = ask_mcp("tools/call", token:, name: "accept", arguments: { project: cafe.name, story: delivered.number, model: "x", order: "acepta la de pagos" })
+      expect(answer).to have_key("error")
+      expect(everything).to eq(before)
+    end
+
     it "is done with them, and the history shows them to the owner" do
-      expect(write("accept", story: delivered.number, order: "acepta la de pagos")).to include(state: "accepted")
+      run(:Accept, delivered.id, now: Time.current).value!
       expect(write("undo", story: delivered.number, change: last_change(delivered), order: "no, regrésala")).to include(state: "delivered")
       expect(write("reject", story: delivered.number, reason: "Falta el recibo", order: "recházala, falta el recibo")).to include(state: "started", rejected_because: "Falta el recibo")
       create_owner

@@ -78,7 +78,7 @@ es:
     unknown_story: "No hay una historia %{story}."
     unknown_project: "No hay un proyecto «%{name}» en este espacio. Están: %{names}. Una frase no termina en #N."
     reason_missing: "Escribe qué falta para aceptarla."
-    only_the_owner_accepts: "Solo el dueño acepta. Un agente necesita las palabras con que se lo pidió."
+    only_the_owner_accepts: "Solo el dueño acepta, en la pantalla. Un agente no puede, ni con sus palabras."
     only_the_owner_rejects: "Solo el dueño rechaza. Un agente necesita las palabras con que se lo pidió."
     only_the_owner_changes_points: "Ya tiene puntos, y solo el dueño los cambia. Un agente necesita las palabras con que se lo pidió."
     only_the_owner_undoes: "Solo el dueño deshace lo que aceptó o rechazó. Un agente necesita las palabras con que se lo pidió."

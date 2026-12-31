@@ -118,7 +118,7 @@ en:
     unknown_story: There is no story %{story}.
     unknown_project: 'There is no project “%{name}” in this space. There are: %{names}. A sentence doesn''t end in #N.'
     reason_missing: Write what's missing to accept it.
-    only_the_owner_accepts: Only the owner accepts. An agent needs the words it was asked with.
+    only_the_owner_accepts: Only the owner accepts, on the screen. An agent cannot, not even with their words.
     only_the_owner_rejects: Only the owner rejects. An agent needs the words it was asked with.
     only_the_owner_changes_points: It already has points, and only the owner changes them. An agent needs the words it was asked with.
     only_the_owner_undoes: Only the owner undoes what they accepted or rejected. An agent needs the words it was asked with.

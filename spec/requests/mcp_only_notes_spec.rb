@@ -38,7 +38,7 @@ RSpec.describe "An agent whose token only leaves notes", type: :request do
 
   it "runs no other tool, with the words of the owner or without them, and writes nothing" do
     others = tools_with(token_of(reviewer, computer: "Mac")) - tools_with(token)
-    expect(others).to include("start", "finish", "deliver", "accept", "reject", "undo", "create_story")
+    expect(others).to include("start", "finish", "deliver", "reject", "undo", "create_story")
     before = everything
 
     others.each do |tool|

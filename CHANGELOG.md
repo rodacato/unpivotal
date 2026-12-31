@@ -59,6 +59,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Changed
 
+- An agent no longer accepts a story, not even when the owner asks: the `accept` tool is gone, and the Accept is given on the screen.
+  It can still reject and undo with the owner's words, and finish a chore.
 - `deliver` takes a list, `stories`, in place of `story`, so an agent delivers everything that a deploy shipped in one
   call. It says which ones could not be delivered and why. An agent session that was open during the update reconnects
   to see the change.
