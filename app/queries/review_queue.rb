@@ -1,8 +1,7 @@
 # What waits for the owner: the stories in Delivered, since their last delivery and with the review given after it, and
-# those in Finished that wait for a deploy. Chores are accepted when finished and releases are not reviewed, so only
-# features and bugs wait here.
+# those in Finished that wait for a deploy. A release is never in either.
 class ReviewQueue
-  TYPES = %w[feature bug].freeze
+  TYPES = %w[feature bug chore].freeze
 
   # since is when the story reached its state, for the last time that was not undone. review is the latest note with a
   # result given after that, or nil.

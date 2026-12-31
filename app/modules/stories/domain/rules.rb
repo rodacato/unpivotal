@@ -109,7 +109,7 @@ module Stories
         return Refusal.new(:accepted_is_frozen) if story.accepted?
         return Refusal.new(:unknown_type) unless Facts::TYPES.include?(type)
         return Refusal.new(:unknown_estimate) unless points.nil? || Facts::ESTIMATES.include?(points)
-        return Refusal.new(:too_late_for_that_type) if type == "chore" && %w[finished delivered].include?(story.state)
+        return Refusal.new(:too_late_for_that_type) if type == "chore" && !story.chore? && %w[finished delivered].include?(story.state)
         return Refusal.new(:too_late_for_that_type) if type == "release" && !story.unstarted?
 
         changed = story.with(type:, estimate: type == "feature" ? points || story.estimate : nil, release_on: (story.release_on if type == "release"))

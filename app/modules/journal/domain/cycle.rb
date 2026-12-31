@@ -14,9 +14,10 @@ module Journal
       }.freeze
 
       # One event as this rule reads it: at is its time, on the owner's local date, unstarted that the story went back to
-      # unstarted with it, which drops every stage that was open, and actor who did it.
-      Step = Data.define(:story_id, :kind, :at, :on, :unstarted, :actor) do
-        def initialize(story_id:, kind:, at:, on:, unstarted: false, actor: nil)
+      # unstarted with it, which drops every stage that was open, finishes that a delivery came straight from Started, as
+      # the Finish of an agent on a chore, and actor who did it.
+      Step = Data.define(:story_id, :kind, :at, :on, :unstarted, :finishes, :actor) do
+        def initialize(story_id:, kind:, at:, on:, unstarted: false, finishes: false, actor: nil)
           super
         end
       end

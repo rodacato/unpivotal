@@ -168,6 +168,10 @@ RSpec.describe Stories::Domain::Rules do
       expect(described_class.change_type(story, type: "bug").story).to have_attributes(type: "bug", estimate: nil)
     end
 
+    it "changes nothing when a delivered chore is asked to be a chore" do
+      expect(described_class.change_type(chore(state: "delivered"), type: "chore")).to refused(:already_so)
+    end
+
     it "asks for points when a bug of the plan becomes a feature" do
       expect(described_class.change_type(bug, type: "feature")).to refused(:needs_estimate)
       expect(described_class.change_type(bug, type: "feature", points: 2).story).to have_attributes(type: "feature", estimate: 2)

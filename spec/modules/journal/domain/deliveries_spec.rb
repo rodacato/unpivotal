@@ -5,9 +5,9 @@ RSpec.describe Journal::Domain::Deliveries do
   let(:claude) { Actor.agent("claude", name: "Claude", model: "modelo-a") }
   let(:codex) { Actor.agent("codex", name: "Codex", model: "modelo-b") }
 
-  def step(kind, day, actor: Actor::OWNER, story_id: 1)
+  def step(kind, day, actor: Actor::OWNER, story_id: 1, **facts)
     on = monday + day
-    Journal::Domain::Cycle::Step.new(story_id:, kind:, at: Time.utc(on.year, on.month, on.day, 10), on:, actor:)
+    Journal::Domain::Cycle::Step.new(story_id:, kind:, at: Time.utc(on.year, on.month, on.day, 10), on:, actor:, **facts)
   end
 
   def counts(steps, since: monday)
@@ -24,6 +24,13 @@ RSpec.describe Journal::Domain::Deliveries do
               step("finished", 2, actor: codex), step("delivered", 2), step("accepted", 3) ]
 
     expect(counts(steps)).to eq([ [ "claude", "modelo-a", 1, 1, 0 ], [ "codex", "modelo-b", 1, 0, 0 ] ])
+  end
+
+  it "gives a chore to the agent whose Finish delivered it, and not to who finished it before" do
+    steps = [ step("finished", 0, actor: codex), step("delivered", 0), step("rejected", 1),
+              step("delivered", 2, actor: claude, finishes: true), step("accepted", 3) ]
+
+    expect(counts(steps)).to eq([ [ "claude", "modelo-a", 1, 0, 0 ], [ "codex", "modelo-b", 1, 1, 0 ] ])
   end
 
   it "does not count an accept that was undone" do
