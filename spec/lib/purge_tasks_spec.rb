@@ -40,7 +40,7 @@ RSpec.describe "purge tasks" do
 
   # The counter of numbers stays where it was: the gap that a purge leaves is the only trace, by ADR 0006.
   def everything
-    [ Space, Project, ProjectPause, ProjectRepository, Epic, Story, Note, Task, Image, Label, StoryLabel, Blocker, Event, ReplacedText ].to_h { |table| [ table, table.order(:id).map { |row| row.attributes.except("next_number") } ] }
+    [ Space, Project, ProjectPause, ProjectRepository, ProjectLogo, Epic, Story, Note, Task, Image, Label, StoryLabel, Blocker, Event, ReplacedText ].to_h { |table| [ table, table.order(:id).map { |row| row.attributes.except("next_number") } ] }
   end
 
   it "deletes a story with all that is its own, and nothing else" do
@@ -85,9 +85,10 @@ RSpec.describe "purge tasks" do
     run(:Archive, Story.last.id)
     tasks.pauses.create!(paused_on: Date.new(2026, 12, 8))
     tasks.repositories.create!(address: "github.com/empleo/pendientes")
+    tasks.put_logo(TestImages::PNG)
     type("Empleo")
 
-    expect { purge(:space, SPACE: "empleo") }.to output(/2 historias.*1 pausa.*1 repositorio.*1 proyecto.*1 espacio/m).to_stdout
+    expect { purge(:space, SPACE: "empleo") }.to output(/2 historias.*1 pausa.*1 repositorio.*1 logo.*1 proyecto.*1 espacio/m).to_stdout
     expect(everything).to eq(before)
   end
 

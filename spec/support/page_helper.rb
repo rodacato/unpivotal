@@ -1,6 +1,11 @@
 # Reads the page the way a person does: by panel, by row and by button.
 module PageHelper
+  # The letters of a project's mark are left out, as a screen reader does: its name is always beside them.
   def page
+    page_with_marks.tap { |html| html.css(".project-mark text").each(&:remove) }
+  end
+
+  def page_with_marks
     Nokogiri::HTML5(response.body)
   end
 

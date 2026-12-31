@@ -27,12 +27,13 @@ RSpec.describe "Exporting", type: :request do
     stories = projects.flat_map { |project| project["stories"] }
     { "spaces" => spaces, "projects" => projects, "project_pauses" => projects.flat_map { |project| project["pauses"] },
       "project_repositories" => projects.flat_map { |project| project["repositories"] },
+      "project_logos" => projects.flat_map { |project| project["logos"] },
       "labels" => projects.flat_map { |project| project["labels"] }, "epics" => projects.flat_map { |project| project["epics"] },
       "stories" => stories, "weeks_off" => file["weeks_off"] }
       .fetch(kind) { stories.flat_map { |story| story.fetch(kind) } }
   end
 
-  # An image row names its file in the .tar; its bytes are read from there, as the database gives them to JSON.
+  # The row of an image or a logo names its file in the .tar; its bytes are read from there, as the database gives them to JSON.
   def bytes_beside(row)
     row["file"] ? row.merge("data" => files.fetch(row["file"]).as_json) : row
   end
@@ -50,6 +51,7 @@ RSpec.describe "Exporting", type: :request do
     run(:Unblock, blocker)
     run(:Archive, add_story(cafe, "Vieja").id)
     cafe.repositories.create!(address: "github.com/nube/cafeteria")
+    cafe.put_logo(TestImages::WEBP)
     cafe.pauses.create!(paused_on: Date.new(2026, 12, 8), resumed_on: Date.new(2026, 12, 9))
     WeekOff.create!(starts_on: Date.new(2026, 12, 21))
 

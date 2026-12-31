@@ -10,6 +10,7 @@ class Project < ApplicationRecord
   has_many :labels, -> { order(:name) }, dependent: :restrict_with_error
   has_many :epics, -> { in_order }, dependent: :restrict_with_error
   has_many :pauses, class_name: "ProjectPause", dependent: :delete_all
+  has_one :logo, class_name: "ProjectLogo", dependent: :delete
   has_many :repositories, -> { order(:id) }, class_name: "ProjectRepository", dependent: :delete_all, autosave: true, inverse_of: :project
 
   scope :active, -> { where(archived_at: nil) }
@@ -18,6 +19,9 @@ class Project < ApplicationRecord
   normalizes :name, with: ->(name) { name.squish }
   validates :name, presence: true, length: { maximum: 80 }, uniqueness: { scope: :space_id, case_sensitive: false }
   validates :starting_velocity, numericality: { only_integer: true, in: 1..100 }
+  normalizes :mark_letters, with: ->(letters) { ProjectMark.clean(letters).presence }
+  validates :mark_letters, length: { in: ProjectMark::LETTERS }, allow_nil: true
+  validates :mark_color, inclusion: { in: ProjectMark::COLORS.keys }, allow_nil: true
   validates :language, inclusion: { in: Language.codes }
 
   # It asks and does not prevent: the app reads no text to refuse it.
@@ -29,6 +33,25 @@ class Project < ApplicationRecord
   # What agents follow when they write in this project. A new preference is one more key.
   def preferences
     { language: Language.name_of(language), confidential: (CONFIDENTIAL if confidential?) }.compact
+  end
+
+  # What it is drawn with while it has no logo. A name without letters still needs one.
+  def letters = mark_letters || ProjectMark.letters_from(name_was || name).presence || "?"
+  def color = ProjectMark::COLORS.key?(mark_color) ? mark_color : ProjectMark.color_for(id)
+
+  def put_logo(data)
+    with_lock do
+      ProjectLogo.where(project_id: id).delete_all
+      ProjectLogo.create!(project: self, content_type: ProjectLogo.kind_of(data), byte_size: data.bytesize, data:)
+      update!(logo_version: Digest::SHA256.hexdigest(data).first(12))
+    end
+  end
+
+  def remove_logo
+    with_lock do
+      ProjectLogo.where(project_id: id).delete_all
+      update!(logo_version: nil)
+    end
   end
 
   # The repositories as the settings write them, one for each line.

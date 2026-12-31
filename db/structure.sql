@@ -418,6 +418,39 @@ ALTER SEQUENCE public.owners_id_seq OWNED BY public.owners.id;
 
 
 --
+-- Name: project_logos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.project_logos (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    content_type character varying NOT NULL,
+    byte_size integer NOT NULL,
+    data bytea NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: project_logos_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.project_logos_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: project_logos_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.project_logos_id_seq OWNED BY public.project_logos.id;
+
+
+--
 -- Name: project_pauses; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -500,6 +533,9 @@ CREATE TABLE public.projects (
     archived_at timestamp(6) without time zone,
     language character varying DEFAULT 'es'::character varying NOT NULL,
     confidential boolean DEFAULT false NOT NULL,
+    mark_letters character varying,
+    mark_color character varying,
+    logo_version character varying,
     CONSTRAINT projects_language CHECK (((language)::text = ANY ((ARRAY['es'::character varying, 'en'::character varying])::text[]))),
     CONSTRAINT projects_starting_velocity CHECK (((starting_velocity >= 1) AND (starting_velocity <= 100)))
 );
@@ -885,6 +921,13 @@ ALTER TABLE ONLY public.owners ALTER COLUMN id SET DEFAULT nextval('public.owner
 
 
 --
+-- Name: project_logos id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_logos ALTER COLUMN id SET DEFAULT nextval('public.project_logos_id_seq'::regclass);
+
+
+--
 -- Name: project_pauses id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1047,6 +1090,14 @@ ALTER TABLE ONLY public.notes
 
 ALTER TABLE ONLY public.owners
     ADD CONSTRAINT owners_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: project_logos project_logos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_logos
+    ADD CONSTRAINT project_logos_pkey PRIMARY KEY (id);
 
 
 --
@@ -1262,6 +1313,13 @@ CREATE INDEX index_notes_on_story_id ON public.notes USING btree (story_id);
 --
 
 CREATE UNIQUE INDEX index_owners_on_only_one ON public.owners USING btree (only_one);
+
+
+--
+-- Name: index_project_logos_on_project_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_project_logos_on_project_id ON public.project_logos USING btree (project_id);
 
 
 --
@@ -1612,6 +1670,14 @@ ALTER TABLE ONLY public.story_aliases
 
 
 --
+-- Name: project_logos fk_rails_e61d9375d1; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.project_logos
+    ADD CONSTRAINT fk_rails_e61d9375d1 FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
 -- Name: story_labels fk_rails_f21e32ccbb; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1626,6 +1692,7 @@ ALTER TABLE ONLY public.story_labels
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261231000000'),
 ('20261226000000'),
 ('20261225000000'),
 ('20261224000000'),

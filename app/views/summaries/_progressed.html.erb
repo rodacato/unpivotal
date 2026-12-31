@@ -8,6 +8,6 @@
     <% if agents.any? %><div class="row-agent"><%= agents.map { |agent| agent_name(agent) }.join(", ") %></div><% end %>
     <%= render "summaries/notes", story: %>
   </div>
-  <%= link_to story.project.name, story.project, class: "row-project" %>
+  <%= row_project story.project %>
   <div class="row-end"><span class="row-state"><%= steps_text(entry.steps) %></span></div>
 </div>

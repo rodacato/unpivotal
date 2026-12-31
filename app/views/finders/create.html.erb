@@ -6,7 +6,7 @@
         <%= link_to story_page_path(story), class: "switcher-item", data: { finder_target: "item", turbo_frame: "_top" } do %>
           <%= type_icon(story.story_type) %>
           <span class="switcher-item-name"><%= story_number(story.number) %> <%= story.title %></span>
-          <span class="switcher-status"><%= story.project.name %></span>
+          <span class="switcher-status switcher-project"><%= marked_name story.project, size: :small %></span>
         <% end %>
       <% end %>
       <% if @found.more? %>

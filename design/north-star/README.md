@@ -45,6 +45,10 @@ opens panels, and stories added and edited inside their panel. The look and the 
   Epics panel, the form and the sidebar already say that they are about epics.
 - **The frame is graphite.** Top bar, sidebar, panel headers and ordinary buttons share it, so colour only
   appears when it says something.
+- **A project has a mark, and its color stays inside it.** The square of a project (its logo, or its letters on a color) is the
+  only place where a color does not mean a state. Its eight colors are dark and are none of those above, and nothing around it
+  takes them. It is drawn at 16, 24
+  or 64 px, always square. A logo goes on white, so it is also read on the dark bar. The images have none of this.
 - **The pace bar is the signature.** On every iteration, one continuous bar coloured by state: accepted, in progress,
   planned, each as long as its points, and an outline for the room left. The images draw one segment per point; the bar
   is continuous now because a week of 139 points accepted with agents turned the segments into a barcode. An epic's bar is

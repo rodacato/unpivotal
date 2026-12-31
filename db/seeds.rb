@@ -62,6 +62,10 @@ chunk = ->(kind, data) { [ data.bytesize ].pack("N") + kind + data + [ Zlib.crc3
 rows = Array.new(190) { |y| "\0" + Array.new(150) { |x| (30..120).cover?(x) && (12..178).cover?(y) ? "\xFF".b : "\xE0".b }.join }.join
 sketch = "\x89PNG\r\n\x1A\n".b + chunk.("IHDR", [ 150, 190, 8, 0, 0, 0, 0 ].pack("NNCCCCC")) + chunk.("IDAT", Zlib::Deflate.deflate(rows)) + chunk.("IEND", "")
 Stories::UseCases::AddImage.new.call(repeat, filename: "boceto-inicio.png", data: sketch, actor: Actor::OWNER)
+# And a logo: a white cup on its color.
+cup = ->(x, y) { ((16..40).cover?(x) && (22..46).cover?(y)) || ((41..48).cover?(x) && (26..38).cover?(y) && !((41..44).cover?(x) && (30..34).cover?(y))) }
+pixels = Array.new(128) { |y| "\0".b + Array.new(128) { |x| (cup.(x / 2, y / 2) ? [ 255, 255, 255 ] : [ 18, 84, 92 ]).pack("C3") }.join }.join
+cafe.put_logo("\x89PNG\r\n\x1A\n".b + chunk.("IHDR", [ 128, 128, 8, 2, 0, 0, 0 ].pack("NNCCCCC")) + chunk.("IDAT", Zlib::Deflate.deflate(pixels)) + chunk.("IEND", ""))
 ready = "Quien pidió recibe un aviso cuando su pedido está listo.\n\n- El aviso dice en qué barra recogerlo.\n- Se puede apagar en su cuenta."
 notify = add.call(cafe, "Avisar cuando el pedido está listo", "backlog", points: 5, description: ready)
 label.call(notify, "pedidos")

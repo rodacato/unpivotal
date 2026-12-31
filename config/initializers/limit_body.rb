@@ -3,9 +3,9 @@
 class LimitBody
   # A long description travels twice when it is saved: as it is now and as it was.
   MOST = 1.megabyte
-  # A board to import, or the images of a story sent together, are up to 10 MB, and the form around them needs a little more.
+  # A board to import, or the images of a story sent together, are up to 10 MB, a logo is less, and the form around them needs a little more.
   MOST_IN_A_FILE = 11.megabytes
-  TAKES_FILES = %r{\A/(?:imports|stories/\d+/images)\z}
+  TAKES_FILES = %r{\A/(?:imports|stories/\d+/images|projects/\d+/logo)\z}
 
   def initialize(app)
     @app = app

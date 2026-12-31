@@ -1,7 +1,7 @@
 <% week = board.current %>
 <div class="band project-band">
   <div class="band-facts">
-    <h3 class="band-title"><%= link_to board.project.name, board.project %></h3>
+    <h3 class="band-title"><%= link_to marked_name(board.project), board.project %></h3>
     <span><%= board.project.space.name %></span>
     <span class="band-points"><%= board.forecast? ? week_points(week, board.velocity.points) : t(".no_recent_pace") %></span>
   </div>

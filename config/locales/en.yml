@@ -102,6 +102,11 @@ en:
     task_gone: That task is no longer there. This is how the story is now.
     image_gone: That image is no longer there. This is how the story is now.
     image_missing: Choose an image.
+    logo_missing: Choose an image for the logo.
+    logo_too_big: A logo can be up to 1 MB.
+    logo_kind: A logo is a PNG or WebP image.
+    logo_not_square: 'A logo is square: as wide as it is tall. Crop it and upload it again.'
+    logo_side: A logo is 128 to 1024 px on each side.
     image_too_big: An image can be up to 10 MB.
     image_kind: Only PNG, JPEG, WebP or GIF images are accepted.
     label_missing: Write the label.
@@ -186,6 +191,9 @@ en:
     labels:
       one: 1 label nobody uses anymore
       other: "%{count} labels nobody uses anymore"
+    project_logos:
+      one: 1 logo
+      other: "%{count} logos"
     project_repositories:
       one: 1 repository
       other: "%{count} repositories"
@@ -626,6 +634,8 @@ en:
         name: The name
         space: The space
         starting_velocity: The starting velocity
+        mark_letters: The letters
+        mark_color: The color
       project/repositories:
         address: The repository
       project_repository:
@@ -646,6 +656,11 @@ en:
         password: The password
     errors:
       models:
+        project:
+          attributes:
+            mark_letters:
+              too_short: go from 2 to 4
+              too_long: go from 2 to 4
         agent:
           attributes:
             handle:
@@ -922,6 +937,10 @@ en:
   project_archives:
     archived: "%{name} was archived. You can restore it in Account settings."
     restored: "%{name} is back."
+  project_marks:
+    saved: 'Done: letters and color saved.'
+    logo_saved: 'Done: logo saved.'
+    logo_removed: Logo removed. Its letters and color stay.
   projects:
     selection:
       none: None selected
@@ -1007,6 +1026,27 @@ en:
     labels:
       stories_with: Stories with the label %{label}
       empty: No labels yet. Add them in a story's details.
+    mark:
+      heading: Mark
+      logo: Logo
+      logo_help: Square PNG or WebP, 128 to 1024 px on each side and up to 1 MB. You can also drop it on the button.
+      upload_logo: Upload logo
+      change_logo: Change logo
+      remove_logo: Remove logo
+      letters_and_color: Letters and color
+      letters_help: Used while there is no logo.
+      letters: Letters, 2 to 4
+      color: Color
+      colors:
+        blue: Blue
+        petrol: Petrol
+        magenta: Magenta
+        brick: Brick
+        brown: Brown
+        olive: Olive
+        slate: Slate
+        black: Black
+      save: Save letters and color
     edit:
       title: Project settings
       name: Name
