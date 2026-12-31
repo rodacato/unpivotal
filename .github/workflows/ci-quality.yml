@@ -27,7 +27,8 @@ jobs:
       contents: read
       security-events: write
     container:
-      image: semgrep/semgrep:1.190.0
+      # Dependabot does not see this image, so a new version is put here by hand, with its digest.
+      image: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
