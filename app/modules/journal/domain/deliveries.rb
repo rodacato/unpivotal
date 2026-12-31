@@ -32,6 +32,8 @@ module Journal
         finisher = delivered_by = nil
         rejected = false
         steps.each do |step|
+          # Back in unstarted, what was delivered is no longer what gets accepted.
+          delivered_by = nil if step.unstarted
           case step.kind
           when "finished" then finisher = step.actor
           when "delivered"
