@@ -86,6 +86,40 @@ RSpec.describe "Moving a project to another space", type: :request do
     expect(page.at_css("textarea").text).to include("Taller #1")
   end
 
+  it "counts no progress for the blockers that it ends, and says that the change of space ended them" do
+    monday = BoardHelper::THURSDAY - 3.days
+    mine = add_story(rod, "Afilar", now: monday)
+    theirs = take(add_story(garden, "Regar", now: monday), "start", "finish", "deliver", now: monday)
+    run(:BlockBy, mine.id, blocking_id: theirs.id, now: monday).value!
+    run(:Accept, theirs.id, now: monday).value!
+    move
+
+    get summary_path(day: Date.current.iso8601)
+    expect(page.at_css("section.panel").text).not_to include("Afilar")
+    travel 1.day
+    get summary_path
+    expect(page.at_css("section.panel").text.squish).to start_with("Lunes 7 dic")
+    get project_path(rod, open: mine.id)
+    expect(page.text).to include("por el cambio de espacio")
+  end
+
+  it "takes its stories out of the search of the space it left, also by a number they had there" do
+    story = add_story(garden, "Regar")
+    run(:ChangeProject, story.id, project_id: rod.id).value!
+    2.times { add_story(rod) }
+    old = StoryAlias.find_by!(story:)
+    move
+
+    found = lambda do |path, **where|
+      post search_path, params: { text: "##{old.number} regar", **where }
+      get path
+      page.css(".row-found").text
+    end
+    expect(found.(search_path(space_id: personal.id))).to be_empty
+    expect(found.(search_path)).to include("Regar")
+    expect(found.(project_path(garden, searching: 1), project_id: garden.id)).to include("Regar")
+  end
+
   it "keeps the blockers between its own stories and those that are a sentence" do
     first, second = add_story(rod), add_story(rod)
     run(:BlockBy, first.id, blocking_id: second.id).value!

@@ -46,11 +46,13 @@ class Search
     match && match[1].casecmp?("epic") ? (match[2] || match[3]).presence : nil
   end
 
-  # A number that a story left in one of aliases_in also finds it, wherever it went. An agent never reads one (ADR 0006).
-  def initialize(text, within:, aliases_in: Project.none)
+  # A number that a story left in one of aliases_in also finds it, wherever it went among the projects of
+  # reaching. An agent never reads one (ADR 0006).
+  def initialize(text, within:, aliases_in: Project.none, reaching: Project.active)
     @text = self.class.clean(text)
     @within = within
     @alias_projects = aliases_in.ids.presence || [ nil ]
+    @reaching = reaching
   end
 
   # The stories of each panel, by its name.
@@ -84,12 +86,12 @@ class Search
     end
   end
 
-  # The stories searched, and those that left one of the numbers written in a project whose aliases count, unless
-  # they went to one that is archived now.
+  # The stories searched, and those that left one of the numbers written in a project whose aliases count, if they
+  # are now in one that the search may reach: none that is archived.
   def reached(words)
     numbers = words.filter_map { |word| word.delete_prefix("#")[/\A\d{1,9}\z/]&.to_i }
     left = StoryAlias.where(project_id: @alias_projects, number: numbers).select(:story_id)
-    @within.kept.or(Story.kept.where(id: left, project: Project.active))
+    @within.kept.or(Story.kept.where(id: left, project: @reaching))
   end
 
   # Every label and epic named has to be the story's, as every word.

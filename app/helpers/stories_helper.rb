@@ -58,6 +58,7 @@ module StoriesHelper
 
   def changed_by(actor)
     return t("stories.last_change.owner") if actor.owner?
+    return t("stories.last_change.project_move") if actor == Actor::PROJECT_MOVE
 
     actor.agent? ? agent_name(actor) : t("stories.last_change.import")
   end

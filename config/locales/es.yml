@@ -1207,6 +1207,7 @@ es:
       text: "Actualizada: %{at} · por %{by}"
       owner: "ti"
       import: "la importación"
+      project_move: "el cambio de espacio"
     finish_pending:
       title:
         one: "Queda una tarea sin terminar"
