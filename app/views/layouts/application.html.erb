@@ -27,7 +27,8 @@
     <%= render "layouts/icons" %>
     <% if signed_in? %>
       <%= render "layouts/top_bar" %>
-      <div class="shell">
+      <%# While Finish asks, nothing behind the question takes the focus. %>
+      <%= tag.div class: "shell", inert: story_finishing.present? do %>
         <%= render "layouts/sidebar" if @project&.persisted? %>
         <%= render "home/sidebar" if in_my_work? %>
         <div class="content">
@@ -38,7 +39,7 @@
           <%= render "home/spaces" if in_my_work? && !in_settings? && project_list.all_spaces.any? %>
           <%= yield %>
         </div>
-      </div>
+      <% end %>
       <%# Asked once, and outside the panels: a story can be in several, and a narrow window hides all but one. %>
       <% if (finishing = story_finishing) %><%= render "stories/finish_pending", record: finishing %><% end %>
       <%= render "layouts/notice" %>

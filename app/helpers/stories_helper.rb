@@ -93,7 +93,10 @@ module StoriesHelper
 
   # The story whose Finish is asking about its open tasks. Every screen with a Finish can ask, the search too.
   def story_finishing
-    Story.kept.find_by(id: params[:finishing].to_i, state: "started") if params[:finishing]
+    return @story_finishing if defined?(@story_finishing)
+
+    story = Story.kept.find_by(id: params[:finishing].to_i, state: "started") if params[:finishing]
+    @story_finishing = story if story&.tasks&.reject(&:done)&.any?
   end
 
   # The same screen with the question of Finish answered.

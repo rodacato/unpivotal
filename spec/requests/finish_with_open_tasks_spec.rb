@@ -60,6 +60,17 @@ RSpec.describe "Finish with open tasks", type: :request do
     expect(dialog.at_css("a")["href"]).to eq(project_path(project, open: story.id))
   end
 
+  it "leaves nothing behind the question within reach of the keyboard, only while it asks" do
+    run(:AddTasks, story.id, text: "Uno")
+    finish(from: project_path(project, open: story.id))
+
+    expect(page.css(".top-bar[inert], .shell[inert]").size).to eq(2)
+    expect(dialog.ancestors("[inert]")).to be_empty
+
+    get dialog.at_css("a")["href"]
+    expect(page.css("[inert]")).to be_empty
+  end
+
   it "asks on the story's own page when the browser does not say where it came from" do
     run(:AddTasks, story.id, text: "Uno")
     patch finish_story_path(story)
@@ -89,5 +100,6 @@ RSpec.describe "Finish with open tasks", type: :request do
     get page_of(story, finishing: story.id)
 
     expect(dialog).to be_nil
+    expect(page.css("[inert]")).to be_empty
   end
 end
