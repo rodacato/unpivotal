@@ -254,6 +254,9 @@ the panel in view; closing the search brings it back, and an icon of the rail cl
 under the top bar, the strip and the selection bar wrap, and a row's buttons go under its title when it would have less
 than 120 px. The spaces of My work move to a row above the page. Checked at 375 and 800 px.
 
+Under 1200 px the summary is one column, with the days under the stories and a link to them beside its title. It changes
+before the rest of My work, at 1000 px, because the project and the state of each row leave its title no room.
+
 On 2026-12-21 the title of the panel in view became a button with a chevron that opens the list of every panel, in the
 style of the project switcher. A newcomer at 406 px did not see that the rail changes panels, and looked at the
 panel's name instead. The rail stays as the one-tap way. Labels under the rail's icons lost: the rail would grow to

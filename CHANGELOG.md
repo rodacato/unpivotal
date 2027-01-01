@@ -94,6 +94,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Fixed
 
+- The summary can be read in a narrow window or with the page enlarged: the days go under the stories. Under 400 px the
+  stories were not seen at all.
 - Tab goes through the whole summary. It stayed on **Copiar resumen** and never reached the stories or the days.
 - The settings of a project ask before something that was changed and not saved is lost, by a link or by another action of the
   page, such as restoring a story or pausing the project.
