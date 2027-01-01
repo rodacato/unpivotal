@@ -173,6 +173,19 @@ RSpec.describe "The board", type: :request do
       expect(titles(project, "current")).to be_empty
     end
 
+    it "still offers Deshacer for what it brought when a story changed meanwhile, and counts that one" do
+      _, second, _ = %w[Uno Dos Tres].map { |title| add_story(project, title, points: 2) }
+      get project_path(project)
+      read_before = Board.new(project, today: Date.current).tap(&:fitting)
+      run(:Archive, second.id)
+      allow(Board).to receive(:new).and_invoke(->(*, **) { read_before }, Board.method(:new))
+      press("Traer lo que cabe")
+
+      expect(notice).to start_with("Entraron 2 historias a Current. 1 historia se quedó como estaba")
+      expect(titles(project, "current")).to eq(%w[Uno Tres])
+      expect(page.css("#notice form input[name='ids[]']").size).to eq(2)
+    end
+
     it "offers no Deshacer when what it offered no longer fits" do
       story = add_story(project, "Uno", points: 5)
       get project_path(project)

@@ -155,6 +155,19 @@ RSpec.describe "Searching", type: :request do
     expect(panel("Búsqueda").css(".band-title").map(&:text)).to eq(%w[Backlog Done])
   end
 
+  it "lists what was accepted this week first in Current, as the board does, and never cuts it before what comes later" do
+    take(add_story(cafe, "Tarjeta vencida"), "start")
+    take(add_story(cafe, "Tarjeta nueva"), "start", "finish", "deliver", "accept")
+    add_story(cafe, "Tarjeta guardada", panel: "icebox", points: nil)
+
+    search("tarjeta")
+    expect(found).to eq([ "Tarjeta nueva", "Tarjeta vencida", card.title, "Tarjeta guardada" ])
+
+    stub_const("Search::MOST", 2)
+    search("tarjeta")
+    expect(found).to eq([ "Tarjeta nueva", "Tarjeta vencida" ])
+  end
+
   it "finds an epic and a label whatever the accents, also those that only differ in one" do
     menu, menu_without = [ "Menú del día", "Menu del dia" ].map.with_index(1) { |name, position| cafe.epics.create!(name:, position:) }
     other = add_story(cafe, "Guardar la tarjeta")

@@ -19,11 +19,9 @@ class Search
                AND story_aliases.project_id IN (:alias_projects))
   SQL
   IN_ORDER = <<~SQL
-    stories.state = 'accepted', array_position(ARRAY['current', 'backlog', 'icebox'], stories.list::text),
-    stories.accepted_on DESC, stories.project_id, stories.position, stories.id
+    COALESCE(stories.accepted_on < :this_week, false), array_position(ARRAY['current', 'backlog', 'icebox'], stories.list::text),
+    CASE WHEN stories.accepted_on < :this_week THEN stories.accepted_on END DESC, stories.project_id, stories.position, stories.id
   SQL
-
-  PANELS = %w[Current Backlog Icebox Done].freeze
 
   attr_reader :text
 
@@ -59,9 +57,7 @@ class Search
 
   # The stories of each panel, by its name and in the order of the plan. What was accepted this week is still in Current.
   def groups
-    this_week = Iteration.monday_of(Date.current)
     stories.group_by { |story| story.accepted_on&.before?(this_week) ? "Done" : story.list.capitalize }
-           .sort_by { |panel, _| PANELS.index(panel) }
   end
 
   def stories
@@ -78,9 +74,13 @@ class Search
 
   private
 
+  def this_week = @this_week ||= Iteration.monday_of(Date.current)
+
+  def in_order = Arel.sql(Story.sanitize_sql_array([ IN_ORDER, { this_week: } ]))
+
   # One more than those shown, which says whether any was left out.
   def read
-    @read ||= text.empty? ? [] : found.includes(:labels, :epic, { blockers: { blocking_story: :project } }, project: :space).order(Arel.sql(IN_ORDER)).limit(MOST + 1).to_a
+    @read ||= text.empty? ? [] : found.includes(:labels, :epic, { blockers: { blocking_story: :project } }, project: :space).order(in_order).limit(MOST + 1).to_a
   end
 
   def found
