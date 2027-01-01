@@ -9,6 +9,8 @@ import { SAVING } from "failed_saves"
 
 const WRITING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=hidden]), textarea, select, [contenteditable]"
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]):not([tabindex='-1']), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])"
+// A row of the summary is read and not worked on: it takes no focus, so there its links are the stops.
+const STOP = ".row[tabindex]"
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform)
 const PANEL_KEYS = { C: "current", B: "backlog", I: "icebox", D: "done", E: "epics" }
 
@@ -68,7 +70,7 @@ function toggleFinder(event) {
 // From inside a closed row, Tab skips its buttons; coming into a row from elsewhere, it stops on the row itself. An open
 // story is being worked on, so its row's buttons, its step among them, are stops of their own.
 function tab(event) {
-  const from = event.target.closest?.(".row")
+  const from = event.target.closest?.(STOP)
   const all = [...document.querySelectorAll(FOCUSABLE)].filter(visible)
   const at = all.indexOf(event.target)
   if (at === -1) return
@@ -77,7 +79,7 @@ function tab(event) {
   const skipping = from && !isOpen(from)
   let next = all[at + step]
   while (next && skipping && from.contains(next)) next = all[all.indexOf(next) + step]
-  const row = next?.closest(".row")
+  const row = next?.closest(STOP)
   if (row && row !== next && row !== from && !isOpen(row)) next = row
   if (!next || (!from && !row) || next === all[at + step]) return
 
