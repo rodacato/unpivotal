@@ -23,6 +23,8 @@ class Search
     stories.accepted_on DESC, stories.project_id, stories.position, stories.id
   SQL
 
+  PANELS = %w[Current Backlog Icebox Done].freeze
+
   attr_reader :text
 
   def self.clean(text)
@@ -55,9 +57,11 @@ class Search
     @reaching = reaching
   end
 
-  # The stories of each panel, by its name.
+  # The stories of each panel, by its name and in the order of the plan. What was accepted this week is still in Current.
   def groups
-    stories.group_by { |story| story.state == "accepted" ? "Done" : story.list.capitalize }
+    this_week = Iteration.monday_of(Date.current)
+    stories.group_by { |story| story.accepted_on&.before?(this_week) ? "Done" : story.list.capitalize }
+           .sort_by { |panel, _| PANELS.index(panel) }
   end
 
   def stories

@@ -82,9 +82,9 @@ RSpec.describe "Searching", type: :request do
     expect(found).to eq([ card.title ])
   end
 
-  it "groups them by panel, in the order of the plan, with what was accepted at the end" do
+  it "groups them by panel, in the order of the plan, with what was accepted in an earlier week at the end" do
     add_story(cafe, "Tarjeta guardada", panel: "icebox", points: nil)
-    take(add_story(cafe, "Tarjeta nueva", points: 5), "start", "finish", "deliver", "accept")
+    take(add_story(cafe, "Tarjeta nueva", points: 5), "start", "finish", "deliver", "accept", now: BoardHelper::THURSDAY - 7.days)
     take(add_story(cafe, "Tarjeta vencida", points: 2), "start")
     run(:Archive, add_story(cafe, "Tarjeta vieja").id)
     search("tarjeta")
@@ -140,6 +140,19 @@ RSpec.describe "Searching", type: :request do
     search("  ", from: project_path(cafe, searching: 1))
 
     expect(panel("Búsqueda")).to be_nil
+  end
+
+  it "leaves what was accepted this week in Current, as the board does, until the week ends" do
+    take(add_story(cafe, "Tarjeta nueva"), "start", "finish", "deliver", "accept")
+    search("nueva")
+    expect(panel("Búsqueda").css(".band-title").map(&:text)).to eq(%w[Current])
+
+    search("tarjeta")
+    expect(panel("Búsqueda").css(".band-title").map(&:text)).to eq(%w[Current Backlog])
+
+    travel_to BoardHelper::THURSDAY + 7.days
+    search("tarjeta")
+    expect(panel("Búsqueda").css(".band-title").map(&:text)).to eq(%w[Backlog Done])
   end
 
   it "keeps only the stories of an epic with epic:, by its name whatever the capitals, with or without quotes" do
