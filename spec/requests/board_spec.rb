@@ -161,6 +161,41 @@ RSpec.describe "The board", type: :request do
       expect(panel_text("Current")).not_to include("Traer lo que cabe")
     end
 
+    it "puts back what it brought, each in its place of the Backlog, with one Deshacer" do
+      { "Uno" => 5, "Dos" => 3, "Tres" => 1 }.each { |title, points| add_story(project, title, points:) }
+      get project_path(project)
+      press("Traer lo que cabe")
+      form = page.at_css("#notice form")
+      submit(form, { _method: "patch", ids: form.css("input[name='ids[]']").map { |input| input["value"] } })
+
+      expect(notice).to start_with("Volvieron 2 historias a como estaban.")
+      expect(titles(project, "backlog")).to eq(%w[Uno Dos Tres])
+      expect(titles(project, "current")).to be_empty
+    end
+
+    it "still offers Deshacer for what it brought when a story changed meanwhile, and counts that one" do
+      _, second, _ = %w[Uno Dos Tres].map { |title| add_story(project, title, points: 2) }
+      get project_path(project)
+      read_before = Board.new(project, today: Date.current).tap(&:fitting)
+      run(:Archive, second.id)
+      allow(Board).to receive(:new).and_invoke(->(*, **) { read_before }, Board.method(:new))
+      press("Traer lo que cabe")
+
+      expect(notice).to start_with("Entraron 2 historias a Current. 1 historia se quedó como estaba")
+      expect(titles(project, "current")).to eq(%w[Uno Tres])
+      expect(page.css("#notice form input[name='ids[]']").size).to eq(2)
+    end
+
+    it "offers no Deshacer when what it offered no longer fits" do
+      story = add_story(project, "Uno", points: 5)
+      get project_path(project)
+      run(:Move, story.id, to: "icebox", place: :top)
+      press("Traer lo que cabe")
+
+      expect(notice).to start_with("Entraron 0 historias a Current.")
+      expect(page.at_css("#notice form")).to be_nil
+    end
+
     it "keeps a story in the panel where it was dropped, with or without points" do
       bug = add_story(project, "Se cae al pagar", type: "bug", points: nil, panel: "icebox")
       %w[backlog current backlog].each do |list|

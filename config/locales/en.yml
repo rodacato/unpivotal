@@ -605,9 +605,6 @@ en:
     epic_changed:
       in: is in the epic %{epic}.
       out: has no epic.
-    fitted:
-      one: 1 story came into Current.
-      other: "%{count} stories came into Current."
     note_added: has a new note.
     note_corrected: has its note corrected.
     tasks_added: has new tasks.
@@ -874,6 +871,9 @@ en:
       close: Close notice
       undo: Undo
       changed:
+        current:
+          one: 1 story came into Current.
+          other: "%{count} stories came into Current."
         backlog:
           one: 1 story moved to the bottom of the Backlog.
           other: "%{count} stories moved to the bottom of the Backlog, in their order."
