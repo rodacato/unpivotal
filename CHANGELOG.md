@@ -159,6 +159,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   until it is edited. An import of a story past the limit is refused with that story's title.
 - `epic:` and `etiqueta:` find an epic or a label whatever the accents, as the words of a search do.
 - A search shows a story accepted this week under Current, where the board has it, and not under Done.
+- An open story that waits for another one says its title and leads to it, and not only its number.
 - The notice of **Traer lo que cabe** has **Deshacer**, which puts every story back in its place of the Backlog.
 
 ### Security

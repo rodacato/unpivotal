@@ -2,11 +2,12 @@
 <div class="blockers">
   <% record.standing_blockers.each do |blocker| %>
     <% words = blocker.words(record.project_id) %>
+    <% waits_for = link_to("#{words} #{blocker.blocking_story.title}", story_page_path(blocker.blocking_story)) if blocker.blocking_story %>
     <div class="blocker">
       <% if blocker.paused? %>
-        <span class="blocker-paused"><%= t(".paused", story: words) %></span>
+        <span class="blocker-paused"><%= t(".paused_html", story: waits_for) %></span>
       <% else %>
-        <span class="blocked"><%= icon "lock", size: 11 %> <%= blocker.blocking_story ? t(".blocked_by", story: words) : words %></span>
+        <span class="blocked"><%= icon "lock", size: 11 %> <%= waits_for ? t(".blocked_by_html", story: waits_for) : words %></span>
       <% end %>
       <%= button_to t(".remove"), blocker_path(blocker), method: :delete, form: { data: { turbo_action: "replace" } }, class: "link", "aria-label": t(".remove_blocker", blocker: words) %>
     </div>
