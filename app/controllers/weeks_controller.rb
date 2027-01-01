@@ -6,7 +6,16 @@ class WeeksController < ApplicationController
     refused = moves.find(&:failure?)
     return refuse(refused.failure) if refused
 
-    flash[:said] = t("done.fitted", count: moves.size)
+    tell moves.map { |move| move.value!.id }
     redirect_to same_view, status: :see_other
+  end
+
+  private
+
+  # What the page offered may not fit any more, and then there is nothing to undo.
+  def tell(events)
+    return flash[:said] = t("layouts.notice.changed.current", count: 0) if events.empty?
+
+    flash[:changed] = { "to" => "current", "events" => events }
   end
 end

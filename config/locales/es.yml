@@ -533,9 +533,6 @@ es:
     epic_changed:
       in: "quedó en el epic %{epic}."
       out: "quedó sin epic."
-    fitted:
-      one: "Entró 1 historia a Current."
-      other: "Entraron %{count} historias a Current."
     note_added: "tiene una nota nueva."
     note_corrected: "tiene su nota corregida."
     tasks_added: "tiene tareas nuevas."
@@ -802,6 +799,9 @@ es:
       close: "Cerrar aviso"
       undo: "Deshacer"
       changed:
+        current:
+          one: "Entró 1 historia a Current."
+          other: "Entraron %{count} historias a Current."
         backlog:
           one: "1 historia pasó al final del Backlog."
           other: "%{count} historias pasaron al final del Backlog, en su orden."
