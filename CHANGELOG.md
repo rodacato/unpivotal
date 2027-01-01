@@ -94,6 +94,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Fixed
 
+- Tab goes through the whole summary. It stayed on **Copiar resumen** and never reached the stories or the days.
 - The settings of a project ask before something that was changed and not saved is lost, by a link or by another action of the
   page, such as restoring a story or pausing the project.
 - A description or a note with markdown nested hundreds of times is shown as it was written, instead of failing every page
