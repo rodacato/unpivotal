@@ -330,6 +330,7 @@ details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
 .left-off:hover { text-decoration: underline; }
 .left-off .icon { margin-right: 4px; vertical-align: -2px; }
 .left-off .number { font-size: 12px; }
+.left-off .project-mark { vertical-align: -3px; }
 .path + .left-off { flex-shrink: 0; margin-left: auto; }
 /* Several stories at once: the bar takes the strip while a box is ticked, and then every row shows its box. */
 .selection { display: flex; flex: 1; align-items: center; gap: 10px; }

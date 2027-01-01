@@ -123,7 +123,7 @@ also sets the language of what the app answers to agents. Status and panel names
 ### What comes from history
 21. **Where I left off** is the Started or Finished story with the latest progress, the owner's or an agent's: across all
     spaces in My work, and within the project on its page. Its latest note is shown,
-    if it has one. With nothing in progress, it is not shown.
+    if it has one. My work names its project, and gives its title when it has no note. With nothing in progress, it is not shown.
 22. **The summary** lists, for a day or a week, what was accepted, what had progress, with the
     notes of that day, and what was still blocked, in one space or all. It opens on the last day with progress before today, so Monday shows
     Friday or the weekend. Any earlier day or week can be opened. A week leaves the notes to its days. What was undone

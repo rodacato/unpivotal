@@ -1,7 +1,7 @@
 <% content_for :title, t(".title") %>
 <% content_for :strip do %>
   <% if (place = left_off) %>
-    <%= render "journal/left_off", place:, with_note: true %>
+    <%= render "journal/left_off", place:, in_my_work: true %>
   <% end %>
 <% end %>
 

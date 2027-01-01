@@ -1,4 +1,6 @@
+<%# In My work the number alone does not say of which project, and there is room for what was being done. %>
+<% in_my_work = local_assigns[:in_my_work] %>
 <%= link_to story_page_path(place.story), class: "left-off" do %>
   <%= icon "clock", size: 13 %>
-  <span><strong><%= t(".left_off") %></strong> <span class="number">#<%= place.story.number %></span> · <%= [ moment(place.at), agent_name(place.by) ].compact.join(" · ") %><% if local_assigns[:with_note] && place.note %> · <%= t("quote_html", text: truncate(markdown_words(place.note.body), length: 120)) %><% end %></span>
+  <span><strong><%= t(".left_off") %></strong> <% if in_my_work %><%= project_mark place.story.project, size: :small %> <%= place.story.project.name %> <% end %><span class="number">#<%= place.story.number %></span> · <%= [ moment(place.at), agent_name(place.by) ].compact.join(" · ") %><% if in_my_work %> · <%= place.note ? t("quote_html", text: truncate(markdown_words(place.note.body), length: 120)) : place.story.title %><% end %></span>
 <% end %>
