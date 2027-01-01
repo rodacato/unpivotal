@@ -168,16 +168,32 @@ RSpec.describe "Searching", type: :request do
     expect(found).to eq([ "Tarjeta nueva", "Tarjeta vencida" ])
   end
 
-  it "finds an epic and a label whatever the accents, also those that only differ in one" do
-    menu, menu_without = [ "Menú del día", "Menu del dia" ].map.with_index(1) { |name, position| cafe.epics.create!(name:, position:) }
-    other = add_story(cafe, "Guardar la tarjeta")
-    run(:ChangeEpic, card.id, epic_id: menu.id)
-    run(:ChangeEpic, other.id, epic_id: menu_without.id)
+  it "finds an epic and a label whatever the accents" do
+    run(:ChangeEpic, card.id, epic_id: cafe.epics.create!(name: "Menú del día", position: 1).id)
     run(:AddLabel, card.id, text: "menú")
-    run(:AddLabel, other.id, text: "menu")
 
-    [ %(epic:"menu del dia"), %(epic:"MENÚ DEL DÍA"), "etiqueta:menu", "etiqueta:MENÚ", "label:menú" ].each do |filter|
+    [ %(epic:"menu del dia"), %(epic:"MENÚ DEL DÍA"), "etiqueta:menu", "etiqueta:MENÚ", "label:menù" ].each do |filter|
       search(filter)
+      expect(found).to eq([ card.title ]), filter
+    end
+  end
+
+  it "keeps apart two epics or labels of a project that only differ in an accent, and not those of two projects" do
+    other = add_story(cafe, "Guardar la tarjeta")
+    elsewhere = add_story(create_project(name: "Tienda"), "Cobrar en caja")
+    { card => "Menú", other => "Menu", elsewhere => "Menú" }.each.with_index(1) do |(story, name), position|
+      run(:ChangeEpic, story.id, epic_id: story.project.epics.create!(name:, position:).id)
+      run(:AddLabel, story.id, text: name.downcase)
+    end
+
+    %w[epic etiqueta].each do |filter|
+      search("#{filter}:menú")
+      expect(found).to eq([ card.title ]), filter
+      search("#{filter}:menu")
+      expect(found).to eq([ other.title ]), filter
+      search("#{filter}:menu", from: root_path)
+      expect(found).to eq([ other.title, elsewhere.title ]), filter
+      search("#{filter}:menù")
       expect(found).to eq([ card.title, other.title ]), filter
     end
   end

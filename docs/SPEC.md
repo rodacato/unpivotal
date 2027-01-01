@@ -157,7 +157,7 @@ also sets the language of what the app answers to agents. Status and panel names
 ### Finding and grouping
 30. Search covers titles, descriptions, notes, tasks and labels, in one project, one space or all, in plan
     order. Every word has to be there, whatever its capitals and accents, and a number finds every story that has it, each with its project. `etiqueta:` or `label:`
-    narrows it to a label, and `epic:` to an epic, both by their name whatever its capitals and accents. The name of an epic has no quotes so that it can always be written.
+    narrows it to a label, and `epic:` to an epic, both by their name whatever its capitals and accents. When a project has two that differ only in an accent, the one written exactly so is found, or both if neither is. The name of an epic has no quotes so that it can always be written.
 31. Epics have their own order, which does not move stories. An epic shows its accepted, in-progress and
     planned points, and would end with its last story in the Backlog. Ideas in the Icebox are counted
     apart. An epic belongs to one project, and a story is in one epic of its project or in none; changing it is in its

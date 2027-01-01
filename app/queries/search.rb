@@ -110,14 +110,21 @@ class Search
     name = Stories::Domain::Labels.name(written)
     return scope.none if name.is_a?(Stories::Domain::Refusal)
 
-    scope.where(id: StoryLabel.joins(:label).where("unaccent(labels.name) = unaccent(?)", name).select(:story_id))
+    scope.where(id: StoryLabel.where(label_id: named(Label, name)).select(:story_id))
   end
 
-  # By its name, whatever its capitals and accents.
   def in_epic(scope, written)
     name = written.squish
     return scope.none if name.empty?
 
-    scope.where(epic_id: Epic.where("lower(unaccent(epics.name)) = lower(unaccent(?))", name).select(:id))
+    scope.where(epic_id: named(Epic, name))
+  end
+
+  # By its name, whatever its capitals and accents. A project that has that very name, accents included, gives only that
+  # one, so opening an epic or a label never shows the stories of another.
+  def named(records, name)
+    alike = records.where("lower(unaccent(name)) = lower(unaccent(?))", name)
+    exact = records.where("lower(name) = lower(?)", name)
+    alike.where.not(project_id: exact.select(:project_id)).or(exact).select(:id)
   end
 end
