@@ -9,6 +9,8 @@
     <div class="panel-head" data-controller="copy">
       <h1 class="panel-title" id="summary"><%= period_title(period, @page.today) %></h1>
       <span class="panel-fact"><%= period_dates(period, @page.today) %><%= " · #{accepted_count(@page.accepted)}" unless period.day? || @page.accepted.empty? %></span>
+      <%# In one column the days are under the report, so this leads to them. %>
+      <a href="#periods" class="summary-days"><%= t(".periods") %></a>
       <span class="summary-copy">
         <span role="status" data-copy-target="answer"></span>
         <button type="button" class="button button-light" data-action="copy#copy"><%= t(".copy") %></button>

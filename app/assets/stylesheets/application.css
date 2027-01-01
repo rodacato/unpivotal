@@ -476,6 +476,14 @@ p.panel-empty { display: block; }
 
 .summary { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); align-items: start; }
 .summary .panel { max-height: 100%; }
+.summary-days { display: none; color: inherit; font-size: 12px; }
+/* Sooner than the rest of My work: the project and the state of a row leave its title no room beside the days. */
+@media (max-width: 1200px) {
+  .summary { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; }
+  .summary .panel { max-height: none; }
+  .summary .panel-head { flex-wrap: wrap; }
+  .summary-days { display: inline; }
+}
 .summary-copy { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 12px; }
 .summary .row { padding-left: 14px; }
 .row-done { display: inline-flex; align-items: center; gap: 4px; color: var(--accepted-text); font-size: 12px; font-weight: 600; }
