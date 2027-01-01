@@ -35,7 +35,7 @@ document.addEventListener("keydown", (event) => {
   if (isFinderKey(event)) return toggleFinder(event)
   if (event.ctrlKey || event.metaKey || event.altKey) return
   if (event.key === "Tab") return tab(event)
-  if (event.key === "Escape" && dismiss(event)) return
+  if (event.key === "Escape" && (keepWorking(event) || dismiss(event))) return
   if (event.target.closest?.(WRITING) || document.querySelector(`dialog[open], [aria-modal=true], ${SAVING}`)) return
 
   const row = event.target.closest?.(".row")
@@ -112,6 +112,19 @@ document.addEventListener("click", (event) => {
   setTimeout(() => {
     if (folded.open) [...folded.querySelectorAll(WRITING)].find(visible)?.focus()
   })
+})
+
+// Esc answers the question of Finish as its Seguir trabajando does.
+function keepWorking(event) {
+  const way = document.querySelector("[data-keeps-working]")
+  if (way) act(event, () => way.click())
+  return way !== null
+}
+
+// The focus goes back to the Finish that asked.
+document.addEventListener("click", (event) => {
+  const finish = event.target.closest?.("[data-keeps-working]")?.dataset.keepsWorking
+  if (finish) focusAfterVisit(() => shown(`form[action="${CSS.escape(finish)}"] button`))
 })
 
 // Esc folds the form the focus is in, or that its summary opened, and keeps what was written there.

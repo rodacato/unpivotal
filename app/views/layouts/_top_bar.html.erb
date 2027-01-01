@@ -1,4 +1,4 @@
-<header class="top-bar">
+<%= tag.header class: "top-bar", inert: story_finishing.present? do %>
   <div class="top-bar-start">
     <%# Already there, with nothing open or chosen, it is a name and not a link that does nothing. %>
     <% brand = capture do %><%= render "layouts/mark" %><%= t(".brand") %><% end %>
@@ -15,4 +15,4 @@
     <% end %>
     <%= render "layouts/account" %>
   </div>
-</header>
+<% end %>
