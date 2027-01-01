@@ -110,14 +110,14 @@ class Search
     name = Stories::Domain::Labels.name(written)
     return scope.none if name.is_a?(Stories::Domain::Refusal)
 
-    scope.where(id: StoryLabel.joins(:label).where(labels: { name: }).select(:story_id))
+    scope.where(id: StoryLabel.joins(:label).where("unaccent(labels.name) = unaccent(?)", name).select(:story_id))
   end
 
-  # By its name, whatever its capitals.
+  # By its name, whatever its capitals and accents.
   def in_epic(scope, written)
     name = written.squish
     return scope.none if name.empty?
 
-    scope.where(epic_id: Epic.where("lower(epics.name) = lower(?)", name).select(:id))
+    scope.where(epic_id: Epic.where("lower(unaccent(epics.name)) = lower(unaccent(?))", name).select(:id))
   end
 end

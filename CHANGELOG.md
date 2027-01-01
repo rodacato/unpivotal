@@ -152,6 +152,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - A title has at most 250 characters, and a description or a note 20,000, from the page, from an agent and from an
   import. A longer one is refused with the limit, and nothing is saved. A text saved longer before stays as it was
   until it is edited. An import of a story past the limit is refused with that story's title.
+- `epic:` and `etiqueta:` find an epic or a label whatever the accents, as the words of a search do.
 - A search shows a story accepted this week under Current, where the board has it, and not under Done.
 - The notice of **Traer lo que cabe** has **Deshacer**, which puts every story back in its place of the Backlog.
 

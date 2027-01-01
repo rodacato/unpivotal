@@ -155,6 +155,20 @@ RSpec.describe "Searching", type: :request do
     expect(panel("Búsqueda").css(".band-title").map(&:text)).to eq(%w[Backlog Done])
   end
 
+  it "finds an epic and a label whatever the accents, also those that only differ in one" do
+    menu, menu_without = [ "Menú del día", "Menu del dia" ].map.with_index(1) { |name, position| cafe.epics.create!(name:, position:) }
+    other = add_story(cafe, "Guardar la tarjeta")
+    run(:ChangeEpic, card.id, epic_id: menu.id)
+    run(:ChangeEpic, other.id, epic_id: menu_without.id)
+    run(:AddLabel, card.id, text: "menú")
+    run(:AddLabel, other.id, text: "menu")
+
+    [ %(epic:"menu del dia"), %(epic:"MENÚ DEL DÍA"), "etiqueta:menu", "etiqueta:MENÚ", "label:menú" ].each do |filter|
+      search(filter)
+      expect(found).to eq([ card.title, other.title ]), filter
+    end
+  end
+
   it "keeps only the stories of an epic with epic:, by its name whatever the capitals, with or without quotes" do
     pagos = cafe.epics.create!(name: "Pagos con tarjeta", position: 1)
     run(:ChangeEpic, card.id, epic_id: pagos.id)
