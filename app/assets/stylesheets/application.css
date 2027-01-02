@@ -403,11 +403,6 @@ details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
 .panel-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px 18px; }
 p.panel-empty { display: block; }
 .done-this-week { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
-/* Until a panel has its drawing, three quiet bars hold its place, so the sentence never moves when one arrives. */
-.empty-drawing { display: flex; flex-direction: column; flex-shrink: 0; justify-content: center; gap: 8px; width: 120px; height: 72px; opacity: 0.1; }
-.empty-drawing span { height: 8px; background: var(--frame); }
-.empty-drawing span:nth-child(2) { width: 75%; }
-.empty-drawing span:nth-child(3) { width: 45%; }
 
 .board { display: grid; flex: 1; grid-auto-columns: minmax(340px, 1fr); grid-auto-flow: column; gap: 12px; min-height: 0; padding: 16px; overflow-x: auto; }
 .board > .panel { scroll-margin: 0 16px; }

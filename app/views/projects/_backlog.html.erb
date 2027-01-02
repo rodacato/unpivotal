@@ -8,5 +8,5 @@
   <%= render "stories/row", story: %>
 <% end %>
 <% if @board.later_weeks.empty? && @board.unplanned.empty? %>
-  <div class="panel-empty"><%= empty_drawing "backlog" %><p><%= t(".empty") %></p></div>
+  <div class="panel-empty"><p><%= t(".empty") %></p></div>
 <% end %>
