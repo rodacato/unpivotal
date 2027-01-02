@@ -20,6 +20,12 @@ RSpec.describe "db/seeds.rb outside development" do
     expect(Story.count).to be_positive
   end
 
+  it "leaves nothing behind when it is cut short, so it can run again" do
+    allow(Stories::UseCases::EditText).to receive(:new).and_raise("cut short")
+    expect { seed("1") }.to raise_error("cut short")
+    expect([ Owner.count, Project.count ]).to eq([ 0, 0 ])
+  end
+
   it "adds nothing to an installation that has an owner" do
     Owner.create!(password: "una-que-ya-existe")
     seed("1")

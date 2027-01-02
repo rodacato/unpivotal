@@ -284,7 +284,8 @@ use case needs Rails or a model, or when anything outside the adapters writes a 
 - Nobody enters with only a password from the internet. Each installation puts an identity check in front of the app,
   turns on the login with GitHub, or both. With GitHub on, one account enters, and while it is let in the password
   opens nothing, even if GitHub is off. A new installation opens on a first setup, and whoever finishes it is the
-  owner; it never opens again while there is one. [ADR 0004](adr/0004-login-with-github.md) says why. Sessions last 14
+  owner; it never opens again while there is one. One created with `DEMO_DATA=1` skips it: it has an owner with a public
+  password and only invented data. [ADR 0004](adr/0004-login-with-github.md) says why. Sessions last 14
   days and one command ends them all. The server opens no port for it, and the database publishes none.
 - It is opened only from computers that the owner uses.
 - V1 makes one outbound request, and only if the installation turns it on: asking GitHub who is logging in. It asks for no
