@@ -26,12 +26,13 @@
         <% if (only = @my_work.only_project) %><%= link_to only.name, only, class: "panel-fact" %><% end %>
       </div>
       <div class="panel-body">
-        <%= render "home/group", title: t(".to_decide"), entries: @my_work.to_decide, empty: t(".nothing_to_decide") %>
-        <%= render "home/group", title: t(".to_finish"), entries: @my_work.to_finish, empty: t(".nothing_in_progress") %>
+        <%= render "home/jump" %>
+        <%= render "home/group", id: "to-decide", title: t(".to_decide"), entries: @my_work.to_decide, empty: t(".nothing_to_decide") %>
+        <%= render "home/group", id: "to-finish", title: t(".to_finish"), entries: @my_work.to_finish, empty: t(".nothing_in_progress") %>
         <% if @my_work.blocked.any? %>
-          <%= render "home/group", title: t(".blocked"), entries: @my_work.blocked, empty: "" %>
+          <%= render "home/group", id: "blocked", title: t(".blocked"), entries: @my_work.blocked, empty: "" %>
         <% end %>
-        <%= render "home/group", title: t(".next_up"), fact: t(".next_up_fact"), entries: @my_work.next_up,
+        <%= render "home/group", id: "next-up", title: t(".next_up"), fact: t(".next_up_fact"), entries: @my_work.next_up,
               empty: t(".nothing_next") %>
       </div>
     </section>

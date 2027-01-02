@@ -1,4 +1,5 @@
-<section aria-label="<%= title %>">
+<%# It takes the focus from the line above, so Tab goes on from its first story. %>
+<section aria-label="<%= title %>" id="<%= id %>" tabindex="-1">
   <div class="band band-facts">
     <h2 class="band-title"><%= title %></h2>
     <span class="band-points"><%= local_assigns[:fact] || entries.size %></span>

@@ -118,6 +118,9 @@ What is built differs from the images on purpose in this:
 - **Corregir** is beside the time of each note. The images had no way to correct one.
 - **Ajustes del proyecto** lists the archived stories, to bring them back.
 - [capture](capture.html) is not built. The project menu leads to a new story, but writes none.
+- **Qué me toca** starts with a line that the image does not have: how many stories wait in each group, each count a link to
+  it. With many projects, what is blocked was under dozens of rows. Setting apart what waits for a deploy lost: it still left
+  the blocked ones far below. It comes back if the rows with Deliver are what gets in the way.
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images
   have it solid. Only Accept is solid, because it is the owner's decision. The order says which one is next. An Icebox
