@@ -87,6 +87,21 @@ RSpec.describe "My work", type: :request do
     expect(group("Sigue")).to include("Nada listo para empezar.")
   end
 
+  it "starts with how many wait in each group that has any, and each count leads to its group" do
+    take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver")
+    waiting = add_story(cafe, "Primero")
+    add_story(garden, "Regar")
+    jumps = lambda do |path|
+      get path
+      page.css(".jump a").map { |link| [ link.text.squish, page.at_css(link["href"])["aria-label"] ] }
+    end
+    expect(jumps.(root_path)).to eq([ [ "Te toca decidir 1", "Te toca decidir" ], [ "Sigue 2", "Sigue" ] ])
+
+    run(:Block, waiting.id, reason: "Espera a Infraestructura")
+    expect(jumps.(root_path).map(&:first)).to eq([ "Te toca decidir 1", "Bloqueadas 1", "Sigue 1" ])
+    expect(jumps.(root_path(space_id: garden.space_id)).map(&:first)).to eq([ "Sigue 1" ])
+  end
+
   it "opens a story of the plan in place with its title, and moves it there, as nothing is dragged in My work" do
     first, second = %w[Primero Segundo].map { |title| add_story(cafe, title) }
     get root_path

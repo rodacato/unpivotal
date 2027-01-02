@@ -752,6 +752,8 @@ en:
   home:
     project:
       no_recent_pace: No recent pace
+    jump:
+      groups: Go to a group
     row:
       rejected: 'Rejected:'
     show:

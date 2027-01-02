@@ -91,6 +91,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - An agent that reviews checks everything in Delivered at once, on its own computer with the merged code, and proposes
   the bugs it found in one list. The page of an agent and
   [docs/agents.md](docs/agents.md#two-agents-in-one-story) say so.
+- **Qué me toca** starts with how many stories each group has, and each count leads to its group, so what is blocked shows
+  without going through everything else.
 
 ### Fixed
 

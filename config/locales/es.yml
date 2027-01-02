@@ -680,6 +680,8 @@ es:
   home:
     project:
       no_recent_pace: "Sin ritmo reciente"
+    jump:
+      groups: "Ir a un grupo"
     row:
       rejected: "Rechazada:"
     show:
