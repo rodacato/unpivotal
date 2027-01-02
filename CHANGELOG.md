@@ -10,6 +10,8 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 
 ### Added
 
+- A new installation can start with invented projects, to look around before using it: `DEMO_DATA=1`, as
+  [docs/deploy.md](docs/deploy.md#look-around-with-invented-data) says. Without it, it starts empty as before.
 - Each project has a mark beside its name and in the tab of the browser: a logo that the owner uploads in its settings, a square PNG or
   WebP of 128 to 1024 px and up to 1 MB, or 2 to 4 letters on a color, which come from its name until they are chosen. The export has the logos.
   The deploy runs a migration that adds them.
