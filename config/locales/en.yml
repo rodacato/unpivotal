@@ -1169,6 +1169,7 @@ en:
       task: Task
       note: Note
       description: Description
+      label: Label
   settings:
     archived_projects:
       title: Archived projects

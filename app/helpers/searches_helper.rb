@@ -3,13 +3,13 @@ module SearchesHelper
   AROUND = 50
 
   def match_source(match)
-    { task: t("searches.story.task"), note: t("searches.story.note"), description: t("searches.story.description") }.fetch(match.source)
+    { task: t("searches.story.task"), note: t("searches.story.note"), description: t("searches.story.description"), label: t("searches.story.label") }.fetch(match.source)
   end
 
   # The piece of the text that holds the word, as it reads and not as it is marked up. A word that only the markup holds,
   # such as the address of a link, is shown in the text as it was written.
   def match_excerpt(match)
-    text = match.source == :task ? match.text : markdown_words(match.text)
+    text = %i[task label].include?(match.source) ? match.text : markdown_words(match.text)
     text = match.text unless Search.fold(text).include?(match.word)
     piece(text.squish, match.word)
   end

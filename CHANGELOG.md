@@ -96,7 +96,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - Each story under **Te toca decidir** says how long it has waited since its last delivery. They stay in the order of their projects.
 - The points and the box of a row are easier to hit: each choice of points is 24 px wide instead of 18, and a click beside the box ticks it.
 - A space with no projects says so in My work and offers to create the first one there, instead of asking to open a project.
-- A search says where it found a word that the row does not show, in a task, a note or the description, with the piece that has it.
+- A search says where it found a word that the row does not show, in a task, a note, the description or a label left out of the row, with the piece that has it.
 - An empty panel shows only its sentence, without the three gray bars that looked like a page still loading.
 
 ### Fixed
