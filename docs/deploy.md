@@ -66,22 +66,17 @@ data in that installation. With the login with GitHub on, that password opens no
 If the first start was cut short, the app opens its first setup instead. Do not finish it: run
 `bin/kamal app exec --reuse 'bin/rails db:seed'`.
 
-To start for real, in this order, because an app that still has the variable creates the public password again:
+To start for real, in this order, so that neither the public password nor a session of the demo survives:
 
-1. Delete the variable `DEMO_DATA` and save a new `SECRET_KEY_BASE`, so that nobody who looked around is still inside. Then
-   **Actions → CD · Deploy → Run workflow**, on the branch `production`, with the action `deploy`: a push without a new
-   commit deploys nothing.
-2. On the server, check that the app no longer has the variable. This must print nothing; if it prints `1`, stop here:
-   ```bash
-   docker exec $(docker ps -q --filter label=service=unpivotal --filter label=role=web) printenv DEMO_DATA
-   ```
-3. Delete the invented database and start the app, which creates an empty one:
+1. On the server, stop the app and delete the invented database:
    ```bash
    docker stop $(docker ps -q --filter label=service=unpivotal --filter label=role=web)
    docker exec unpivotal-postgres dropdb -U unpivotal unpivotal_production
-   docker start $(docker ps -aq --filter label=service=unpivotal --filter label=role=web | head -1)
    ```
-4. Open the address right away and finish the first setup, as in [the first time](#the-first-time).
+2. Delete the variable `DEMO_DATA`, save a new `SECRET_KEY_BASE`, and run **Actions → CD · Deploy → Run workflow**, on the
+   branch `production`, with the action `deploy`. It creates an empty database.
+3. Open the address right away and finish the first setup, as in [the first time](#the-first-time). If it asks for a
+   password instead of offering you one to choose, the variable was still there: start again.
 
 ## Log in with GitHub
 
