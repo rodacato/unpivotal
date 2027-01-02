@@ -1093,6 +1093,7 @@ es:
       task: "Tarea"
       note: "Nota"
       description: "Descripción"
+      label: "Etiqueta"
   settings:
     archived_projects:
       title: "Proyectos archivados"

@@ -64,6 +64,26 @@ RSpec.describe "Searching", type: :request do
     expect(page.css(".row-match mark").map(&:text)).to eq(%w[ALÉRGENOS alérgenos alergenos])
   end
 
+  it "says where it found a word that is only in a label left out of the row" do
+    hidden = add_story(cafe, "Barrer")
+    tasked = add_story(cafe, "Trapear")
+    [ hidden, tasked ].each { |story| %w[a b c zona].each { |name| run(:AddLabel, story.id, text: name) } }
+    run(:AddTasks, tasked.id, text: "Cerrar la zona")
+
+    search("zona")
+    expect(matches).to eq(hidden.title => "Etiqueta: zona", tasked.title => "Tarea: Cerrar la zona")
+  end
+
+  it "reads an accent written apart from its letter as the same word" do
+    noted = add_story(cafe, "Recibo")
+    run(:WriteNote, noted.id, body: "Sin ale\u0301rgenos")
+    titled = add_story(cafe, "Ale\u0301rgenos", description: "alérgenos")
+
+    search("alergenos")
+    expect(matches).to eq(noted.title => "Nota: Sin alérgenos", titled.title => nil)
+    expect(page.css(".row-match mark").map(&:text)).to eq(%w[alérgenos])
+  end
+
   it "says it for the word that is missing when the title has the others, and not for a number or a filter" do
     story = add_story(cafe, "Cobrar en caja")
     run(:AddTasks, story.id, text: "Falta la propina <b>incluida</b>")
