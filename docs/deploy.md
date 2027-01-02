@@ -59,8 +59,23 @@ enough.
 Set `DEMO_DATA` to `1` before the first deploy, and the app starts with a few projects and an owner instead of empty. It acts
 only when the database is created, so an installation that exists never receives them.
 
-The password is the one for development, in [db/seeds.rb](../db/seeds.rb), and **anybody can read it there**. Keep no real
-data in that installation: to start for real, delete its database and set the variable to nothing.
+The password is the one for development, in [db/seeds.rb](../db/seeds.rb), and **anybody can read it there**, so keep no real
+data in that installation. With the login with GitHub on, that password opens nothing: let your account in with
+`bin/kamal app exec --reuse 'bin/rails owner:github ID=1234567'`.
+
+If the first start was cut short, the app opens its first setup instead. Do not finish it: run
+`bin/kamal app exec --reuse 'bin/rails db:seed'`.
+
+To start for real, in this order, because an app that still has the variable creates the public password again:
+
+1. Delete the variable `DEMO_DATA` and deploy.
+2. On the server, delete the invented database and start the app, which creates an empty one:
+   ```bash
+   docker stop $(docker ps -q --filter label=service=unpivotal --filter label=role=web)
+   docker exec unpivotal-postgres dropdb -U unpivotal unpivotal_production
+   docker start $(docker ps -aq --filter label=service=unpivotal --filter label=role=web | head -1)
+   ```
+3. Open the address right away and finish the first setup, as in [the first time](#the-first-time).
 
 ## Log in with GitHub
 

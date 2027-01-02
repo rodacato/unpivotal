@@ -26,4 +26,5 @@ the host that the owner already controls.
   owner's own list.
 - Backups or exports.
 
-The password in `db/seeds.rb` is invented, works only in development, and is not a secret.
+The password in `db/seeds.rb` is invented and is not a secret. It works in development, and in an installation that was
+created with `DEMO_DATA=1`, which is why that one must hold no real data.
