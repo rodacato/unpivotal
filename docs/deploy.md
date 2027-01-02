@@ -56,11 +56,16 @@ enough.
 
 ## Look around with invented data
 
-Set `DEMO_DATA` to `1` before the first deploy, and the app starts with a few projects and an owner instead of empty. It acts
-only when the database is created, so an installation that exists never receives them.
+Set `DEMO_DATA` to `1` before the first deploy, and the app starts with a few projects and an owner instead of empty.
 
-The password is the one for development, in [db/seeds.rb](../db/seeds.rb), and **anybody can read it there**, so keep no real
-data in that installation. With the login with GitHub on, that password opens nothing: let your account in with
+The password is the one for development, in [db/seeds.rb](../db/seeds.rb), and **anybody can read it there**. So keep no real
+data in that installation, and put an identity check in front of it or turn on the login with GitHub
+[before the first deploy](#what-the-server-must-provide): whoever gets in can also create tokens for agents.
+
+Delete the variable once the app has started. It acts only when the database is created, but it would do it again on any new,
+empty database, such as the one of a [new major version of PostgreSQL](#move-to-a-new-major-version-of-postgresql).
+
+With the login with GitHub on, that password opens nothing: let your account in with
 `bin/kamal app exec --reuse 'bin/rails owner:github ID=1234567'`.
 
 If the first start was cut short, the app opens its first setup instead. Do not finish it: run
@@ -73,7 +78,7 @@ To start for real, in this order, so that neither the public password nor a sess
    docker stop $(docker ps -q --filter label=service=unpivotal --filter label=role=web)
    docker exec unpivotal-postgres dropdb -U unpivotal unpivotal_production
    ```
-2. Delete the variable `DEMO_DATA`, save a new `SECRET_KEY_BASE`, and run **Actions → CD · Deploy → Run workflow**, on the
+2. Make sure that the variable `DEMO_DATA` is gone, save a new `SECRET_KEY_BASE`, and run **Actions → CD · Deploy → Run workflow**, on the
    branch `production`, with the action `deploy`. It creates an empty database.
 3. Open the address right away and finish the first setup, as in [the first time](#the-first-time). If it asks for a
    password instead of offering you one to choose, the variable was still there: start again.
