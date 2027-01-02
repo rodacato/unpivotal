@@ -1166,6 +1166,9 @@ en:
     story:
       accepted: Accepted
       iteration: Iteration %{number}
+      task: Task
+      note: Note
+      description: Description
   settings:
     archived_projects:
       title: Archived projects

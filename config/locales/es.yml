@@ -1090,6 +1090,9 @@ es:
     story:
       accepted: "Accepted"
       iteration: "Iteración %{number}"
+      task: "Tarea"
+      note: "Nota"
+      description: "Descripción"
   settings:
     archived_projects:
       title: "Proyectos archivados"
