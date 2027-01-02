@@ -756,6 +756,7 @@ en:
       groups: Go to a group
     row:
       rejected: 'Rejected:'
+      waits: Waiting %{time}
     show:
       title: My work
       start_here: Start here.

@@ -60,6 +60,6 @@ RSpec.describe "The review of a story in Delivered, in its row", type: :request 
     review(story, "passes", now: morning + 1.hour)
     get root_path
 
-    expect(page.at_css("section[aria-label='Te toca decidir']").text.squish).to include("Pagar con tarjeta ✅ Revisión: cumple")
+    expect(page.at_css("section[aria-label='Te toca decidir']").text.squish).to include("Pagar con tarjeta Espera 4 h ✅ Revisión: cumple")
   end
 end

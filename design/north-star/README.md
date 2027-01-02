@@ -121,6 +121,9 @@ What is built differs from the images on purpose in this:
 - **Qué me toca** starts with a line that the image does not have: how many stories wait in each group, each count a link to
   it. With many projects, what is blocked was under dozens of rows. Setting apart what waits for a deploy lost: it still left
   the blocked ones far below. It comes back if the rows with Deliver are what gets in the way.
+- A story under **Te toca decidir** says how long it waits, in the words of Cycle y Review, which the image does not have. They
+  stay by project. The longest wait first lost, because each row would be of another project, and Cycle y Review already has
+  that order. It comes back if the owner decides one by one and not by project.
 - My work is the first page. The menu of projects also leads to a new project and to the import.
 - Every story of the plan shows its next action at the right, always, in one tone: an outline, where the images
   have it solid. Only Accept is solid, because it is the owner's decision. The order says which one is next. An Icebox

@@ -93,6 +93,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
   [docs/agents.md](docs/agents.md#two-agents-in-one-story) say so.
 - **Qué me toca** starts with how many stories each group has, and each count leads to its group, so what is blocked shows
   without going through everything else.
+- Each story under **Te toca decidir** says how long it has waited since its last delivery. They stay in the order of their projects.
 
 ### Fixed
 
