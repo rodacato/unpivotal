@@ -29,6 +29,12 @@ class Search
     text.to_s.squish.first(LONGEST)
   end
 
+  # A text without capitals or accents, letter by letter, so a place in it is the same place in the text. The database
+  # compares with unaccent, which also spells out a few letters, such as ß: those are only not found here.
+  def self.fold(text)
+    text.gsub(/[^[:ascii:]]/) { |letter| letter.unicode_normalize(:nfd)[0].downcase[0] }.downcase
+  end
+
   # What a search writes to find the stories of a label.
   def self.for_label(name)
     filter = I18n.t("searches.label_filter")
@@ -54,6 +60,9 @@ class Search
     @alias_projects = aliases_in.ids.presence || [ nil ]
     @reaching = reaching
   end
+
+  # What was written besides the filters.
+  def words = text.gsub(FILTER, " ").split
 
   # The stories of each panel, by its name and in the order of the plan. What was accepted this week is still in Current.
   def groups
@@ -84,8 +93,7 @@ class Search
   end
 
   def found
-    words = text.gsub(FILTER, " ")
-    words.split.reduce(filtered(reached(words.split))) do |scope, word|
+    words.reduce(filtered(reached(words))) do |scope, word|
       scope.where(HOLDS, part: "%#{Story.sanitize_sql_like(word)}%", number: word.delete_prefix("#"), alias_projects: @alias_projects)
     end
   end

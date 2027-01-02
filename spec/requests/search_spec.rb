@@ -43,6 +43,38 @@ RSpec.describe "Searching", type: :request do
     expect(found).to eq([ card, tasked, labelled ].map(&:title))
   end
 
+  def matches = page.css(".row-found").to_h { |row| [ row.at_css(".row-title").text.sub(/\A#\d+/, ""), row.at_css(".row-match")&.text&.squish ] }
+
+  it "says where it found a word that the row does not show, with the piece that has it" do
+    tasked = add_story(cafe, "Consultar el menú", description: "Los alérgenos van al final.")
+    run(:AddTasks, tasked.id, text: "Indicar ALÉRGENOS")
+    noted = add_story(cafe, "Recibo")
+    run(:WriteNote, noted.id, body: "**Ojo:** #{"antes " * 20}los alérgenos #{"después " * 20}")
+    described = add_story(cafe, "Cobro", description: "Ver [la guía](https://example.com/alergenos)")
+    labelled = add_story(cafe, "Postres")
+    run(:AddLabel, labelled.id, text: "alérgenos")
+    add_story(cafe, "Alérgenos del día", description: "alérgenos")
+
+    search("alergenos")
+
+    expect(matches).to match(
+      tasked.title => "Tarea: Indicar ALÉRGENOS", noted.title => /\ANota: …(antes )+los alérgenos( después)+…\z/,
+      described.title => "Descripción: Ver [la guía](https://example.com/alergenos)", labelled.title => nil, "Alérgenos del día" => nil
+    )
+    expect(page.css(".row-match mark").map(&:text)).to eq(%w[ALÉRGENOS alérgenos alergenos])
+  end
+
+  it "says it for the word that is missing when the title has the others, and not for a number or a filter" do
+    story = add_story(cafe, "Cobrar en caja")
+    run(:AddTasks, story.id, text: "Falta la propina <b>incluida</b>")
+    run(:AddLabel, story.id, text: "pagos")
+
+    search("cobrar propina etiqueta:pagos")
+    expect(matches).to eq(story.title => "Tarea: Falta la propina <b>incluida</b>")
+    search("##{story.number} etiqueta:pagos")
+    expect(matches).to eq(story.title => nil)
+  end
+
   it "keeps a label to its stories in a project, in a space by its name, or everywhere" do
     run(:AddLabel, card.id, text: "pagos")
     run(:AddLabel, add_story(create_project(name: "Tienda"), "Cobrar en caja").id, text: "pagos")

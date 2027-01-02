@@ -1,4 +1,6 @@
 <% facts = story.facts %>
+<%# Done and Bloqueadas draw this row too, and nothing was searched for there. %>
+<% match = local_assigns[:matches]&.of(story) %>
 <%# A board finds a story that left it by its old number, so the project is named. %>
 <% elsewhere = @board.nil? || story.project_id != @board.project.id %>
 <div class="row row-found <%= row_tone(facts) %>" tabindex="0">
@@ -6,6 +8,7 @@
   <%= row_points(facts.type, facts.estimate) %>
   <div class="row-text">
     <%= link_to story_page_path(story), class: "row-title" do %><%= story_number(story.number) %><%= story.title %><% end %>
+    <% if match %><div class="row-match"><%= match_source(match) %>: <%= match_excerpt(match) %></div><% end %>
     <div class="row-facts">
       <%= render "stories/row_epic", record: story %>
       <%= render "stories/row_labels", record: story %>

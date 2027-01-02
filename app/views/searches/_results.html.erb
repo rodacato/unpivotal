@@ -5,9 +5,10 @@
     <strong><%= @search.cut? ? t(".first_stories", most: Search::MOST) : t(".stories", count: @search.stories.size) %> · <%= points_count(@search.points) %></strong>
     <% if wider %><%= link_to wider.first, wider.last, class: "link" %><% end %>
   </div>
+  <% matches = SearchMatches.new(@search) %>
   <% @search.groups.each do |panel, stories| %>
     <div class="band band-facts"><h3 class="band-title"><%= panel %></h3><span class="band-points"><%= stories.size %></span></div>
-    <%= render partial: "searches/story", collection: stories %>
+    <%= render partial: "searches/story", collection: stories, locals: { matches: } %>
   <% end %>
   <% if @search.stories.empty? %><div class="panel-empty"><p><%= t(".nothing_found") %></p></div><% end %>
 <% end %>
