@@ -84,6 +84,24 @@ RSpec.describe "Searching", type: :request do
     expect(page.css(".row-match mark").map(&:text)).to eq(%w[alérgenos])
   end
 
+  it "reads a curly apostrophe or a long dash as the one on the keyboard" do
+    noted = add_story(cafe, "Recibo")
+    run(:WriteNote, noted.id, body: "We don’t charge twice, 10–20")
+
+    search("don't")
+    expect(matches).to eq(noted.title => "Nota: We don’t charge twice, 10–20")
+    expect(page.css(".row-match mark").map(&:text)).to eq(%w[don’t])
+    search("10-20")
+    expect(page.css(".row-match mark").map(&:text)).to eq(%w[10–20])
+  end
+
+  it "marks the word that was written and not another with the same first consonants" do
+    run(:WriteNote, add_story(cafe, "Recibo").id, body: "한국 학교")
+
+    search("학교")
+    expect(page.css(".row-match mark").map(&:text)).to eq(%w[학교])
+  end
+
   it "says it for the word that is missing when the title has the others, and not for a number or a filter" do
     story = add_story(cafe, "Cobrar en caja")
     run(:AddTasks, story.id, text: "Falta la propina <b>incluida</b>")

@@ -29,10 +29,14 @@ class Search
     text.to_s.squish.first(LONGEST)
   end
 
+  # Letters and signs that unaccent writes as another one and that hold no accent to take off, each above its plain one.
+  ALONE = "øłđðıħŧ‘’‛′“”‟″‐‑‒–—―−"
+  PLAIN = %q(olddiht''''""""-)
+
   # A text without capitals or accents, letter by letter, so a place in it is the same place in the text. The database
-  # compares with unaccent, which also spells out a few letters, such as ß: those are only not found here.
+  # compares with unaccent, which knows more signs and spells out some, such as ß: those are only not found here.
   def self.fold(text)
-    text.gsub(/[^[:ascii:]]/) { |letter| letter.unicode_normalize(:nfd)[0].downcase[0] }.downcase
+    text.gsub(/[\p{Latin}\p{Greek}&&[^[:ascii:]]]/) { |letter| letter.unicode_normalize(:nfd)[0].downcase[0] }.downcase.tr(ALONE, PLAIN)
   end
 
   # What a search writes to find the stories of a label.
