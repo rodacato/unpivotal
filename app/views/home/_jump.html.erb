@@ -1,5 +1,5 @@
-<%# What waits in each group, before the rows that hide the ones below. %>
-<nav class="jump" aria-label="<%= t(".groups") %>">
+<%# What waits in each group, before the rows that hide the ones below. Turbo would ask for the page again to go to a part of it. %>
+<nav class="jump" data-turbo="false" aria-label="<%= t(".groups") %>">
   <% { to_decide: @my_work.to_decide, to_finish: @my_work.to_finish, blocked: @my_work.blocked, next_up: @my_work.next_up }.each do |group, entries| %>
     <% next if entries.empty? %>
     <a href="#<%= group.to_s.dasherize %>" class="<%= "jump-blocked" if group == :blocked %>"><%= icon "lock", size: 11 if group == :blocked %><%= t("home.show.#{group}") %> <strong><%= entries.size %></strong></a>
