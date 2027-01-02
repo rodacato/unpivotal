@@ -39,12 +39,10 @@ class Board
 
   # The note with the result of the review given after the last delivery of a story in Delivered, as Cycle y Review
   # shows it. Nil before one.
-  def review_of(story)
-    return unless story.state == "delivered"
+  def review_of(story) = waiting_of(story)&.review
 
-    @reviews ||= ReviewQueue.new(project.stories).delivered.to_h { |waiting| [ waiting.story.id, waiting.review ] }
-    @reviews[story.id]
-  end
+  # Since when a story in Delivered waits for the owner. Nil when its history does not say it.
+  def delivered_since(story) = waiting_of(story)&.since
 
   # The first story of the plan that can start.
   def next_up
@@ -150,6 +148,13 @@ class Board
   end
 
   private
+
+  def waiting_of(story)
+    return unless story.state == "delivered"
+
+    @waiting ||= ReviewQueue.new(project.stories).delivered.index_by { |waiting| waiting.story.id }
+    @waiting[story.id]
+  end
 
   def summary_of(epic, stories)
     accepted, open = stories.partition { |story| story.state == "accepted" }

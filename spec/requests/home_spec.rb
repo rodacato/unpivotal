@@ -18,7 +18,7 @@ RSpec.describe "My work", type: :request do
     %w[Primero Segundo].each { |title| add_story(cafe, title) }
     get root_path
 
-    expect(group("Te toca decidir")).to match(/1.*Pagar con tarjeta Cafetería Nube Accept Reject/)
+    expect(group("Te toca decidir")).to match(/1.*Pagar con tarjeta Espera < 1 min Cafetería Nube Accept Reject/)
     expect(group("Started y Finished")).to match(/1.*Regar Huerto Finish/)
     expect(group("Sigue")).to include("Primero Cafetería Nube Start")
     expect(group("Sigue")).not_to include("Segundo")
@@ -100,6 +100,21 @@ RSpec.describe "My work", type: :request do
     run(:Block, waiting.id, reason: "Espera a Infraestructura")
     expect(jumps.(root_path).map(&:first)).to eq([ "Te toca decidir 1", "Bloqueadas 1", "Sigue 1" ])
     expect(jumps.(root_path(space_id: garden.space_id)).map(&:first)).to eq([ "Sigue 1" ])
+  end
+
+  it "says how long each delivered story waits since its last delivery, and keeps them by project" do
+    recent = take(add_story(cafe, "Pagar con tarjeta"), "start", "finish", "deliver", now: BoardHelper::THURSDAY - 5.hours)
+    old = take(add_story(garden, "Regar"), "start", "finish", "deliver", now: BoardHelper::THURSDAY - 9.days)
+    started = take(add_story(cafe, "Repetir el pedido"), "start")
+    get root_path
+
+    expect([ recent, old, started ].map { |story| row(story).at_css(".row-waits")&.text&.squish }).to eq([ "Espera 5 h", "Espera 9 d", nil ])
+    expect(group("Te toca decidir")).to match(/Pagar con tarjeta.*Regar/)
+
+    run(:Reject, old.id, reason: "Falta la manguera")
+    take(old, "finish", "deliver", now: BoardHelper::THURSDAY - 30.minutes)
+    get root_path
+    expect(row(old).at_css(".row-waits").text.squish).to eq("Espera 30 min")
   end
 
   it "opens a story of the plan in place with its title, and moves it there, as nothing is dragged in My work" do

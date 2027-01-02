@@ -684,6 +684,7 @@ es:
       groups: "Ir a un grupo"
     row:
       rejected: "Rechazada:"
+      waits: "Espera %{time}"
     show:
       title: "Mi trabajo"
       start_here: "Empieza aquí."
