@@ -38,6 +38,7 @@ jobs:
       LOGIN_GITHUB_ID: ${{ vars.LOGIN_GITHUB_ID }}
       APP_HOST: ${{ vars.APP_HOST }}
       OWNER_TIME_ZONE: ${{ vars.OWNER_TIME_ZONE }}
+      DEMO_DATA: ${{ vars.DEMO_DATA }}
 
     steps:
       # Only a pull request whose checks passed reaches main, so a commit on main is a tested one.

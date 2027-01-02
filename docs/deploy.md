@@ -39,6 +39,7 @@ Create the environment `production` in **Settings → Environments** and allow o
 | `LOGIN_GITHUB_ID` | Variable, optional | Client ID of your OAuth app, for the login with GitHub |
 | `LOGIN_GITHUB_SECRET` | Secret, optional | Its client secret. The two go together |
 | `OWNER_TIME_ZONE` | Variable, optional | Decides when a day and a week begin. `America/Mexico_City` when missing |
+| `DEMO_DATA` | Variable, optional | `1` fills a new installation with invented projects, [to look around](#look-around-with-invented-data) |
 
 ## The first time
 
@@ -52,6 +53,14 @@ Create the environment `production` in **Settings → Environments** and allow o
 
 `bin/kamal` reads its values from your shell. For these commands, `GITHUB_REPOSITORY`, `HOST_IP` and `APP_HOST` are
 enough.
+
+## Look around with invented data
+
+Set `DEMO_DATA` to `1` before the first deploy, and the app starts with a few projects and an owner instead of empty. It acts
+only when the database is created, so an installation that exists never receives them.
+
+The password is the one for development, in [db/seeds.rb](../db/seeds.rb), and **anybody can read it there**. Keep no real
+data in that installation: to start for real, delete its database and set the variable to nothing.
 
 ## Log in with GitHub
 

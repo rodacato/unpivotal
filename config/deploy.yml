@@ -41,6 +41,7 @@ env:
     APP_HOST: <%= app_host %>
     OWNER_TIME_ZONE: <%= ENV["OWNER_TIME_ZONE"].to_s.empty? ? "America/Mexico_City" : ENV["OWNER_TIME_ZONE"] %>
     LOGIN_GITHUB_ID: "<%= ENV["LOGIN_GITHUB_ID"] %>"
+    DEMO_DATA: "<%= ENV["DEMO_DATA"] %>"
     DATABASE_HOST: unpivotal-postgres
     DATABASE_USERNAME: unpivotal
   secret:

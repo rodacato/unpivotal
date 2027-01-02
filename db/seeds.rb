@@ -1,5 +1,5 @@
-# Invented data for development. Production starts empty: its owner is created with bin/rails owner:password.
-return unless Rails.env.development?
+# Invented data for development, and for a new installation with DEMO_DATA=1. Any other one starts empty.
+return unless Rails.env.development? || (ENV["DEMO_DATA"] == "1" && Owner.none?)
 
 Owner.first || Owner.create!(password: "solo-para-desarrollo")
 return if Project.exists?
