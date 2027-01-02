@@ -36,7 +36,7 @@ class Search
   # A text without capitals or accents, letter by letter, so a place in it is the same place in the text. The database
   # compares with unaccent, which knows more signs and spells out some, such as ß: those are only not found here.
   def self.fold(text)
-    text.gsub(/[\p{Latin}\p{Greek}&&[^[:ascii:]]]/) { |letter| letter.unicode_normalize(:nfd)[0].downcase[0] }.downcase.tr(ALONE, PLAIN)
+    text.gsub(/[\p{Latin}\p{Greek}ёЁ&&[^[:ascii:]]]/) { |letter| letter.unicode_normalize(:nfd)[0].downcase[0] }.downcase.tr(ALONE, PLAIN)
   end
 
   # What a search writes to find the stories of a label.
