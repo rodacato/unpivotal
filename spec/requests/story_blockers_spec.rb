@@ -33,6 +33,26 @@ RSpec.describe "A story that waits for another", type: :request do
     expect(panel_text("Bloqueadas")).not_to include(blocking.title)
   end
 
+  it "leads to the story that it waits for, of its project or another, open or not, and a sentence leads nowhere" do
+    other = add_story(create_project(name: "Tienda en línea"), "Cobrar en caja")
+    block("##{blocking.number}")
+    block("Tienda en línea ##{other.number}")
+    block("Falta la contraseña")
+    run(:Archive, other.id)
+
+    get page_of(story)
+    links = page.css(".blocker a")
+    expect(links.to_h { |link| [ link.text, link["href"] ] }).to eq(
+      "##{blocking.number} #{blocking.title}" => page_of(blocking), "Tienda en línea ##{other.number} #{other.title}" => page_of(other)
+    )
+    expect(page.at_css(".blockers").text).to include("Falta la contraseña")
+
+    links.each do |link|
+      get link["href"]
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
   it "says on its page that it has no Start while it is blocked" do
     block("##{blocking.number}")
     get page_of(story)
@@ -65,7 +85,7 @@ RSpec.describe "A story that waits for another", type: :request do
     expect(row(story).css("button").map(&:text)).to include("Start")
 
     get page_of(story)
-    expect(page.at_css(".blocker-paused").text.squish).to eq("En pausa: ##{blocking.number} ya no está abierta")
+    expect(page.at_css(".blocker-paused").text.squish).to eq("En pausa: ##{blocking.number} #{blocking.title} ya no está abierta")
 
     run(:Undo, blocking.events.last.id)
     expect(blocked_text).to eq("Sin Start · Bloqueada por ##{blocking.number}")

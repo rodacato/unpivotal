@@ -1256,8 +1256,8 @@ en:
       blockers: Blockers
       no_start: No Start while it's still blocked.
       only_warns: 'It already started: the blocker only warns.'
-      paused: 'On hold: %{story} is no longer open'
-      blocked_by: Blocked by %{story}
+      paused_html: 'On hold: %{story} is no longer open'
+      blocked_by_html: Blocked by %{story}
       remove: Remove
       remove_blocker: 'Remove the blocker: %{blocker}'
       add_another: Add another blocker

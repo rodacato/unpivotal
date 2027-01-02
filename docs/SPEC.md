@@ -115,14 +115,15 @@ also sets the language of what the app answers to agents. Status and panel names
 18. A story blocker belongs to the same space, and is written where a sentence goes: the whole text "#14", or
     "Proyecto #14" for another project. It pauses while the blocking story is accepted or archived, alone or with its project, and returns if that
     is undone. A cycle is refused, paused blockers included. Purging the blocking story ends it as "Una historia purgada".
-    The blocking story says "Bloquea #20" when open or on its page, not on its row.
+    The blocking story says "Bloquea #20" when open or on its page, not on its row, and there the blocked one names the
+    story that it waits for with its title. Each leads to the other.
 19. A sentence blocker ends when the owner removes it. It stays in the history, and one story can have several.
 20. A blocked story offers no Start. If it had already started, the blocker only warns.
 
 ### What comes from history
 21. **Where I left off** is the Started or Finished story with the latest progress, the owner's or an agent's: across all
     spaces in My work, and within the project on its page. Its latest note is shown,
-    if it has one. With nothing in progress, it is not shown.
+    if it has one. My work names its project, and gives its title when it has no note. With nothing in progress, it is not shown.
 22. **The summary** lists, for a day or a week, what was accepted, what had progress, with the
     notes of that day, and what was still blocked, in one space or all. It opens on the last day with progress before today, so Monday shows
     Friday or the weekend. Any earlier day or week can be opened. A week leaves the notes to its days. What was undone

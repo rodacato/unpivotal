@@ -102,11 +102,12 @@ RSpec.describe "My work", type: :request do
     watering = take(add_story(garden, "Regar"), "start")
     run(:WriteNote, watering.id, body: "Falta la manguera.")
     get root_path
-    expect(page.at_css(".left-off").text.squish).to eq("Dónde me quedé: ##{watering.number} · hoy 10:00 · «Falta la manguera.»")
+    expect(page.at_css(".left-off").text.squish).to eq("Dónde me quedé: Huerto ##{watering.number} · hoy 10:00 · «Falta la manguera.»")
 
     get root_path(space_id: cafe.space_id)
     expect(page.at_css("main").text).not_to include("Regar", "Huerto")
-    expect(page.at_css(".left-off").text).not_to include("manguera")
+    expect(page.at_css(".left-off").text.squish).to eq("Dónde me quedé: Cafetería Nube #1 · hoy 09:00 · Pagar con tarjeta")
+    expect(page.at_css(".left-off .project-mark")).to be_present
     expect(page.at_css(".sidebar-spaces [aria-current]").text).to eq("Freelance")
   end
 
