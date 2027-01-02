@@ -361,7 +361,7 @@ details:not([open]) > .switcher-group .icon { transform: rotate(-90deg); }
 .selection-menu .field { width: 220px; height: 28px; font-size: 13px; }
 .selection-projects { flex-direction: column; align-items: flex-start; }
 /* The box has a column of its own at the end, so it always shows: the same on a touch, where nothing hovers. */
-.row-select { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 22px; height: 26px; }
+.row-select { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 26px; }
 .row-check { width: 15px; height: 15px; margin: 0; accent-color: var(--frame); cursor: pointer; }
 .row > .icon, .row-kind { color: var(--text-secondary); }
 .row-kind { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 18px; height: 26px; }
@@ -651,7 +651,7 @@ p.panel-empty { display: block; }
 .row-actions:not(.row-end, :has(*)) { display: none; }
 /* The picker draws each choice as the glyph it will leave, so the scale reads before a button is pressed. */
 .points.row-estimate { flex-wrap: nowrap; gap: 0; }
-.row-estimate .point-glyph { width: 18px; height: 26px; border: 0; background: transparent; color: var(--points-choice); font: 600 12px/1 var(--mono); }
+.row-estimate .point-glyph { width: 24px; height: 26px; border: 0; background: transparent; color: var(--points-choice); font: 600 12px/1 var(--mono); }
 .row-estimate .points-glyph { fill: currentColor; }
 .row-estimate .point-glyph:hover { background: var(--points-choice); color: #fff; }
 .row-state { color: var(--text-secondary); font-size: 12px; font-weight: 600; }

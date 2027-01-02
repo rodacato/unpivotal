@@ -40,12 +40,12 @@
     <% end %>
   </div>
   <% if @selectable %>
-    <%# Last, away from the title, so a click meant to open never ticks it. No stop of Tab, as the row is one: x ticks it. %>
-    <span class="row-select">
+    <%# Last, away from the title, so a click meant to open never ticks it, and one beside the box does. No stop of Tab, as the row is one: x ticks it. %>
+    <label class="row-select">
       <% unless story.accepted? %>
         <input type="checkbox" name="ids[]" value="<%= story.id %>" form="selection" class="row-check" tabindex="-1" aria-label="<%= t(".select", number: record.number) %>">
       <% end %>
-    </span>
+    </label>
   <% end %>
 </div>
 <%= render "stories/open", story:, record:, board: @board if open %>

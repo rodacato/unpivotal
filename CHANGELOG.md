@@ -94,6 +94,7 @@ the app. Before 1.0.0, a minor version may change how it is installed or what an
 - **Qué me toca** starts with how many stories each group has, and each count leads to its group, so what is blocked shows
   without going through everything else.
 - Each story under **Te toca decidir** says how long it has waited since its last delivery. They stay in the order of their projects.
+- The points and the box of a row are easier to hit: each choice of points is 24 px wide instead of 18, and a click beside the box ticks it.
 
 ### Fixed
 
