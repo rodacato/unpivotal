@@ -95,6 +95,13 @@ RSpec.describe "Searching", type: :request do
     expect(page.css(".row-match mark").map(&:text)).to eq(%w[10–20])
   end
 
+  it "reads the Russian ё as е, as the database does" do
+    run(:WriteNote, add_story(cafe, "Recibo").id, body: "Купить ёлку")
+
+    search("елку")
+    expect(page.css(".row-match mark").map(&:text)).to eq(%w[ёлку])
+  end
+
   it "marks the word that was written and not another with the same first consonants" do
     run(:WriteNote, add_story(cafe, "Recibo").id, body: "한국 학교")
 
