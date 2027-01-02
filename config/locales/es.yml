@@ -703,6 +703,8 @@ es:
       next_up: "Sigue"
       next_up_fact: "lo primero de cada proyecto"
       nothing_next: "Nada listo para empezar. Abre un proyecto y manda algo del Icebox al Backlog."
+      nothing_ready: "Nada listo para empezar."
+      new_space: "Este espacio todavía no tiene proyectos."
       projects: "Proyectos"
       iteration: "iteración %{dates}"
       no_active_projects: "Aquí no hay proyectos activos."

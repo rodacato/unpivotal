@@ -33,7 +33,7 @@
           <%= render "home/group", id: "blocked", title: t(".blocked"), entries: @my_work.blocked, empty: "" %>
         <% end %>
         <%= render "home/group", id: "next-up", title: t(".next_up"), fact: t(".next_up_fact"), entries: @my_work.next_up,
-              empty: t(".nothing_next") %>
+              empty: @my_work.boards.empty? ? t(".nothing_ready") : t(".nothing_next") %>
       </div>
     </section>
     <section class="panel" aria-labelledby="projects">
@@ -43,7 +43,12 @@
       </div>
       <div class="panel-body">
         <%= render partial: "home/project", collection: @my_work.boards, as: :board %>
-        <% if project_list.all_archived? %>
+        <% if (space = @my_work.space) && space.projects.empty? %>
+          <div class="panel-empty">
+            <p><%= t(".new_space") %></p>
+            <%= link_to t("layouts.switcher.new_project_in", space: space.name), new_project_path(space_id: space.id), class: "button" %>
+          </div>
+        <% elsif project_list.all_archived? %>
           <p class="panel-empty"><%= t(".all_archived") %> <%= link_to t(".account_settings"), settings_path(anchor: "archived-projects") %>.</p>
         <% elsif @my_work.boards.empty? %>
           <p class="panel-empty"><%= t(".no_active_projects") %></p>

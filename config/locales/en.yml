@@ -775,6 +775,8 @@ en:
       next_up: Next up
       next_up_fact: the first thing in each project
       nothing_next: Nothing ready to start. Open a project and send something from the Icebox to the Backlog.
+      nothing_ready: Nothing ready to start.
+      new_space: This space has no projects yet.
       projects: Projects
       iteration: iteration %{dates}
       no_active_projects: No active projects here.

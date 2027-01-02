@@ -24,6 +24,24 @@ RSpec.describe "Spaces", type: :request do
     expect(page.at_css("select option[selected]").text).to eq("Empleo")
   end
 
+  it "offer to create their first project, and ask for nothing of a project until there is one" do
+    empty = Space.create!(name: "Empleo")
+    get root_path(space_id: empty.id)
+    expect(page.at_css("main").text).to include("Este espacio todavía no tiene proyectos.", "Nada listo para empezar.")
+    expect(page.at_css("main").text).not_to include("Abre un proyecto")
+
+    get page.at_css("main .panel-empty a")["href"]
+    expect(page.at_css("select option[selected]").text).to eq("Empleo")
+  end
+
+  it "say that they have no active projects when theirs are paused, and offer no first one" do
+    cafe.pauses.create!(paused_on: Date.current)
+    get root_path(space_id: cafe.space_id)
+
+    expect(page.at_css("main").text).to include("Aquí no hay proyectos activos.")
+    expect(page.css("main .panel-empty a")).to be_empty
+  end
+
   it "change their name and keep their projects" do
     get settings_path
     submit(page.at_css(".space-rename form"), { _method: "patch", name: "Clientes" })
